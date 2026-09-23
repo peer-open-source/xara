@@ -320,7 +320,10 @@ CreateSolidElement(ClientData clientData,
     theBrick = new TenNodeTetrahedron(tag, node_tags, *theMaterial, b1, b2, b3);
   }
   else {
-    static_assert(false, "invalid number of nodes for solid element");
+    // static_assert(false, "invalid number of nodes for solid element");
+    opserr << OpenSees::PromptValueError 
+           << "invalid number of nodes for solid element " << nen << "\n";
+    return TCL_ERROR;
   }
 
 
