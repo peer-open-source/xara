@@ -387,14 +387,70 @@ public:
                              double x, double L,
                              const Matrix3D& R0, const Matrix3D& R) const
   {
+#if 1
+    //
+    // Derivative of the particular solution with respect to the spin of the
+    // basic frame,  ds(:,k) += d s_p(x) / d w_k.  Since the particular solution
+    // is linear in (wn,wm), column k is the particular solution evaluated
+    // for column k of Omega.
+    //
+    Vector3D wn{}, wm{};
+    MatrixND<6,3> Omega{};
+    this->localWrench(R0, R, wn, wm, &Omega);
 
+    if (basis == Director)
+      // Omega is zero
+      return;
+
+    for (int k = 0; k < 3; k++) {
+      const Vector3D dn {Omega(0,k), Omega(1,k), Omega(2,k)};
+      const Vector3D dM {Omega(3,k), Omega(4,k), Omega(5,k)};
+      VectorND<nsr> col{};
+      this->template particularSolution<nsr,scheme>(col, x, L, dn, dM);
+      for (int i = 0; i < nsr; i++)
+        ds(i,k) += col[i];
+    }
+#endif
   }
 
   template <int NDF>
   void addBoundaryGradient(MatrixND<NDF*2,3>& dpf, double L,
                            const Matrix3D& R0, const Matrix3D& R) const
   {
-
+#if 1
+    //
+    // Derivative of the boundary reactions (as produced by addParticularBoundary)
+    // with respect to the spin of the basic frame
+    //
+    static constexpr FrameStressLayout scheme = {
+      FrameStress::N,
+      FrameStress::Vy,
+      FrameStress::Vz,
+      FrameStress::T,
+      FrameStress::My,
+      FrameStress::Mz,
+    };
+    //
+    // (b) Gradient with the frame held fixed:
+    //     dpf(:,k) += d pf / d w_k
+    // Same assembly as addParticularBoundary, applied column by column.
+    MatrixND<6,3> dsx{};
+    for (int i = 0; i < 2; i++) {
+      dsx.zero();
+      const double sn = (i == 0) ? 1.0 : -1.0;
+      this->template addParticularGradient<6,scheme>(dsx, double(i)*L, L, R0, R);
+      for (int k = 0; k < 3; k++) {
+        dpf(i*NDF + 0, k) -= dsx(0,k)*sn; // N
+        dpf(i*NDF + 1, k) -= dsx(1,k)*sn; // Vy
+        dpf(i*NDF + 2, k) -= dsx(2,k)*sn; // Vz
+        dpf(i*NDF + 3, k) -= dsx(3,k)*sn; // T
+      }
+    }
+    //
+    // (c) Variation of the frame
+    //
+    this->template addBoundarySpin<NDF>(dpf, L, R0, R);
+#endif
   }
 
 
@@ -404,6 +460,21 @@ private:
   void addBoundarySpin(MatrixND<NDF*2,3>& dpf, double L,
                        const Matrix3D& R0, const Matrix3D& R) const
   {
+#if 1
+    //
+    // Spin of the frozen boundary reactions. Because pf is pushed to the
+    // global system by rotation only,  d(R n_i) = -R Hat(n_i) dw,  so this
+    // adds -Hat(.) of each 3-block of pf. 
+    // It is the same operation for all three bases, and it must not also be 
+    // produced by handing pf to FrameTransform::push(K, pf, ...).
+    //
+    VectorND<NDF*2> pf{};
+    this->template addParticularBoundary<NDF>(pf, L, R0, R);
+    for (int i = 0; i < 2; i++) {
+      dpf.assemble(Hat(&pf[i*NDF + 0]), i*NDF + 0, 0, -1.0);
+      dpf.assemble(Hat(&pf[i*NDF + 3]), i*NDF + 3, 0, -1.0);
+    }
+#endif
   }
 
   void localWrench(const Matrix3D& R0, const Matrix3D& R,
@@ -441,6 +512,18 @@ private:
         break;
     }
     wm = ml + rx.cross(wn);
+#if 1
+    if (Omega != nullptr) {
+      Omega->zero();
+      if (basis != Director) {
+        // For any vector a fixed in space,  d(R^T a) = Hat(R^T a) dw
+        Omega->assemble(Hat(wn), 0, 0, 1.0);
+        Omega->assemble(Hat(ml), 3, 0, 1.0);
+        // d(rx x wn) = rx x (Hat(wn) dw) = Hat(rx) Hat(wn) dw
+        Omega->assemble(Hat(rx)*Hat(wn), 3, 0, 1.0);
+      }
+    }
+#endif
   }
 
   template <int nsr, const FrameStressLayout& scheme>
