@@ -110,7 +110,7 @@ PUBLIC
 )
 
 target_link_libraries(XaraSharedMP
-PUBLIC 
+PUBLIC
   OPS_Renderer 
   OPS_Algorithm
   OPS_Parallel
@@ -124,6 +124,10 @@ PUBLIC
   Xara_InterpreterCore
 )
 
+
+#
+# Python
+#
 # find_package(pybind11 CONFIG QUIET)
 
 # if(pybind11_FOUND)

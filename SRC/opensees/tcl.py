@@ -423,10 +423,11 @@ def _build_extension_env():
         for cookie in cookies:
             cookie.close()
 
-def _find_openseesrt():
-    if "OPENSEESRT_LIB" in os.environ and len(os.environ["OPENSEESRT_LIB"]):
-        libOpenSeesRT_path = pathlib.Path(os.environ["OPENSEESRT_LIB"])
-        return libOpenSeesRT_path.parents[0], libOpenSeesRT_path
+def _find_xara_rt():
+    for evar in "XARA_RT", "OPENSEESRT_LIB":
+        if evar in os.environ and len(os.environ[evar]):
+            libOpenSeesRT_path = pathlib.Path(os.environ[evar])
+            return libOpenSeesRT_path.parents[0], libOpenSeesRT_path
 
     op_sys = platform.system()
     ext = {
@@ -444,11 +445,11 @@ def _find_openseesrt():
 
     return libOpenSeesRT_path.parents[0], libOpenSeesRT_path
 
-resolve_library = _find_openseesrt
+resolve_library = _find_xara_rt
 
 def _create_interp(verbose=False, tcl_lib=None, preload=True, enable_tk=False):
 
-    install_dir, libOpenSeesRT_path = _find_openseesrt()
+    install_dir, libOpenSeesRT_path = _find_xara_rt()
 
     if verbose:
         print(f"OpenSeesRT: {libOpenSeesRT_path}", file=sys.stderr)
