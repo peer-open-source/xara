@@ -342,7 +342,7 @@ TclBasicBuilder_addFourNodeQuad(ClientData clientData,
   Element::MassSource mass_source = Element::MassSource::Material;
   Element::MassType   mass_type = Element::MassType::Diagonal;
 
-  if (true) {
+  {
     enum class Position : int {
       Thickness, Type, Material, Pressure, Density, B1, B2, End
     };

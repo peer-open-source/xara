@@ -84,52 +84,47 @@ ModalDamping::setupModal(const Vector &modalDampingValues)
 {
   const Vector &eigenvalues = theAnalysisModel->getEigenvalues();
 
-  if (true) {
+  // Store modal damping factors
+  const int n_damp = numModes;
 
-    // Store modal damping factors
-    const int n_damp = numModes;
+  Q.Zero();
 
-    Q.Zero();
+  V.resize(n_damp);
+  for (int i=0; i<n_damp; i++)
+    V(i) = std::sqrt(eigenvalues(i))*2.0*modalDampingValues(i);
 
-    V.resize(n_damp);
-    for (int i=0; i<n_damp; i++)
-      V(i) = std::sqrt(eigenvalues(i))*2.0*modalDampingValues(i);
+  //
+  // Store mass-weighted eigenvectors
+  //
+  double *eigenVectors2 = new double[numDOF*numModes];
 
-    //
-    // Store mass-weighted eigenvectors
-    //
-
-    double *eigenVectors2 = new double[numDOF*numModes];
-
-    // Store eigenvectors
-    DOF_GrpIter &theDOFs2 = theAnalysisModel->getDOFs();
-    DOF_Group *dofPtr;
-    while ((dofPtr = theDOFs2()) != nullptr) { 
-      const Matrix &dofEigenvectors = dofPtr->getEigenvectors();
-      const ID &dofID = dofPtr->getID();
-      for (int j=0; j<numModes; j++) {
-        for (int i=0; i<dofID.Size(); i++) {
-          int id = dofID(i);
-          if (id >= 0) 
-            eigenVectors2[j*numDOF + id] = dofEigenvectors(i,j);
-        }
+  // Store eigenvectors
+  DOF_GrpIter &theDOFs2 = theAnalysisModel->getDOFs();
+  DOF_Group *dofPtr;
+  while ((dofPtr = theDOFs2()) != nullptr) { 
+    const Matrix &dofEigenvectors = dofPtr->getEigenvectors();
+    const ID &dofID = dofPtr->getID();
+    for (int j=0; j<numModes; j++) {
+      for (int i=0; i<dofID.Size(); i++) {
+        int id = dofID(i);
+        if (id >= 0) 
+          eigenVectors2[j*numDOF + id] = dofEigenvectors(i,j);
       }
     }
-
-
-    // Now mass weight the eigenvectors
-
-    for (int i=0; i<numModes; i++) {
-      double *eigenVectorI = &eigenVectors2[numDOF*i];    
-      double *mEigenVectorI = &eigenVectors[numDOF*i];    
-      Vector v1(eigenVectorI,numDOF);
-      Vector v2(mEigenVectorI,numDOF);
-      theAnalysisModel->applyInertia(v1, v2, 1.0);
-    }
-
-    delete [] eigenVectors2;
-
   }
+
+
+  // Now mass weight the eigenvectors
+
+  for (int i=0; i<numModes; i++) {
+    double *eigenVectorI = &eigenVectors2[numDOF*i];    
+    double *mEigenVectorI = &eigenVectors[numDOF*i];    
+    Vector v1(eigenVectorI,numDOF);
+    Vector v2(mEigenVectorI,numDOF);
+    theAnalysisModel->applyInertia(v1, v2, 1.0);
+  }
+
+  delete [] eigenVectors2;
   return 0;
 }
 

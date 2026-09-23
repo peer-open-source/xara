@@ -1597,7 +1597,6 @@ void SAniSandMS::RungeKutta4(const Vector& CurStress, const Vector& CurStrain, c
 		else {
 
 			if (debugFlag)
-				// if (true) 
 				opserr << "+++ Successful increment: T = " << T << ", dT = " << dT << "  Error =  " << curStepError << endln;
 
 			NextElasticStrain -= dPStrain;
