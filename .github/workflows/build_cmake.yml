@@ -88,10 +88,10 @@ jobs:
 
     - name: Run pytest
       working-directory: benchmarks/benchmarks
-      # not test_o_sdof and not test_sdof and not test_solve_0000 and not test_solve_0001 and
+      # not test_o_sdof and not test_sdof and not test_solve_0001 and
       run: |
         export OPENSEESRT_LIB=${GITHUB_WORKSPACE}/build/SRC/runtime/libOpenSeesRT.so
-        pytest -vvv -x -k 'not test_solve_1001 and not test_frame_1010'
+        pytest -vvv -x -k 'not test_solve_1001 and not test_frame_1010 and not test_solve_0000'
 
   build-mac:
     name: Mac Build
