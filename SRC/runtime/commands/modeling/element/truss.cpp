@@ -28,6 +28,7 @@
 #include <UniaxialMaterial.h>
 #include <ModelRegistry.h>
 // Elements
+#include <ExactTruss.h>
 #include <TrussSection.h>
 #include <CorotTruss.h>
 #include <CorotTrussSection.h>
@@ -52,8 +53,9 @@ using namespace OpenSees;
 
 template <typename Positions>
 static int 
-CreateTruss(ClientData clientData, Tcl_Interp *interp, int argc, 
-                TCL_Char **argv)
+CreateTruss(ClientData clientData, 
+            Tcl_Interp *interp, ArgSize argc, 
+            TCL_Char **argv)
 {
   assert(clientData != nullptr);
 
@@ -83,6 +85,7 @@ CreateTruss(ClientData clientData, Tcl_Interp *interp, int argc,
   double area    = 0;
   UniaxialMaterial *material = nullptr;
   FrameSection *section = nullptr;
+  int strain_type = 1;
 
   //
   // 1. Parse nodes
@@ -113,6 +116,21 @@ CreateTruss(ClientData clientData, Tcl_Interp *interp, int argc,
         return TCL_ERROR;
       }
       tracker.consume(Positions::Density);
+    }
+    else if (strcmp(argv[i], "-strain") == 0) {
+      if (i+1 >= argc) {
+        opserr << OpenSees::PromptValueError
+               << "Missing required argument for strain"
+               << OpenSees::SignalMessageEnd;
+        return TCL_ERROR;
+      }
+      i++;
+      if (Tcl_GetInt(interp, argv[i], &strain_type) != TCL_OK) {
+        // TODO: Allow for string input for strain type, e.g. "linear", "GL", etc.
+        opserr << OpenSees::PromptValueError
+               << "failed to read strain type\n";
+        return TCL_ERROR;
+      }
     }
 
     else if (strcmp(argv[i], "-section") == 0) {
@@ -326,7 +344,7 @@ CreateTruss(ClientData clientData, Tcl_Interp *interp, int argc,
   //
   bool free_section = false;
   if (section == nullptr) {
-    if (tracker.contains(Positions::Area)) {
+    if (!tracker.received(Positions::Area)) {
         opserr << OpenSees::PromptValueError
                << "missing required argument area\n";
         return TCL_ERROR;
@@ -355,12 +373,12 @@ CreateTruss(ClientData clientData, Tcl_Interp *interp, int argc,
   //
   //
   int status = TCL_ERROR;
-  if (strstr(argv[1], "Corot") != nullptr && strstr(argv[1], "2") == nullptr) {
-    if (ndm != 3) {
-      opserr << OpenSees::PromptValueError
-             << "CorotTruss only valid in 3D\n";
-      return TCL_ERROR;
+  if (strcmp(argv[1], "ExactTruss") == 0) {
+    if (builder->getDomain()->addElement(new ExactTruss(tag, ndm, nodes[0], nodes[1], *section, rho, cMass, doRayleigh, strain_type))) {
+      status = TCL_OK;
     }
+  }
+  else if (strstr(argv[1], "Corot") != nullptr && strstr(argv[1], "2") == nullptr) {
 
     if (builder->getDomain()->addElement(new CorotTrussSection(tag, ndm, nodes[0], nodes[1], *section, rho, cMass, doRayleigh))) {
       status = TCL_OK;
@@ -382,11 +400,12 @@ CreateTruss(ClientData clientData, Tcl_Interp *interp, int argc,
 int
 TclCommand_addTruss(ClientData clientData, 
                     Tcl_Interp *interp,  
-                    Tcl_Size argc, 
+                    ArgSize argc, 
                     TCL_Char ** const argv)
 {
 
   if (strstr(argv[1], "ection") != nullptr || 
+      strstr(argv[1], "Exact") != nullptr ||
      ((strcasecmp(argv[1], "Truss") == 0) && (argc == 6))) {
     enum class Arguments : int {
         Tag,
@@ -421,5 +440,4 @@ TclCommand_addTruss(ClientData clientData,
     };
     return CreateTruss<Arguments>(clientData, interp, argc, argv);
   }
-
 }
