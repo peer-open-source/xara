@@ -127,15 +127,6 @@ PartitionedDomain::PartitionedDomain(int numNodes, int numElements,
 
   mainEleIter = new SingleDomEleIter(elements);
   theEleIter  = new PartitionedDomainEleIter(this);
-
-  if (theSubdomains == 0 || elements == 0 ||
-      theSubdomainIter == 0 ||
-      theEleIter == 0 || mainEleIter == 0) {
-
-    opserr << "FATAL: PartitionedDomain::PartitionedDomain(int ..) ";
-    opserr << "  - ran out of memory\n";
-    exit(-1);
-  }
 }
 
 

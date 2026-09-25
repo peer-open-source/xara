@@ -83,40 +83,34 @@ OPS_Export void * OPS_ADD_RUNTIME_VPV(OPS_PeerMotion)
   if (numRemainingArgs == 5 || numRemainingArgs == 7 || numRemainingArgs == 9) {
     numData = 1;
     if (OPS_GetIntInput(&numData, &tag) != 0) {
-      opserr << "WARNING invalid series tag in Constant tag?" << endln;
+      opserr << "WARNING invalid series tag in Constant tag?" << "\n";
       return 0;
     }
     numRemainingArgs -= 1;
   }
   
   if ((OPS_GetStringCopy(&eqMotion) != 0) || eqMotion == 0) {
-    opserr << "WARNING invalid eqMotion for PeerMotion with tag: " << tag << endln;
+    opserr << "WARNING invalid eqMotion for PeerMotion with tag: " << tag << "\n";
     return 0;
   }    
 
     if ((OPS_GetStringCopy(&station) != 0) || station == 0) {
-    opserr << "WARNING invalid station for PeerMotion with tag: " << tag << endln;
+    opserr << "WARNING invalid station for PeerMotion with tag: " << tag << "\n";
     return 0;
   }    
 
     if ((OPS_GetStringCopy(&type) != 0) || type == 0) {
-    opserr << "WARNING invalid type  for PeerMotion with tag: " << tag << endln;
+    opserr << "WARNING invalid type  for PeerMotion with tag: " << tag << "\n";
     return 0;
   }    
 
 
   if (OPS_GetDouble(&numData, &factor) != 0) {
-    opserr << "WARNING invalid facor in PeerMotion Series with tag?" << tag << endln;
+    opserr << "WARNING invalid facor in PeerMotion Series with tag?" << tag << "\n";
     return 0;
   }
   
   theSeries = new PeerMotion(tag, eqMotion, station, type, factor);
-
-  if (theSeries == 0) {
-    opserr << "WARNING ran out of memory creating PeerMotion with tag: " << tag << "\n";
-    return 0;
-  }
-
   delete [] eqMotion;
   delete [] station;
   delete [] type;
@@ -397,14 +391,6 @@ PeerMotion::recvSelf(int commitTag, Channel &theChannel,
   // get the path vector, only receive it once as it can't change
   if (thePath == 0 && size > 0) {
     thePath = new Vector(size);
-    if (thePath == 0 || thePath->Size() == 0) {
-      opserr << "PeerMotion::recvSelf() - ran out of memory";
-      opserr << " a Vector of size: " <<  size << endln;  
-      if (thePath != 0)
-	delete thePath;
-      thePath = 0;
-      return -1;
-    }
 
     result = theChannel.recvVector(otherDbTag, lastSendCommitTag, *thePath);    
     if (result < 0) {

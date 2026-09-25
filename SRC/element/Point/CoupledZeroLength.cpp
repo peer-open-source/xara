@@ -96,11 +96,6 @@ void * OPS_ADD_RUNTIME_VPV(OPS_CoupledZeroLength)
 
   theEle = new CoupledZeroLength(eleTag, iData[1], iData[2], *theMaterial, iData[3]-1, iData[4]-1, iData[6]);
 
-  if (theEle == 0) {
-    opserr << "WARNING ran out of memory creating element with tag " << eleTag << endln;
-    delete theMaterial;
-    return 0;
-  }
 
   return theEle;
 }

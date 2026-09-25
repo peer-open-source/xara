@@ -68,20 +68,16 @@ OPS_Export void * OPS_ADD_RUNTIME_VPV(OPS_ContactMaterial3DMaterial)
 
   int numData = 1;
   if (OPS_GetInt(&numData, &tag) != 0) {
-    opserr << "WARNING invalid tag for  ContactMaterial3D material" << endln;
+    opserr << "WARNING invalid tag for  ContactMaterial3D material" << "\n";
     return 0;
   }
   numData = 4;
   if (OPS_GetDouble(&numData, dData) != 0) {
-    opserr << "WARNING invalid material data for nDMaterial ContactMaterial3D material  with tag: " << tag << endln;
+    opserr << "WARNING invalid material data for nDMaterial ContactMaterial3D material  with tag: " << tag << "\n";
     return 0;
   }
 
   theMaterial = new ContactMaterial3D(tag, dData[0], dData[1], dData[2], dData[3]);
-
-  if (theMaterial == 0) {
-    opserr << "WARNING ran out of memory for nDMaterial ContactMaterial3D material  with tag: " << tag << endln;
-  }
 
   return theMaterial;
 }

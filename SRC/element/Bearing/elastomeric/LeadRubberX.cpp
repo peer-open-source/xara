@@ -254,11 +254,6 @@ void * OPS_ADD_RUNTIME_VPV(OPS_LeadRubberX)
         theEle = new LeadRubberX(iData[0], iData[1], iData[2], dData[0], dData[1], dData[2], dData[3], dData[4], dData[5], dData[6], dData[7], dData[8], y, x, kl, phi, al, sDratio, m, cd1, tc1, qL1, cL1, kS1, aS1, tag1, tag2, tag3, tag4, tag5);
     }
     
-    if (theEle == 0) {
-        opserr << "WARNING ran out of memory creating element with tag " << eleTag << "\n";
-        return 0;
-    }
-    
     return theEle;
 }
 

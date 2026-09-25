@@ -123,13 +123,6 @@ void * OPS_ADD_RUNTIME_VPV(OPS_FourNodeQuad3d)
 			      *theMaterial, pType,
 			      dData[0], dData[1], dData[2], dData[3], dData[4]);
 
-  if (theEle == nullptr) {
-    opserr << "WARNING ran out of memory creating element with tag " << eleTag << endln;
-    delete theMaterial;
-      delete [] pType;
-    return 0;
-  }
-
   delete [] pType;
   return theEle;
 }

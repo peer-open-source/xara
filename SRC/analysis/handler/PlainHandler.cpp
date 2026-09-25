@@ -89,12 +89,7 @@ PlainHandler::handle(const ID *nodesLast)
   int count3 = 0;
   int countDOF =0;
   while ((nodPtr = theNod()) != nullptr) {
-    DOF_Group *dofPtr;
-    if ((dofPtr = new DOF_Group(numDOF++, nodPtr)) == 0) {
-      opserr << "WARNING PlainHandler::handle() - ran out of memory";
-      opserr << " creating DOF_Group " << numDOF << endln;	
-      return -4;    		
-    }
+    DOF_Group *dofPtr = new DOF_Group(numDOF++, nodPtr);
     // initially set all the ID value to -2
     const ID &id = dofPtr->getID();
     for (int j=0; j < id.Size(); j++) {

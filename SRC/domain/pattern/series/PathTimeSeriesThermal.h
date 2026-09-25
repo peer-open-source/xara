@@ -72,11 +72,6 @@ class PathTimeSeriesThermal : public TimeSeries
     double getTimeIncr (double pseudoTime);
     double getStartTime() const override { return 0.0; }
 
-    // methods for output
-    int sendSelf(int commitTag, Channel &theChannel);
-    int recvSelf(int commitTag, Channel &theChannel, 
-		 FEM_ObjectBroker &theBroker);
-
     void Print(OPS_Stream &s, int flag =0);    
     
   private:

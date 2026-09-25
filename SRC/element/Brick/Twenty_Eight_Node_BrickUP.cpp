@@ -650,11 +650,6 @@ const Matrix&  TwentyEightNodeBrickUP::getStiff( int flag )
         return stiff;
     }
     Ki = new Matrix(stiff);
-    if (Ki == 0) {
-        opserr << "FATAL TwentyEightNodeBrickUP::getStiff() -";
-        opserr << "ran out of memory\n";
-        exit(-1);
-    }
 
     return *Ki;
 }
