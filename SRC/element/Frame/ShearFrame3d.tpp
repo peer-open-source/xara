@@ -60,39 +60,15 @@
 #include <FrameSection.h>
 #include <FrameTransform.h>
 #include <Logging.h>
-// #include <Lagrange1D.cpp>
 #include <quadrature/GaussLegendre1D.hpp>
 #include <BeamIntegration.h>
 #include <ElementResponse.h>
 #include <CompositeResponse.h>
-// #include "Exact/ExactFrame3d.h"
 //
 
 namespace OpenSees {
 
 namespace {
-
-template<std::size_t nen, int nwm> static inline void
-G_matrix(MatrixND<6+nwm,6+nwm> &G, 
-         const VectorND<6+2*nwm>& s, const Vector3D& dx, 
-         double shape[2][nen], 
-         int i, int j) noexcept
-{
-  //
-  // This is the sum of Equation (B4), and the unnumbered equation between (B3) and (B4).
-  //
-  auto sn = Hat(&s[0]);
-  auto sm = Hat(&s[3]);
-  G.assemble(         sn, 0, 3, -shape[1][i]*shape[0][j]);
-  G.assemble(         sn, 3, 0,  shape[1][j]*shape[0][i]);
-
-  G.assemble(         sm, 3, 3, -shape[1][i]*shape[0][j]);
-  G.assemble( Hat(dx)*sn, 3, 3,  shape[0][i]*shape[0][j]);
-
-  // Vector3D n {s[0], s[1], s[2]};
-  // Matrix3D Knx = n.bun(dx) - n.dot(dx)*Eye3;
-  // G.assemble(Knx, 3, 3, shape[0][i]*shape[0][j]);
-}
 
 template<std::size_t nen, int nwm> static inline void
 B_nat(MatrixND<6+2*nwm,6+nwm> &B, double shape[2][nen], const Vector3D& dx, int n)
@@ -146,20 +122,19 @@ lagrange(const double xi, const double xn[nn], double shp[2][nn])
   }
 }
 
-
 }
+
 
 template<std::size_t nen, int nwm>
 ShearFrame3d<nen, nwm>::ShearFrame3d(int tag,
-                                     std::array<int, nen>& nodes,
+                                     const std::array<int, nen>& nodes,
                                      FrameSection* section[nen - 1],
                                      FrameTransformBuilder& tb)
  : FiniteElement<nen, ndm, ndf>(tag, 0, nodes, 1),
    xn{0},
    jxs(0),
    R0(),
-   transform(tb.template create<nen,ndf>()),
-   logarithm(Logarithm::None),
+   transform(tb.template create<nen,ndf>(0, Rotations::Parameters::Init)),
    stencil(nullptr),
    parameterID(0)
 {
@@ -219,6 +194,7 @@ ShearFrame3d<nen,nwm>::setNodes()
   return 0;
 }
 
+
 template<std::size_t nen, int nwm>
 int
 ShearFrame3d<nen,nwm>::revertToStart()
@@ -227,12 +203,17 @@ ShearFrame3d<nen,nwm>::revertToStart()
   if (transform->revertToStart() != 0)
     return -2;
 
-  R0 = transform->getInitialRotation();
+  Vector3D E1{}, E2{}, E3{};
+  transform->getLocalAxes(E1, E2, E3);
+
+  for (int i=0; i<ndm; i++) {
+    R0(i,0) =  E1[i];
+    R0(i,1) =  E2[i];
+    R0(i,2) =  E3[i];
+  }
 
   // Revert the of the Gauss points to start
   for (GaussPoint& point : pres) {
-    point.curvature.zero();
-    point.rotation = Eye3; //R0;
     if (point.material->revertToStart() != 0)
       return -1;
   }
@@ -263,13 +244,13 @@ ShearFrame3d<nen,nwm>::revertToLastCommit()
   return 0;
 }
 
+
 template<std::size_t nen, int nwm>
 int
 ShearFrame3d<nen,nwm>::update()
 {
   constexpr static Vector3D D {1, 0, 0};
-  auto& theNodes = this->FiniteElement<nen,3,ndf>::theNodes;
-  const bool Linear = true;
+  Node ** theNodes = this->getNodePtrs();
 
   //
   // Collect nodal parameters
@@ -280,11 +261,12 @@ ShearFrame3d<nen,nwm>::update()
   }
   Vector3D dtheta_i[nen]{};
   for (unsigned i=0; i < nen; i++) {
-    dtheta_i[i] = transform->getNodeRotationUpdateLogarithm(i);
+    dtheta_i[i] = transform->getNodeRotationLogarithm(i);
   }
 
+
   // Form displaced node locations xyz
-  VectorND<ndm> xyz[nen];
+  VectorND<ndm> xyz[nen]{};
   std::array<std::array<double,nwm>,nen> uwarp{};
 
   for (unsigned i=0; i < nen; i++) {
@@ -328,28 +310,11 @@ ShearFrame3d<nen,nwm>::update()
 
     //
     //
-    Matrix3D R;
-    if (Linear) {
-      R = pres[i].rotation;
-      // R = dR + (pres[i].rotation - Eye3);
-      pres[i].curvature += dtheta;
-    }
-    else {
-      Matrix3D dR = ExpSO3(theta);
-      R = dR*pres[i].rotation;
+    const Matrix3D &R = Eye3;
+    const Vector3D gamma = dx - D + D.cross(theta);
+    const Vector3D kappa = dtheta;
 
-      pres[i].rotation = R;
-
-      Vector3D omega = dR*pres[i].curvature;
-
-      // TODO: choose 'R/L'
-  //  pres[i].curvature = omega + TanSO3(theta, 'R')*dtheta;
-      pres[i].curvature = omega + TExpSO3(theta)*dtheta;
-    }
-    const Vector3D gamma = (R^dx) - D;
-    const Vector3D kappa = R^pres[i].curvature;
   
-
     VectorND<nsr> e {
       gamma[0], gamma[1], gamma[2],
       kappa[0], kappa[1], kappa[2],
@@ -368,25 +333,11 @@ ShearFrame3d<nen,nwm>::update()
     const MatrixND<nsr,nsr> Ks = section.getTangent<nsr,scheme>(State::Pres);
 
 
-    //
-    // A = diag(R, R);
-    //
-    MatrixND<nsr,nsr> A{};
-    for (int j=0; j<3; j++) {
-      for (int k=0; k<3; k++) {
-        A(j,k) = R(j,k);
-        A(j+3,k+3) = R(j,k);
-      }
-    }
-    for (int j=0; j<2*nwm; j++)
-      A(6+j,6+j) = 1.0;
-
-
     MatrixND<nsr,ndf> B[nen];
     for (unsigned j=0; j<nen; j++) {
       MatrixND<nsr,ndf> Bj{};
       B_nat<nen,nwm>(Bj,  pres[i].shape, R*D, j);
-      B[j] = A^Bj;
+      B[j] = Bj;
 
       // p += B s w
       VectorND<ndf> pj = B[j]^s;
@@ -407,17 +358,10 @@ ShearFrame3d<nen,nwm>::update()
         }
       }
     }
-
-    // Geometric Tangent
-    // MatrixND<ndf,ndf> G{};
-    // for (unsigned j=0; j<nen; j++) {
-    //   for (unsigned k=0; k<nen; k++) {
-    //     G.zero();
-    //     G_matrix<nen,nwm>(G, A*s, dx, pres[i].shape, j, k);
-    //     K.assemble(G, ndf*j, ndf*k, pres[i].weight);
-    //   }
-    // }
   } // Main Gauss loop
+
+  transform->push(K, p, Transform::Total);
+  transform->push(p, Transform::Total);
 
   for (FrameLoad* load : frame_loads) {
     for (auto [xp, wp] : load->quadrature()) {
@@ -432,10 +376,9 @@ ShearFrame3d<nen,nwm>::update()
       else if (xp == 1.0)
         q = theNodes[nen-1]->getTrialRotation();
       else {
-        q = theNodes[0]->getTrialRotation().slerp(
-          theNodes[nen-1]->getTrialRotation(), xp);
+        q = theNodes[0]->getTrialRotation().slerp(theNodes[nen-1]->getTrialRotation(), xp);
       }
-      Matrix3D R  = MatrixFromVersor(q);
+      const Matrix3D R  = MatrixFromVersor(q);
 #ifndef _MSC_VER
       Unroll<0,nen>([&](auto i_) constexpr {
         constexpr int i = i_.value;
@@ -533,7 +476,7 @@ ShearFrame3d<nen,nwm>::getResistingForceSensitivity(int grad)
     //
     // A = diag(R, R);
     //
-    const Matrix3D& R = pres[i].rotation;
+    const Matrix3D& R = Eye3;
 
     MatrixND<nsr,nsr> A{};
     for (int j=0; j<3; j++) {
