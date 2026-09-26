@@ -86,6 +86,7 @@ extern Tcl_CmdProc TclCommand_newElasticOrthotropic;
 extern Tcl_CmdProc TclCommand_newJ2Material;
 extern Tcl_CmdProc TclCommand_newPlasticMaterial;
 extern Tcl_CmdProc TclCommand_newConcreteMaterial;
+extern Tcl_CmdProc TclCommand_newLeeFenvesMaterial;
 // concrete_asd.cpp
 extern Tcl_CmdProc TclCommand_addASDConcrete3D;
 // wrapper.cpp
@@ -276,6 +277,7 @@ static std::unordered_map<std::string, Tcl_CmdProc*> MaterialLibrary = {
   {"PlasticDamageConcrete",            dispatch<TclCommand_newConcreteMaterial>},
   {"FariaPlasticDamage",               dispatch<TclCommand_newConcreteMaterial>},
   {"PlasticDamageConcretePlaneStress", dispatch<OPS_NewPlasticDamageConcretePlaneStress>},
+  {"LeeFenves",                        dispatch<TclCommand_newLeeFenvesMaterial>},
 };
 
 } // namespace Library
