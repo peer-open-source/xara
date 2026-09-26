@@ -334,9 +334,7 @@ ShearFrame3d<nen,nwm>::update()
 
     MatrixND<nsr,ndf> B[nen];
     for (unsigned j=0; j<nen; j++) {
-      MatrixND<nsr,ndf> Bj{};
-      B_nat<nen,nwm>(Bj,  pres[i].shape, R*D, j);
-      B[j] = Bj;
+      B_nat<nen,nwm>(B[j],  pres[i].shape, D, j);
 
       // p += B s w
       VectorND<ndf> pj = B[j]^s;
@@ -360,7 +358,7 @@ ShearFrame3d<nen,nwm>::update()
   } // Main Gauss loop
 
   transform->push(K, p, Transform::Total);
-  transform->push(p, Transform::Total);
+  transform->push(p,    Transform::Total);
 
   //
   // Loading
@@ -423,6 +421,7 @@ template<std::size_t nen, int nwm>
 const Matrix &
 ShearFrame3d<nen,nwm>::getInitialStiff()
 {
+  // TODO!!!: Implement the initial stiffness matrix for the Cosserat frame element
   static MatrixND<ndf*nen,ndf*nen> Ki{};
   static Matrix wrapper(Ki);
   return wrapper;
@@ -483,7 +482,7 @@ ShearFrame3d<nen,nwm>::getResistingForceSensitivity(int grad)
     for (unsigned j=0; j<nen; j++) {
       MatrixND<nsr,ndf> Bj;
       Bj.zero();
-      B_nat<nen,nwm>(Bj,  pres[i].shape, R*D, j);
+      B_nat<nen,nwm>(Bj,  pres[i].shape, D, j);
       B[j] = Bj;
 
       // p += B s w
