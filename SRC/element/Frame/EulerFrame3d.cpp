@@ -49,8 +49,10 @@
 using namespace OpenSees;
 
 
-EulerFrame3d::EulerFrame3d(int tag, std::array<int,2>& nodes,
-                           int numSec, FrameSection **s,
+EulerFrame3d::EulerFrame3d(int tag, 
+                           const std::array<int,2>& nodes,
+                           int numSec, 
+                           FrameSection **s,
                            BeamIntegration &bi,
                            FrameTransformBuilder& tb,
                            double r, 
@@ -61,7 +63,7 @@ EulerFrame3d::EulerFrame3d(int tag, std::array<int,2>& nodes,
    numSections(numSec),
    stencil(nullptr),
    density(r), 
-   mass_flag(cm), 
+   mass_flag(cm),
    use_density(true),
    mass_initialized(false)
 {

@@ -42,7 +42,7 @@ template <bool shear, int nwm>
 class CubicFrame3d : public Element {
 public:
   CubicFrame3d(int tag, 
-               std::array<int, 2>&,
+               const std::array<int, 2>& nodes,
                std::vector<FrameSection*>&, 
                BeamIntegration&,
                CrdTransf&, 

@@ -2,6 +2,7 @@
 //
 //                                   xara
 //                              https://xara.so
+//
 //----------------------------------------------------------------------------//
 //
 //
@@ -27,7 +28,7 @@ class EulerFrame3d : public BasicFrame3d,
 {
   public:
     EulerFrame3d(int tag, 
-                 std::array<int,2>& nodes,
+                 const std::array<int,2>& nodes,
                  int numSections,
                  FrameSection **s,
                  BeamIntegration &bi, 

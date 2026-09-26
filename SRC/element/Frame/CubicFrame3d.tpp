@@ -58,7 +58,7 @@ namespace OpenSees {
 
 template <bool shear, int nwm>
 CubicFrame3d<shear,nwm>::CubicFrame3d(int tag, 
-                           std::array<int, 2>& nodes, 
+                           const std::array<int, 2>& nodes, 
                            std::vector<FrameSection*>& sections,
                            BeamIntegration& bi,
                            CrdTransf& coordTransf, 

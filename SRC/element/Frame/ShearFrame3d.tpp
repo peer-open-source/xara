@@ -381,7 +381,7 @@ ShearFrame3d<nen,nwm>::update()
         q = theNodes[0]->getTrialRotation().slerp(theNodes[nen-1]->getTrialRotation(), xp);
       }
       const Matrix3D R  = MatrixFromVersor(q);
-#ifndef _MSC_VER
+// #ifndef _MSC_VER
       Unroll<0,nen>([&](auto i_) constexpr {
         constexpr int i = i_.value;
         load->addLoadAtPoint<i,nen,ndf>(p, xc, w*shp[0][i], jxs, R0, R);
@@ -390,7 +390,7 @@ ShearFrame3d<nen,nwm>::update()
           load->addTangAtPoint<i,j,nen,ndf>(K, xc, w*shp[0][i]*shp[0][j], jxs, R0, R);
         });
       });
-#endif
+// #endif
     }
   }
   return 0;
