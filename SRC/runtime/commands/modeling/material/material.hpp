@@ -96,6 +96,9 @@ extern Tcl_CmdProc TclCommand_newPlateRebar;
 extern Tcl_CmdProc TclCommand_newPlateFiber;
 extern Tcl_CmdProc TclCommand_addPlaneWrapper;
 extern Tcl_CmdProc TclCommand_addOrthotropicWrapper;
+// multiyield.cpp
+extern Tcl_CmdProc XaraMatCmd_MultiYieldSurface;
+
 
 extern OPS_Routine OPS_ElasticOrthotropicPlaneStress;
 extern OPS_Routine OPS_Series3DMaterial;
@@ -268,6 +271,16 @@ static std::unordered_map<std::string, Tcl_CmdProc*> MaterialLibrary = {
   {"PlateRebar",                       dispatch<TclCommand_newPlateRebar>},
   {"PlateFiberMaterial",               dispatch<TclCommand_newPlateFiber>},
   {"PlateFiber",                       dispatch<TclCommand_newPlateFiber>},
+//
+// Multi-Yield Surface Materials
+//
+  {"PressureIndependMultiYield", dispatch<XaraMatCmd_MultiYieldSurface>},
+  {"PressureDependMultiYield",   dispatch<XaraMatCmd_MultiYieldSurface>},
+  {"PressureDependMultiYield02", dispatch<XaraMatCmd_MultiYieldSurface>},
+  {"PressureDependMultiYield03", dispatch<XaraMatCmd_MultiYieldSurface>},
+  {"FluidSolidPorousMaterial",   dispatch<XaraMatCmd_MultiYieldSurface>},
+  {"MultiYieldSurfaceClay",      dispatch<XaraMatCmd_MultiYieldSurface>},
+  {"FluidSolidPorous",           dispatch<XaraMatCmd_MultiYieldSurface>},
 //
 // Other
 //

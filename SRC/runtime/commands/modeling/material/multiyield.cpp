@@ -1,13 +1,28 @@
 //===----------------------------------------------------------------------===//
 //
 //                                   xara
-//
-//===----------------------------------------------------------------------===//
 //                              https://xara.so
+//
 //===----------------------------------------------------------------------===//
 //
-// Description: This file contains the function invoked when the user 
-// invokes the nDMaterial command in the interpreter.
+// Copyright (c) 2025, OpenSees/Xara Developers
+// All rights reserved.  No warranty, explicit or implicit, is provided.
+//
+// This source code is licensed under the BSD 2-Clause License.
+// See LICENSE file or https://opensource.org/licenses/BSD-2-Clause
+//
+//===----------------------------------------------------------------------===//
+//
+// Description: Parsing procedures for the Multi-Yield Surface Materials:
+//
+// - MultiYieldSurfaceClay
+// - FluidSolidPorousMaterial
+// - PressureDependentElastic3D
+// - PressureDependMultiYield
+// - PressureDependMultiYield02
+// - PressureDependMultiYield03
+// - PressureIndependMultiYield
+//
 //
 // Developed by:
 //   Frank McKenna (fmckenna@ce.berkeley.edu)
