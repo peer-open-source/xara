@@ -61,13 +61,13 @@ public:
   update_basis(const Matrix3D& RI, const Matrix3D& RJ, const Vector3D& dx) 
   noexcept final 
   {
+    const Matrix3D R0 = this->getInitialRotation();
     Matrix3D R;
     {
       const Vector3D e1 = dx/dx.norm();
 
       constexpr static Vector3D D2 {0,1,0};
-      const Vector3D E2 = this->AlignedIsometry<nn>::R[init]*D2;
-      q = RI*E2;
+      q = RI*(R0*D2);
       Vector3D e3 = e1.cross(q);
       e3 /= e3.norm();
 
@@ -163,8 +163,8 @@ public:
         //    + m1/L e3 dn_x^T
         // ].
         //
-        Hxx.addTensorProduct(Btm, e1, -sa * sb / L);
-        Hxx.addTensorProduct(e3, dnx, -sa * m1 / L);
+        Hxx.addTensorProduct(Btm, e1, -sa * sb /L);
+        Hxx.addTensorProduct(e3, dnx, -sa * m1 /L);
 
         /*
         * H_ab^{x theta}
@@ -242,8 +242,9 @@ public:
     constexpr static Vector3D D2 {0,1,0};
     constexpr static Vector3D D3 {0,0,1};
 
-    const Matrix3D& R0 = this->R[init];
-    const Matrix3D& Rt = this->R[pres];
+    const Matrix3D R0 = this->getInitialRotation();
+    const Matrix3D Rt = this->getRotation();
+
 
     const Vector3D E1 = R0*D1;
     const Vector3D E2 = R0*D2;
