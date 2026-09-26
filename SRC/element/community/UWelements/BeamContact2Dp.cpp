@@ -223,12 +223,12 @@ BeamContact2Dp::getExternalNodes(void)
 }
 
 Node **
-BeamContact2Dp::getNodePtrs(void)
+BeamContact2Dp::getNodePtrs()
 {
     return theNodes;
 }
 
-int BeamContact2Dp::getNumDOF(void)
+int BeamContact2Dp::getNumDOF()
 {
     return BC2Dp_NUM_DOF;
 }
