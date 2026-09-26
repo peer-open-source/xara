@@ -18,7 +18,6 @@
 #include <Channel.h>
 #include <Logging.h>
 #include <Parsing.h>
-// #include <Interpreter.h>
 
 #if defined(XARA_ENABLE_MPI)
 # include <mpi.h>
