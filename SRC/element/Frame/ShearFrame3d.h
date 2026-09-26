@@ -41,7 +41,7 @@ public:
   };
 
   ShearFrame3d(int tag,
-               std::array<int,nen>& nodes,
+               const std::array<int,nen>& nodes,
                FrameSection *section[nen-1], 
                FrameTransformBuilder& transf
   );
@@ -135,8 +135,6 @@ public:
       FrameSection* material;
 
       double   shape[2][nen];
-      Matrix3D rotation;
-      Vector3D curvature;
     };
     // Node locations in local (scalar) coordinate
     double xn[nen];
@@ -161,4 +159,5 @@ public:
 };
 
 } // namespace OpenSees
+
 #include "ShearFrame3d.tpp"
