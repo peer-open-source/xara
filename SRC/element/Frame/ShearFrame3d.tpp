@@ -310,7 +310,6 @@ ShearFrame3d<nen,nwm>::update()
 
     //
     //
-    const Matrix3D &R = Eye3;
     const Vector3D gamma = dx - D + D.cross(theta);
     const Vector3D kappa = dtheta;
 
@@ -363,6 +362,11 @@ ShearFrame3d<nen,nwm>::update()
   transform->push(K, p, Transform::Total);
   transform->push(p, Transform::Total);
 
+  //
+  // Loading
+  //
+
+  // const Matrix3D &R = Eye3;
   for (FrameLoad* load : frame_loads) {
     for (auto [xp, wp] : load->quadrature()) {
       const double w  = wp*jxs;
@@ -435,6 +439,7 @@ ShearFrame3d<nen,nwm>::getMass()
   return wrapper;
 }
 
+
 template<std::size_t nen, int nwm>
 const Vector &
 ShearFrame3d<nen,nwm>::getResistingForceSensitivity(int grad)
@@ -473,27 +478,13 @@ ShearFrame3d<nen,nwm>::getResistingForceSensitivity(int grad)
 
     VectorND<nsr> s = section.getResultantGradient<nsr,scheme>(grad, true);
 
-    //
-    // A = diag(R, R);
-    //
-    const Matrix3D& R = Eye3;
-
-    MatrixND<nsr,nsr> A{};
-    for (int j=0; j<3; j++) {
-      for (int k=0; k<3; k++) {
-        A(j,k) = R(j,k);
-        A(j+3,k+3) = R(j,k);
-      }
-    }
-    for (int j=0; j<2*nwm; j++)
-      A(6+j,6+j) = 1.0;
 
     MatrixND<nsr,ndf> B[nen];
     for (unsigned j=0; j<nen; j++) {
       MatrixND<nsr,ndf> Bj;
       Bj.zero();
       B_nat<nen,nwm>(Bj,  pres[i].shape, R*D, j);
-      B[j] = A^Bj;
+      B[j] = Bj;
 
       // p += B s w
       VectorND<ndf> pj = B[j]^s;
@@ -793,35 +784,6 @@ ShearFrame3d<nen,nwm>::getResponse(int responseID, Information &info)
 
 
 template<std::size_t nen, int nwm>
-void
-ShearFrame3d<nen,nwm>::Print(OPS_Stream& stream, int flag)
-{
-  const ID& node_tags = this->getExternalNodes();
-
-  if (flag == OPS_PRINT_PRINTMODEL_JSON) {
-
-    stream << OPS_PRINT_JSON_ELEM_INDENT << "{";
-    stream << "\"name\": " << this->getTag() << ", ";
-    stream << "\"type\": \"" << this->getClassType() << "\", ";
-    stream << "\"nodes\": [";
-    for (int i = 0; i < (int)nen - 1; i++)
-      stream << node_tags(i) << ", ";
-    stream << node_tags(nen - 1) << "]";
-    stream << ", ";
-
-
-    stream << "\"sections\": [";
-    for (decltype(pres.size()) i = 0; i < pres.size() - 1; i++)
-      stream << pres[i].material->getTag() << ", ";
-    stream << pres[pres.size() - 1].material->getTag() << "]";
-    stream << ", ";
-
-    stream << "\"transform\": " << transform->getTag()  ;
-    stream << "}";
-  }
-}
-
-template<std::size_t nen, int nwm>
 int
 ShearFrame3d<nen,nwm>::setParameter(const char** argv, int argc, Parameter& param)
 {
@@ -926,5 +888,35 @@ ShearFrame3d<nen,nwm>::activateParameter(int passedParameterID)
   parameterID = passedParameterID;
   return 0;
 }
+
+template<std::size_t nen, int nwm>
+void
+ShearFrame3d<nen,nwm>::Print(OPS_Stream& stream, int flag)
+{
+  const ID& node_tags = this->getExternalNodes();
+
+  if (flag == OPS_PRINT_PRINTMODEL_JSON) {
+
+    stream << OPS_PRINT_JSON_ELEM_INDENT << "{";
+    stream << "\"name\": " << this->getTag() << ", ";
+    stream << "\"type\": \"" << this->getClassType() << "\", ";
+    stream << "\"nodes\": [";
+    for (int i = 0; i < (int)nen - 1; i++)
+      stream << node_tags(i) << ", ";
+    stream << node_tags(nen - 1) << "]";
+    stream << ", ";
+
+
+    stream << "\"sections\": [";
+    for (decltype(pres.size()) i = 0; i < pres.size() - 1; i++)
+      stream << pres[i].material->getTag() << ", ";
+    stream << pres[pres.size() - 1].material->getTag() << "]";
+    stream << ", ";
+
+    stream << "\"transform\": " << transform->getTag()  ;
+    stream << "}";
+  }
+}
+
 
 } // namespace OpenSees
