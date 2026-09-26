@@ -331,7 +331,7 @@ LinearFrameTransf<nn,ndf>::pull(VectorND<nn*ndf>& ul,
     }
 
   // (5) Isometry
-  // TODO (nn>2)
+  // TODO(nn>2)
   constexpr static Vector3D iv {1,0,0};
   Vector3D uI = ul.template extract<3>(0);
   Vector3D Du = ul.template extract<3>((nn-1)*ndf) - uI;
@@ -348,6 +348,7 @@ LinearFrameTransf<nn,ndf>::pull(VectorND<nn*ndf>& ul,
 
   return 0;
 }
+
 
 template <int nn, int ndf>
 VectorND<nn*ndf>
@@ -375,6 +376,27 @@ LinearFrameTransf<nn,ndf>::getNodePosition(int node)
   }
   // TODO(nn>2)
   return v;
+}
+
+
+template <int nn, int ndf>
+Vector3D 
+LinearFrameTransf<nn,ndf>::getNodeLocation(int node)
+{
+  const Vector &Xn = nodes[node]->getCrds();
+  Vector3D X3 {Xn[0], Xn[1], Xn[2]};
+  if (offsets != nullptr) {
+    X3.addVector(1.0, (*offsets)[node], 1.0);
+  }
+  Vector3D xn = R^X3;
+
+  xn += this->pullPosition<&Node::getTrialDisp>(node);
+  
+
+  const Vector &Xc = nodes[0]->getCrds();
+  Vector3D xc {Xc[0], Xc[1], Xc[2]};
+  xn -= xc;
+  return xn;
 }
 
 
@@ -426,7 +448,6 @@ LinearFrameTransf<nn,ndf>::push(VectorND<nn*ndf>&p, int op)
   // 2.2) and 1) Rotate and do joint offsets
   if (op & Transform::Rotation)
     this->FrameTransform<nn,ndf>::pushRotationOffset(pa, R);
-    // p = this->FrameTransform<nn,ndf>::pushConstant(pa);
   return 0;
 }
 
@@ -491,6 +512,7 @@ LinearFrameTransf<nn,ndf>::push(MatrixND<nn*ndf,nn*ndf>&kb,
   return 0;
 }
 #endif
+
 
 template <int nn, int ndf>
 FrameTransform<nn,ndf> *
@@ -591,7 +613,7 @@ LinearFrameTransf<nn,ndf>::pushGrad(VectorND<nn*ndf>& dp,
   //
   // dp = T_{lg}' pl
   //
-  int dv = 0; // TODO
+  int dv = 0; // TODO(sensitivity)
   int di = nodes[0]->getCrdsSensitivity();
   int dj = nodes[1]->getCrdsSensitivity();
 
@@ -637,7 +659,7 @@ LinearFrameTransf<nn,ndf>::pullFixedGrad(VectorND<nn*ndf>& du)
 
   int dv = 0; // TODO(sensitivity)
 
-  // TODO: Sensitivity
+  // TODO(sensitivity)
   int di = nodes[0]->getCrdsSensitivity();
   int dj = nodes[1]->getCrdsSensitivity();
 

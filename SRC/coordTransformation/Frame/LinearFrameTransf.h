@@ -60,6 +60,7 @@ public:
   int revertToStart() final;
 
   Vector3D getNodePosition(int tag) final;
+  Vector3D getNodeLocation(int tag) final;
   Vector3D getNodeRotationLogarithm(int tag) final;
   VectorND<nn*ndf> getStateVariation() final;
 
@@ -85,10 +86,9 @@ public:
   void Print(OPS_Stream &s, int flag) final;
 
   // Personal
-  Vector3D getDelta() {return Du;}
+  Vector3D getDelta() const noexcept {return Du;}
           
 private:
-
   inline int
   pull(VectorND<nn*ndf>& ug, 
               const Matrix3D& R, 
@@ -118,6 +118,8 @@ private:
     return R^v;
   }
 
+private:
+
   std::array<Node*, nn> nodes;
   Vector3D Du, ur[nn];
 
@@ -132,6 +134,7 @@ private:
   std::array<VectorND<ndf>*, nn> u_init;
   bool initialDispChecked;
 };
+
 }
 
 #include "LinearFrameTransf.tpp"
