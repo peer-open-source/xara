@@ -27,4 +27,5 @@ target_sources(XaraCmds_Modeling PRIVATE
   concrete_fenves.cpp
   isotropy.cpp
   boucwen.cpp
+  multiyield.cpp
 )
