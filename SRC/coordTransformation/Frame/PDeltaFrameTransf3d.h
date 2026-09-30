@@ -60,6 +60,7 @@ public:
 
   VectorND<nn*ndf> getStateVariation() final;
   Vector3D getNodePosition(int tag) final;
+  Vector3D getNodeLocation(int tag) final;
   Vector3D getNodeRotationLogarithm(int tag) final;
   const std::array<Vector3D,nn> *getRigidOffsets() const final { return linear.getRigidOffsets();}
 
