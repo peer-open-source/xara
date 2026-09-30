@@ -149,9 +149,9 @@ Steel02::setTrialStrain(double trialStrain, double strainRate)
 
   if (kon == 0 || kon == 3) { // modified C-P. Lamarche 2006
 
-
+    // Material is virgin
+  
     if (fabs(deps) < 10.0*DBL_EPSILON) {
-
       e = E0;
       sig = sigini;                // modified C-P. Lamarche 2006
       kon = 3;                     // modified C-P. Lamarche 2006 flag to impose initial stess/strain
@@ -159,7 +159,7 @@ Steel02::setTrialStrain(double trialStrain, double strainRate)
 
     } else {
 
-      epsmax = epsy;
+      epsmax =  epsy;
       epsmin = -epsy;
       if (deps < 0.0) {
         kon = 2;
@@ -229,8 +229,8 @@ Steel02::setTrialStrain(double trialStrain, double strainRate)
   double dum1  = 1.0 + pow(fabs(epsrat),R);
   double dum2  = pow(dum1,(1/R));
 
-  sig   = b*epsrat +(1.0-b)*epsrat/dum2;
-  sig   = sig*(sigs0-sigr)+sigr;
+  sig   = b*epsrat + (1.0-b)*epsrat/dum2;
+  sig   = sig*(sigs0-sigr) + sigr;
 
   e = b + (1.0-b)/(dum1*dum2);
   e = e*(sigs0-sigr)/(epss0-epsr);
