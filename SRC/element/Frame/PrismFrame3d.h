@@ -40,7 +40,7 @@ class PrismFrame3d : public BasicFrame3d, public FiniteElement<2, 3, 6>
 {
   public:
     PrismFrame3d(int tag, 
-                 std::array<int, 2>& nodes,
+                 const std::array<int, 2>& nodes,
                  double A, double E, double G, 
 		             double Jx, double Iy, double Iz,
                  FrameTransformBuilder&,
@@ -50,7 +50,7 @@ class PrismFrame3d : public BasicFrame3d, public FiniteElement<2, 3, 6>
                  int shear_flag);
 
     PrismFrame3d(int tag,
-                 std::array<int,2>& nodes,
+                 const std::array<int,2>& nodes,
                  FrameSection &section, 
                  FrameTransformBuilder&,
                  double density, int mass_flag, bool use_mass,
@@ -81,9 +81,6 @@ class PrismFrame3d : public BasicFrame3d, public FiniteElement<2, 3, 6>
     const Matrix &getInitialStiff();
     const Vector &getResistingForce() final;
     const Matrix &getMass() final;
-
-    int sendSelf(int commitTag, Channel &) override;
-    int recvSelf(int commitTag, Channel &, FEM_ObjectBroker &) override;
 
     void Print(OPS_Stream &s, int flag) override;
 
@@ -120,6 +117,8 @@ class PrismFrame3d : public BasicFrame3d, public FiniteElement<2, 3, 6>
 
     void formBasicStiffness(OpenSees::MatrixND<6,6>& kb) const;
     VectorND<NBV> getBasicForceGrad(int grad);
+    void formShearLoadDeformations(OpenSees::VectorND<6>& v) const;
+    void formEulerLoadDeformations(OpenSees::VectorND<6>& v) const;
 
     double E,G;  // elastic properties
 
