@@ -835,21 +835,6 @@ CubicFrame3d<shear,nwm>::getResistingForceIncInertia()
 
 
 template <bool shear, int nwm>
-int
-CubicFrame3d<shear,nwm>::sendSelf(int commitTag, Channel& theChannel)
-{
-  return -1;
-}
-
-template <bool shear, int nwm>
-int
-CubicFrame3d<shear,nwm>::recvSelf(int commitTag, Channel& theChannel, FEM_ObjectBroker& theBroker)
-{
-  return -1;
-}
-
-
-template <bool shear, int nwm>
 void
 CubicFrame3d<shear,nwm>::Print(OPS_Stream& s, int flag)
 {
