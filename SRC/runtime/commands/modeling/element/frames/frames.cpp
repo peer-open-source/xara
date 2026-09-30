@@ -358,7 +358,7 @@ CreateFrame(FrameClass beam_type,
             if (nn.value == nen) {
               std::array<int, nn.value> nodes;
               std::copy_n(nodev.begin(), nn.value, nodes.begin());
-              Unroll<0,4>([&](auto nwm) constexpr {
+              Unroll<0,2>([&](auto nwm) constexpr {
                 if (nwm.value+6 == ndf)
                   theElement = new ShearFrame3d<nn.value, nwm.value>(tag, nodes, sections.data(), *tb);
               });
