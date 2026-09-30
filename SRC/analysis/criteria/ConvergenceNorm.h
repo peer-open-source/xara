@@ -275,7 +275,37 @@ public:
     }
 
     int w_status = success;
-
+    if (active & EnergyIncr) {
+      w_norms(currentIter) = x^b;
+      if (w_opt.normalize == NormData::StepTotal || w_opt.normalize == NormData::PathTotal)
+        w0 += w_norms(currentIter);
+      if (w_norms(currentIter) > w_norms(currentIter-1))
+        w_increase++;
+      //
+      //
+      if (w_norms(currentIter-1) <= w_opt.tolerance*w0) {
+        w_status = success;
+        if (w_opt.pass_sufficient)
+          return record(success);
+      }
+      else if (w_opt.maxIter <= currentIter) {
+        w_status = Failure;
+        if (w_opt.override && w_opt.fail_sufficient)
+          return success;
+        if (w_opt.fail_sufficient)
+          return record(Failure);
+      }
+      else if (w_opt.maxIncrease && w_increase > w_opt.maxIncrease) {
+        w_status = Failure;
+        if (w_opt.override && w_opt.fail_sufficient)
+          return success;
+        if (w_opt.fail_sufficient)
+          return record(Failure);
+      }
+      else {
+        w_status = Continue;
+      }
+    }
     //
     //
     //
