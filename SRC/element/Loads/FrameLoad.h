@@ -141,9 +141,52 @@ public:
     return 0;
   }
 
+  using Quadrature = std::vector<std::array<double, 2>>;
+
   const std::vector<std::array<double,2>>& 
   quadrature () {
     return gauss;
+  }
+
+
+  Quadrature
+  particular_quadrature() const
+  {
+    Quadrature result;
+
+    auto addInterval = [&](double a, double b) {
+      if (b <= a)
+        return;
+
+      constexpr double t = 0.57735026918962576451; // 1/sqrt(3)
+      const double c = 0.5*(a + b);
+      const double h = 0.5*(b - a);
+
+      result.push_back({c - h*t, h});
+      result.push_back({c + h*t, h});
+    };
+
+    switch (shape) {
+      case Dirac: {
+        const double a = r[0][0];
+        if (a < 0.0 || a > 1.0)
+          return result;
+
+        addInterval(0.0, a);
+        addInterval(a, 1.0);
+        break;
+      }
+
+      case Heaviside:
+        // full-span uniform particular solution.
+        addInterval(0.0, 1.0);
+        break;
+
+      default:
+        break;
+    }
+
+    return result;
   }
 
   void
