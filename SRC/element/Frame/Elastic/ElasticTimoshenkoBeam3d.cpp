@@ -181,7 +181,6 @@ ElasticTimoshenkoBeam3d::ElasticTimoshenkoBeam3d()
     nlGeo(0), phiY(0.0), phiZ(0.0), L(0.0), ul(12), ql(12), ql0(12),
     kl(12,12), klgeo(12,12), Tgl(12,12), Ki(12,12), M(12,12), theLoad(12)
 {
-    
     // set node pointers to NULL
     for (int i=0; i<2; i++)
         theNodes[i] = 0;
