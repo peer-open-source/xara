@@ -41,7 +41,10 @@
 //     International Journal of Solids and Structures, 27(3):371-393.
 //     doi: 10.1016/0020-7683(91)90089-x
 //
-// [5] Perez C.M., Filippou F.C., Mosalam K.M. (2025): Untitled work.
+// [5] Perez, Claudio M. 
+//   "Nonlinear Modeling of Frame Members for Rapid Infrastructure Assessment."
+//   Ph.D., University of California, Berkeley, 2026.
+//
 //
 //===----------------------------------------------------------------------===//
 //
