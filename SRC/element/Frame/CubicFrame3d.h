@@ -96,15 +96,12 @@ public:
   const Matrix& getMassSensitivity(int gradNumber) final;
   int commitSensitivity(int gradNumber, int numGrads) final;
 
-  // MovableObject
-  int sendSelf(int commitTag, Channel&) override;
-  int recvSelf(int commitTag, Channel&, FEM_ObjectBroker&) override;
-
   // TaggedObject
   void Print(OPS_Stream& s, int flag) final;
 
 private:
   void getBasicStiff(Matrix& kb, int initial = 0);
+
 private:
   constexpr static int 
         nsr = shear? 6 : 4,   // number of section resultants
@@ -160,5 +157,6 @@ private:
   };
 };
 }
+
 #include <CubicFrame3d.tpp>
 #endif
