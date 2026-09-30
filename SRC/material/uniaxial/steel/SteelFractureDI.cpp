@@ -158,12 +158,9 @@ SteelFractureDI::~SteelFractureDI(void)
 }
 
 UniaxialMaterial*
-SteelFractureDI::getCopy(void)
+SteelFractureDI::getCopy()
 {
-	//Steel02 *theCopy = new Steel02(this->getTag(), Fy, FyC, E0, b, R0, cR1, cR2, a1, a2, a3, a4, sigini);
-	SteelFractureDI *theCopy = new SteelFractureDI(this->getTag(), Fy, FyC, E0, b, R0, cR1, cR2, a1, a2, a3, a4, sigcr, m, sigmin, FI_lim);
-
-	return theCopy;
+	return new SteelFractureDI(this->getTag(), Fy, FyC, E0, b, R0, cR1, cR2, a1, a2, a3, a4, sigcr, m, sigmin, FI_lim);
 }
 
 double
