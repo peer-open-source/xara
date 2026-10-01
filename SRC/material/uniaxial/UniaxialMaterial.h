@@ -27,8 +27,7 @@
 // Created: 05/98
 // Revision: A
 //
-#ifndef UniaxialMaterial_h
-#define UniaxialMaterial_h
+#pragma once
 
 #define POS_INF_STRAIN        1.0e16
 #define NEG_INF_STRAIN       -1.0e16
@@ -77,6 +76,8 @@ class UniaxialMaterial :  public TaggedObject, public MovableObject
     // method for this material to update itself according to its new parameters
     virtual void update() {return;}
 
+    virtual void Print(OPS_Stream& s, int flag) override;
+
     
     virtual Response *setResponse(const char **argv, int argc, OPS_Stream &);
     virtual int getResponse(int responseID, Information &);
@@ -95,5 +96,3 @@ class UniaxialMaterial :  public TaggedObject, public MovableObject
 	  // by SAJalali
     virtual double getEnergy() { return 0; }
 };
-
-#endif

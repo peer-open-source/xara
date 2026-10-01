@@ -37,7 +37,7 @@
 
 #include "RotationShearCurve.h"
 #include <Logging.h>
-#include <math.h>
+#include <cmath>
 #include <ElementResponse.h>
 #include <Element.h>
 #include <Node.h>
@@ -51,13 +51,6 @@
 
 static int shearCurveCount = 0;
 
-#ifndef max
-#define max(a,b) (((a)>(b)) ? (a) : (b))
-#endif
-
-#ifndef min
-#define min(a,b) (((a)<(b)) ? (a) : (b))
-#endif
 
 #include <elementAPI.h>
 void * OPS_ADD_RUNTIME_VPV(OPS_RotationShearCurve)
@@ -253,7 +246,6 @@ RotationShearCurve::RotationShearCurve(int crvTag, int eTag,
 	if(revertToStart() != 0)
 	{
 		opserr << "FATAL ERROR RotationShearCurve -- could not initialize variables\n" << endln;
-		exit(-1);
 	}
 }
 
@@ -266,7 +258,6 @@ RotationShearCurve::RotationShearCurve()
 	if(revertToStart() != 0)
 	{
 		opserr << "FATAL ERROR RotationShearCurve -- could not initialize variables\n" << endln;
-		exit(-1);
 	}
 }
 
@@ -276,7 +267,7 @@ RotationShearCurve::~RotationShearCurve()
 }
 
 LimitCurve*
-RotationShearCurve::getCopy(void)
+RotationShearCurve::getCopy()
 {
   RotationShearCurve *theCopy = new RotationShearCurve(this->getTag(), eleTag,
 						       ndI, ndJ, rotAxis, Vn, Vr, Kdeg, rotLim, defType,
@@ -372,35 +363,35 @@ RotationShearCurve::recvSelf(int commitTag, Channel &theChannel,
 void
 RotationShearCurve::Print(OPS_Stream &s, int flag)
 {
-	s << "Shear Limit Curve, tag: " << this->getTag() << endln;
-	s << "eleTag: " << eleTag << endln;
-	s << "thetaMin: " << thetaMin << endln;
-	s << "P: " << P << endln;
-	s << "M: " << M << endln;
-	s << "stateFlag: " << stateFlag << endln;
-	s << "ndI: " << ndI << endln;
-	s << "ndJ: " << ndJ << endln;
-	s << "rotAxis: " << rotAxis << endln;
-	s << "Vn: " << Vn << endln;
-	s << "Vr: " << Vr << endln;
-	s << "Kdeg: " << Kdeg << endln;
-	s << "rotLim: " << rotLim << endln;
-	s << "defType: " << defType << endln;
-	s << "b: " << b << endln;
-	s << "d: " << d << endln;
-	s << "h: " << h << endln;
-	s << "L: " << L << endln;
-	s << "st: " << st << endln;
-	s << "As: " << As << endln;
-	s << "Acc: " << Acc << endln;
-	s << "ld: " << ld << endln;
-	s << "db: " << db << endln;
-	s << "rhot: " << rhot << endln;	
-	s << "fc: " << fc << endln;
-	s << "fy: " << fy << endln;
-	s << "fyt: " << fyt << endln;
-	s << "delta: " << delta << endln;
-	s << endln;
+    s << "Shear Limit Curve, tag: " << this->getTag() << endln;
+    s << "eleTag: " << eleTag << endln;
+    s << "thetaMin: " << thetaMin << endln;
+    s << "P: " << P << endln;
+    s << "M: " << M << endln;
+    s << "stateFlag: " << stateFlag << endln;
+    s << "ndI: " << ndI << endln;
+    s << "ndJ: " << ndJ << endln;
+    s << "rotAxis: " << rotAxis << endln;
+    s << "Vn: " << Vn << endln;
+    s << "Vr: " << Vr << endln;
+    s << "Kdeg: " << Kdeg << endln;
+    s << "rotLim: " << rotLim << endln;
+    s << "defType: " << defType << endln;
+    s << "b: " << b << endln;
+    s << "d: " << d << endln;
+    s << "h: " << h << endln;
+    s << "L: " << L << endln;
+    s << "st: " << st << endln;
+    s << "As: " << As << endln;
+    s << "Acc: " << Acc << endln;
+    s << "ld: " << ld << endln;
+    s << "db: " << db << endln;
+    s << "rhot: " << rhot << endln;	
+    s << "fc: " << fc << endln;
+    s << "fy: " << fy << endln;
+    s << "fyt: " << fyt << endln;
+    s << "delta: " << delta << endln;
+    s << endln;
 }
 
 void
@@ -412,7 +403,7 @@ RotationShearCurve::setDegSlope(double V)
     }
     else {
       double ResShearRatio = 0.362283 + -0.170283*(st/d);
-      ResShearRatio = max(ResShearRatio,0.0);
+      ResShearRatio = std::fmax(ResShearRatio,0.0);
       Vr = V*ResShearRatio;
     }
   }
@@ -430,7 +421,7 @@ RotationShearCurve::setDegSlope(double V)
     double Ag = b*h;
     double v = V/(b*d);
     double ResDriftRatio = -0.158370 - 15.437656*rhot - 0.009391*(ld/db) + 0.697682*(Acc/Ag) + 0.582667*(fy*As/(fc*Ag));
-    ResDriftRatio = max(ResDriftRatio, 0.02);
+    ResDriftRatio = std::fmax(ResDriftRatio, 0.02);
     Kdeg = -V/(ResDriftRatio*L);
   } 
   else if (Kdeg < 0.0) {

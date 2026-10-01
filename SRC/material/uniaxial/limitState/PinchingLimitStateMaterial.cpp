@@ -810,57 +810,62 @@ UniaxialMaterial* PinchingLimitStateMaterial::getCopy()
 void 
 PinchingLimitStateMaterial::Print(OPS_Stream &s, int flag)
 {
-	s << "PinchingLimitStateMaterial tag: " << this->getTag() << endln;
-	s << "nodeT: " << nodeTop << endln;
-	s << "nodeB: " << nodeBot << endln;
-	s << "driftAxis: " << driftAxis << endln;
-	s << "Kelas: " << E1 << endln;
-	s << "crvTyp: " << curveType << endln;
-	s << "crvTag: " << curveTag << endln;
-	s << "eleTag: " << eleTag << endln;
-	s << "YpinchUPN: " << YpinchUnloadPN << endln;
-	s << "YpinchRPN: " << YpinchReloadPN << endln;
-	s << "XpinchRPN: " << XpinchReloadPN << endln;
-	s << "YpinchUNP: " << YpinchUnloadNP << endln;
-	s << "YpinchRNP: " << YpinchReloadNP << endln;
-	s << "XpinchRNP: " << XpinchReloadNP << endln;
-	s << "dmgStrsLimE: " << dmgStressLimE << endln;
-	s << "dmgDispMax: " << dmgDeflMax << endln;
-	s << "dmgE1: " << dmgElastic1 << endln;
-	s << "dmgE2: " << dmgElastic2 << endln;
-	s << "dmgE3: " << dmgElastic3 << endln;
-	s << "dmgE4: " << dmgElastic4 << endln;
-	s << "dmgELim: " << dmgElasticLim << endln;
-	s << "dmgU1: " << dmgUnload1 << endln;
-	s << "dmgU2: " << dmgUnload2 << endln;
-	s << "dmgU3: " << dmgUnload3 << endln;
-	s << "dmgU4: " << dmgUnload4 << endln;
-	s << "dmgULim: " << dmgUnloadLim << endln;
-	s << "dmgR1: " << dmgReload1 << endln;
-	s << "dmgR2: " << dmgReload2 << endln;
-	s << "dmgR3: " << dmgReload3 << endln;
-	s << "dmgR4: " << dmgReload4 << endln;
-	s << "dmgRLim: " << dmgReloadLim << endln;
-	s << "dmgRCyc: " << dmgReloadCyclic << endln;
-	s << "dmgS1: " << dmgStrength1 << endln;
-	s << "dmgS2: " << dmgStrength2 << endln;
-	s << "dmgS3: " << dmgStrength3 << endln;
-	s << "dmgS4: " << dmgStrength4 << endln;
-	s << "dmgSLim: " << dmgStrengthLim << endln;
-	s << "dmgSCyc: " << dmgStrengthCyclic << endln;
-	s << "b: " << b << endln;
-	s << "d: " << d << endln;
-	s << "h: " << h << endln;
-	s << "a: " << a << endln;
-	s << "st: " << st << endln;
-	s << "As: " << As << endln;
-	s << "Acc: " << Acc << endln;
-	s << "ld: " << ld << endln;
-	s << "db: " << db << endln;
-	s << "rhot: " << rhot << endln;
-	s << "f'c: " << fc << endln;
-	s << "fy: " << fy << endln;
-	s << "fyt: " << fyt << endln;
+	if (flag == OPS_PRINT_PRINTMODEL_JSON) {
+		this->UniaxialMaterial::Print(s, flag);
+	}
+	else {
+		s << "PinchingLimitStateMaterial tag: " << this->getTag() << "\n";
+		s << "nodeT: " << nodeTop << "\n";
+		s << "nodeB: " << nodeBot << "\n";
+		s << "driftAxis: " << driftAxis << "\n";
+		s << "Kelas: " << E1 << "\n";
+		s << "crvTyp: " << curveType << "\n";
+		s << "crvTag: " << curveTag << "\n";
+		s << "eleTag: " << eleTag << "\n";
+		s << "YpinchUPN: " << YpinchUnloadPN << "\n";
+		s << "YpinchRPN: " << YpinchReloadPN << "\n";
+		s << "XpinchRPN: " << XpinchReloadPN << "\n";
+		s << "YpinchUNP: " << YpinchUnloadNP << "\n";
+		s << "YpinchRNP: " << YpinchReloadNP << "\n";
+		s << "XpinchRNP: " << XpinchReloadNP << "\n";
+		s << "dmgStrsLimE: " << dmgStressLimE << "\n";
+		s << "dmgDispMax: " << dmgDeflMax << "\n";
+		s << "dmgE1: " << dmgElastic1 << "\n";
+		s << "dmgE2: " << dmgElastic2 << "\n";
+		s << "dmgE3: " << dmgElastic3 << "\n";
+		s << "dmgE4: " << dmgElastic4 << "\n";
+		s << "dmgELim: " << dmgElasticLim << "\n";
+		s << "dmgU1: " << dmgUnload1 << "\n";
+		s << "dmgU2: " << dmgUnload2 << "\n";
+		s << "dmgU3: " << dmgUnload3 << "\n";
+		s << "dmgU4: " << dmgUnload4 << "\n";
+		s << "dmgULim: " << dmgUnloadLim << "\n";
+		s << "dmgR1: " << dmgReload1 << "\n";
+		s << "dmgR2: " << dmgReload2 << "\n";
+		s << "dmgR3: " << dmgReload3 << "\n";
+		s << "dmgR4: " << dmgReload4 << "\n";
+		s << "dmgRLim: " << dmgReloadLim << "\n";
+		s << "dmgRCyc: " << dmgReloadCyclic << "\n";
+		s << "dmgS1: " << dmgStrength1 << "\n";
+		s << "dmgS2: " << dmgStrength2 << "\n";
+		s << "dmgS3: " << dmgStrength3 << "\n";
+		s << "dmgS4: " << dmgStrength4 << "\n";
+		s << "dmgSLim: " << dmgStrengthLim << "\n";
+		s << "dmgSCyc: " << dmgStrengthCyclic << "\n";
+		s << "b: " << b << "\n";
+		s << "d: " << d << "\n";
+		s << "h: " << h << "\n";
+		s << "a: " << a << "\n";
+		s << "st: " << st << "\n";
+		s << "As: " << As << "\n";
+		s << "Acc: " << Acc << "\n";
+		s << "ld: " << ld << "\n";
+		s << "db: " << db << "\n";
+		s << "rhot: " << rhot << "\n";
+		s << "f'c: " << fc << "\n";
+		s << "fy: " << fy << "\n";
+		s << "fyt: " << fyt << "\n";
+	}
 }
 
 void 

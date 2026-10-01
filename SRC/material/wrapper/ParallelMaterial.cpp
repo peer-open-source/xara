@@ -200,8 +200,8 @@ ParallelMaterial::commitState()
   for (int i=0; i<numMaterials; i++)
     if (theModels[i]->commitState() != 0) {
       opserr << "WARNING ParallelMaterial::commitState() ";
-      opserr << "MaterialModel failed to commitState():" ;
-      theModels[i]->Print(opserr);
+      opserr << "MaterialModel failed to commitState()" ;
+      theModels[i]->Print(opserr, OPS_PRINT_CURRENTSTATE);
     }
   
   return 0;    
@@ -216,7 +216,7 @@ ParallelMaterial::revertToLastCommit()
     if (theModels[i]->revertToLastCommit() != 0) {
       opserr << "WARNING ParallelMaterial::revertToLastCommit() ";
       opserr << "MaterialModel failed to revertToLastCommit():" ;
-      theModels[i]->Print(opserr);
+      theModels[i]->Print(opserr, OPS_PRINT_CURRENTSTATE);
     }
   
     return 0;    
@@ -224,7 +224,7 @@ ParallelMaterial::revertToLastCommit()
 
 
 int 
-ParallelMaterial::revertToStart(void)
+ParallelMaterial::revertToStart()
 {
     trialStrain = 0.0;
     trialStrainRate = 0.0;
@@ -234,7 +234,7 @@ ParallelMaterial::revertToStart(void)
 	if (theModels[i]->revertToStart() != 0) {
 	    opserr << "WARNING ParallelMaterial::revertToStart() ";
 	    opserr << "MaterialModel failed to revertToStart():" ;
-	    theModels[i]->Print(opserr);
+	    theModels[i]->Print(opserr, OPS_PRINT_CURRENTSTATE);
 	}
     
     return 0;    

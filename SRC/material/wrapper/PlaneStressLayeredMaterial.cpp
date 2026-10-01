@@ -23,6 +23,7 @@
 #include <FEM_ObjectBroker.h>
 #include <MaterialResponse.h>
 #include <Information.h>
+
 #include <elementAPI.h>
 
 void * OPS_ADD_RUNTIME_VPV(OPS_PlaneStressLayeredMaterial)
@@ -93,13 +94,6 @@ void * OPS_ADD_RUNTIME_VPV(OPS_PlaneStressLayeredMaterial)
 	thickness[iLayer] = h;
     }
 
-    /*
-    for (int i=0; i<nLayers; i++) {
-      opserr << "LAYER THICK: " << i << " " << thickness[i] << endln;
-      theMats[i]->Print(opserr);
-    }
-    */
-      
     NDMaterial* theSection = new PlaneStressLayeredMaterial(tag, nLayers, thickness, theMats);
 
     if (thickness != 0) delete thickness;
@@ -216,9 +210,9 @@ int PlaneStressLayeredMaterial::revertToStart( )
   return success ;
 }
 
-//mass per unit area
+// mass per unit area
 double
-PlaneStressLayeredMaterial::getRho( )
+PlaneStressLayeredMaterial::getRho()
 {
   double rhoH = 0.0 ;
   

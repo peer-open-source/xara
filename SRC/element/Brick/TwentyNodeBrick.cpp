@@ -1945,13 +1945,13 @@ void TwentyNodeBrick::report(char * msg)
     theNodes[3]->Print(opserr);
     theNodes[4]->Print(opserr);
     theNodes[5]->Print(opserr);
-           theNodes[6]->Print(opserr);
+    theNodes[6]->Print(opserr);
     theNodes[7]->Print(opserr);
     theNodes[8]->Print(opserr);
     theNodes[9]->Print(opserr);
     theNodes[10]->Print(opserr);
-     theNodes[11]->Print(opserr);
-     theNodes[12]->Print(opserr);
+    theNodes[11]->Print(opserr);
+    theNodes[12]->Print(opserr);
     theNodes[13]->Print(opserr);
     theNodes[14]->Print(opserr);
     theNodes[15]->Print(opserr);

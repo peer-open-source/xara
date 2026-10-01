@@ -34,6 +34,7 @@
 #include <float.h>
 #include <Vector.h>
 #include <stdlib.h>
+#include <OPS_Stream.h>
 
 
 UniaxialMaterial::UniaxialMaterial(int tag, int clasTag)
@@ -190,15 +191,15 @@ UniaxialMaterial::setResponse(const char **argv, int argc,
     
     // strain
     else if ((strcmp(argv[0],"stressStrain") == 0) || 
-	     (strcmp(argv[0],"stressANDstrain") == 0) ||
-	     (strcmp(argv[0],"stressAndStrain") == 0)) {
+             (strcmp(argv[0],"stressANDstrain") == 0) ||
+             (strcmp(argv[0],"stressAndStrain") == 0)) {
       theOutput.tag("ResponseType", "sig11");
       theOutput.tag("ResponseType", "eps11");
       theResponse =  new MaterialResponse(this, 4, Vector(2));
     }
     
     else if ((strcmp(argv[0],"stressStrainTangent") == 0) || 
-	     (strcmp(argv[0],"stressANDstrainANDtangent") == 0)) {
+             (strcmp(argv[0],"stressANDstrainANDtangent") == 0)) {
       theOutput.tag("ResponseType", "sig11");
       theOutput.tag("ResponseType", "eps11");
       theOutput.tag("ResponseType", "C11");
@@ -357,13 +358,13 @@ UniaxialMaterial::getRhoSensitivity(int gradIndex)
 double
 UniaxialMaterial::getDampTangentSensitivity(int gradIndex)
 {
-    return 0.0;
+  return 0.0;
 }
 
 int
 UniaxialMaterial::commitSensitivity(double strainSensitivity, int gradIndex, int numGrads)
 {
-    return -1;
+  return -1;
 }
 
 double
@@ -395,4 +396,17 @@ UniaxialMaterial::getResponseSensitivity(int responseID, int gradIndex,
 				 Information &info)
 {
   return -1;
+}
+
+
+void
+UniaxialMaterial::Print(OPS_Stream& s, int flag)
+{
+  if (flag == OPS_PRINT_PRINTMODEL_JSON) {
+    s << OPS_PRINT_JSON_MATE_INDENT;
+    s << "{";
+    s << "\"name\": " << this->getTag();
+    s << ", \"type\": \"" << this->getClassType() << "\"";
+    s << "}";
+  }
 }
