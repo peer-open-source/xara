@@ -24,26 +24,32 @@
 //
 // Description: This file contains the class implementation for PinchingLimitStateMaterial.
 //
+// References
+//
+// [1] M. R. LeBorgne, 
+//     "Modeling the post shear failure behavior of reinforced concrete columns",
+//     Ph.D., 2012. [Online]. 
+//     Available: https://repositories.lib.utexas.edu/items/04c7ff10-cc55-4774-b703-b825a34c73cd
+// [2] M. R. LeBorgne and W. M. Ghannoum, 
+//     "Analytical Element for Simulating Lateral-Strength Degradation in Reinforced Concrete Columns and Other Frame Members"
+//     J. Struct. Eng., vol. 140, no. 7, p. 04014038, Jul. 2014, 
+//     doi: 10.1061/(ASCE)ST.1943-541X.0000925.
+//
 #include <stdlib.h>
 
-#include <elementAPI.h>
 #include "PinchingLimitStateMaterial.h"
 #include <Vector.h>
-#include <Channel.h>
 #include <math.h>
 #include <float.h>
-#include <ArrayOfTaggedObjects.h>
 #include <Information.h>
 #include <Domain.h>
 #include <Node.h>
 #include <DummyStream.h>
 #include <Element.h>
 #include <ElementResponse.h>
-#include <elementAPI.h>
-#include <OPS_Globals.h>
+#include <Logging.h>
 #include <Parameter.h>
 
-static int numPinchingLimitStateMaterial = 0;
 
 #ifndef fmax
 #define fmax(a,b) (((a)>(b)) ? (a) : (b))
@@ -52,11 +58,14 @@ static int numPinchingLimitStateMaterial = 0;
 #ifndef fmin
 #define fmin(a,b) (((a)<(b)) ? (a) : (b))
 #endif
+
+#include <elementAPI.h>
 void * OPS_ADD_RUNTIME_VPV(OPS_PinchingLimitState)
 {
+  static int numPinchingLimitStateMaterial = 0;
   if (numPinchingLimitStateMaterial == 0) {
     numPinchingLimitStateMaterial++;
-    //opserr << "PinchingLimitStateMaterial unaxial material - Written by MRL UT Austin Copyright 2012 - Use at Your Peril\n";
+    opslog << "PinchingLimitStateMaterial unaxial material - Written by MRL UT Austin Copyright 2012 - Use at Your Peril\n";
   }
 
   UniaxialMaterial *theMaterial = 0;
@@ -797,66 +806,6 @@ UniaxialMaterial* PinchingLimitStateMaterial::getCopy()
 }
 
 
-int 
-PinchingLimitStateMaterial::sendSelf(int cTag, Channel &theChannel)
-{
-	int res = 0;
-	static Vector data(6);
-	data(0) = this->getTag();
-	data(1) = E1;
-	data(2) = dmgElastic1;
-	data(3) = dmgElastic2;
-	data(4) = dmgElastic3;
-	data(5) = dmgElastic4;
-	data(6) = dmgElasticLim;
-	data(7) = dmgUnload1;
-	data(8) = dmgUnload2;
-	data(9) = dmgUnload3;
-	data(10) = dmgUnload4;
-	data(11) = dmgUnloadLim;
-	data(12) = dmgReload1;
-	data(13) = dmgReload2;
-	data(14) = dmgReload3;
-	data(15) = dmgReload4;
-	data(16) = dmgReloadLim;
-	data(17) = dmgStrength1;
-	data(18) = dmgStrength2;
-	data(19) = dmgStrength3;
-	data(20) = dmgStrength4;
-	data(21) = dmgStrengthLim;
-	data(22) = dmgStressLimE;
-	res = theChannel.sendVector(this->getDbTag(), cTag, data);
-	if (res < 0) 
-		opserr << "PinchingLimitStateMaterial::sendSelf() - failed to send data\n";
-
-	return res;
-}
-
-int 
-PinchingLimitStateMaterial::recvSelf(int cTag, Channel &theChannel, 
-				 FEM_ObjectBroker &theBroker)
-{
-	int res = 0;
-	static Vector data(6);
-	res = theChannel.recvVector(this->getDbTag(), cTag, data);
-	if (res < 0) 
-		opserr << "PinchingLimitStateMaterial::recvSelf() - failed to recv data\n";
-	else {
-		this->setTag(data(0));
-		E1 = data(1);
-		dmgElastic1 = data(2);
-		dmgElastic2 = data(3);
-		dmgElastic3 = data(4);
-		dmgElastic4 = data(5);
-		dmgElasticLim = data(6);
-		dmgUnload1 = data(7);
-		dmgUnload2 = data(8);
-		dmgUnload3 = data(9);
-		dmgUnload4 = data(10);
-	}
-
-  return res;
-}
 
 void 
 PinchingLimitStateMaterial::Print(OPS_Stream &s, int flag)

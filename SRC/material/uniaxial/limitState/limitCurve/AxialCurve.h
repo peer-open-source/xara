@@ -17,11 +17,7 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-
-// $Revision: 1.2 $
-// $Date: 2006-09-05 22:39:58 $
-// $Source: /usr/local/cvs/OpenSees/SRC/material/uniaxial/limitState/limitCurve/AxialCurve.h,v $
-
+//
 // Written: kje
 // Created: 08/01
 // Modified: 07/02
@@ -30,7 +26,7 @@
 // Description: This file contains the class definition for 
 // AxialCurve. Defines the curve used by LimitStateMaterial  
 // to determine if a limit state has been reached.
-
+//
 
 #ifndef AxialCurve_h
 #define AxialCurve_h
@@ -103,9 +99,6 @@ class AxialCurve : public LimitCurve
 
 	double Fsw;		// Asw*fy*dcore/s
 	
-
-
-
 
 	double Kdeg;	// degrading slope for LimitState material after failure
 	double Fres;	// residual capacity for LimitState material after failure (assumed to be positive)

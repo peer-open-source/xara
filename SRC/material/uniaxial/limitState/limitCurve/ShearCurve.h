@@ -17,11 +17,7 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-
-// $Revision: 1.2 $
-// $Date: 2006-09-05 22:39:58 $
-// $Source: /usr/local/cvs/OpenSees/SRC/material/uniaxial/limitState/limitCurve/ShearCurve.h,v $
-                                                                        
+//
 // Written: kje
 // Created: 08/01
 // Modified: 09/02
@@ -31,7 +27,7 @@
 // ShearCurve. Defines the curve used by LimitStateMaterial  
 // to determine if shear failure has occurred according to empirical 
 // drift capacity model by Elwood (2002).
-
+//
 
 #ifndef ShearCurve_h
 #define ShearCurve_h
@@ -55,7 +51,7 @@ class ShearCurve : public LimitCurve
 	ShearCurve();
     ~ShearCurve();
 
-    LimitCurve *getCopy (void);
+    LimitCurve *getCopy();
 
 	int checkElementState(double springForce);
 
@@ -71,7 +67,7 @@ class ShearCurve : public LimitCurve
 
 	double findLimit(double input);
 
-	int revertToStart(void);        
+	int revertToStart();        
 	int setParameter(const char **argv, int argc, Parameter &param);
 	int    updateParameter          (int parameterID, Information &info);
 

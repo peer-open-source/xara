@@ -8,51 +8,6 @@
 
 static LimitCurveFunction *theLimitCurveFunctions = NULL;
 
-#if 0
-LimitCurve *
-Tcl_addWrapperLimitCurve(limCrvObj *theLimCrv, ClientData clientData,
-                         Tcl_Interp *interp, int argc, TCL_Char ** const argv)
-{
-
-  //  theModelBuilder = builder;
-  currentArgv = argv;
-  currentArg = 2;
-  maxArg = argc;
-
-  // get the current load factor
-  static modelState theModelState;
-  if (theDomain != 0) {
-    double time = theDomain->getCurrentTime();
-    double dt = theDomain->getCurrentTime() - time;
-    theModelState.time = time;
-    theModelState.dt = dt;
-  }
-
-  // invoke the limit curve function with isw = 0
-  int isw = ISW_INIT;
-  int result;
-  theLimCrv->limCrvFunctPtr(theLimCrv, &theModelState, 0, 0, 0, &isw, &result);
-
-  if (result != 0) {
-    opserr << "Tcl_addWrapperLimitCurve - failed in limit curve function "
-           << result << "\n";
-    return 0;
-  }
-
-  WrapperLimitCurve *theLimitCurve = new WrapperLimitCurve(argv[1], theLimCrv);
-
-  return theLimitCurve;
-}
-#endif
-
-/*
-typedef struct limitCurveFunction {
-  char *funcName;
-  limCrvFunct theFunct;
-  struct limitCurveFunction *next;
-} LimitCurveFunction;
-*/
-
 extern "C" limCrvObj *
 OPS_GetLimitCurveType(char *type, int sizeType)
 {
@@ -97,6 +52,7 @@ OPS_GetLimitCurveType(char *type, int sizeType)
   return 0;
 }
 
+
 extern "C" int
 OPS_AllocateLimitCurve(limCrvObject *theLimCrv)
 {
@@ -122,3 +78,49 @@ OPS_AllocateLimitCurve(limCrvObject *theLimCrv)
 
   return 0;
 }
+
+
+#if 0
+LimitCurve *
+Tcl_addWrapperLimitCurve(limCrvObj *theLimCrv, ClientData clientData,
+                         Tcl_Interp *interp, int argc, TCL_Char ** const argv)
+{
+
+  //  theModelBuilder = builder;
+  currentArgv = argv;
+  currentArg = 2;
+  maxArg = argc;
+
+  // get the current load factor
+  static modelState theModelState;
+  if (theDomain != 0) {
+    double time = theDomain->getCurrentTime();
+    double dt = theDomain->getCurrentTime() - time;
+    theModelState.time = time;
+    theModelState.dt = dt;
+  }
+
+  // invoke the limit curve function with isw = 0
+  int isw = ISW_INIT;
+  int result;
+  theLimCrv->limCrvFunctPtr(theLimCrv, &theModelState, 0, 0, 0, &isw, &result);
+
+  if (result != 0) {
+    opserr << "Tcl_addWrapperLimitCurve - failed in limit curve function "
+           << result << "\n";
+    return 0;
+  }
+
+  WrapperLimitCurve *theLimitCurve = new WrapperLimitCurve(argv[1], theLimCrv);
+
+  return theLimitCurve;
+}
+#endif
+
+/*
+typedef struct limitCurveFunction {
+  char *funcName;
+  limCrvFunct theFunct;
+  struct limitCurveFunction *next;
+} LimitCurveFunction;
+*/

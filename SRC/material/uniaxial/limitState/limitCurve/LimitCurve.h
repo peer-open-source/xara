@@ -28,10 +28,7 @@
 // Revision: A
 //
 // Description: This file contains the class definition for 
-// LimitCurve. LimitCurve is a base class and 
-// thus no objects of it's type can be instantiated. It has pure virtual 
-// functions which must be implemented in it's derived classes.  Sub classes
-// will define the curve used by LimitStateMaterial to determine if a 
+// LimitCurve. Sub classes will define the curve used by LimitStateMaterial to determine if a 
 // limit state has been reached.
 
 
@@ -53,17 +50,17 @@ class LimitCurve : public TaggedObject, public MovableObject
     LimitCurve (int tag, int classTag);
     virtual ~LimitCurve();
 
-    virtual LimitCurve *getCopy (void) = 0;
+    virtual LimitCurve *getCopy () = 0;
 
     virtual int checkElementState(double springForce) = 0;
-    
-    virtual double getDegSlope(void) = 0;
-    virtual double getResForce(void) = 0;
-    virtual double getUnbalanceForce(void) = 0;
+
+    virtual double getDegSlope() = 0;
+    virtual double getResForce() = 0;
+    virtual double getUnbalanceForce() = 0;
     
     virtual double findLimit(double input) = 0;
 
-    virtual int revertToStart (void) = 0;        
+    virtual int revertToStart () = 0;        
 
   private:
  

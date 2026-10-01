@@ -17,11 +17,7 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-
-// $Revision: 1.2 $
-// $Date: 2006-09-05 22:32:05 $
-// $Source: /usr/local/cvs/OpenSees/SRC/material/uniaxial/limitState/LimitStateMaterial.cpp,v $
-                                                                        
+//
 // Written: KJE
 // Created: July 2001
 // Modified July 2002
@@ -980,105 +976,6 @@ LimitStateMaterial::getCopy()
     ///////////////////
 }
 
-int
-LimitStateMaterial::sendSelf(int commitTag, Channel &theChannel)
-{
-  int res = 0;
-  
-  static Vector data(27);
-  
-  data(0) = this->getTag();
-  data(1) = mom1p;
-  data(2) = rot1p;
-  data(3) = mom2p;
-  data(4) = rot2p;
-  data(5) = mom3p;
-  data(6) = rot3p;
-  data(7) = mom1n;
-  data(8) = rot1n;
-  data(9) = mom2n;
-  data(10) = rot2n;
-  data(11) = mom3n;
-  data(12) = rot3n;
-  data(13) = pinchX;
-  data(14) = pinchY;
-  data(15) = damfc1;
-  data(16) = damfc2;
-  data(17) = beta;
-  data(18) = CrotMax;
-  data(19) = CrotMin;
-  data(20) = CrotPu;
-  data(21) = CrotNu;
-  data(22) = CenergyD;
-  data(23) = CloadIndicator;
-  data(24) = Cstress;
-  data(25) = Cstrain;
-  data(26) = Ttangent;
-
-  res = theChannel.sendVector(this->getDbTag(), commitTag, data);
-  if (res < 0) 
-    opserr << "LimitStateMaterial::sendSelf() - failed to send data\n";
-
-
-  return res;
-}
-
-int
-LimitStateMaterial::recvSelf(int commitTag, Channel &theChannel, 
-            FEM_ObjectBroker &theBroker)
-{
-  int res = 0;
-  
-  static Vector data(27);
-  res = theChannel.recvVector(this->getDbTag(), commitTag, data);
-  
-  if (res < 0) {
-      opserr << "LimitStateMaterial::recvSelf() - failed to receive data\n";
-      return res;
-  }
-  else {
-    this->setTag((int)data(0));
-    mom1p = data(1);
-    rot1p = data(2);
-    mom2p = data(3);
-    rot2p = data(4);
-    mom3p = data(5);
-    rot3p = data(6);
-    mom1n = data(7);
-    rot1n = data(8);
-    mom2n = data(9);
-    rot2n = data(10);
-    mom3n = data(11);
-    rot3n = data(12);
-    pinchX = data(13);
-    pinchY = data(14);
-    damfc1 = data(15);
-    damfc2 = data(16);
-    beta = data(17);
-    CrotMax = data(18);
-    CrotMin = data(19);
-    CrotPu = data(20);
-    CrotNu = data(21);
-    CenergyD = data(22);
-    CloadIndicator = int(data(23));
-    Cstress = data(24);
-    Cstrain = data(25);
-    Ttangent = data(26);
-
-    // set the trial values
-    TrotMax = CrotMax;
-    TrotMin = CrotMin;
-    TrotPu = CrotPu;
-    TrotNu = CrotNu;
-    TenergyD = CenergyD;
-    TloadIndicator = CloadIndicator;
-    Tstress = Cstress;
-    Tstrain = Cstrain;
-
-  }
-
-  return 0;
-}
     
 void
 LimitStateMaterial::Print(OPS_Stream &s, int flag)

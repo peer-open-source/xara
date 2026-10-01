@@ -17,20 +17,26 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
-// $Revision: 1.0 $
-// $Date: 2012/05/01 01:00:00 $
-// $Source: /usr/local/cvs/OpenSees/PACKAGES/NewElement/cpp/RotationShearCurve.cpp,v $
-                                                                        
+//
 // Written: MRL
 //
 // Description: This file contains the implementation for the rotation based shear curve.
 //
-// What: "RotationShearCurve.cpp Rev A"
+// References
+//
+// [1] M. R. LeBorgne, 
+//     "Modeling the post shear failure behavior of reinforced concrete columns",
+//     Ph.D., 2012. [Online]. 
+//     Available: https://repositories.lib.utexas.edu/items/04c7ff10-cc55-4774-b703-b825a34c73cd
+// [2] M. R. LeBorgne and W. M. Ghannoum, 
+//     "Analytical Element for Simulating Lateral-Strength Degradation in Reinforced Concrete Columns and Other Frame Members"
+//     J. Struct. Eng., vol. 140, no. 7, p. 04014038, Jul. 2014, 
+//     doi: 10.1061/(ASCE)ST.1943-541X.0000925.
+//
 #include <stdlib.h>
 
 #include "RotationShearCurve.h"
-#include <OPS_Globals.h>
+#include <Logging.h>
 #include <math.h>
 #include <ElementResponse.h>
 #include <Element.h>
@@ -41,7 +47,6 @@
 #include <Channel.h>
 #include <float.h>
 #include <DummyStream.h>
-#include <elementAPI.h>
 
 
 static int shearCurveCount = 0;
@@ -54,10 +59,11 @@ static int shearCurveCount = 0;
 #define min(a,b) (((a)<(b)) ? (a) : (b))
 #endif
 
+#include <elementAPI.h>
 void * OPS_ADD_RUNTIME_VPV(OPS_RotationShearCurve)
 {
   if (shearCurveCount == 0) {
-    //opserr << "RotationShearCurve limit curve - Written by MRL UT Austin Copyright 2012 -  Use at your Own Peril \n";
+    opslog << "RotationShearCurve limit curve - Written by MRL UT Austin Copyright 2012 -  Use at your Own Peril \n";
     shearCurveCount++;
   }
 
@@ -484,7 +490,8 @@ RotationShearCurve::findCritLimit(double Vu, double Mu)
 	return V;
 }
 
-int RotationShearCurve::revertToStart(void)
+int
+RotationShearCurve::revertToStart(void)
 {
 	forceVec = 0;
 	thetaMin = 0.0;
