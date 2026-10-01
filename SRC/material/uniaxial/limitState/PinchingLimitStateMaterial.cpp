@@ -910,7 +910,7 @@ PinchingLimitStateMaterial::defineBackbone()
 void
 PinchingLimitStateMaterial::updateEnergy()
 {
-	if(TstateFlag == 2 || TstateFlag == 3 || TstateFlag == -2 || TstateFlag == -3 || TstateFlag == -10 || TstateFlag == -10)
+	if (TstateFlag == 2 || TstateFlag == 3 || TstateFlag == -2 || TstateFlag == -3 || TstateFlag == -10 || TstateFlag == -10)
 		Tenergy = Cenergy + Tdu*(Tstress + Cstress)/2;
 }
 

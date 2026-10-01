@@ -17,11 +17,7 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
-// $Revision: 1.0 $
-// $Date: 2012/05/01 01:00:00 $
-// $Source: /usr/local/cvs/OpenSees/PACKAGES/NewElement/cpp/RotationShearCurve.h,v $
-                                                                        
+
 #ifndef RotationShearCurve_h
 #define RotationShearCurve_h
 
@@ -29,8 +25,6 @@
 //
 // Description: This file contains the implementation for the rotation based shear curve.
 //
-// What: "RotationShearCurve.h Rev A"
-
 #include <LimitCurve.h>
 
 class Element;
@@ -51,26 +45,23 @@ class RotationShearCurve : public LimitCurve
 	RotationShearCurve();	
     ~RotationShearCurve();	
 
-    LimitCurve *getCopy (void);
+    LimitCurve *getCopy();
 
 	int checkElementState(double springForce);
 
-	double getDegSlope(void);
-	double getResForce(void);
-	double getUnbalanceForce(void);
+	double getDegSlope();
+	double getResForce();
+	double getUnbalanceForce();
 
-	int sendSelf(int commitTag, Channel &theChannel);  
-	int recvSelf(int commitTag, Channel &theChannel, 
-		FEM_ObjectBroker &theBroker);    
     
-	void Print(OPS_Stream &s, int flag =0);
+	void Print(OPS_Stream &s, int flag);
 
 	double findLimit(double V);
 	double findCritLimit(double V, double M);
 
-	int revertToStart(void); 
+	int revertToStart(); 
 	void setDegSlope(double V);
-	void getElemForces(void);		
+	void getElemForces();		
 
   private:
 	// Associated beam-colum element information

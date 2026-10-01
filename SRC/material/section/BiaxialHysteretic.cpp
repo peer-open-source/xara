@@ -107,12 +107,6 @@ void * OPS_ADD_RUNTIME_VPV(OPS_BiaxialHysteretic)
     return sec;
 }
 
-// #define maxOrder 10
-
-// Vector BiaxialHysteretic::s(2);
-// Matrix BiaxialHysteretic::ks(2,2);
-// Matrix BiaxialHysteretic::fs(2,2);
-// ID BiaxialHysteretic::code(2);
 
 // constructors:
 BiaxialHysteretic::BiaxialHysteretic(int tag, double _k, double _fc, double _fn,

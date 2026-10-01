@@ -21,7 +21,7 @@
 // $Revision: 1.4 $
 // $Date: 2007-02-02 01:19:30 $
 // $Source: /usr/local/cvs/OpenSees/SRC/material/uniaxial/limitState/limitCurve/AxialCurve.cpp,v $
-                                                                        
+//
 // Written: KJE
 // Created: Aug 2002
 //
