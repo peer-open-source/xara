@@ -71,10 +71,7 @@ class MultiaxialFiberSection : public FrameSection
     FrameSection *getFrameCopy() override;
     const ID &getType() override;
     int getOrder () const override;
-    
-    // MovableObject
-    int sendSelf(int tag, Channel &) override;
-    int recvSelf(int tag, Channel &, FEM_ObjectBroker &) override;
+
     // TaggedObject
     void Print(OPS_Stream &s, int flag) override;
 	    
