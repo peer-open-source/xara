@@ -925,19 +925,6 @@ MultiaxialFiberSection::revertToStart()
 }
 
 
-int
-MultiaxialFiberSection::sendSelf(int commitTag, Channel &)
-{
-  return -1;
-}
-
-int
-MultiaxialFiberSection::recvSelf(int , Channel &,  FEM_ObjectBroker &)
-{
-  return -1;
-}
-
-
 Response*
 MultiaxialFiberSection::setResponse(const char **argv, int argc,
                                  OPS_Stream &output)
