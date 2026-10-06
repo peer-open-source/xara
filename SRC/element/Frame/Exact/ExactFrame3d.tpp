@@ -169,7 +169,7 @@ template<std::size_t nen, int nwm>
 int
 ExactFrame3d<nen,nwm>::setNodes()
 {
-  auto& theNodes = this->FiniteElement<nen,3,6+nwm>::theNodes;
+  Node ** theNodes = this->getNodePtrs();
 
   if (transform->initialize(theNodes[0], theNodes[nen-1]) != 0) {
     opserr << " -- Error initializing coordinate transformation\n";
@@ -182,8 +182,11 @@ ExactFrame3d<nen,nwm>::setNodes()
 
 
   // Node locations in local (scalar) coordinate
-  for (unsigned i=0; i < nen; i++)
+  for (unsigned i=0; i < nen; i++) {
     xn[i] = i*L/double(nen-1);
+    // initialize the trial rotation for each node
+    theNodes[i]->getTrialRotation();
+  }
 
   GaussLegendre<1, nip>    gauss;
   for (unsigned i=0; i < nip; i++) {

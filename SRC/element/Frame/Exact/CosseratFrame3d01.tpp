@@ -460,7 +460,7 @@ CosseratFrame3d01<nen,nwm>::getResistingForceSensitivity(int grad)
 
   dp.zero();
 
-  auto& theNodes = this->FiniteElement<nen,3,ndf>::theNodes;
+  Node ** theNodes = this->getNodePtrs();
 
   // Form displaced node locations xyz
   VectorND<ndm> xyz[nen];
@@ -558,7 +558,7 @@ CosseratFrame3d01<nen,nwm>::setResponse(const char** argv, int argc, OPS_Stream&
   Response* theResponse = nullptr;
   double L = 0;
   if (this->setState(State::Init) == 0) {
-    auto& theNodes = this->FiniteElement<nen,3,6+nwm>::theNodes;
+    Node ** theNodes = this->getNodePtrs();
     const Vector& xi = theNodes[    0]->getCrds();
     const Vector& xj = theNodes[nen-1]->getCrds();
     L = (xi-xj).Norm();
