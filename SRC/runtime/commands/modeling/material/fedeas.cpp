@@ -52,14 +52,16 @@ FedeasConcrParse(ClientData clientData, Tcl_Interp *interp,
 
 
   int tag;
-  // Piecewise
-  double fpc, epsc0, fpcu, epscu;
+  // Piecewise, Todeschini
+  double fpc, epsc0, fpcu=0.0, epscu=0.0;
   // Popovics/Mander (Concrete04)
   double Ec = 0.0;
   //
   double rat=0.1, ft=0, Ets=0;
-  // double beta =0.1, epstu = 0.0;
   double density = 0.0;
+  // Concrete04
+  double beta = 0.1;
+  double epstu = 0.0;
 
   if (Tcl_GetInt(interp, argv[2], &tag) != TCL_OK) {
     opserr << "WARNING invalid uniaxialMaterial tag\n";
@@ -135,7 +137,7 @@ FedeasConcrParse(ClientData clientData, Tcl_Interp *interp,
       }
       tracker.consume(Positions::epscu);
     }
-    else if (strcasecmp(argv[i], "-ft") == 0) {
+    else if (strcasecmp(argv[i], "-Ft") == 0) {
       if (++i >= argc) {
         opserr << OpenSees::PromptValueError
                << "Missing value for option " << argv[i-1] 
@@ -151,7 +153,7 @@ FedeasConcrParse(ClientData clientData, Tcl_Interp *interp,
       }
       tracker.consume(Positions::ft);
     }
-    else if (strcmp(argv[i], "-Ec") == 0) {
+    else if ((strcmp(argv[i], "-Ec") == 0) || (strcmp(argv[i], "-E") == 0)) {
       if (++i >= argc) {
         opserr << OpenSees::PromptValueError
                << "Missing value for option " << argv[i-1] 
@@ -206,6 +208,32 @@ FedeasConcrParse(ClientData clientData, Tcl_Interp *interp,
                << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
+    }
+    else if (strcmp(argv[i], "-beta") == 0) {
+      if (++i >= argc) {
+        opserr << OpenSees::PromptValueError
+               << "Missing value for option " << argv[i-1] 
+               << OpenSees::SignalMessageEnd;
+        return TCL_ERROR;
+      }
+      if (Tcl_GetDouble(interp, argv[i], &beta) != TCL_OK) {
+        opserr << "Invalid value for option " << argv[i-1] << "\n";
+        return TCL_ERROR;
+      }
+      tracker.consume(Positions::beta);
+    }
+    else if (strcmp(argv[i], "-epstu") == 0) {
+      if (++i >= argc) {
+        opserr << OpenSees::PromptValueError
+               << "Missing value for option " << argv[i-1] 
+               << OpenSees::SignalMessageEnd;
+        return TCL_ERROR;
+      }
+      if (Tcl_GetDouble(interp, argv[i], &epstu) != TCL_OK) {
+        opserr << "Invalid value for option " << argv[i-1] << "\n";
+        return TCL_ERROR;
+      }
+      tracker.consume(Positions::epstu);
     }
     else 
       positional.insert(i);
@@ -290,6 +318,25 @@ FedeasConcrParse(ClientData clientData, Tcl_Interp *interp,
         tracker.consume(Positions::Ec);
         break;
 
+      // Concrete04
+      case Positions::beta:
+        if (Tcl_GetDouble(interp, argv[i], &beta) != TCL_OK) {
+          opserr << OpenSees::PromptValueError
+                 << "Invalid value for option " << argv[i] << OpenSees::SignalMessageEnd;
+          return TCL_ERROR;
+        }
+        tracker.consume(Positions::beta);
+        break;
+
+      case Positions::epstu:
+        if (Tcl_GetDouble(interp, argv[i], &epstu) != TCL_OK) {
+          opserr << OpenSees::PromptValueError
+                 << "Invalid value for option " << argv[i] << OpenSees::SignalMessageEnd;
+          return TCL_ERROR;
+        }
+        tracker.consume(Positions::epstu);
+        break;
+
       case Positions::EndRequired:
         // This will not be reached
         break;
@@ -360,12 +407,10 @@ FedeasConcrParse(ClientData clientData, Tcl_Interp *interp,
 
   else if ((strcmp(argv[1], "concr2") == 0) ||
            (strcasecmp(argv[1], "Concrete02") == 0)) {
-    theMaterial =
-        new Concrete02(tag, fpc, epsc0, fpcu, epscu, rat, ft, Ets, density);
+    theMaterial = new Concrete02(tag, fpc, epsc0, fpcu, epscu, rat, ft, Ets, density);
   }
   else if ((strcasecmp(argv[1], "Concrete04") == 0)) {
-    theMaterial =
-        new Concrete04(tag, fpc, epsc0, epscu, Ec);
+    theMaterial = new Concrete04(tag, fpc, epsc0, epscu, Ec, fpcu, ft, epstu, beta, density);
   }
 
   if (theMaterial == nullptr)
@@ -811,7 +856,7 @@ TclCommand_newFedeasConcrete(ClientData clientData, Tcl_Interp *interp,
         fpc, epsc0, fpcu, epscu,  
       EndRequired, 
       End,
-        rat, ft, Ets, Ec
+        rat, ft, Ets, Ec, beta, epstu
     };
 
     return FedeasConcrParse<Positions>(clientData, interp, argc, argv);
@@ -829,7 +874,7 @@ TclCommand_newFedeasConcrete(ClientData clientData, Tcl_Interp *interp,
       EndRequired,
         rat, ft, Ets, 
       End,
-        Ec
+        Ec, beta, epstu
     };
     return FedeasConcrParse<Positions>(clientData, interp, argc, argv);
   }
@@ -841,9 +886,9 @@ TclCommand_newFedeasConcrete(ClientData clientData, Tcl_Interp *interp,
       Tag,
         fpc, epsc0, epscu, Ec,
       EndRequired,
-        ft, Ets, 
+        ft, epstu, beta,
       End,
-        fpcu, rat
+        fpcu, rat, Ets
     };
     return FedeasConcrParse<Positions>(clientData, interp, argc, argv);
   }
