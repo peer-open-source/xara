@@ -26,6 +26,7 @@
 //
 // Generic Plane Strain Material
 //
+#include <cmath>
 #include <cstring>
 #include <VectorND.h>
 #include <PlaneStrainMaterial.h>
@@ -34,8 +35,8 @@
 #include <MaterialResponse.h>
 using namespace OpenSees;
 
-Vector  PlaneStrainMaterial::stress(3) ;
-Matrix  PlaneStrainMaterial::tangent(3,3) ;
+Vector  PlaneStrainMaterial::stress(3);
+Matrix  PlaneStrainMaterial::tangent(3,3);
 
 
 PlaneStrainMaterial::PlaneStrainMaterial() : 
@@ -58,7 +59,7 @@ strain(3)
 }
 
 
-//destructor
+// destructor
 PlaneStrainMaterial::~PlaneStrainMaterial()
 { 
   delete theMaterial;
@@ -91,14 +92,14 @@ PlaneStrainMaterial::getOrder() const
 
 
 const char*
-PlaneStrainMaterial::getType( ) const 
+PlaneStrainMaterial::getType() const 
 {
   return "PlaneStrain";
 }
 
 
 
-//swap history variables
+// swap history variables
 int 
 PlaneStrainMaterial::commitState()
 {
@@ -123,7 +124,7 @@ PlaneStrainMaterial::revertToStart()
 }
 
 
-//mass per unit volume
+// mass per unit volume
 double
 PlaneStrainMaterial::getRho()
 {
@@ -131,27 +132,26 @@ PlaneStrainMaterial::getRho()
 }
 
 
-//receive the strain
+// receive the strain
 int 
-PlaneStrainMaterial::setTrialStrain( const Vector &strainFromElement )
+PlaneStrainMaterial::setTrialStrain(const Vector &strainFromElement)
 {
-  this->strain(0) = strainFromElement(0) ;
-  this->strain(1) = strainFromElement(1) ;
-  this->strain(2) = strainFromElement(2) ;
+  this->strain(0) = strainFromElement(0);
+  this->strain(1) = strainFromElement(1);
+  this->strain(2) = strainFromElement(2);
 
-//static Vector threeDstrain(6) ;
   VectorND<6> threeDstrain;
 
-  //set three dimensional strain
-  threeDstrain[0] = this->strain(0) ;
-  threeDstrain[1] = this->strain(1) ;
+  // set three dimensional strain
+  threeDstrain[0] = this->strain(0); // xx
+  threeDstrain[1] = this->strain(1); // yy
   threeDstrain[2] = 0.0 ;
-  threeDstrain[3] = this->strain(2) ;
+  threeDstrain[3] = this->strain(2); // xy
   threeDstrain[4] = 0.0 ;
   threeDstrain[5] = 0.0 ;
 
-  if (theMaterial->setTrialStrain( threeDstrain ) < 0) {
-    opserr << "PlaneStrainMaterial::setTrialStrain() - setTrialStrain in material failed\n" ; // << threeDstrain;
+  if (theMaterial->setTrialStrain(threeDstrain) < 0) {
+    opserr << "PlaneStrainMaterial - setTrialStrain in material failed\n" ; // << threeDstrain;
     return -1;
   }
 
@@ -167,7 +167,7 @@ PlaneStrainMaterial::getStrain()
 
 
 const Vector&  
-PlaneStrainMaterial::getStress( )
+PlaneStrainMaterial::getStress()
 {
   //three dimensional stress
   const Vector &threeDstress = theMaterial->getStress();
@@ -186,20 +186,20 @@ PlaneStrainMaterial::getTangent()
 
 //static Matrix threeDtangentCopy(6,6);
 
-  //three dimensional tangent 
-  const Matrix &threeDtangent = theMaterial->getTangent( ) ;
+  // D: Full three dimensional tangent 
+  const Matrix &D = theMaterial->getTangent();
 
-  tangent(0,0) = threeDtangent(0,0);
-  tangent(1,0) = threeDtangent(1,0);
-  tangent(2,0) = threeDtangent(3,0);
-  tangent(0,1) = threeDtangent(0,1);
-  tangent(1,1) = threeDtangent(1,1);
-  tangent(2,1) = threeDtangent(3,1);
-  tangent(0,2) = threeDtangent(0,3);
-  tangent(1,2) = threeDtangent(1,3);
-  tangent(2,2) = threeDtangent(3,3);
+  tangent(0,0) = D(0,0);
+  tangent(1,0) = D(1,0);
+  tangent(2,0) = D(3,0);
+  tangent(0,1) = D(0,1);
+  tangent(1,1) = D(1,1);
+  tangent(2,1) = D(3,1);
+  tangent(0,2) = D(0,3);
+  tangent(1,2) = D(1,3);
+  tangent(2,2) = D(3,3);
 
-  return this->tangent ;
+  return this->tangent;
 }
 
 
@@ -212,7 +212,7 @@ PlaneStrainMaterial::getInitialTangent()
 //static Matrix threeDtangentCopy(6,6);
 
   //three dimensional tangent 
-  const Matrix &threeDtangent = theMaterial->getInitialTangent( ) ;
+  const Matrix &threeDtangent = theMaterial->getInitialTangent();
 
   tangent(0,0) = threeDtangent(0,0);
   tangent(1,0) = threeDtangent(1,0);
@@ -224,7 +224,7 @@ PlaneStrainMaterial::getInitialTangent()
   tangent(1,2) = threeDtangent(1,3);
   tangent(2,2) = threeDtangent(3,3);
 
-  return this->tangent ;
+  return this->tangent;
 }
 // End of un-known part
 

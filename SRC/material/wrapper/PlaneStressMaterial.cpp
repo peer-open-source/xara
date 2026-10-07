@@ -467,16 +467,16 @@ PlaneStressMaterial::Print( OPS_Stream &s, int flag )
   if (flag ==  OPS_PRINT_PRINTMODEL_JSON) {
     s << OPS_PRINT_JSON_MATE_INDENT << "{";
     s << "\"name\": " << this->getTag() << ", ";
-    s << "\"type\": \"PlaneStressMaterial\", ";
-    s << "\"material\": \"" << theMaterial->getTag() << "\"";
+    s << "\"type\": \"" << this->getClassType() << "\", ";
+    s << "\"material\": " << theMaterial->getTag();
     s << "}";
-
-  } else if (flag == OPS_PRINT_PRINTMODEL_MATERIAL) {
+  }
+  else if (flag == OPS_PRINT_PRINTMODEL_MATERIAL) {
     s << "General Plane Stress Material \n" ;
     s << " Tag: " << this->getTag() << "\n" ; 
     s << "using the 3D material : \n" ;
 
-    theMaterial->Print( s, flag ) ;
+    theMaterial->Print(s, flag);
   }
 
   return ;

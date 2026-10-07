@@ -148,7 +148,6 @@ initSectionCommands(ClientData clientData,
   }
 
   else if (ndm == 3) {
-
     if (options.isND) {
       if (options.isMixed) {
         auto sec = new MultiaxialFiberSection(secTag, 
@@ -460,6 +459,41 @@ XaraCmd_section_Fiber(ClientData context,
       torsion = new ElasticMaterial(0, GJ);
       shape_data.J = GJ;
       iarg  += 2;
+    }
+
+    else if (strcmp(argv[iarg], "-GAy") == 0) {
+      if (iarg + 1 >= argc) {
+        opserr << OpenSees::PromptValueError 
+               << "GAy value missing after -GAy"
+               << OpenSees::SignalMessageEnd;
+        return TCL_ERROR;
+      }
+      double GAy;
+      if (Tcl_GetDouble(interp, argv[iarg + 1], &GAy) != TCL_OK) {
+        opserr << OpenSees::PromptValueError 
+               << "invalid GAy value after -GAy"
+               << OpenSees::SignalMessageEnd;
+        return TCL_ERROR;
+      }
+      shape_data.Ay = GAy;
+      iarg += 2;
+    }
+    else if (strcmp(argv[iarg], "-GAz") == 0) {
+      if (iarg + 1 >= argc) {
+        opserr << OpenSees::PromptValueError 
+               << "GAz value missing after -GAz"
+               << OpenSees::SignalMessageEnd;
+        return TCL_ERROR;
+      }
+      double GAz;
+      if (Tcl_GetDouble(interp, argv[iarg + 1], &GAz) != TCL_OK) {
+        opserr << OpenSees::PromptValueError 
+               << "invalid GAz value after -GAz"
+               << OpenSees::SignalMessageEnd;
+        return TCL_ERROR;
+      }
+      shape_data.Az = GAz;
+      iarg += 2;
     }
 
     else if (strcmp(argv[iarg], "-alpha") == 0) {

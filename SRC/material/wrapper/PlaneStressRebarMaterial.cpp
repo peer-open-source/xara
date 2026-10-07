@@ -27,13 +27,13 @@
 #include <MaterialResponse.h>
 #include <math.h>
 
-//static vector and matrices
-Vector  PlaneStressRebarMaterial::stress(3) ;
-Matrix  PlaneStressRebarMaterial::tangent(3,3) ;
+// static vector and matrices
+Vector  PlaneStressRebarMaterial::stress(3);
+Matrix  PlaneStressRebarMaterial::tangent(3,3);
 
 
-PlaneStressRebarMaterial::PlaneStressRebarMaterial( ) : 
-NDMaterial(0, ND_TAG_PlaneStressRebarMaterial ), 
+PlaneStressRebarMaterial::PlaneStressRebarMaterial() : 
+NDMaterial(0, ND_TAG_PlaneStressRebarMaterial), 
 strain(5) 
 { 
 
@@ -43,27 +43,27 @@ strain(5)
 PlaneStressRebarMaterial::PlaneStressRebarMaterial(int tag,
 						   UniaxialMaterial &uniMat,
 						   double ang)
-:NDMaterial( tag, ND_TAG_PlaneStressRebarMaterial),
- strain(3),angle(ang)
+:NDMaterial(tag, ND_TAG_PlaneStressRebarMaterial),
+ strain(3), angle(ang)
 {
-  theMat = uniMat.getCopy() ;
+  theMat = uniMat.getCopy();
   double rang = ang * 4.0 * asin(1.0)/360.0;
   c = cos(rang);
   s = sin(rang);
 }
 
 
-//destructor
-PlaneStressRebarMaterial::~PlaneStressRebarMaterial( ) 
+// destructor
+PlaneStressRebarMaterial::~PlaneStressRebarMaterial() 
 { 
   if (theMat != 0) delete theMat ;
 } 
 
 
 NDMaterial*
-PlaneStressRebarMaterial::getCopy( ) 
+PlaneStressRebarMaterial::getCopy()
 {
-  PlaneStressRebarMaterial *clone = 0;   //new instance of this class
+  PlaneStressRebarMaterial *clone = 0;   // new instance of this class
 
   clone = new PlaneStressRebarMaterial( this->getTag(), 
 					*theMat,
@@ -73,17 +73,17 @@ PlaneStressRebarMaterial::getCopy( )
 
 
 NDMaterial* 
-PlaneStressRebarMaterial::getCopy( const char *type ) 
+PlaneStressRebarMaterial::getCopy(const char *type) 
 {
-  if (strcmp(type,this->getType()) == 0)
-    return this->getCopy( ) ;
+  if (strcmp(type, this->getType()) == 0)
+    return this->getCopy();
   else
     return 0;
 }
 
 
 int 
-PlaneStressRebarMaterial::getOrder( ) const
+PlaneStressRebarMaterial::getOrder() const
 {
   return 3;
 }
@@ -92,45 +92,45 @@ PlaneStressRebarMaterial::getOrder( ) const
 const char*
 PlaneStressRebarMaterial::getType( ) const 
 {
-  return "PlaneStress2D" ; 
+  return "PlaneStress2D";
 }
 
 
 
 //swap history variables
 int 
-PlaneStressRebarMaterial::commitState( ) 
+PlaneStressRebarMaterial::commitState()
 {
-  return theMat->commitState( ) ;
+  return theMat->commitState( );
 }
 
 
 
 int 
-PlaneStressRebarMaterial::revertToLastCommit( )
+PlaneStressRebarMaterial::revertToLastCommit()
 {
-  return theMat->revertToLastCommit( ) ;
+  return theMat->revertToLastCommit();
 }
 
 
 int
-PlaneStressRebarMaterial::revertToStart( )
+PlaneStressRebarMaterial::revertToStart()
 {
   strain.Zero();
   return theMat->revertToStart( ) ;
 }
 
 
-//mass per unit volume
+// mass per unit volume
 double
-PlaneStressRebarMaterial::getRho( )
+PlaneStressRebarMaterial::getRho()
 {
-  return theMat->getRho( ) ;
+  return theMat->getRho( );
 }
 
 
 int 
-PlaneStressRebarMaterial::setTrialStrain( const Vector &strainFromElement )
+PlaneStressRebarMaterial::setTrialStrain(const Vector &strainFromElement)
 {
   strain = strainFromElement;
 
@@ -155,7 +155,7 @@ PlaneStressRebarMaterial::getStrain( )
 
 
 const Vector&  
-PlaneStressRebarMaterial::getStress( )
+PlaneStressRebarMaterial::getStress()
 {
   double sig = theMat->getStress();
 
@@ -175,9 +175,9 @@ PlaneStressRebarMaterial::getStress( )
 
 
 const Matrix&  
-PlaneStressRebarMaterial::getTangent( )
+PlaneStressRebarMaterial::getTangent()
 {
-  double tan = theMat->getTangent( ) ;
+  double tan = theMat->getTangent();
 
   tangent.Zero();
   if (angle == 0) 
@@ -200,10 +200,9 @@ PlaneStressRebarMaterial::getTangent( )
 }
 
 const Matrix&  
-PlaneStressRebarMaterial::getInitialTangent
-( )
+PlaneStressRebarMaterial::getInitialTangent()
 {
-  double tan = theMat->getInitialTangent( ) ;
+  double tan = theMat->getInitialTangent();
   tangent.Zero();
   if (angle == 0) 
     tangent(0,0) = tan;
@@ -225,103 +224,24 @@ PlaneStressRebarMaterial::getInitialTangent
 }
 
 
-void  
-PlaneStressRebarMaterial::Print( OPS_Stream &s, int flag )
+void
+PlaneStressRebarMaterial::Print(OPS_Stream &s, int flag )
 {
-  s << "PlaneStressPlateRebar Material tag: " << this->getTag() << endln ; 
-  s << "using uniaxialmaterials : " << endln ;
+  if (flag ==  OPS_PRINT_PRINTMODEL_JSON) {
+    s << OPS_PRINT_JSON_MATE_INDENT << "{";
+    s << "\"name\": " << this->getTag() << ", ";
+    s << "\"type\": \"" << this->getClassType() << "\", ";
+    s << "\"material\": " << theMat->getTag();
+    s << "}";
+    return;
+  }
+  else {
+    s << "PlaneStressPlateRebar Material tag: " << this->getTag() << "\n" ; 
+    s << "using uniaxialmaterials : " << "\n" ;
 
-  if (theMat != 0)
-    theMat->Print( s, flag ) ;
+    if (theMat != 0)
+      theMat->Print( s, flag );
 
-  return ;
+    return ;
+  }
 }
-
-
-int 
-PlaneStressRebarMaterial::sendSelf(int commitTag, Channel &theChannel) 
-{
-  int res = 0;
-
-  int dataTag = this->getDbTag();
-
-  int matDbTag;
-  
-  static ID idData(3);
-  idData(0) = dataTag;
-  idData(1) = theMat->getClassTag();
-  matDbTag = theMat->getDbTag();
-  if (matDbTag == 0) {
-    matDbTag = theChannel.getDbTag();
-    theMat->setDbTag(matDbTag);
-  }
-  idData(2) = matDbTag;
-
-  res = theChannel.sendID(dataTag, commitTag, idData);
-  if (res < 0) {
-    opserr << "PlaneStressRebarMaterial::sendSelf() - failed to send data" << endln;
-    return res;
-  }
-
-  static Vector vecData(1);
-  vecData(0) = angle;
-
-  res = theChannel.sendVector(dataTag, commitTag, vecData);
-  if (res < 0) {
-    opserr << "PlaneStressRebarMaterial::sendSelf() - failed to send data" << endln;
-    return res;
-  }
-
-  res += theMat->sendSelf(commitTag, theChannel);
-  if (res < 0) 
-    opserr << "PlaneStressRebarMaterial::sendSelf() - failed to send material1" << endln;
-
-  return res;
-}
-
-int 
-PlaneStressRebarMaterial::recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker)
-{
-  int res = 0;
-
-  int dataTag = this->getDbTag();
-
-  // recv an id containing the tag and associated materials class and db tags
-  static ID idData(3);
-  res = theChannel.recvID(dataTag, commitTag, idData);
-  if (res < 0) {
-    opserr << "PlaneStressRebarMaterial::sendSelf() - failed to receive id data" << endln;
-    return res;
-  }
-
-  this->setTag(idData(0));
-  int matClassTag = idData(1);
-  if (theMat->getClassTag() != matClassTag) {
-    if (theMat != 0) delete theMat;
-    theMat = theBroker.getNewUniaxialMaterial(matClassTag);
-    if (theMat == 0) {
-      opserr << "PlaneStressRebarMaterial::recvSelf() - failed to get a material of type: " << matClassTag << endln;
-      return -1;
-    }
-  }
-  theMat->setDbTag(idData(2));
-
-  static Vector vecData(1);
-  res = theChannel.recvVector(dataTag, commitTag, vecData);
-  if (res < 0) {
-    opserr << "PlaneStressRebarMaterial::sendSelf() - failed to receive vector data" << endln;
-    return res;
-  }
-  angle = vecData(0);
-  double rang = angle * 0.0174532925;
-  c = cos(rang);
-  s = sin(rang);
-
-  // now receive the materials data
-  res = theMat->recvSelf(commitTag, theChannel, theBroker);
-  if (res < 0) 
-    opserr << "PlaneStressRebarMaterial::sendSelf() - failed to receive material1" << endln;
-  
-  return res;
-}
- 

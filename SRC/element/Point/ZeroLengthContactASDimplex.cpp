@@ -90,7 +90,9 @@ namespace
     }
 }
 
-void * OPS_ADD_RUNTIME_VPV(OPS_ZeroLengthContactASDimplex) {
+void * 
+OPS_ADD_RUNTIME_VPV(OPS_ZeroLengthContactASDimplex)
+{
 
     double SmallNumber = 1.0e-6;
     Element* theElement = nullptr;
@@ -98,7 +100,7 @@ void * OPS_ADD_RUNTIME_VPV(OPS_ZeroLengthContactASDimplex) {
     // some kudos
     static int counter = 0;
     if (++counter == 1)
-        opserr << "ZeroLengthContactASDimplex element - Implemented: Akan, OD., Petracca, M., Camata, G., Spacone, E. & Lai, CG. (2020)\n";
+        opslog << "ZeroLengthContactASDimplex element - Implemented: Akan, OD., Petracca, M., Camata, G., Spacone, E. & Lai, CG. (2020)\n";
 
     // model dimension
     int ndm = OPS_GetNDM();
@@ -192,6 +194,7 @@ void * OPS_ADD_RUNTIME_VPV(OPS_ZeroLengthContactASDimplex) {
 
     return theElement;
 }
+
 
 ZeroLengthContactASDimplex::ZeroLengthContactASDimplex(int tag, int Nd1, int Nd2,
     double Kn, double Kt, double fcoeff,

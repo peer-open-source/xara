@@ -76,13 +76,13 @@ ElasticIsotropicMaterial::getCopy(const char *type)
 {
   if (strcmp(type,"PlaneStress2D") == 0 || strcmp(type,"PlaneStress") == 0) {
     ElasticIsotropicPlaneStress2D *theModel;
-    theModel = new ElasticIsotropicPlaneStress2D (this->getTag(), E, v, rho);
+    theModel = new ElasticIsotropicPlaneStress2D(this->getTag(), E, v, rho);
     return theModel;
   } 
 
   else if (strcmp(type,"PlaneStrain2D") == 0 || strcmp(type,"PlaneStrain") == 0) {
     ElasticIsotropicPlaneStrain2D *theModel;
-    theModel = new ElasticIsotropicPlaneStrain2D (this->getTag(), E, v, rho);
+    theModel = new ElasticIsotropicPlaneStrain2D(this->getTag(), E, v, rho);
     return theModel;
   }
 

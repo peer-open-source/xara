@@ -362,14 +362,15 @@ XaraCmd_transform(ClientData clientData,
 
 
 int
-XaraCmd_geomTransf(ClientData clientData, Tcl_Interp *interp, 
-                         ArgSize argc,
-                         const char ** const argv)
+XaraCmd_geomTransf(ClientData clientData, 
+                   Tcl_Interp *interp, 
+                   ArgSize argc,
+                   const char ** const argv)
 
 {
   if (XaraCmd_transform(clientData, interp, argc, argv) != TCL_OK)
     return TCL_ERROR;
-  
+
   if (strcmp(argv[0], "transform") == 0)
     return TCL_OK;
 
@@ -581,7 +582,9 @@ XaraCmd_geomTransf(ClientData clientData, Tcl_Interp *interp,
           }
         }
       } else {
-        opserr << OpenSees::PromptValueError << "unexpected argument: " << argv[argi] << "\n";
+        opserr << OpenSees::PromptValueError 
+               << "unexpected argument: " << argv[argi] 
+               << "\n";
         return TCL_ERROR;
       }
     }

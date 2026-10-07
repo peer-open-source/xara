@@ -26,9 +26,8 @@
 //
 // Generic Plane Stress Material
 //
+#pragma once
 
-
-#include <stdio.h> 
 #include <stdlib.h> 
 #include <math.h> 
 
@@ -40,37 +39,35 @@
 
 
 class PlaneStressMaterial: public NDMaterial{
-
 //-------------------Declarations-------------------------------
 
   public:
-
-    //null constructor
+    // null constructor
     PlaneStressMaterial();
 
     // full constructor
-    PlaneStressMaterial(int tag,  NDMaterial &the3DMaterial );
+    PlaneStressMaterial(int tag,  NDMaterial &the3DMaterial);
 
-    //destructor
+    // destructor
     virtual ~PlaneStressMaterial();
 
-    //make a clone of this material
-    NDMaterial *getCopy();
-    NDMaterial *getCopy(const char *type);
+  
+    NDMaterial *getCopy() override;
+    NDMaterial *getCopy(const char *type) override;
 
     // send back order of strain in vector form
-    int getOrder() const;
+    int getOrder() const override;
 
-    //send back order of strain in vector form
+    // send back order of strain in vector form
     const char *getType() const override;
 
   
-    int commitState(); 
-    int revertToLastCommit();
-    int revertToStart();
+    int commitState() override;
+    int revertToLastCommit() override;
+    int revertToStart() override;
 
     // get the strain 
-    int setTrialStrain(const Vector &strainFromElement);
+    int setTrialStrain(const Vector &strainFromElement) override;
 
     const Vector& getStrain() override;
     const Vector& getStress() override;
@@ -79,7 +76,7 @@ class PlaneStressMaterial: public NDMaterial{
     const Matrix& getInitialTangent() override;
 
     // density
-    double getRho( ) override;
+    double getRho() override;
 
     // print out data
     void Print(OPS_Stream &s, int flag ) override;
@@ -87,12 +84,11 @@ class PlaneStressMaterial: public NDMaterial{
     int setParameter(const char **argv, int argc, Parameter &param);
     Response* setResponse(const char** argv, int argc, OPS_Stream& s);
 
-    const Vector& getStressSensitivity(int gradIndex,
-				       bool conditional);
+    const Vector& getStressSensitivity(int gradIndex, bool conditional);
 
-  private :
+  private:
 
-    //out of plane strains .. trial and committed
+    // out of plane strains .. trial and committed
     double Tstrain22 ;
     double Tgamma02 ;
     double Tgamma12 ; 
@@ -102,14 +98,9 @@ class PlaneStressMaterial: public NDMaterial{
 
     NDMaterial *theMaterial ;  //pointer to three dimensional material
 
-    Vector strain ;
+    Vector strain;
 
-    static Vector stress ;
-
-    static Matrix tangent ;
-} ; //end of PlaneStressMaterial declarations
-
-
-
-
+    static Vector stress;
+    static Matrix tangent;
+};
 

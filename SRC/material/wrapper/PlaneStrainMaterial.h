@@ -24,8 +24,6 @@
 //
 #pragma once
 
-#include <math.h> 
-
 #include <Vector.h>
 #include <Matrix.h>
 #include <ID.h> 
@@ -36,24 +34,24 @@
 class PlaneStrainMaterial: public NDMaterial {
   public : 
     PlaneStrainMaterial();
-    PlaneStrainMaterial(int tag, NDMaterial &the3DMaterial);
+    PlaneStrainMaterial(int tag, NDMaterial &);
 
     virtual ~PlaneStrainMaterial();
 
-    NDMaterial *getCopy();
-    NDMaterial *getCopy(const char *type);
+    NDMaterial *getCopy() override;
+    NDMaterial *getCopy(const char *type) override;
 
-    int getOrder() const ;
+    int getOrder() const override;
 
-    const char *getType() const;
+    const char *getType() const override;
 
     // swap history variables
-    int commitState();
-    int revertToLastCommit();
-    int revertToStart();
+    int commitState() override;
+    int revertToLastCommit() override;
+    int revertToStart() override;
 
-    // get the strain 
-    int setTrialStrain( const Vector &strainFromElement ) ;
+    // get the strain
+    int setTrialStrain(const Vector &strainFromElement ) override;
 
     const Vector& getStrain();
     const Vector& getStress();
@@ -69,11 +67,10 @@ class PlaneStrainMaterial: public NDMaterial {
     Response* setResponse(const char** argv, int argc, OPS_Stream& s);
 
 private :
-    NDMaterial *theMaterial ;  // pointer to three dimensional material
+    NDMaterial *theMaterial;  // pointer to three dimensional material
 
     Vector strain ;
-    static Vector stress ;
-    static Matrix tangent ;
-
+    static Vector stress;
+    static Matrix tangent;
 } ;
 

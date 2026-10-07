@@ -40,11 +40,18 @@
 Vector PlateRebarMaterial::stress(5);
 Matrix PlateRebarMaterial::tangent(5, 5);
 
-PlateRebarMaterial::PlateRebarMaterial() : NDMaterial(0, ND_TAG_PlateRebarMaterial), strain(5) {}
+PlateRebarMaterial::PlateRebarMaterial()
+ : NDMaterial(0, ND_TAG_PlateRebarMaterial)
+ , strain(5) 
+{
+
+}
 
 
 PlateRebarMaterial::PlateRebarMaterial(int tag, UniaxialMaterial& uniMat, double ang)
- : NDMaterial(tag, ND_TAG_PlateRebarMaterial), strain(5), angle(ang)
+ : NDMaterial(tag, ND_TAG_PlateRebarMaterial)
+ , strain(5)
+ , angle(ang)
 {
   theMat      = uniMat.getCopy();
   double rang = ang * 4.0 * asin(1.0) / 360.0;
@@ -113,7 +120,7 @@ PlateRebarMaterial::revertToStart()
 }
 
 
-//mass per unit volume
+// mass per unit volume
 double
 PlateRebarMaterial::getRho()
 {
@@ -121,7 +128,7 @@ PlateRebarMaterial::getRho()
 }
 
 
-//receive the strain
+// receive the strain
 int
 PlateRebarMaterial::setTrialStrain(const Vector& strainFromElement)
 {

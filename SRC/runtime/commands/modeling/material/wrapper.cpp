@@ -598,7 +598,7 @@ TclCommand_addParallel3DMaterial(ClientData clientData, Tcl_Interp* interp, int 
     int matTag;
 
     if (Tcl_GetInt(interp, matArgv[i], &matTag) != TCL_OK) {
-      opserr << "WARNING invalid component material tag " << matArgv[i] << "\n";
+      opserr << "WARNING invalid material tag " << matArgv[i] << "\n";
       goto cleanup;
     }
 
