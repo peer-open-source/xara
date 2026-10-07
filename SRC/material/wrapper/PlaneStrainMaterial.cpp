@@ -26,6 +26,7 @@
 //
 // Generic Plane Strain Material
 //
+#include <cstring>
 #include <VectorND.h>
 #include <PlaneStrainMaterial.h>
 #include <Channel.h>
@@ -37,99 +38,96 @@ Vector  PlaneStrainMaterial::stress(3) ;
 Matrix  PlaneStrainMaterial::tangent(3,3) ;
 
 
-PlaneStrainMaterial::PlaneStrainMaterial( ) : 
-NDMaterial(0, ND_TAG_PlaneStrainMaterial ), 
+PlaneStrainMaterial::PlaneStrainMaterial() : 
+NDMaterial(0, ND_TAG_PlaneStrainMaterial), 
 strain(3) 
 {
+
 }
 
 
 
-PlaneStrainMaterial::PlaneStrainMaterial(    
-				   int tag, NDMaterial &the3DMaterial ) :
+PlaneStrainMaterial::PlaneStrainMaterial(int tag, NDMaterial &the3DMaterial) :
 NDMaterial( tag, ND_TAG_PlaneStrainMaterial ),
 strain(3)
 {
   theMaterial = the3DMaterial.getCopy("ThreeDimensional");
   if (theMaterial == 0) {
-    theMaterial = the3DMaterial.getCopy( ) ;
+    theMaterial = the3DMaterial.getCopy();
   }
 }
 
 
 //destructor
-PlaneStrainMaterial::~PlaneStrainMaterial( ) 
+PlaneStrainMaterial::~PlaneStrainMaterial()
 { 
-  delete theMaterial ;
+  delete theMaterial;
 } 
 
 
 
 NDMaterial*
-PlaneStrainMaterial::getCopy( ) 
+PlaneStrainMaterial::getCopy()
 {
-  PlaneStrainMaterial *clone ;   //new instance of this class
-
-  clone = new PlaneStrainMaterial( this->getTag(), 
-                                   *theMaterial ) ; //make the copy
-
-  return clone ;
+  return new PlaneStrainMaterial(this->getTag(),  *theMaterial);
 }
 
 
 NDMaterial* 
 PlaneStrainMaterial::getCopy( const char *type ) 
 {
-  return this->getCopy( ) ;
+  if (std::strcmp(type, this->getType()) == 0)
+    return this->getCopy();
+
+  return nullptr;
 }
 
 
 int 
-PlaneStrainMaterial::getOrder( ) const
+PlaneStrainMaterial::getOrder() const
 {
-  return 3 ;
+  return 3;
 }
 
 
 const char*
 PlaneStrainMaterial::getType( ) const 
 {
-  return "PlaneStrain" ; 
+  return "PlaneStrain";
 }
 
 
 
 //swap history variables
 int 
-PlaneStrainMaterial::commitState( ) 
+PlaneStrainMaterial::commitState()
 {
-  return theMaterial->commitState( ) ;
+  return theMaterial->commitState();
 }
 
 
 
 int 
-PlaneStrainMaterial::revertToLastCommit( )
+PlaneStrainMaterial::revertToLastCommit()
 {
-  return theMaterial->revertToLastCommit( )  ;
+  return theMaterial->revertToLastCommit();
 }
 
 
 int
-PlaneStrainMaterial::revertToStart( )
+PlaneStrainMaterial::revertToStart()
 {
-
   strain.Zero();
 
-  return theMaterial->revertToStart( ) ;
+  return theMaterial->revertToStart();
 }
 
 
 //mass per unit volume
 double
-PlaneStrainMaterial::getRho( )
+PlaneStrainMaterial::getRho()
 {
-  return theMaterial->getRho( ) ;
+  return theMaterial->getRho();
 }
 
 
@@ -204,6 +202,7 @@ PlaneStrainMaterial::getTangent()
   return this->tangent ;
 }
 
+
 // AV not sure if it actually works
 const Matrix&  
 PlaneStrainMaterial::getInitialTangent()
@@ -230,15 +229,40 @@ PlaneStrainMaterial::getInitialTangent()
 // End of un-known part
 
 
+int
+PlaneStrainMaterial::setParameter(const char **argv, int argc, Parameter &param)
+{
+  return theMaterial->setParameter(argv, argc, param);
+}
+
+
+Response* 
+PlaneStrainMaterial::setResponse(const char** argv, int argc, OPS_Stream& s)
+{
+  // for strain, stress and tangent use the base class implementation
+  // so that the output will be that of the adapter
+  if (std::strcmp(argv[0], "Tangent") == 0 ||
+      std::strcmp(argv[0], "tangent") == 0 ||
+      std::strcmp(argv[0], "stress") == 0 ||
+      std::strcmp(argv[0], "stresses") == 0 ||
+      std::strcmp(argv[0], "strain") == 0 ||
+      std::strcmp(argv[0], "strains") == 0) {
+      return NDMaterial::setResponse(argv, argc, s);
+  }
+  // otherwise, for other custom results, forward the call to the adaptee
+  return theMaterial->setResponse(argv, argc, s);
+}
+
+
 // print out data
 void  
 PlaneStrainMaterial::Print(OPS_Stream &s, int flag)
 {
   if (flag ==  OPS_PRINT_PRINTMODEL_JSON) {
     s << OPS_PRINT_JSON_MATE_INDENT << "{";
-    s << "\"name\": \"" << this->getTag() << "\", ";
+    s << "\"name\": " << this->getTag() << ", ";
     s << "\"type\": \"PlaneStrainMaterial\", ";
-    s << "\"material\": \"" << theMaterial->getTag() << "\"";
+    s << "\"material\": " << theMaterial->getTag();
     s << "}";
     return;
   }
@@ -250,96 +274,4 @@ PlaneStrainMaterial::Print(OPS_Stream &s, int flag)
   }
 
   return ;
-}
-
-
-int 
-PlaneStrainMaterial::sendSelf(int commitTag, Channel &theChannel) 
-{
-  int res = 0;
-
-  // put tag and associated materials class and database tags into an id and send it
-  static ID idData(3);
-  idData(0) = this->getTag();
-  idData(1) = theMaterial->getClassTag();
-  int matDbTag = theMaterial->getDbTag();
-  if (matDbTag == 0) {
-    matDbTag = theChannel.getDbTag();
-    theMaterial->setDbTag(matDbTag);
-  }
-  idData(2) = matDbTag;
-
-  res = theChannel.sendID(this->getDbTag(), commitTag, idData);
-  if (res < 0) {
-    opserr << "PlaneStrainMaterial::sendSelf() - failed to send id data\n";
-    return res;
-  }
-
-  // now send the materials data
-  res = theMaterial->sendSelf(commitTag, theChannel);
-  if (res < 0) 
-    opserr << "PlaneStrainMaterial::sendSelf() - failed to send vector material\n";
-
-  return res;
-}
-
-int 
-PlaneStrainMaterial::recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker)
-{
-  int res = 0;
-
-  // recv an id containing the tag and associated materials class and db tags
-  static ID idData(3);
-  res = theChannel.recvID(this->getDbTag(), commitTag, idData);
-  if (res < 0) {
-    opserr << "PlaneStrainMaterial::sendSelf() - failed to send id data\n";
-    return res;
-  }
-
-  this->setTag(idData(0));
-  int matClassTag = idData(1);
-  
-  // if the associated material has not yet been created or is of the wrong type
-  // create a new material for recvSelf later
-  if (theMaterial == 0 || theMaterial->getClassTag() != matClassTag) {
-    if (theMaterial != 0)
-      delete theMaterial;
-    theMaterial = theBroker.getNewNDMaterial(matClassTag);
-    if (theMaterial == 0) {
-      opserr << "PlaneStrainMaterial::recvSelf() - failed to get a material of type: " << matClassTag << endln;
-      return -1;
-    }
-  }
-  theMaterial->setDbTag(idData(2));
-
-  // now receive the materials data
-  res = theMaterial->recvSelf(commitTag, theChannel, theBroker);
-  if (res < 0) 
-    opserr << "PlaneStrainMaterial::sendSelf() - failed to send vector material\n";
-  
-  return res;
-}
- 
-int
-PlaneStrainMaterial::setParameter(const char **argv, int argc,
-				  Parameter &param)
-{
-  return theMaterial->setParameter(argv, argc, param);
-}
-
-Response* PlaneStrainMaterial::setResponse(const char** argv, int argc, OPS_Stream& s)
-{
-    // for strain, stress and tangent use the base class implementation
-       // so that the output will be that of the adapter
-    if (strcmp(argv[0], "Tangent") == 0 ||
-        strcmp(argv[0], "tangent") == 0 ||
-        strcmp(argv[0], "stress") == 0 ||
-        strcmp(argv[0], "stresses") == 0 ||
-        strcmp(argv[0], "strain") == 0 ||
-        strcmp(argv[0], "strains") == 0
-        ) {
-        return NDMaterial::setResponse(argv, argc, s);
-    }
-    // otherwise, for other custom results, forward the call to the adaptee
-    return theMaterial->setResponse(argv, argc, s);
 }

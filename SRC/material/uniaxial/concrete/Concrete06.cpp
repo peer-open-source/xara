@@ -1,8 +1,10 @@
-
+//
 // $Source: /usr/local/cvs/OpenSees/SRC/material/uniaxial/Concrete06.cpp,v $
 // Created: 07/06
 // Modified by: LMS 
+//
 // Description: This file contains the class implementation for Concrete06. Based on Concrete01.
+//
 // Envelope:	Compression:	Thorenfeldt base curve as presented by Collins and Porasz (1989)
 //				Tension:		linear pre-cracking and exponent (stiffening) post-cracking  by Belarbi and Hsu (1994)
 // Cyclic:		Compression:	linear unloading and reloading path with stiffness degradation (similar to Yassin (1994)) 
@@ -11,7 +13,7 @@
 //								plastic strain eq. to closely match Palermo (2003) alphaC=0.32
 //				Tension:		same linear loading and unloading path with stiffness degradation.
 //								plastic strain eq. to closely match Palermo (2003) alphaT=0.08
-  
+//
 #include <Concrete06.h>
 #include <Vector.h>
 #include <Matrix.h>
@@ -50,10 +52,6 @@ void * OPS_ADD_RUNTIME_VPV(OPS_Concrete06)
     }
 
     UniaxialMaterial* mat = new Concrete06(tag,data[0],data[1],data[2],data[3],data[4],data[5],data[6],data[7],data[8]);
-    if (mat == 0) {
-	opserr << "WARNING: failed to create Concrete06 material\n";
-	return 0;
-    }
 
     return mat;
 }

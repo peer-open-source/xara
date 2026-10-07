@@ -26,6 +26,7 @@
 #define ConfinedConcrete01_h
 
 // Description: This file contains the class definition for ConfinedConcrete01.
+//
 // Compressive envelope curve:     concrete model for confined concrete proposed by F. Braga, R. Gigliotti, M. Laterza in  
 //                                 "Analytical Stress-Strain Relationship for Concrete Confined by Steel Stirrups
 //                                 and/or FRP Jackets", ASCE, Journal of Structural Engineering, Vol. 132, No. 9, 

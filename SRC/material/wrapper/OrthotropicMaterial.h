@@ -50,10 +50,10 @@ public:
 	~OrthotropicMaterial();
 
 	// info
-	const char* getClassType(void) const { return "OrthotropicMaterial"; }
+	const char* getClassType() const override { return "OrthotropicMaterial"; }
 
 	// density
-	double getRho();
+	double getRho() override;
 
 	// set state
 	int setTrialStrain(const Vector &strain);
@@ -62,7 +62,7 @@ public:
 	const Vector &getStrain();
 	const Vector &getStress();
 	const Matrix &getTangent();
-	const Matrix &getInitialTangent(void);
+	const Matrix &getInitialTangent();
 
 	// handle state
 	int commitState();
@@ -75,10 +75,6 @@ public:
 	const char *getType(void) const;
 	int getOrder(void) const;
 	void Print(OPS_Stream &, int flag) final;
-
-	// send/recv self
-	virtual int sendSelf(int commitTag, Channel &theChannel);
-	int recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker);
 
 	// parameters and responses
 	int setParameter(const char** argv, int argc, Parameter& param);

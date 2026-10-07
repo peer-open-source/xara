@@ -54,14 +54,22 @@ if os.name == "nt" and "PSModulePath" not in os.environ:
 completions = {
         "model": {
             "basic": {
-                "1": {1},
-                "2": {2, 3},
-                "3": {3, 6},
+                "1": {"1"},
+                "2": {"2", "3"},
+                "3": {"3", "6"},
             },
         },
         "node": None,
         "element": {
-            "ForceBeamColumn"
+            "ForceFrame",
+            "ShearFrame",
+            "ElasticFrame",
+            "CosseratFrame",
+        },
+        "section": {
+            "UniaxialFiber",
+            "MultiaxialFiber",
+            "Elastic",
         },
         "uniaxialMaterial": {
             "Elastic": None,

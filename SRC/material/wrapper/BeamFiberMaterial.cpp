@@ -31,7 +31,7 @@
 #include <BeamFiberMaterial.h>
 #include <Channel.h>
 #include <FEM_ObjectBroker.h>
-#include <string.h>
+#include <cstring>
 #include <Vector3D.h>
 #include <Matrix3D.h>
 #include <Cholesky.tpp>
@@ -88,11 +88,12 @@ BeamFiberMaterial::getCopy()
 NDMaterial* 
 BeamFiberMaterial::getCopy(const char *type)
 {
-  if (strcmp(type, "BeamFiber") == 0)
+  if (std::strcmp(type, this->getType()) == 0)
     return this->getCopy();
-  else
-    return nullptr;
+
+  return nullptr;
 }
+
 
 int 
 BeamFiberMaterial::getOrder() const
@@ -253,6 +254,7 @@ BeamFiberMaterial::getStress()
   rvec.setData(stress);
   return rvec;
 }
+
 
 const Vector& 
 BeamFiberMaterial::getStressSensitivity(int gradIndex,
@@ -483,118 +485,25 @@ BeamFiberMaterial::getResponse(int responseID, Information &info)
   return this->NDMaterial::getResponse(responseID, info);
 }
 
-void  
+void
 BeamFiberMaterial::Print(OPS_Stream &s, int flag)
 {
   if (flag == OPS_PRINT_PRINTMODEL_JSON) {
     s << OPS_PRINT_JSON_MATE_INDENT << "{";
-    s << "\"name\": \"" << this->getTag() << "\", ";
-    s << "\"type\": \"BeamFiberMaterial\", ";
+    s << "\"name\": " << this->getTag() << ", ";
+    s << "\"type\": \"" << this->getClassType() << "\", ";
     s << "\"material\": " << theMaterial->getTag();
     s << "}";
+    return;
   }
   else {
-    s << "BeamFiberMaterial, tag: " << this->getTag() << endln;
-    s << "\tWrapped material: "<< theMaterial->getTag() << endln;
+    s << "BeamFiberMaterial, tag: " << this->getTag() << "\n";
+    s << "\tWrapped material: "<< theMaterial->getTag() << "\n";
 
     theMaterial->Print(s, flag);
   }
 }
 
-int 
-BeamFiberMaterial::sendSelf(int commitTag, Channel &theChannel) 
-{
-  int res = 0;
-
-  // put tag and associated materials class and database tags into an id and send it
-  static ID idData(3);
-  idData(0) = this->getTag();
-  idData(1) = theMaterial->getClassTag();
-  int matDbTag = theMaterial->getDbTag();
-  if (matDbTag == 0) {
-    matDbTag = theChannel.getDbTag();
-    theMaterial->setDbTag(matDbTag);
-  }
-  idData(2) = matDbTag;
-
-  res = theChannel.sendID(this->getDbTag(), commitTag, idData);
-  if (res < 0) {
-    opserr << "BeamFiberMaterial::sendSelf() - failed to send id data\n";
-    return res;
-  }
-
-  // put the strains in a vector and send it
-  static Vector vecData(3);
-  vecData(0) = Cstrain22;
-  vecData(1) = Cstrain33;
-  vecData(2) = Cgamma23;
-
-  res = theChannel.sendVector(this->getDbTag(), commitTag, vecData);
-  if (res < 0) {
-    opserr << "BeamFiberMaterial::sendSelf() - failed to send vector data\n";
-    return res;
-  }
-
-  // now send the materials data
-  res = theMaterial->sendSelf(commitTag, theChannel);
-  if (res < 0) 
-    opserr << "BeamFiberMaterial::sendSelf() - failed to send vector material\n";
-
-  return res;
-}
-
-int 
-BeamFiberMaterial::recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker)
-{
-  int res = 0;
-
-  // recv an id containing the tag and associated materials class and db tags
-  static ID idData(3);
-  res = theChannel.sendID(this->getDbTag(), commitTag, idData);
-  if (res < 0) {
-    opserr << "BeamFiberMaterial::sendSelf() - failed to send id data\n";
-    return res;
-  }
-
-  this->setTag(idData(0));
-  int matClassTag = idData(1);
-  
-  // if the associated material has not yet been created or is of the wrong type
-  // create a new material for recvSelf later
-  if (theMaterial == 0 || theMaterial->getClassTag() != matClassTag) {
-    if (theMaterial != 0)
-      delete theMaterial;
-    theMaterial = theBroker.getNewNDMaterial(matClassTag);
-    if (theMaterial == 0) {
-      opserr << "BeamFiberMaterial::recvSelf() - failed to get a material of type: " << matClassTag << endln;
-      return -1;
-    }
-  }
-  theMaterial->setDbTag(idData(2));
-
-  // recv a vector containing strains and set the strains
-  static Vector vecData(3);
-  res = theChannel.recvVector(this->getDbTag(), commitTag, vecData);
-  if (res < 0) {
-    opserr << "BeamFiberMaterial::sendSelf() - failed to send vector data\n";
-    return res;
-  }
-
-  Cstrain22 = vecData(0);
-  Cstrain33 = vecData(1);
-  Cgamma23  = vecData(2);
-
-  Tstrain22 = Cstrain22;
-  Tstrain33 = Cstrain33;
-  Tgamma23  = Cgamma23;
-
-  // now receive the materials data
-  res = theMaterial->recvSelf(commitTag, theChannel, theBroker);
-  if (res < 0) 
-    opserr << "BeamFiberMaterial::sendSelf() - failed to send vector material\n";
-  
-  return res;
-}
 
 int
 BeamFiberMaterial::setParameter(const char **argv, int argc,

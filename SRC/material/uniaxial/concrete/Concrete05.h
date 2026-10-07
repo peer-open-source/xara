@@ -18,9 +18,9 @@ class Concrete05 : public UniaxialMaterial
 
       int setTrialStrain(double strain, double strainRate = 0.0); 
 //      int setTrial (double strain, double &stress, double &tangent, double strainRate = 0.0);
-      double getStrain(void);      
-      double getStress(void);
-      double getTangent(void);
+	double getStrain(void);
+	double getStress(void);
+	double getTangent(void);
 
 // come back here      double getInitialTangent(void) { return fc/eo*r/(r-1.0);} //initial in compression  change
 
@@ -34,11 +34,8 @@ class Concrete05 : public UniaxialMaterial
       int revertToLastCommit(void);    
       int revertToStart(void);        
 
-      UniaxialMaterial *getCopy(void);
-    
-      int sendSelf(int commitTag, Channel &theChannel);  
-      int recvSelf(int commitTag, Channel &theChannel, 
-	  	 FEM_ObjectBroker &theBroker);    
+      UniaxialMaterial *getCopy();
+
     
       void Print(OPS_Stream &, int flag) final;
 

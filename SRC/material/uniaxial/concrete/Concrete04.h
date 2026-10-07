@@ -17,14 +17,7 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
-// $Revision: 1.5 $
-// $Date: 2008-04-14 21:20:09 $
-// $Source: /usr/local/cvs/OpenSees/SRC/material/uniaxial/Concrete04.h,v $
-                                                                        
-                                                                        
-#ifndef Concrete04_h
-#define Concrete04_h
+//
 
 // File: Concrete04.h
 //
@@ -39,6 +32,7 @@
 //
 // What: "@(#) Concrete04.h, revA"
 // Revision: 1. Adding in Exponential tension part (05-16-05)
+#pragma once
 
 #include <UniaxialMaterial.h>
 
@@ -46,9 +40,11 @@ class Concrete04 : public UniaxialMaterial
 {
  public:
 //  Concrete04 (int tag, double fpc, double eco, double ecu, double Ec0, double fct);
-  Concrete04 (int tag, double fpc, double eco, double ecu, double Ec0, double fct, double etu);  
-  Concrete04 (int tag, double fpc, double eco, double ecu, double Ec0, double fct, double etu, double beta);
-  Concrete04 (int tag, double fpc, double eco, double ecu, double Ec0);
+  // Concrete04 (int tag, double fpc, double eco, double ecu, double Ec0, double fct, double etu);
+  Concrete04(int tag, 
+             double fpc, double eco, double ecu, double Ec0, double fcu,
+             double fct, double etu, double beta, double density);
+  // Concrete04 (int tag, double fpc, double eco, double ecu, double Ec0);
   Concrete04 ();
   ~Concrete04();
 
@@ -56,22 +52,20 @@ class Concrete04 : public UniaxialMaterial
   
   int setTrialStrain(double strain, double strainRate = 0.0); 
   double getStrain();      
-  double getStress(void);
-  double getTangent(void);
-  double getInitialTangent(void) {return Ec0;}
+  double getStress();
+  double getTangent();
+  double getInitialTangent() {return Ec0;}
+  double getRho() override {return density;}
   
   int commitState();
   int revertToLastCommit();
-  int revertToStart(void);        
+  int revertToStart();        
   
   UniaxialMaterial *getCopy();
-  
-  int sendSelf(int commitTag, Channel &);  
-  int recvSelf(int commitTag, Channel &, FEM_ObjectBroker &);    
-  
+
   void Print(OPS_Stream &, int flag) final;
   
-  // LOWES: add function for use with variable hinge lnegth model
+  // LOWES: add function for use with variable hinge length model
   int getMaterialType();
   // LOWES: end
   
@@ -81,10 +75,12 @@ class Concrete04 : public UniaxialMaterial
   double epsc0;  // Strain at compressive strength
   double epscu;  // Strain at crushing strength
   double Ec0;    // initial tangent
+  double Fcu;    // Residual compressive strength
   double fct;   // Concrete tensile strength
   double etu;   // ultimate tensile strain              
-  double beta;  // exponential curve parameter, residual stress (as a factor of ft) at etu. 
-  
+  double beta;  // exponential curve parameter, residual stress (as a factor of ft) at etu.
+  double density;
+
   /*** CONVERGED History Variables ***/
   double CminStrain;   // Smallest previous concrete strain (compression)
   double CmaxStrain;  
@@ -123,6 +119,3 @@ class Concrete04 : public UniaxialMaterial
   void TensEnvelope();
   void setTenUnload();
 };
-
-
-#endif

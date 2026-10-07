@@ -43,10 +43,14 @@
 #include <math.h>
 #include <float.h>
 
-Concrete04::Concrete04
-(int tag, double FPC, double EPSC0, double EPSCU, double EC0, double FCT, double ETU)
+
+Concrete04::Concrete04(int tag, 
+                       double FPC, double EPSC0, double EPSCU, double EC0, double FCU,
+                       double FCT, double ETU, double BETA, double DENSITY)
   :UniaxialMaterial(tag, MAT_TAG_Concrete04),
-   fpc(FPC), epsc0(EPSC0), epscu(EPSCU), Ec0(EC0), fct(FCT), etu(ETU), beta(0.1),
+   fpc(FPC), epsc0(EPSC0), epscu(EPSCU), Ec0(EC0), Fcu(FCU),
+   fct(FCT), etu(ETU), beta(BETA), 
+   density(DENSITY),
    CminStrain(0.0), CendStrain(0.0), CcompStrain(0.0), CUtenStress(FCT),
    Cstrain(0.0), Cstress(0.0), CmaxStrain(0.0) 
 {
@@ -69,54 +73,54 @@ Concrete04::Concrete04
 }
 
 
-Concrete04::Concrete04
-(int tag, double FPC, double EPSC0, double EPSCU, double EC0, double FCT, double ETU, double BETA)
-  :UniaxialMaterial(tag, MAT_TAG_Concrete04),
-   fpc(FPC), epsc0(EPSC0), epscu(EPSCU), Ec0(EC0), fct(FCT), etu(ETU), beta(BETA),
-   CminStrain(0.0), CendStrain(0.0), CcompStrain(0.0), CUtenStress(FCT),
-   Cstrain(0.0), Cstress(0.0), CmaxStrain(0.0) 
-{
-  // Make all concrete parameters negative
-  if (fpc > 0.0 || epsc0 > 0.0 || epscu > 0.0) {
-    opserr << "error: negative values required for concrete stress-strain model" << endln;
-  }
+// Concrete04::Concrete04(int tag, double FPC, double EPSC0, double EPSCU, double EC0, double FCT, double ETU)
+//   : UniaxialMaterial(tag, MAT_TAG_Concrete04),
+//    fpc(FPC), epsc0(EPSC0), epscu(EPSCU), Ec0(EC0), fct(FCT), etu(ETU), beta(0.1),
+//    // state
+//    CminStrain(0.0), CendStrain(0.0), CcompStrain(0.0), CUtenStress(FCT),
+//    Cstrain(0.0), Cstress(0.0), CmaxStrain(0.0) 
+// {
+//   // Make all concrete parameters negative
+//   if (fpc > 0.0 || epsc0 > 0.0 || epscu > 0.0) {
+//     opserr << "error: negative values required for concrete stress-strain model" << endln;
+//   }
   
-  if (fct < 0.0) {
-    fct = 0.0;
-    opserr << "warning: fct less than 0.0 so the tensile response part is being set to 0" << endln;
-  }
+//   if (fct < 0.0) {
+//     fct = 0.0;
+//     opserr << "warning: fct less than 0.0 so the tensile response part is being set to 0" << endln;
+//   }
   
-  Ctangent = Ec0;
-  CunloadSlope = Ec0;
-  CUtenSlope = Ec0;
+//   Ctangent = Ec0;
+//   CunloadSlope = Ec0;
+//   CUtenSlope = Ec0;
   
-  // Set trial values
-  this->revertToLastCommit();
-}
+//   // Set trial values
+//   this->revertToLastCommit();
+// }
 
+// Concrete04::Concrete04
+// (int tag, double FPC, double EPSC0, double EPSCU, double EC0)
+//   :UniaxialMaterial(tag, MAT_TAG_Concrete04),
+//    fpc(FPC), epsc0(EPSC0), epscu(EPSCU), Ec0(EC0), fct(0.0), etu(0.0), beta(0.0),
+//    CminStrain(0.0), CendStrain(0.0), CcompStrain(0.0), CUtenStress(0.0),
+//    Cstrain(0.0), Cstress(0.0), CmaxStrain(0.0) 
+// {
+//   // Make all concrete parameters negative
+//   if (fpc > 0.0 || epsc0 > 0.0 || epscu > 0.0) {
+//     opserr << "error: negative values required for concrete stress-strain model" << endln;
+//   }
+  
+//   Ctangent = Ec0;
+//   CunloadSlope = Ec0;
+//   CUtenSlope = 0.0;
+  
+//   // Set trial values
+//   this->revertToLastCommit();
+  
+// }
 
-Concrete04::Concrete04
-(int tag, double FPC, double EPSC0, double EPSCU, double EC0)
-  :UniaxialMaterial(tag, MAT_TAG_Concrete04),
-   fpc(FPC), epsc0(EPSC0), epscu(EPSCU), Ec0(EC0), fct(0.0), etu(0.0), beta(0.0),
-   CminStrain(0.0), CendStrain(0.0), CcompStrain(0.0), CUtenStress(0.0),
-   Cstrain(0.0), Cstress(0.0), CmaxStrain(0.0) 
-{
-  // Make all concrete parameters negative
-  if (fpc > 0.0 || epsc0 > 0.0 || epscu > 0.0) {
-    opserr << "error: negative values required for concrete stress-strain model" << endln;
-  }
-  
-  Ctangent = Ec0;
-  CunloadSlope = Ec0;
-  CUtenSlope = 0.0;
-  
-  // Set trial values
-  this->revertToLastCommit();
-  
-}
-
-Concrete04::Concrete04():UniaxialMaterial(0, MAT_TAG_Concrete04),
+Concrete04::Concrete04()
+: UniaxialMaterial(0, MAT_TAG_Concrete04),
 			 fpc(0.0), epsc0(0.0), epscu(0.0), Ec0(0.0), fct(0.0), etu(0.0), beta(0.0),
 			 CminStrain(0.0), CunloadSlope(0.0), CendStrain(0.0), CcompStrain(0.0), CUtenStress(0.0),
 			 CUtenSlope(0.0), Cstrain(0.0), Cstress(0.0), CmaxStrain(0.0)
@@ -129,6 +133,7 @@ Concrete04::~Concrete04()
 {
   // Does nothing
 }
+
 
 int 
 Concrete04::setTrialStrain(double strain, double strainRate)
@@ -163,14 +168,14 @@ Concrete04::setTrialStrain(double strain, double strainRate)
 
   /*// Calculate the trial state given the change in strain  // determineTrialState (dStrain);*/
   TunloadSlope = CunloadSlope;  
-  TUtenSlope = CUtenSlope;
+  TUtenSlope   = CUtenSlope;
   if (dStrain <= 0.0) {	  /*// Material can be either in Compression-Reloading	  // or Tension-Unloading state.*/
-    if (Tstrain > 0.0) {         
-      /*// Material is in Tension-Unloading State*/		  
+    if (Tstrain > 0.0) {
+      // Material is in Tension-Unloading State
       Ttangent = TUtenSlope;		  
       Tstress = Tstrain * TUtenSlope; 	  
     } else {
-      /*// Material is in Compression-Reloading State*/      
+      // Material is in Compression-Reloading State
       TminStrain = CminStrain;      
       TendStrain = CendStrain;      
       TunloadSlope = CunloadSlope;      
@@ -202,14 +207,15 @@ Concrete04::setTrialStrain(double strain, double strainRate)
   return 0;
 }
 
-void Concrete04::CompReload()
+
+void
+Concrete04::CompReload()
 {
   if (Tstrain <= TminStrain) {
     
     TminStrain = Tstrain;
-    
-    /*// Determine point on envelope*/
-    CompEnvelope ();
+    // Determine point on envelope
+    CompEnvelope();
     setCompUnloadEnv ();
     
   }
@@ -223,6 +229,7 @@ void Concrete04::CompReload()
   }
 }
 
+
 void 
 Concrete04::CompEnvelope()
 {
@@ -235,13 +242,16 @@ Concrete04::CompEnvelope()
       r = Ec0/(Ec0-Esec);
     }
     double eta = Tstrain/epsc0;
-    Tstress = fpc*eta*r/(r-1+pow(eta,r));
-    Ttangent = fpc*r*(r-1)*(1-pow(eta,r))/(pow((r-1+pow(eta,r)),2)*epsc0);
-  } else {
-    Tstress = 0.0;
-    Ttangent = 0.0;
+    Tstress  = fpc*eta*r/(r-1.+std::pow(eta,r));
+    Ttangent = fpc*r*(r-1.)*(1.-std::pow(eta,r))/(std::pow((r - 1.0 + std::pow(eta,r)),2)*epsc0);
+  }
+  else {
+    // NOTE(cmp): Changed from 0.0 to Fcu and 1.0e-10
+    Tstress = Fcu;
+    Ttangent = 1.0e-10;
   }
 }
+
 
 void
 Concrete04::setCompUnloadEnv()
@@ -268,7 +278,7 @@ Concrete04::setCompUnloadEnv()
     TunloadSlope = Ec0;
   }
   else if (temp1 <= temp2) {
-    TendStrain = TminStrain - temp1;
+    TendStrain   = TminStrain - temp1;
     TunloadSlope = Tstress/temp1;
   }
   else {
@@ -284,11 +294,18 @@ Concrete04::setCompUnloadEnv()
   
 }
 
-void Concrete04::TensReload()
-{  TensEnvelope();  setTenUnload();}
+void
+Concrete04::TensReload()
+{
+  TensEnvelope();
+  setTenUnload();
+}
 
-void Concrete04::TensEnvelope()
-{  double ect = fct / Ec0;    
+
+void
+Concrete04::TensEnvelope()
+{
+  double ect = fct / Ec0;    
   if (Tstrain <= ect) {    
     Tstress = Tstrain * Ec0;    
     Ttangent = Ec0;
@@ -301,21 +318,37 @@ void Concrete04::TensEnvelope()
   }
 }
 
-void Concrete04::setTenUnload(){
-  TUtenStress = Tstress;
-  TUtenSlope = Tstress / Tstrain;
-}
-double Concrete04::getStress ()
-{     return Tstress;}
-
-double Concrete04::getStrain (){   return Tstrain;}
-
-double Concrete04::getTangent ()
-{   return Ttangent;}
-
-int Concrete04::commitState ()
+void
+Concrete04::setTenUnload()
 {
-  /*// History variables*/   
+  TUtenStress = Tstress;
+  TUtenSlope  = Tstress / Tstrain;
+}
+
+double
+Concrete04::getStress()
+{
+  return Tstress;
+}
+
+double
+Concrete04::getStrain()
+{
+  return Tstrain;
+}
+
+
+double
+Concrete04::getTangent()
+{
+  return Ttangent;
+}
+
+
+int 
+Concrete04::commitState()
+{
+  // History variables
   CminStrain = TminStrain;   
   CmaxStrain = TmaxStrain;   
   CunloadSlope = TunloadSlope;   
@@ -325,7 +358,7 @@ int Concrete04::commitState ()
   CUtenStress = TUtenStress;
   CUtenSlope = TUtenSlope;
   
-  /*// State variables*/   
+  // State variables
   Cstrain = Tstrain;   
   Cstress = Tstress;   
   Ctangent = Ttangent;      
@@ -352,31 +385,40 @@ Concrete04::revertToLastCommit()
   return 0;
 }
 
+
 int
 Concrete04::revertToStart()
 {
-  
   /*// History variables*/
-  CminStrain = 0.0;   CmaxStrain = 0.0;   CunloadSlope = Ec0;   CendStrain = 0.0;   CUtenSlope = Ec0;
+  CminStrain = 0.0;
+  CmaxStrain = 0.0;
+  CunloadSlope = Ec0;
+  CendStrain = 0.0;
+  CUtenSlope = Ec0;
   /*// State variables*/
   Cstrain = 0.0;   Cstress = 0.0;   Ctangent = Ec0;
-  /*// Reset trial variables and state*/   this->revertToLastCommit();      return 0;
+  // Reset trial variables and state
+  this->revertToLastCommit();
+  return 0;
 }
+
 
 UniaxialMaterial* 
 Concrete04::getCopy()
 {
   Concrete04* theCopy = new Concrete04(this->getTag(),
-				       fpc, epsc0, epscu, Ec0, fct, etu, beta);
+				       fpc, epsc0, epscu, Ec0, Fcu,
+               fct, etu, beta, 
+               density);
   
-  /*// Converged history variables*/
+  // Converged history variables
   theCopy->CminStrain = CminStrain;   
   theCopy->CmaxStrain = CmaxStrain;   
   theCopy->CunloadSlope = CunloadSlope;   
   theCopy->CendStrain = CendStrain;   
   theCopy->CUtenSlope = CUtenSlope;
   
-  /*// Converged state variables*/   
+  // Converged state variables
   theCopy->Cstrain = Cstrain;   
   theCopy->Cstress = Cstress;   
   theCopy->Ctangent = Ctangent;
@@ -384,87 +426,7 @@ Concrete04::getCopy()
   return theCopy;
 }
 
-int
-Concrete04::sendSelf(int commitTag, Channel& theChannel)
-{   
-  int res = 0;   
-
-  static Vector data(16);   
-  data(0) = this->getTag();
-  
-  /* Material properties*/   
-  data(1) = fpc;   
-  data(2) = epsc0;   
-  data(3) = epscu;   
-  data(4) = Ec0;   
-  data(5) = fct;
-
-  /*// History variables from last converged state*/
-  data(6) = CminStrain;   
-  data(7) = CmaxStrain;
-  data(8) = CunloadSlope;   
-  data(9) = CendStrain;   
-  data(10) = CcompStrain;
-  data(11) = CUtenStress;   
-  data(12) = CUtenSlope;   
-
-  
-  /*// State variables from last converged state*/   
-  data(13) = Cstrain;   
-  data(14) = Cstress;   
-  data(15) = Ctangent;   
-  /*// Data is only sent after convergence, so no trial variables   // need to be sent through data vector*/
-  
-  res = theChannel.sendVector(this->getDbTag(), commitTag, data);   
-  if (res < 0)       
-    opserr << "Concrete04::sendSelf() - failed to send data\n";
-  return res;
-}
-
-int Concrete04::recvSelf (int commitTag, Channel& theChannel,
-			  FEM_ObjectBroker& theBroker)
-{
-  int res = 0;
-  static Vector data(16);
-  res = theChannel.recvVector(this->getDbTag(), commitTag, data);
-  
-  if (res < 0) {
-    opserr << "Concrete04::recvSelf() - failed to receive data\n";
-    this->setTag(0);      
-  }
-  else {
-    this->setTag(int(data(0)));
-    
-    /*// Material properties */
-    fpc = data(1);
-    epsc0 = data(2);
-    epscu = data(3);
-    Ec0 = data(4);
-    fct = data(5);
-    
-    /*// History variables from last converged state*/
-    CminStrain = data(6);      
-    CmaxStrain = data(7); 
-    CunloadSlope = data(8);      
-    CendStrain = data(9);      
-    CcompStrain = data(10);      
-    CUtenStress = data(11);      
-    CUtenSlope = data(12);      
-
-    
-    /*// State variables from last converged state*/      
-    Cstrain = data(13);      
-    Cstress = data(14);      
-    Ctangent = data(15);
-    
-    /*// Set trial state variables*/      
-    this->revertToLastCommit();
-  }
-  
-  return res;
-}
-
-void Concrete04::Print (OPS_Stream& s, int flag)
+void Concrete04::Print(OPS_Stream& s, int flag)
 {
 	if (flag == OPS_PRINT_PRINTMODEL_MATERIAL) {
 		s << "Concrete04, tag: " << this->getTag() << "\n";
@@ -487,14 +449,17 @@ void Concrete04::Print (OPS_Stream& s, int flag)
 		s << "\"ft\": " << fct << ", ";
 		s << "\"epstu\": " << etu << ", ";
 		s << "\"epscu\": " << epscu << ", ";
-		s << "\"beta\": " << beta << "}";
+		s << "\"beta\": " << beta << ", ";
+    s << "\"density\": " << density << " ";
+    s << "}";
 	}
 }
 
-/*// LOWES: add functions for variable hinge-length model*/
+
+// LOWES: add functions for variable hinge-length model
 int
 Concrete04::getMaterialType()
 {
 	return 0;
 }
-/*// LOWES: end*/
+// LOWES: end

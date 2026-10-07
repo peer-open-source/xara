@@ -3015,118 +3015,15 @@ UniaxialMaterial* Concrete05::getCopy ()
    return theCopy;
 }
 
-int Concrete05::sendSelf (int commitTag, Channel& theChannel)
+
+void
+Concrete05::Print (OPS_Stream& s, int flag)
 {
-   int res = 0;
-   static Vector data(29);	//come back to 29 (see below)
-   data(0) = this->getTag();
-
-   // Material properties
-   data(1) = fpcc;
-   data(2) = epcc;
-   data(3) = Ec;
-   data(4) = rc;
-   data(5) = xcrn;
-   data(6) = ft;
-   data(7) = et;
-   data(8) = rt;
-   data(9) = xcrp;
-
-   // History variables from last converged state
-
-   data(10) = Ceunn;
-   data(11) = Cfunn;
-   data(12) = Ceunp;
-   data(13) = Cfunp;
-   data(14) = Cer;
-   data(15) = Cfr;
-   data(16) = Cer0n;
-   data(17) = Cfr0n;
-   data(18) = Cer0p;
-   data(19) = Cfr0p;
-   data(20) = Ce0;
-   data(21) = Cea;
-   data(22) = Ceb;
-   data(23) = Ced;
-   data(24) = Cinc;
-   data(25) = Crule;
-
-   // State variables from last converged state
-   data(26) = Cstrain;
-   data(27) = Cstress;
-   data(28) = Ctangent;
-
-   // Data is only sent after convergence, so no trial variables
-   // need to be sent through data vector
-
-   res = theChannel.sendVector(this->getDbTag(), commitTag, data);
-   if (res < 0) 
-      opserr << "Concrete05::sendSelf() - failed to send data\n";
-
-   return res;
-}
-
-int Concrete05::recvSelf (int commitTag, Channel& theChannel,
-                                 FEM_ObjectBroker& theBroker)
-{
-   int res = 0;
-   static Vector data(29);		//come back to 29 (originally 24, data(23 max) above and below) )
-   res = theChannel.recvVector(this->getDbTag(), commitTag, data);
-
-   if (res < 0) {
-      opserr << "Concrete05::recvSelf() - failed to receive data\n";
-      this->setTag(0);      
-   }
-   else {
-      this->setTag(int(data(0)));
-
-      // Material properties 
-	  fpcc = data(1);
-	  epcc = data(2);
-	  Ec = data(3); 
-	  rc = data(4);
-	  xcrn = data(5);
-	  ft = data(6);
-	  et = data(7);
-	  rt = data(8);
-	  xcrp = data(9);
-
-      // History variables from last converged state
-	  
-	  Ceunn = data(10);
-	  Cfunn = data(11);
-	  Ceunp = data(12);
-	  Cfunp = data(13);
-	  Cer = data(14);
-	  Cfr = data(15);
-	  Cer0n = data(16);
-	  Cfr0n = data(17);
-	  Cer0p = data(18);
-	  Cfr0p = data(19);
-	  Ce0 = data(20);
-	  Cea = data(21);
-	  Ceb = data(22);
-	  Ced = data(23);
-	  Cinc = data(24);
-	  Crule = data(25);
-
-      // State variables from last converged state
-      Cstrain = data(26);
-      Cstress = data(27);
-      Ctangent = data(28);
-
-
-      // Set trial state variables
-      Tstrain = Cstrain;
-      Tstress = Cstress;
-      Ttangent = Ctangent;
+   if (flag == OPS_PRINT_PRINTMODEL_JSON) {
+	this->UniaxialMaterial::Print(s, flag);
+	return;
    }
 
-   return res;		//come back to what this means
-}
-
-void Concrete05::Print (OPS_Stream& s, int flag)
-{
    s << "Concrete05, tag: " << this->getTag() << endln;
    s << "  fpcc: " << fpcc << endln;
    s << "  epcc: " << epcc << endln;
@@ -3137,5 +3034,4 @@ void Concrete05::Print (OPS_Stream& s, int flag)
    s << "  et: " << et << endln;
    s << "  rt: " << rt << endln;
    s << "  xcrp: " << xcrp << endln;
-
 }

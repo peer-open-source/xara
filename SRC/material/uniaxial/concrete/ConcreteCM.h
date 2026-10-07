@@ -1,3 +1,4 @@
+//
 // Code written/implemented by:	Kristijan Kolozvari (kkolozvari@fullerton.edu)
 //								California State University, Fullerton 
 //								Kutay Orakcal
@@ -47,16 +48,16 @@ public:
 	ConcreteCM(int tag);
 	ConcreteCM();
 
-        const char *getClassType(void) const {return "ConcreteCM";};
+    const char *getClassType(void) const {return "ConcreteCM";}
 
 	// Destructor
 	~ConcreteCM();
 
 	int setTrialStrain(double strain, double strainRate = 0.0); 
-	double getStrain(void);      
-	double getStress(void);
-	double getTangent(void);
-	double getInitialTangent(void) {return Ec;}
+	double getStrain();      
+	double getStress();
+	double getTangent();
+	double getInitialTangent() {return Ec;}
 
 	Vector getInputParameters(void);
 

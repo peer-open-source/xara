@@ -73,6 +73,13 @@ int TclObjCommand_pragma([[maybe_unused]] ClientData,
                      Tcl_Interp *, Tcl_Size, Tcl_Obj *const objv[]);
 
 
+static int
+XaraCmd_removed_warning(ClientData clientData, Tcl_Interp *interp, ArgSize argc, TCL_Char **argv)
+{
+  opserr << "Command '" << argv[0] << "' has been removed and may raise an error in future versions.\n";
+  return TCL_OK;
+}
+
 //
 // Consider reimplmenting to use Tcl built-ins; see
 // https://wiki.tcl-lang.org/page/timers
@@ -439,6 +446,13 @@ XaraInit_InterpreterCommands(Tcl_Interp *interp)
   Tcl_CreateObjCommand(interp, "source",           XaraCmd_source, nullptr, nullptr);
   Tcl_CreateObjCommand(interp, "pragma",           TclObjCommand_pragma, nullptr, nullptr);
   Tcl_CreateObjCommand(interp, "progress",         TclObjCommand_progress, (ClientData)&progress_bar_ptr, nullptr);
+
+  Tcl_CreateCommand(interp, "vpn",                  XaraCmd_removed_warning, nullptr, nullptr);
+  Tcl_CreateCommand(interp, "vup",                  XaraCmd_removed_warning, nullptr, nullptr);
+  Tcl_CreateCommand(interp, "vrp",                  XaraCmd_removed_warning, nullptr, nullptr);
+  Tcl_CreateCommand(interp, "prp",                  XaraCmd_removed_warning, nullptr, nullptr);
+  Tcl_CreateCommand(interp, "viewWindow",           XaraCmd_removed_warning, nullptr, nullptr);
+  Tcl_CreateCommand(interp, "display",              XaraCmd_removed_warning, nullptr, nullptr);
 
   //
   static int ncmd = sizeof(InterpreterCommands)/sizeof(char_cmd);

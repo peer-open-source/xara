@@ -17,6 +17,7 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
+
 #pragma once
 // $Revision: 1.3 $
 // $Date: 2007-06-08 00:38:39 $
@@ -61,10 +62,8 @@ class Concrete02 : public UniaxialMaterial
     int commitState();
     int revertToLastCommit();    
     int revertToStart();        
-    
-    int sendSelf(int commitTag, Channel &);  
-    int recvSelf(int commitTag, Channel &, FEM_ObjectBroker &);    
-    
+  
+
     void Print(OPS_Stream &s, int flag);
 
     int getVariable(const char *variable, Information &);

@@ -43,59 +43,46 @@ class PlaneStressMaterial: public NDMaterial{
 
 //-------------------Declarations-------------------------------
 
-  public : 
+  public:
 
     //null constructor
-    PlaneStressMaterial( ) ;
+    PlaneStressMaterial();
 
-    //full constructor
-    PlaneStressMaterial(   int    tag, 
-                           NDMaterial &the3DMaterial ) ;
-
+    // full constructor
+    PlaneStressMaterial(int tag,  NDMaterial &the3DMaterial );
 
     //destructor
-    virtual ~PlaneStressMaterial( ) ;
+    virtual ~PlaneStressMaterial();
 
     //make a clone of this material
-    NDMaterial *getCopy( ) ;
-    NDMaterial *getCopy( const char *type ) ;
+    NDMaterial *getCopy();
+    NDMaterial *getCopy(const char *type);
+
+    // send back order of strain in vector form
+    int getOrder() const;
 
     //send back order of strain in vector form
-    int getOrder( ) const ;
+    const char *getType() const override;
 
-    //send back order of strain in vector form
-    const char *getType( ) const ;
+  
+    int commitState(); 
+    int revertToLastCommit();
+    int revertToStart();
 
-    //swap history variables
-    int commitState( ) ; 
+    // get the strain 
+    int setTrialStrain(const Vector &strainFromElement);
 
-    //revert to last saved state
-    int revertToLastCommit( ) ;
+    const Vector& getStrain() override;
+    const Vector& getStress() override;
 
-    //revert to start
-    int revertToStart( ) ;
+    const Matrix& getTangent() override;
+    const Matrix& getInitialTangent() override;
 
-    //get the strain 
-    int setTrialStrain( const Vector &strainFromElement ) ;
+    // density
+    double getRho( ) override;
 
-    //send back the strain
-    const Vector& getStrain( ) ;
-
-    //send back the stress 
-    const Vector& getStress( ) ;
-
-    //send back the tangent 
-    const Matrix& getTangent( ) ;
-    const Matrix& getInitialTangent( ) ;
-
-    //density
-    double getRho( ) ;
-
-    //print out data
-    void Print( OPS_Stream &s, int flag ) ;
-
-    int sendSelf(int commitTag, Channel &theChannel);
-    int recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker);
+    // print out data
+    void Print(OPS_Stream &s, int flag ) override;
 
     int setParameter(const char **argv, int argc, Parameter &param);
     Response* setResponse(const char** argv, int argc, OPS_Stream& s);
