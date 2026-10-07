@@ -123,7 +123,7 @@ BeamFiberMaterial::revertToLastCommit()
   Tstrain22 = Cstrain22;
   Tstrain33 = Cstrain33;
   Tgamma23 = Cgamma23;
-  
+
   return theMaterial->revertToLastCommit();
 }
 

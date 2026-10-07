@@ -39,16 +39,16 @@ Matrix  PlaneStressMaterial::tangent(3,3);
 // PS: 11 22 12 33 23 31
 
 
-PlaneStressMaterial::PlaneStressMaterial( ) : 
-NDMaterial(0, ND_TAG_PlaneStressMaterial ), 
-strain(3) 
+PlaneStressMaterial::PlaneStressMaterial()
+ : NDMaterial(0, ND_TAG_PlaneStressMaterial)
+ , strain(3) 
 {
 
 }
 
 
-PlaneStressMaterial::PlaneStressMaterial(int tag, NDMaterial &the3DMaterial )
- : NDMaterial( tag, ND_TAG_PlaneStressMaterial )
+PlaneStressMaterial::PlaneStressMaterial(int tag, NDMaterial &the3DMaterial)
+ : NDMaterial(tag, ND_TAG_PlaneStressMaterial)
  , strain(3)
 {
   theMaterial = the3DMaterial.getCopy("ThreeDimensional");
@@ -73,10 +73,7 @@ PlaneStressMaterial::~PlaneStressMaterial()
 NDMaterial*
 PlaneStressMaterial::getCopy()
 {
-  PlaneStressMaterial *clone ;   //new instance of this class
-
-  clone = new PlaneStressMaterial( this->getTag(), 
-                                   *theMaterial ) ; //make the copy
+  PlaneStressMaterial *clone = new PlaneStressMaterial(this->getTag(), *theMaterial );
 
   clone->Tstrain22 = this->Tstrain22 ;
   clone->Tgamma02  = this->Tgamma02 ;
@@ -90,7 +87,7 @@ PlaneStressMaterial::getCopy()
 
 
 NDMaterial* 
-PlaneStressMaterial::getCopy(const char *type ) 
+PlaneStressMaterial::getCopy(const char *type)
 {
   return this->getCopy();
 }
@@ -137,12 +134,12 @@ PlaneStressMaterial::revertToLastCommit()
 int
 PlaneStressMaterial::revertToStart()
 {
-  this->Tstrain22 = 0.0 ;
-  this->Tgamma12  = 0.0 ;
-  this->Tgamma02  = 0.0 ;
-  this->Cstrain22 = 0.0 ;
-  this->Cgamma12  = 0.0 ;
-  this->Cgamma02  = 0.0 ;
+  this->Tstrain22 = 0.0;
+  this->Tgamma12  = 0.0;
+  this->Tgamma02  = 0.0;
+  this->Cstrain22 = 0.0;
+  this->Cgamma12  = 0.0;
+  this->Cgamma02  = 0.0;
   
   strain.Zero();
 
