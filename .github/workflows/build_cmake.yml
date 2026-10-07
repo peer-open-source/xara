@@ -84,8 +84,9 @@ jobs:
       run: |
         python -m pip install --upgrade pip
         pip install pytest jax
-        pip install opensees'>=0.1.32'
+        #pip install opensees'>=0.1.32'
         pip install xara xara_prism
+        XARA_BUILD=no-build pip install -e ${GITHUB_WORKSPACE} --no-deps
 
     - name: Run pytest
       working-directory: benchmarks/benchmarks
