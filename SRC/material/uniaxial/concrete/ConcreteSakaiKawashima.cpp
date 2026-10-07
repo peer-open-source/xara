@@ -31,11 +31,6 @@ void * OPS_ADD_RUNTIME_VPV(OPS_ConcreteSakaiKawashima)
 
   // Parsing was successful, allocate the material
   theMaterial = new ConcreteSakaiKawashima(iData[0], dData[0], dData[1], dData[2]);
-  
-  if (theMaterial == 0) {
-    opserr << "WARNING could not create uniaxialMaterial of type ConcreteSakaKawashima  Material\n";
-    return 0;
-  }
 
   return theMaterial;
 }
@@ -78,11 +73,11 @@ ConcreteSakaiKawashima::~ConcreteSakaiKawashima()
 
 }
 
-#ifdef _WIN32
 
+// Functions in SRC/material/uniaxial/concrete/c14-SK-M.f
+#ifdef _WIN32
 #define compr14_ COMPR14
 #define tensi14_ TENSI14
-
 #endif
 
 extern "C" int compr14_(double *EPS1, double *Sig1, double *YMtan, int *Jcon, double *EPS0,
@@ -144,18 +139,19 @@ ConcreteSakaiKawashima::setTrialStrain(double strain, double strainRate)
 
 
 double 
-ConcreteSakaiKawashima::getStrain(void)
+ConcreteSakaiKawashima::getStrain()
 {
   return tStrain;
 }
+
 double 
-ConcreteSakaiKawashima::getStress(void)
+ConcreteSakaiKawashima::getStress()
 {
   return tStress;
 }
 
 double 
-ConcreteSakaiKawashima::getTangent(void)
+ConcreteSakaiKawashima::getTangent()
 {
   return YMtan;
 }

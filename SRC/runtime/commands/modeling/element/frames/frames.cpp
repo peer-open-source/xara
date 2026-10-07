@@ -308,15 +308,16 @@ CreateFrame(FrameClass beam_type,
         }
 
 
-        if (strcasecmp(name, "EulerFrame") == 0) {
+        if ((strcasecmp(name, "EulerFrame") == 0) || (strcasecmp(name, "HermiteFrame") == 0)) {
             theElement = new EulerFrame3d(tag, nodes, nIP, 
                                           sections.data(),
                                           beamIntegr, 
-                                          *tb, 
-                                          mass, options.mass_flag);
+                                          *tb,
+                                          mass,
+                                          options.mass_flag);
         }
 
-        else if (strcasecmp(name, "CubicFrame") == 0) {
+        else if ((strcasecmp(name, "CubicFrame") == 0)) {
           if (options.shear_flag)
             theElement = new CubicFrame3d<true,0>(tag, nodes, 
                                           sections,
@@ -339,7 +340,7 @@ CreateFrame(FrameClass beam_type,
                                               use_mass);
         }
 #if 1
-        else if (strcmp(name, "ShearFrame") == 0) {
+        else if ((strcasecmp(name, "ShearFrame") == 0) || (strcasecmp(name, "LagrangeFrame") == 0)) {
           if (!options.shear_flag) {
             opserr << OpenSees::PromptValueError 
                   << "ShearFrame3d requires shear"
@@ -374,7 +375,7 @@ CreateFrame(FrameClass beam_type,
 #endif
         else if ((strstr(name, "Force") != 0) ||
                  (strcasecmp(name, "MixedFrame") == 0)) {
-          if (strcmp(name, "ForceDeltaFrame") == 0 || options.geom_flag) {
+          if (strcasecmp(name, "ForceDeltaFrame") == 0 || options.geom_flag) {
             if (!options.shear_flag)
               Unroll<2,MAX_NIP>([&](auto nip) constexpr {
                 if (nip.value == sections.size())
