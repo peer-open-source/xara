@@ -23,7 +23,7 @@
 // The lifetime of the allocated Response is managed by the ModelRegistry,
 // which is deleted when ModelRegistry is deleted.
 //
-/// Created: 06/2026
+// Created: 06/2026
 //
 #include <Element.h>
 #include <Domain.h>

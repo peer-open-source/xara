@@ -226,38 +226,6 @@ XaraCmd_element(ClientData clientData, Tcl_Interp *interp, int argc, TCL_Char **
     return TclBasicBuilder_addMultipleNormalSpring(clientData, interp, argc, argv);
   }
 
-#if 0
-  else {
-
-    //
-    // maybe element already loaded as c++ class from a package
-    //
-
-    // try existing loaded packages
-
-    ElementPackageCommand *eleCommands = theElementPackageCommands;
-    bool found = false;
-    int result = TCL_ERROR;
-    while (eleCommands != NULL && found == false) {
-      if (strcasecmp(argv[1], eleCommands->funcName) == 0) {
-
-        OPS_ResetInputNoBuilder(clientData, interp, 2, argc, argv, theTclDomain);
-        void *theRes = (*(eleCommands->funcPtr))();
-        if (theRes != 0) {
-          Element *theEle = (Element *)theRes;
-          result = theTclDomain->addElement(theEle);
-
-          if (result >= 0)
-            return TCL_OK;
-          else
-            return TCL_ERROR;
-        }
-        return TCL_ERROR;
-        ;
-      } else
-        eleCommands = eleCommands->next;
-    }
-#endif
 
   // If we get here, the element type is unknown
   opserr << OpenSees::PromptValueError

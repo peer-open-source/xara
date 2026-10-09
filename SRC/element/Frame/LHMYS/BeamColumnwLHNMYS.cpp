@@ -87,7 +87,7 @@ void * OPS_ADD_RUNTIME_VPV(OPS_BeamColumnwLHNMYS)
     int cMass = 0, MaxIter = 15, nrow = 4;
     double coefData[3*4];
     for (int i=0; i<3*nrow; i++){
-        coefData[i] = 0.0;
+      coefData[i] = 0.0;
     }
     coefData[0] = 1.0;
     coefData[1] = 1.0;
