@@ -129,10 +129,10 @@ PlaneStressLayeredMaterial::PlaneStressLayeredMaterial(int tag,
   for (int i = 0; i < iLayers; i++ ) {
     h = h + thickness[i];
     wg[i] = thickness[i];
-    theFibers[i] = fibers[i]->getCopy( "PlaneStress2D" ) ;
+    theFibers[i] = fibers[i]->getCopy("PlaneStress");
     if (theFibers[i]==0) {
       opserr << "PlaneStressLayeredMaterial::ERROR: Could Not return a PlaneStress Material: ";
-      opserr << fibers[i]->getTag() << endln;
+      opserr << fibers[i]->getTag() << "\n";
       exit(-1);
     }
   }
@@ -149,6 +149,7 @@ PlaneStressLayeredMaterial::~PlaneStressLayeredMaterial( )
     delete [] theFibers;
   }
 } 
+
 
 NDMaterial *
 PlaneStressLayeredMaterial::getCopy(const char *type) {
@@ -172,24 +173,27 @@ PlaneStressLayeredMaterial::getCopy( )
   return clone ;
 }
 
-int PlaneStressLayeredMaterial::getOrder( ) const
+
+int
+PlaneStressLayeredMaterial::getOrder() const
 {
   return 3;
 }
 
 
-int PlaneStressLayeredMaterial::commitState( ) 
+int
+PlaneStressLayeredMaterial::commitState()
 {
   int success = 0 ;
   
   for (int i = 0; i < nLayers; i++ )
-    success += theFibers[i]->commitState( ) ;
-  
+    success += theFibers[i]->commitState();
+
   return success ;
 }
 
 
-int PlaneStressLayeredMaterial::revertToLastCommit( )
+int PlaneStressLayeredMaterial::revertToLastCommit()
 {
   int success = 0 ;
   for (int i = 0; i < nLayers; i++ )

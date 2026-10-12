@@ -63,7 +63,7 @@ connectedExternalNodes(9) , load(0), Ki(0)
 
   for (int i=0 ; i<9; i++ ) {
     materialPointers[i] = theMaterial.getCopy("AxiSymmetric2D") ;
-    
+
     if (materialPointers[i] == 0) {
       opserr << "NineNodeMixedQuad::constructor() - failed to get a material of type: AxiSymmetric2D\n";
     }   

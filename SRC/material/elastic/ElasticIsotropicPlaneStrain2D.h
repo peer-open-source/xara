@@ -47,7 +47,7 @@ class ElasticIsotropicPlaneStrain2D : public ElasticIsotropicMaterial
     ElasticIsotropicPlaneStrain2D ();
     ~ElasticIsotropicPlaneStrain2D ();
 
-    const char *getClassType(void) const {return "ElasticIsotropicPlaneStrain2D";};
+    const char *getClassType() const {return "ElasticIsotropicPlaneStrain2D";}
 
     int setTrialStrain (const Vector &v);
     int setTrialStrain (const Vector &v, const Vector &r);
@@ -63,9 +63,9 @@ class ElasticIsotropicPlaneStrain2D : public ElasticIsotropicMaterial
     int revertToLastCommit();
     int revertToStart();
     
-    NDMaterial *getCopy(void);
-    const char *getType(void) const;
-    int getOrder(void) const;
+    NDMaterial *getCopy();
+    const char *getType() const;
+    int getOrder() const;
 
     int sendSelf(int commitTag, Channel &theChannel);  
     int recvSelf(int commitTag, Channel &theChannel, 

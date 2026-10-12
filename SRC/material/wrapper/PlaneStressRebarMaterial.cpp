@@ -90,9 +90,9 @@ PlaneStressRebarMaterial::getOrder() const
 
 
 const char*
-PlaneStressRebarMaterial::getType( ) const 
+PlaneStressRebarMaterial::getType() const 
 {
-  return "PlaneStress2D";
+  return "PlaneStress";
 }
 
 
@@ -101,7 +101,7 @@ PlaneStressRebarMaterial::getType( ) const
 int 
 PlaneStressRebarMaterial::commitState()
 {
-  return theMat->commitState( );
+  return theMat->commitState();
 }
 
 

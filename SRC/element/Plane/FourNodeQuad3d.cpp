@@ -151,7 +151,7 @@ FourNodeQuad3d::FourNodeQuad3d(int tag, int nd1, int nd2, int nd3, int nd4,
   
   if (strcmp(type,"PlaneStrain") != 0 && strcmp(type,"PlaneStress") != 0
       && strcmp(type,"PlaneStrain2D") != 0 && strcmp(type,"PlaneStress2D") != 0) {
-    opserr << "FourNodeQuad3d::FourNodeQuad3d -- improper material type: " << type << "for FourNodeQuad3d\n";
+    opserr << "FourNodeQuad3d -- improper material type: " << type << " \n";
     exit(-1);
   }
   

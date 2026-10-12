@@ -216,7 +216,7 @@ ReinforcedConcreteLayeredMembraneSection::ReinforcedConcreteLayeredMembraneSecti
 			exit(-1);
 		}
 
-		TheReinforcedSteel2DMaterial[i] = reinforcedSteelMaterialObjects[i]->getCopy("PlaneStress2D");
+		TheReinforcedSteel2DMaterial[i] = reinforcedSteelMaterialObjects[i]->getCopy("PlaneStress");
 
 		if (TheReinforcedSteel2DMaterial[i] == 0) {
 			opserr << "ReinforcedConcreteLayeredMembraneSection::ReinforcedConcreteLayeredMembraneSection() - Failed to copy ND reinforced steel material.\n";
@@ -231,7 +231,7 @@ ReinforcedConcreteLayeredMembraneSection::ReinforcedConcreteLayeredMembraneSecti
 			exit(-1);
 		}
 
-		TheConcrete2DMaterial[i] = concrete2DMaterialObjects[i]->getCopy("PlaneStress2D");
+		TheConcrete2DMaterial[i] = concrete2DMaterialObjects[i]->getCopy("PlaneStress");
 
 		if (TheConcrete2DMaterial[i] == 0) {
 			opserr << "ReinforcedConcreteLayeredMembraneSection::ReinforcedConcreteLayeredMembraneSection() - Failed to copy ND concrete material.\n";

@@ -477,9 +477,10 @@ int ContactMaterial2D::recvSelf(int commitTag, Channel &theChannel,
 }
 
 
-void ContactMaterial2D::Print(OPS_Stream &s, int flag )
+void
+ContactMaterial2D::Print(OPS_Stream &s, int flag )
 {
-  s << "ContactMaterial2D" << endln;
+  s << "ContactMaterial2D" << "\n";
 }
 
 
