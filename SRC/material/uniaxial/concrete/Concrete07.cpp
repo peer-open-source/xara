@@ -100,9 +100,10 @@ Concrete07::Concrete07 (int tag, double FPC, double EPSC0, double EC, double FPT
 	this->revertToStart();
 }
 
-Concrete07::Concrete07() : UniaxialMaterial(0,MAT_TAG_Concrete07)
+Concrete07::Concrete07() 
+: UniaxialMaterial(0,MAT_TAG_Concrete07)
 {
-	// opserr << "WARNING: Require input of tag, fpc, epsc0, Ec, fpt, epst0, xcrp, xcrn, deltaFcu, r\n";
+
 }
 
 Concrete07::~Concrete07()
@@ -139,7 +140,8 @@ int Concrete07::setTrialStrain(double strain, double strainRate)
 	return 0;
 }
 
-int Concrete07::setTrial(double strain, double &stress, double &tangent, double strainRate)
+int
+Concrete07::setTrial(double strain, double &stress, double &tangent, double strainRate)
 {
 	// Reset History variables to last converged state
 	TminStrain = CminStrain;
@@ -171,7 +173,8 @@ int Concrete07::setTrial(double strain, double &stress, double &tangent, double 
 	return 0;
 }
 
-void Concrete07::calculateYandZ(double x, double& y, double& z, double n)
+void
+Concrete07::calculateYandZ(double x, double& y, double& z, double n)
 {
 	double D;
 	if (r == 1)
@@ -186,37 +189,33 @@ void Concrete07::calculateYandZ(double x, double& y, double& z, double n)
 }
 
 
-void Concrete07::calculateStressTransition(double& fc, double& Et, double ec, double eI, double fI, double EI, double eF, double fF, double EF, int rule)
+void
+Concrete07::calculateStressTransition(double& fc, double& Et, double ec, double eI, double fI, double EI, double eF, double fF, double EF, int rule)
 {
-	double er, ea, eb, fa, fb;
-	int dir; 
-
 	// where er is the strain at the breakpoint.  This is the intersetcion of the two straight 
 	// lines defined by the beginning and ending points and slopes.
 
 	// Calculate the strain at the breakpoint between the two lines
-	er = (EI*eI - EF*eF - fI + fF)/(EI-EF);
-	ea = (er + eI) /2;
-	eb = (eF + er) /2;
-	fa = EI*(ea - eI)+fI;
-	fb = EF*(eb - eF)+fF;
+	double er = (EI*eI - EF*eF - fI + fF)/(EI-EF);
+	double ea = (er + eI) /2;
+	double eb = (eF + er) /2;
+	double fa = EI*(ea - eI)+fI;
+	double fb = EF*(eb - eF)+fF;
 
 	// Determine if the strain is above or below the breakpoint and calculate the stress and stiffness accordingly
 
+	int dir;
 	if (eI < eF)
 	{
 		dir = 1;
-
 		// Check to ensure that point R is between our two strains.
 		if (er >= eF)
 		{
 			Et = fabs((fF-fI)/(eF-eI));
 			fc = Et*(ec-eI)+fI;
-			
 			return;
 		}
 	}
-
 	else
 	{
 		dir = 2;
@@ -323,29 +322,27 @@ Concrete07::calculate13Stress(double &fc, double &Et, double ec, double eI, doub
 void
 Concrete07::envelope(double x, double& fc, double& Et, int flag)
 {
-	double y,z;
-	
+
 	if (flag >= 0)
 	{
-			
-		if (x<xcrp)
+		if (x < xcrp)
 		{
+			double y,z;
 			calculateYandZ(x,y,z,np);
 
 			fc = fpt*y;
 			Et = Ec*z;
 			Trule = 2;
 		}
-
 		else if (x<=xcrk)
 		{
+			double y,z;
 			calculateYandZ(xcrp,y,z,np);
 
 			fc = fpt*(y+np*z*(x-xcrp));
 			Et = Ec*z;
 			Trule = 2;
 		}
-
 		else
 		{
 			fc = 0.0;
@@ -358,6 +355,7 @@ Concrete07::envelope(double x, double& fc, double& Et, int flag)
 	{
 		if (x<xcrn)
 		{
+			double y,z;
 			calculateYandZ(x,y,z,nn);
 
 			fc = fpc*y;
@@ -367,6 +365,7 @@ Concrete07::envelope(double x, double& fc, double& Et, int flag)
 
 		else if (x<=xsp)
 		{
+			double y,z;
 			calculateYandZ(xcrn,y,z,nn);
 
 			fc = fpc*(y+nn*z*(x-xcrn));
@@ -384,6 +383,7 @@ Concrete07::envelope(double x, double& fc, double& Et, int flag)
 
 	return;
 }
+
 
 void
 Concrete07::determineTrialState(double dStrain)

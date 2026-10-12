@@ -17,11 +17,7 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
-// $Revision: 1.3 $
-// $Date: 2007-06-08 00:38:39 $
-// $Source: /usr/local/cvs/OpenSees/SRC/material/uniaxial/Concrete02.cpp,v $
-                                                                      
+//
 // Written: fmk
 // Created: 03/06
 //
@@ -81,11 +77,13 @@ Concrete02::~Concrete02()
   // Does nothing
 }
 
+
 UniaxialMaterial*
 Concrete02::getCopy()
 {
   return new Concrete02(this->getTag(), fc, epsc0, fcu, epscu, rat, ft, Ets, density);
 }
+
 
 double
 Concrete02::getInitialTangent()
@@ -93,12 +91,13 @@ Concrete02::getInitialTangent()
   return 2.0*fc/epsc0;
 }
 
+
 int
 Concrete02::setTrialStrain(double trialStrain, double strainRate)
 {
   double  ec0 = fc * 2. / epsc0;
 
-  // retrieve concrete history variables
+  // retrieve history variables
 
   ecmin = ecminP;
   dept = deptP;
@@ -160,8 +159,8 @@ Concrete02::setTrialStrain(double trialStrain, double strainRate)
         sig = sigmax;
         e = 0.5 * er;
       }
-    } else {
-      
+    } 
+    else {
       // else, if the current strain is between ept and epn 
       // (which corresponds to maximum remaining tensile strength) 
       // the response corresponds to the reloading branch in tension 

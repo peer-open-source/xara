@@ -17,11 +17,7 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
-// $Revision: 1.6 $
-// $Date: 2008-07-07 22:58:34 $
-// $Source: /usr/local/cvs/OpenSees/SRC/material/uniaxial/Concrete04.cpp,v $
-                                                                        
+//
 // Written: N.Mitra (nmitra@u.washington.edu) 
 // Created: 09/04
 // Revision: A
@@ -36,8 +32,6 @@
 
 
 #include <Concrete04.h>
-#include <Vector.h>
-#include <Matrix.h>
 #include <Channel.h>
 #include <Information.h>
 #include <math.h>
