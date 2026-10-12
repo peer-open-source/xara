@@ -17,11 +17,7 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
-// $Revision: 1.5 $
-// $Date: 2010-09-16 00:04:05 $
-// $Source: /usr/local/cvs/OpenSees/SRC/material/uniaxial/Steel02.cpp,v $
-                                                                      
+//
 // Written: fmk
 // Created: 03/06
 //
@@ -33,7 +29,8 @@
 //            written by MOHD YASSIN (1993)
 //          adapted to FEDEAS material library
 //    by E. Spacone, G. Monti and F.C. Filippou (1994)
-//    Modified by Nasser A. Marafi (2018) to have strength and 
+//
+//   Modified by Nasser A. Marafi (2018) to have strength and 
 //   stiffness deterioration as per Kunnath et al. (2009)
 //-----------------------------------------------------------------------
 
@@ -44,7 +41,6 @@
 #include <OPS_Globals.h>
 #include <float.h>
 #include <Channel.h>
-
 
 #include <elementAPI.h>
 #include <OPS_Globals.h>
@@ -217,7 +213,7 @@ Steel02Fatigue::Steel02Fatigue(int tag,
 				   = 1 otherwise */
   Fatigue_DLP = 0; //Damage if current strain was last peak.
 
-				   // added 6/9/2006
+	// added 6/9/2006
   Fatigue_SR1P = 0;
   Fatigue_NC1P = 0;
   Fatigue_SR2P = 0;
@@ -488,7 +484,8 @@ static int sign(double a) {
 }
 
 int
-Steel02Fatigue::commitSteel(void) {
+Steel02Fatigue::commitSteel()
+{
 	epsminP = epsmin;
 	epsmaxP = epsmax;
 	epsplP = epspl;
@@ -507,21 +504,20 @@ Steel02Fatigue::commitSteel(void) {
 
 	Fatigue_CfailedP = Fatigue_Cfailed;
 
-	//opserr << "FatigueMaterial: material tag " << this->getTag() << ", current Lambda_SR : " << Lambda_SR << " \n";
-
 	return 0;
 }
 
 UniaxialMaterial*
-Steel02Fatigue::getCopy(void) // Add Fatigue... Need to add additional variables later
+Steel02Fatigue::getCopy() // Add Fatigue... Need to add additional variables later
 {
 	Steel02Fatigue *theCopy = new Steel02Fatigue(this->getTag(), Fy, E0, b, R0, cR1, cR2, a1, a2, a3, a4, Cd, Cf, Alpha, Beta, minStrain, maxStrain, sigini);
   
   return theCopy;
 }
 
+
 double
-Steel02Fatigue::getInitialTangent(void) // Added Fatigue
+Steel02Fatigue::getInitialTangent()
 {
   return E0;
 }
@@ -568,15 +564,15 @@ Steel02Fatigue::setTrialStrain(double trialStrain, double strainRate)
       epsmax = epsy;
       epsmin = -epsy;
       if (deps < 0.0) {
-	kon = 2;
-	epss0 = epsmin;
-	sigs0 = -Fy;
-	epspl = epsmin;
+        kon = 2;
+        epss0 = epsmin;
+        sigs0 = -Fy;
+        epspl = epsmin;
       } else {
-	kon = 1;
-	epss0 = epsmax;
-	sigs0 = Fy;
-	epspl = epsmax;
+        kon = 1;
+        epss0 = epsmax;
+        sigs0 = Fy;
+        epspl = epsmax;
       }
     }
   }
@@ -646,13 +642,13 @@ Steel02Fatigue::setTrialStrain(double trialStrain, double strainRate)
 }
 
 double 
-Steel02Fatigue::getStrain(void) // Added Fatigue
+Steel02Fatigue::getStrain()
 {
   return eps;
 }
 
 double 
-Steel02Fatigue::getStress(void)  // Added Fatigue
+Steel02Fatigue::getStress()
 {
  double modifier = 1.0;
  double damageloc = 1.0 - Fatigue_Dmax + Fatigue_DL;
@@ -666,7 +662,7 @@ Steel02Fatigue::getStress(void)  // Added Fatigue
 }
 
 double 
-Steel02Fatigue::getTangent(void)  // Added Fatigue
+Steel02Fatigue::getTangent()  
 {
  double modifier = 1.0;
  double damageloc = 1.0 - Fatigue_Dmax + Fatigue_DL;
@@ -678,15 +674,8 @@ Steel02Fatigue::getTangent(void)  // Added Fatigue
 }
 
 int 
-Steel02Fatigue::commitState(void) // Added Fatigue
+Steel02Fatigue::commitState() 
 {
-	//if (Fatigue_Cfailed) {
-	//	opserr << "FatigueMaterial: " << "True " << minStrain << " " << maxStrain << "\n";
-	//}
-	//else {
-	//	opserr << "FatigueMaterial: " << "False " << minStrain << " " << maxStrain << "\n";
-	//}
-
 	trialStrain = eps;
 
 	// NOTE: Do not accumulate damage if peaks are too small (e.g. if X < 1e-10)
@@ -709,7 +698,6 @@ Steel02Fatigue::commitState(void) // Added Fatigue
 		return 0;
 	}
 
-	//opserr << "FatigueMaterial: " << trialStrain << " " << maxStrain << " " << " \n";
 
 	//Simple check to see if we reached max strain capacities
 	if (trialStrain >= maxStrain || trialStrain <= minStrain) {
@@ -722,7 +710,7 @@ Steel02Fatigue::commitState(void) // Added Fatigue
 		return 0;
 	}
 
-	//Initialize the fatigue parameters if they have 
+	// Initialize the fatigue parameters if they have 
 	// not been initialized yet
 	if (Fatigue_SF == 0) {
 
@@ -757,11 +745,9 @@ Steel02Fatigue::commitState(void) // Added Fatigue
 	if (sign(Fatigue_PS) != sign(Fatigue_cSlope) && sign(Fatigue_PS) != 0) {
 
 		if (Fatigue_R1F == 0) {    // mark second peak
-
 			Fatigue_B = Fatigue_EP;
 			Fatigue_Y = fabs(Fatigue_B - Fatigue_A);
 			Fatigue_R1F = 1;
-
 		}
 		else {   // start at least the third peak
 
@@ -798,9 +784,7 @@ Steel02Fatigue::commitState(void) // Added Fatigue
 					Fatigue_C = 0;
 					Fatigue_Y = fabs(Fatigue_B - Fatigue_A);
 					Fatigue_PCC = 0;
-
 				}
-
 			}
 			else {
 
@@ -819,9 +803,6 @@ Steel02Fatigue::commitState(void) // Added Fatigue
 					Fatigue_D = 0;
 					Fatigue_Y = fabs(Fatigue_B - Fatigue_A);
 					Fatigue_PCC = 0;
-
-
-
 				}
 				else {
 
@@ -840,12 +821,8 @@ Steel02Fatigue::commitState(void) // Added Fatigue
 					Fatigue_D = 0;
 					Fatigue_Y = Fatigue_X;
 					Fatigue_PCC = 0;
-
-
 				}
-
 			}
-
 		}
 
 		// Flag failure if we have reached that point
@@ -1041,7 +1018,7 @@ Steel02Fatigue::commitState(void) // Added Fatigue
 }
 
 int 
-Steel02Fatigue::revertToLastCommit(void) // Added Fatigue
+Steel02Fatigue::revertToLastCommit() 
 {
   epsmin = epsminP;
   epsmax = epsmaxP;

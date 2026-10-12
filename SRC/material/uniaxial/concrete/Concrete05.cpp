@@ -35,27 +35,26 @@ Concrete05::Concrete05
 
 Concrete05::Concrete05():UniaxialMaterial(0, MAT_TAG_Concrete05),
    fpcc(0.0), epcc(0.0), Ec(0.0), rc(0.0), xcrn(0.0), ft(0.0), et(0.0), rt(0.0), xcrp(0.0),// input
+   // history and state variables
    Ceunn(0.0), Cfunn(0.0), Ceunp(0.0), Cfunp(0.0), Cer(0.0), Cfr(0.0), Cer0n(0.0), 
    Cfr0n(0.0), Cer0p(0.0), Cfr0p(0.0), Ce0(0.0), Cea(0.0), Ceb(0.0), Ced(0.0), Cinc(0.0), 
-   Crule(0.0), Cstrain(0.0), Cstress(0.0), Ctangent(0.0) // history and state variables
+   Crule(0.0), Cstrain(0.0), Cstress(0.0), Ctangent(0.0)
 
 // Last four lines and the comma just before are not necessary
-
 {
 
 // Set trial values
   this->revertToLastCommit();
 
-// AddingSensitivity:BEGIN /////////////////////////////////////
   parameterID = 0;
   SHVs = 0;
-// AddingSensitivity:END //////////////////////////////////////
 }
 
-Concrete05::~Concrete05 ()
+Concrete05::~Concrete05()
 {
-   // Does nothing
+  // Does nothing
 }
+
 
 int
 Concrete05::setTrialStrain(double strain, double strainRate)

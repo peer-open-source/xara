@@ -43,7 +43,8 @@
 Steel2::Steel2(int tag,
 	double Fy, double E0, double b,
 	double R0, double cR1, double cR2,
-	double a1, double a2, double a3, double a4, double sigInit):
+	double a1, double a2, double a3, double a4, double sigInit)
+:
 UniaxialMaterial(tag, MAT_TAG_Steel2),
 	Fy(Fy), E0(E0), b(b), R0(R0), cR1(cR1), cR2(cR2), a1(a1), a2(a2), a3(a3), a4(a4), 
 	sigini(sigInit)
@@ -80,7 +81,7 @@ Steel2::~Steel2()
 }
 
 UniaxialMaterial*
-	Steel2::getCopy(void)
+Steel2::getCopy()
 {
 	Steel2 *theCopy = new Steel2(this->getTag(), Fy, E0, b, R0, cR1, cR2, a1, a2, a3, a4, sigini);
 
@@ -88,7 +89,7 @@ UniaxialMaterial*
 }
 
 double
-Steel2::getInitialTangent(void)
+Steel2::getInitialTangent()
 {
 	return E0;
 }
@@ -162,10 +163,9 @@ Steel2::setTrialStrain(double trialStrain, double strainRate)
 	// Constants a3 and a4 control this stress shift on the tension side 
 
 	if (fabs(deps) < 10.0*DBL_EPSILON) {
-		
 		return 0;
-
-	} else if (kon == 2 && deps > 0.0) {
+	}
+	else if (kon == 2 && deps > 0.0) {
 
 		kon = 1;
 
@@ -175,14 +175,13 @@ Steel2::setTrialStrain(double trialStrain, double strainRate)
 			xi     = fabs((Tepspl-Tepss0)/epsy);
 			R      = R0*(1.0 - (cR1*xi)/(cR2+xi));
 			epsrat = (epsP-Tepsr)/(Tepss0-Tepsr);
-			dum1  = 1.0 + pow(fabs(epsrat),R);
+			dum1  = 1.0 + pow(fabs(epsrat), R);
 			dum2  = pow(dum1,(1/R));
 
 			sigTemp   = b*epsrat +(1.0-b)*epsrat/dum2;
 			sigTemp   = sigTemp*(Tsigs0-Tsigr)+Tsigr;
 
 			if (sigP <= sigTemp) {
-
 				// use old curve
 				epsr = Tepsr;
 				sigr = Tsigr;
@@ -191,7 +190,6 @@ Steel2::setTrialStrain(double trialStrain, double strainRate)
 				epspl = Tepspl;
 
 			} else {
-
 				// make new tension curve (don't save compression curve)
 				epsr = epsP;
 				sigr = sigP;
@@ -207,16 +205,15 @@ Steel2::setTrialStrain(double trialStrain, double strainRate)
 					d1 = (-epsmin/(a4*epsy)) - 1;
 				}
 				if (d1 > 0) {
-					shft = 1.0 + a3 * d1;
+					shft = 1.0 + a3*d1;
 				}
 
 				epss0 = (Fy * shft - Esh * epsy * shft - sigr + E0 * epsr) / (E0 - Esh);
 				sigs0 = Fy * shft + Esh * (epss0 - epsy * shft);
 				epspl = epsmax;
-
 			}
-
-		} else {
+		}
+		else {
 			// save older compression curve as decent
 			Cepsr = epsr;
 			Csigr = sigr;
@@ -247,7 +244,8 @@ Steel2::setTrialStrain(double trialStrain, double strainRate)
 			epspl = epsmax;
 		}
 
-	} else if (kon == 1 && deps < 0.0) {
+	}
+	else if (kon == 1 && deps < 0.0) {
 
 		// update the maximum previous strain, store the last load reversal 
 		// point and calculate the stress and strain (sigs0 and epss0) at the 

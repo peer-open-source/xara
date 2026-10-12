@@ -28,7 +28,7 @@
 // Written by: Rodrigo Carreno 
 //
 // Description: This file contains the class definition for the steel material originally
-// developed by DOdd and Restrepo, with added corrections for efficiency, stability and 
+// developed by Dodd and Restrepo, with added corrections for efficiency, stability and 
 // including post fracture behavior.
 //
 // What: "@(#) SteelDRC.h, revA" 
