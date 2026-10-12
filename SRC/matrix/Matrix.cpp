@@ -1201,25 +1201,25 @@ Matrix::operator=(const Matrix &other)
       opserr << "Matrix::operator=() - matrix dimensions do not match\n";
 #endif
 
-      if (this->data != 0) {
-          delete [] this->data;
-          this->data = 0;
-      }
+    if (this->data != 0) {
+        delete [] this->data;
+        this->data = 0;
+    }
 
-      int theSize = other.numCols*other.numRows;
+    int theSize = other.numCols*other.numRows;
 
-      data = new double[theSize];
+    data = new double[theSize];
 
-      this->dataSize = theSize;
-      this->numCols  = other.numCols;
-      this->numRows  = other.numRows;
+    this->dataSize = theSize;
+    this->numCols  = other.numCols;
+    this->numRows  = other.numRows;
   }
 
   // now copy the data
   double *dataPtr = data;
   double *otherDataPtr = other.data;                    
-  for (int i=0; i<dataSize; i++)
-      *dataPtr++ = *otherDataPtr++;
+  for (int i=0; i<numRows*numCols; i++)
+    *dataPtr++ = *otherDataPtr++;
   
   return *this;
 }
