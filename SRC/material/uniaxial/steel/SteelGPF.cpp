@@ -30,7 +30,7 @@
 
 
 SteelGPF::SteelGPF(int tag,
-     double _Fy, double _E0, 
+     double _Fy, double _E0,
      double _b,
      double _R0, double _cR1, double _cR2,
      double _a1, double _a2, 

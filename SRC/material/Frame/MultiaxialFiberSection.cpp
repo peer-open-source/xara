@@ -13,6 +13,7 @@
 //
 //===----------------------------------------------------------------------===//
 //
+// Fiber section with multiaxial material behavior based on [1].
 //
 // Warp types:
 // - UT: enhanced, based on uniform torsion assumption
@@ -36,7 +37,6 @@
 #include <cmath>
 #include <atomic>
 #include <array>
-#include <Channel.h>
 #include <Vector.h>
 #include <VectorND.h>
 #include <Matrix.h>
@@ -44,7 +44,6 @@
 #include <Matrix3D.h>
 #include "MultiaxialFiberSection.h"
 #include <ID.h>
-#include <FEM_ObjectBroker.h>
 #include <Information.h>
 #include <SensitiveResponse.h>
 #include <GroupSO3.h>
