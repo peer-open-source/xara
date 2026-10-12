@@ -304,57 +304,58 @@ Matrix::Solve(const Vector &b, Vector &x)
 int
 Matrix::Solve(const Vector &b, Vector &x) const
 {
-    int n = numRows;
-    assert(numRows == numCols);
-    assert(numRows == x.Size());
-    assert(numRows == b.Size());
+  int n = numRows;
+  assert(numRows == numCols);
+  assert(numRows == x.Size());
+  assert(numRows == b.Size());
 
 #if defined(NO_STATIC_WORK)
-    /* static */ double *matrixWork = nullptr;
-    /* static */ int *intWork = nullptr;
-    /* static */ int sizeDoubleWork = 0;
-    /* static */ int sizeIntWork    = 0;
+  /* static */ double *matrixWork = nullptr;
+  /* static */ int *intWork = nullptr;
+  /* static */ int sizeDoubleWork = 0;
+  /* static */ int sizeIntWork    = 0;
 #endif
 
-    // check work area can hold all the data
-    if (dataSize > sizeDoubleWork) {
-      if (matrixWork != nullptr) {
-        delete [] matrixWork;
-        matrixWork = nullptr;
-      }
-      matrixWork = new double[dataSize];
-      sizeDoubleWork = dataSize;
+  // check work area can hold all the data
+  if (dataSize > sizeDoubleWork) {
+    if (matrixWork != nullptr) {
+      delete [] matrixWork;
+      matrixWork = nullptr;
     }
-    if (n > sizeIntWork) {
-      if (intWork != nullptr) {
-        delete [] intWork;
-        intWork = nullptr;
-      }
-      intWork = new int[n];
-      sizeIntWork = n;  
+    matrixWork = new double[dataSize];
+    sizeDoubleWork = dataSize;
+  }
+  if (n > sizeIntWork) {
+    if (intWork != nullptr) {
+      delete [] intWork;
+      intWork = nullptr;
     }
- 
-    // copy the data
-    for (int i=0; i<dataSize; i++)
-      matrixWork[i] = data[i];
+    intWork = new int[n];
+    sizeIntWork = n;  
+  }
 
-    // set x equal to b
-    x = b;
+  // copy the data
+  for (int i=0; i<dataSize; i++)
+    matrixWork[i] = data[i];
 
-    int nrhs = 1;
-    int ldA = n;
-    int ldB = n;
-    int info;
-    double *Aptr = matrixWork;
-    double *Xptr = x.theData;
-    int *iPIV = intWork;
+  // set x equal to b
+  x = b;
 
-    DGESV(&n,&nrhs,Aptr,&ldA,iPIV,Xptr,&ldB,&info);
+  int nrhs = 1;
+  int ldA = n;
+  int ldB = n;
+  int info;
+  double *Aptr = matrixWork;
+  double *Xptr = x.theData;
+  int *iPIV = intWork;
 
-    delete [] intWork;
-    delete [] matrixWork;
+  DGESV(&n,&nrhs,Aptr,&ldA,iPIV,Xptr,&ldB,&info);
 
-    return -abs(info);
+#if defined(NO_STATIC_WORK)
+  delete [] intWork;
+  delete [] matrixWork;
+#endif
+  return -abs(info);
 }
 
 
