@@ -78,9 +78,10 @@ NewtonRaphson::solveCurrentStep()
   //
   timer.start<Steps::Residual>();
   G.Zero();
-  if (theIntegrator->formUnbalance(G) < 0)
-    return SolutionAlgorithm::BadFormResidual;
+  int status = theIntegrator->formUnbalance(G);
   timer.stop<Steps::Residual>();
+  if (status < 0)
+    return SolutionAlgorithm::BadFormResidual;
 
 
   // Start test; this should be done after the initial residual is formed
@@ -104,39 +105,40 @@ NewtonRaphson::solveCurrentStep()
     timer.start<Steps::Tangent>();
     if (numIterations == 0) {
       SOLUTION_ALGORITHM_tangentFlag = prediction_tangent;
-      if (theIntegrator->formTangent(prediction_tangent) < 0)
-        return SolutionAlgorithm::BadFormTangent;
+      status = theIntegrator->formTangent(prediction_tangent);
     }
     else {
       SOLUTION_ALGORITHM_tangentFlag = correction_tangent;
-      if (theIntegrator->formTangent(correction_tangent, iFactor, cFactor) < 0)
-        return SolutionAlgorithm::BadFormTangent;
+      status = theIntegrator->formTangent(correction_tangent, iFactor, cFactor);
     }
     timer.stop<Steps::Tangent>();
+    if (status < 0)
+      return SolutionAlgorithm::BadFormTangent;
 
     //
     // 2.2 Solve for dx
     //
     timer.start<Steps::Solve>();
-
-    if (theSOE->solve(G, dX) < 0)
+    status = theSOE->solve(G, dX);
+    timer.stop<Steps::Solve>();
+    if (status < 0)
       return SolutionAlgorithm::BadLinearSolve;
 
-    timer.stop<Steps::Solve>();
-
     timer.start<Steps::Update>();
-    if (theIntegrator->update(dX) < 0)
-      return SolutionAlgorithm::BadStepUpdate;
+    status = theIntegrator->update(dX);
     timer.stop<Steps::Update>();
+    if (status < 0)
+      return SolutionAlgorithm::BadStepUpdate;
 
     //
     // 2.3 Form updated residual
     //
     timer.start<Steps::Residual>();
     G.Zero();
-    if (theIntegrator->formUnbalance(G) < 0)
-      return SolutionAlgorithm::BadFormResidual;
+    status = theIntegrator->formUnbalance(G);
     timer.stop<Steps::Residual>();
+    if (status < 0)
+      return SolutionAlgorithm::BadFormResidual;
     // opserr << "R[" << numIterations << "] = " << theSOE->getB();
 
     //
