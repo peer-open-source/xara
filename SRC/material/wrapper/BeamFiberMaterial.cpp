@@ -95,17 +95,19 @@ BeamFiberMaterial::getCopy(const char *type)
 }
 
 
+const char*
+BeamFiberMaterial::getType() const 
+{
+  return "BeamFiber";
+}
+
+
 int 
 BeamFiberMaterial::getOrder() const
 {
   return 3;
 }
 
-const char*
-BeamFiberMaterial::getType() const 
-{
-  return "BeamFiber";
-}
 
 int 
 BeamFiberMaterial::commitState()
@@ -126,6 +128,7 @@ BeamFiberMaterial::revertToLastCommit()
 
   return theMaterial->revertToLastCommit();
 }
+
 
 int
 BeamFiberMaterial::revertToStart()

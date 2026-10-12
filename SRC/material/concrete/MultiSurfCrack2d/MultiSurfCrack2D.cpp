@@ -1239,7 +1239,9 @@ int MultiSurfCrack2D::revertToStart()
 }
 
 
-NDMaterial* MultiSurfCrack2D::getCopy() {
+NDMaterial* 
+MultiSurfCrack2D::getCopy() 
+{
 
 	MultiSurfCrack2D* theCrackMaterial = new MultiSurfCrack2D(this->getTag(),
 										tangent_elastic_loading_initial,
@@ -1253,10 +1255,10 @@ NDMaterial* MultiSurfCrack2D::getCopy() {
 
 NDMaterial* MultiSurfCrack2D::getCopy(const char* type) {
 
-	// This crack model is limited to 2D and meant for use with zLND element -- warn users if type != "PlaneStrain2D", which comes from zeroLengthND element parsing
+	// This crack model is limited to 2D and meant for use with zLND element;
+	// warn users if type != "PlaneStrain2D", which comes from zeroLengthND element parsing
 
-	if (strcmp(type, "PlaneStrain") != 0)
-	{
+	if (strcmp(type, "PlaneStrain") != 0) {
 		opserr << "WARNING: element must be of type PlaneStrain to handle crack material " << "\n";
 	}
 

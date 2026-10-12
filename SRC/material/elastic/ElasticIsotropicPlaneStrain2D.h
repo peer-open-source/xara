@@ -40,12 +40,13 @@
 #include <Vector.h>
 #include <ID.h>
 
+
 class ElasticIsotropicPlaneStrain2D : public ElasticIsotropicMaterial
 {
   public:
-    ElasticIsotropicPlaneStrain2D (int tag, double E, double nu, double rho);
-    ElasticIsotropicPlaneStrain2D ();
-    ~ElasticIsotropicPlaneStrain2D ();
+    ElasticIsotropicPlaneStrain2D(int tag, double E, double nu, double rho);
+    ElasticIsotropicPlaneStrain2D();
+    ~ElasticIsotropicPlaneStrain2D();
 
     const char *getClassType() const {return "ElasticIsotropicPlaneStrain2D";}
 
