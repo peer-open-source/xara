@@ -480,7 +480,12 @@ int ContactMaterial2D::recvSelf(int commitTag, Channel &theChannel,
 void
 ContactMaterial2D::Print(OPS_Stream &s, int flag )
 {
-  s << "ContactMaterial2D" << "\n";
+  if (flag == OPS_PRINT_PRINTMODEL_JSON) {
+    this->NDMaterial::Print(s, flag);
+    return;
+  }
+  else
+    s << "ContactMaterial2D" << "\n";
 }
 
 
