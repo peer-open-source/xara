@@ -118,6 +118,7 @@ extern OPS_Routine OPS_SteelMPF;
 extern OPS_Routine OPS_SteelZ01Material;
 extern OPS_Routine OPS_Steel02Fatigue;
 extern OPS_Routine OPS_Steel4;
+extern OPS_Routine OPS_Steel02M;
 
 extern OPS_Routine OPS_TDConcrete;       // ntosic
 extern OPS_Routine OPS_TDConcreteEXP;    // ntosic
@@ -169,6 +170,10 @@ extern Tcl_CmdProc TclCommand_newPlasticMaterial;
 extern Tcl_CmdProc TclCommand_newFedeasSteel;
 extern Tcl_CmdProc TclCommand_newFedeasUniaxialDamage;
 extern Tcl_CmdProc TclCommand_newFedeasConcrete;
+extern Tcl_CmdProc TclCommand_newSteel02M;
+// Concrete
+Tcl_CmdProc TclCommand_newUniaxialConcrete06;
+Tcl_CmdProc TclCommand_newUniaxialConcrete07;
 // Steel
 extern Tcl_CmdProc TclCommand_ReinforcingSteel;
 // ASD
@@ -183,10 +188,6 @@ Tcl_CmdProc TclCommand_AxialSp;
 Tcl_CmdProc TclCommand_AxialSpHD;
 Tcl_CmdProc TclCommand_KikuchiAikenHDR;
 Tcl_CmdProc TclCommand_KikuchiAikenLRB;
-// Concrete
-Tcl_CmdProc TclCommand_newUniaxialConcrete04;
-Tcl_CmdProc TclCommand_newUniaxialConcrete06;
-Tcl_CmdProc TclCommand_newUniaxialConcrete07;
 // Bouc-Wen
 extern Tcl_CmdProc TclCommand_newBoucWen;
 extern Tcl_CmdProc TclCommand_newUniaxialBoucWen;
@@ -277,6 +278,7 @@ UniaxialLibrary {
     {"Steel02",                dispatch<TclCommand_newFedeasSteel>     },
     {"Steel03",                dispatch<TclCommand_newFedeasSteel>     },
     {"Steel2",                 dispatch<TclCommand_newFedeasSteel>     },
+    {"SteelGPF",               dispatch<TclCommand_newFedeasSteel>     },
     {"Steel4",                 dispatch<OPS_Steel4>                    },
     {"RambergOsgood",          dispatch<OPS_RambergOsgoodSteel>        },
     {"RambergOsgoodSteel",     dispatch<OPS_RambergOsgoodSteel>        },
@@ -285,6 +287,9 @@ UniaxialLibrary {
     {"SteelBRB",               dispatch<OPS_SteelBRB>                  },
     {"SteelFractureDI",        dispatch<OPS_SteelFractureDI>           },
     {"Steel02Fatigue",         dispatch<OPS_Steel02Fatigue>            },
+/* 
+    {"HoehlerStanton",         dispatch<OPS_HoehlerStanton>            },
+*/
 
     {"Dodd_Restrepo",          dispatch<OPS_Dodd_Restrepo>             },
     {"DoddRestrepo" ,          dispatch<OPS_Dodd_Restrepo>             },
@@ -301,7 +306,6 @@ UniaxialLibrary {
     {"Concrete01",             dispatch<TclCommand_newFedeasConcrete>  },
     {"Concrete02",             dispatch<TclCommand_newFedeasConcrete>     },
     {"Concrete04",             dispatch<TclCommand_newFedeasConcrete>     },
-    // {"Concrete04",             dispatch<TclCommand_newUniaxialConcrete04> },
     {"Concrete06",             dispatch<TclCommand_newUniaxialConcrete06> },
     {"Concrete07",             dispatch<TclCommand_newUniaxialConcrete07> },
 
@@ -399,10 +403,6 @@ UniaxialLibrary {
 
     {"ElasticMultiLinear",     dispatch<OPS_ElasticMultiLinear>        },
     {"ElasticPowerFunc",       dispatch<OPS_ElasticPowerFunc>          },
-
-/* 
-    {"HoehlerStanton",         dispatch<OPS_HoehlerStanton>            },
-*/
 
     {"SLModel",                dispatch<OPS_SLModel>                   },
 
