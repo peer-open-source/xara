@@ -402,7 +402,7 @@ NormEnvelopeElementRecorder::sendSelf(int commitTag, Channel &theChannel)
 }
 
 
-int 
+int
 NormEnvelopeElementRecorder::recvSelf(int commitTag, Channel &theChannel, 
 		 FEM_ObjectBroker &theBroker)
 {
@@ -551,7 +551,7 @@ NormEnvelopeElementRecorder::recvSelf(int commitTag, Channel &theChannel,
 }
 
 int 
-NormEnvelopeElementRecorder::initialize(void) 
+NormEnvelopeElementRecorder::initialize() 
 {
   if (theDomain == 0)
     return 0;
