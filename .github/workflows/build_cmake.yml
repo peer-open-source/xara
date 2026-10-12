@@ -93,7 +93,7 @@ jobs:
       # not test_o_sdof and not test_sdof and not test_solve_0001 and not test_solve_0000
       run: |
         export OPENSEESRT_LIB=${GITHUB_WORKSPACE}/build/SRC/runtime/libOpenSeesRT.so
-        python -X faulthandler -m pytest -vvv -x -k 'not test_solve_1001 and not test_frame_1010'
+        python -X faulthandler -m pytest -s -vvv -x -k 'not test_solve_1001 and not test_frame_1010'
 
   build-mac:
     name: Mac Build
