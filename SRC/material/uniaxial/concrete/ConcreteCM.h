@@ -23,11 +23,11 @@
 //
 // References:
 // 1) Chang, G.A. and Mander, J.B. (1994), “Seismic Energy Based Fatigue Damage 
-// Analysis of Bridge Columns: Part I – Evaluation of Seismic Capacity”, NCEER 
-// Technical Report No. NCEER-94-0006, State University of New York, Buffalo.
+//    Analysis of Bridge Columns: Part I – Evaluation of Seismic Capacity”, NCEER 
+//    Technical Report No. NCEER-94-0006, State University of New York, Buffalo.
 // 2) Kutay Orakcal (2004), "Nonlinear Modeling and Analysis of Slender Reinforced 
-// Concrete Walls", PhD Dissertation, Department of Civil and Environmental Engineering, 
-// University of California, Los Angeles.
+//    Concrete Walls", PhD Dissertation, Department of Civil and Environmental Engineering, 
+//    University of California, Los Angeles.
 //
 // Source: /usr/local/cvs/OpenSees/SRC/material/uniaxial/ConcreteCM.h
 //
@@ -65,15 +65,10 @@ public:
 	int revertToLastCommit(void);    
 	int revertToStart(void);        
 
-	double getCommittedStrain(void);
-	double getCommittedStress(void);
-	double getCommittedCyclicCrackingStrain(void);
+	double getCommittedStrain();
+	double getCommittedStress();
 
-	UniaxialMaterial *getCopy(void);
-
-	int sendSelf(int commitTag, Channel &theChannel);  
-	int recvSelf(int commitTag, Channel &theChannel, 
-		FEM_ObjectBroker &theBroker);    
+	UniaxialMaterial *getCopy();
 
 	Response *setResponse (const char **argv, int argc, 
 		OPS_Stream &theOutputStream);
@@ -88,6 +83,8 @@ public:
 	double getStressSensitivity     (int gradNumber, bool conditional);
 	int    commitSensitivity        (double strainGradient, int gradNumber, int numGrads);
 	// AddingSensitivity:END ///////////////////////////////////////////
+
+	double getCommittedCyclicCrackingStrain();
 
 private:
 

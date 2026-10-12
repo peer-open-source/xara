@@ -18,9 +18,6 @@
 **                                                                    **
 ** ****************************************************************** */
 //
-
-// File: Concrete04.h
-//
 // Written: N.Mitra (nmitra@u.washington.edu)
 // Created: 09/04
 // Revision: A
@@ -32,6 +29,7 @@
 //
 // What: "@(#) Concrete04.h, revA"
 // Revision: 1. Adding in Exponential tension part (05-16-05)
+//
 #pragma once
 
 #include <UniaxialMaterial.h>
@@ -76,9 +74,9 @@ class Concrete04 : public UniaxialMaterial
   double epscu;  // Strain at crushing strength
   double Ec0;    // initial tangent
   double Fcu;    // Residual compressive strength
-  double fct;   // Concrete tensile strength
-  double etu;   // ultimate tensile strain              
-  double beta;  // exponential curve parameter, residual stress (as a factor of ft) at etu.
+  double fct;    // Concrete tensile strength
+  double etu;    // ultimate tensile strain              
+  double beta;   // exponential curve parameter, residual stress (as a factor of ft) at etu.
   double density;
 
   /*** CONVERGED History Variables ***/
