@@ -25,8 +25,6 @@
 // BoundingCamClay3D isotropic hardening material class
 // 
 
-#include <stdlib.h> 
-#include <math.h> 
 
 #include <NDMaterial.h>
 #include <Vector.h>
@@ -36,39 +34,34 @@
 
 class BoundingCamClay3D : public BoundingCamClay {
 
-//-------------------Declarations-------------------------------
-
-  public : 
+public:
 
   //null constructor
-  BoundingCamClay3D( ) ;
+  BoundingCamClay3D();
 
   //full constructor
   BoundingCamClay3D(int tag, double mDen, double c, double bulk, double OCR, double mu_o,
 							 double alpha, double lambda, double h, double m);
 
   //destructor
-  ~BoundingCamClay3D( ) ;
+  ~BoundingCamClay3D();
 
-  NDMaterial* getCopy( ) ;
-  const char* getType( ) const ;
-  int getOrder( ) const ;
+  NDMaterial* getCopy();
+  const char* getType() const ;
+  int getOrder() const ;
 
   int setTrialStrain(const Vector &strain_from_element);
 
   // Unused trialStrain functions
   int setTrialStrain(const Vector &v, const Vector &r);
     
-  const Vector& getStrain( ) ;
+  const Vector& getStrain();
 
-  const Vector& getStress( ) ;
+  const Vector& getStress();
 
-  const Matrix& getTangent( ) ;
-  const Matrix& getInitialTangent( ) ;
+  const Matrix& getTangent();
+  const Matrix& getInitialTangent();
 
-  private :
+private:
 
-
-} ; //end of BoundingCamClay3D declarations
-
-
+};
