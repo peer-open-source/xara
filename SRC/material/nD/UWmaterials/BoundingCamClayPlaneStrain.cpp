@@ -21,9 +21,9 @@
 // Written: Chris McGann
 //          February 2011
 
+#include <stdlib.h> 
+#include <math.h>
 #include <BoundingCamClayPlaneStrain.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 
 //static vectors and matrices
 Vector BoundingCamClayPlaneStrain::strain(3);
