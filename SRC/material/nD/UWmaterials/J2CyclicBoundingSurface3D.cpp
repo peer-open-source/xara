@@ -25,13 +25,15 @@
 //
 // Description: This file contains the implementation of the J2CyclicBoundingSurface3D class.
 #include "J2CyclicBoundingSurface3D.h"
-
+#include <stdio.h> 
+#include <stdlib.h> 
+#include <math.h>
 
 
 #include <elementAPI.h>
-
 void * OPS_ADD_RUNTIME_VPV(OPS_J2CyclicBoundingSurfaceMaterial)
 {
+    // nDmaterial J2CyclicBoundingSurface $tag $G $K $Su $Den $h $m $h0 $chi $beta
     int numdata = OPS_GetNumRemainingInputArgs();
 
     if (numdata < 10) {
@@ -68,15 +70,11 @@ Matrix J2CyclicBoundingSurface3D::tangent(3, 3);
 
 // full constructor
 J2CyclicBoundingSurface3D::J2CyclicBoundingSurface3D( int tag, double G, double K, double su, double rho, double h, double m, double h0, double chi, double beta)
-    :J2CyclicBoundingSurface (tag, ND_TAG_J2CyclicBoundingSurface3D, G, K, su, rho, h, m, h0, chi, beta)
+: J2CyclicBoundingSurface(tag, ND_TAG_J2CyclicBoundingSurface3D, G, K, su, rho, h, m, h0, chi, beta)
 {
+
 }
 
-// null constructor
-J2CyclicBoundingSurface3D::J2CyclicBoundingSurface3D()
-  : J2CyclicBoundingSurface()
-{  
-}
 
 // destructor
 J2CyclicBoundingSurface3D::~J2CyclicBoundingSurface3D()
@@ -87,10 +85,8 @@ J2CyclicBoundingSurface3D::~J2CyclicBoundingSurface3D()
 NDMaterial* 
 J2CyclicBoundingSurface3D::getCopy()
 {
-    J2CyclicBoundingSurface3D *clone = new J2CyclicBoundingSurface3D(this->getTag(), 
+    return new J2CyclicBoundingSurface3D(this->getTag(), 
                         m_shear, m_bulk, m_su, m_density, m_h_par, m_m_par, m_h0_par, m_chi, m_beta);
-    // *clone = *this;
-    return clone;
 }
 
 // send back type of material

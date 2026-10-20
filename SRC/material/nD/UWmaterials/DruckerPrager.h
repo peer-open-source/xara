@@ -67,21 +67,18 @@ class DruckerPrager : public NDMaterial
     assert(false);
     return -1;
   }
-  
+
   
   Response *setResponse (const char **argv, int argc, OPS_Stream &output);
   int getResponse (int responseID, Information &matInformation);
-  
-  int sendSelf(int commitTag, Channel &theChannel);  
-  int recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker); 
-  
+
   void Print(OPS_Stream &s, int flag);
   int setParameter(const char **argv, int argc, Parameter &param);
   int updateParameter(int responseID, Information &eleInformation);
 
-  double getRho() {return massDen;};
+  double getRho() override {return massDen;}
   
- protected:
+protected:
   
   //material parameters
   double mKref;			// reference Bulk Modulus 
@@ -144,10 +141,9 @@ class DruckerPrager : public NDMaterial
   Vector getState();		// fills vector of state variables for output
   
   //parameters
-  static const double one3 ;
-  static const double two3 ;
-  static const double root23 ;
+  static const double one3;
+  static const double two3;
+  static const double root23;
 };
-
 
 #endif

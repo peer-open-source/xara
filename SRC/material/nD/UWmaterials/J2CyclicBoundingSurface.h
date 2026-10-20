@@ -26,11 +26,8 @@
 //              Universidad Tecnol�gica Nacional, GIMNI.
 //              CONICET
 // 
+#pragma once
 
-#ifndef J2CyclicBoundingSurface_h
-#define J2CyclicBoundingSurface_h
-
-#include <assert.h> 
 #include <stdlib.h> 
 #include <math.h> 
 
@@ -44,12 +41,7 @@ namespace OpenSees {
 
 class J2CyclicBoundingSurface : public NDMaterial {
 
-	//-------------------Declarations-------------------------------
-
 public:
-
-	// null constructor
-	J2CyclicBoundingSurface();
 
 	// full constructor
 	J2CyclicBoundingSurface(int tag, 
@@ -74,12 +66,11 @@ public:
 
 	// swap history variables
 	int commitState() override;
-	virtual int revertToLastCommit();
-	virtual int revertToStart();
+	int revertToLastCommit() override;
+	int revertToStart() override;
 
 
-
-	double getRho() final { return m_density; }
+	double getRho() final {return m_density;}
 
 
 	virtual int setParameter(const char **argv, int argc, Parameter &);
@@ -169,4 +160,3 @@ protected:
 };
 
 } // namespace OpenSees
-#endif

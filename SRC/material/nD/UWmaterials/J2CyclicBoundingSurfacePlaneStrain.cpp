@@ -17,14 +17,12 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                       
+//
 // Written: UW Computational Geomechanics Group
 //          Pedro Arduino (*), ALborz Ghofrani(*)
 //			(*)  University of Washington
 //          March 2020
 //
-// Description: This file contains the implementation of the ManzariDafaliasPlaneStrain class.
-
 #include "J2CyclicBoundingSurfacePlaneStrain.h"
 
 //static vectors and matrices
@@ -34,15 +32,10 @@ Matrix J2CyclicBoundingSurfacePlaneStrain::tangent(3, 3);
 
 // full constructor
 J2CyclicBoundingSurfacePlaneStrain::J2CyclicBoundingSurfacePlaneStrain(int tag, double G, double K, double su, double rho, double h, double m, double h0, double chi, double beta)
-:J2CyclicBoundingSurface(tag, ND_TAG_J2CyclicBoundingSurfacePlaneStrain, G, K, su, rho, h, m, h0, chi, beta)
+ : J2CyclicBoundingSurface(tag, ND_TAG_J2CyclicBoundingSurfacePlaneStrain, G, K, su, rho, h, m, h0, chi, beta)
 {
 }
 
-// null constructor
-J2CyclicBoundingSurfacePlaneStrain::J2CyclicBoundingSurfacePlaneStrain()
-  : J2CyclicBoundingSurface()
-{  
-}
 
 // destructor
 J2CyclicBoundingSurfacePlaneStrain::~J2CyclicBoundingSurfacePlaneStrain()
@@ -52,25 +45,22 @@ J2CyclicBoundingSurfacePlaneStrain::~J2CyclicBoundingSurfacePlaneStrain()
 // make a clone of this material
 NDMaterial* 
 J2CyclicBoundingSurfacePlaneStrain::getCopy()
-{ 
-	J2CyclicBoundingSurfacePlaneStrain *clone;
-    clone = new J2CyclicBoundingSurfacePlaneStrain();
-    *clone = *this;
-    return clone;
+{
+  return this->J2CyclicBoundingSurface::getCopy(this->getType());
 }
 
 // send back type of material
 const char* 
 J2CyclicBoundingSurfacePlaneStrain::getType() const
 {
-    return "PlaneStrain";
+  return "PlaneStrain";
 }
 
 // send back order of strain
 int 
 J2CyclicBoundingSurfacePlaneStrain::getOrder() const
-{ 
-    return 3; 
+{
+  return 3;
 } 
 
 // get the strain and integrate plasticity equations
@@ -82,8 +72,8 @@ J2CyclicBoundingSurfacePlaneStrain::setTrialStrain(const Vector &strain_from_ele
 	m_strain_np1(1) = strain_from_element(1);
 	m_strain_np1(3) = strain_from_element(2);
 
-    this->integrate();
-	
+  this->integrate();
+
 	return 0;
 }
 
@@ -140,19 +130,19 @@ J2CyclicBoundingSurfacePlaneStrain::getTangent()
 const Matrix& 
 J2CyclicBoundingSurfacePlaneStrain::getInitialTangent()
 {
-	Matrix C(6, 6);
-	J2CyclicBoundingSurface::calcInitialTangent();
-	C = m_Ce;
+  Matrix C(6, 6);
+  J2CyclicBoundingSurface::calcInitialTangent();
+  C = m_Ce;
 
-	tangent(0,0) = C(0,0);
-	tangent(0,1) = C(0,1);
-	tangent(0,2) = C(0,3);
-	tangent(1,0) = C(1,0);
-	tangent(1,1) = C(1,1);
-	tangent(1,2) = C(1,3);
-	tangent(2,0) = C(3,0);
-	tangent(2,1) = C(3,1);
-	tangent(2,2) = C(3,3);
-	
-    return tangent;
+  tangent(0,0) = C(0,0);
+  tangent(0,1) = C(0,1);
+  tangent(0,2) = C(0,3);
+  tangent(1,0) = C(1,0);
+  tangent(1,1) = C(1,1);
+  tangent(1,2) = C(1,3);
+  tangent(2,0) = C(3,0);
+  tangent(2,1) = C(3,1);
+  tangent(2,2) = C(3,3);
+
+  return tangent;
 }

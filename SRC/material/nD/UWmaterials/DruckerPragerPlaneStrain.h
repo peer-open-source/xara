@@ -51,7 +51,7 @@ class DruckerPragerPlaneStrain : public DruckerPrager {
   const char* getType() const;
   int getOrder() const;
 
-  int setTrialStrain(const Vector &strain_from_element);
+  int setTrialStrain(const Vector &);
 
   // Unused trialStrain functions
   int setTrialStrain(const Vector &v, const Vector &r);
@@ -69,7 +69,6 @@ class DruckerPragerPlaneStrain : public DruckerPrager {
   static Vector strain;
   static Vector stress;
   static Matrix tangent;
-
 
 }; 
 

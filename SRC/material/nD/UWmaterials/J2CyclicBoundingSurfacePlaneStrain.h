@@ -45,9 +45,6 @@ class J2CyclicBoundingSurfacePlaneStrain : public J2CyclicBoundingSurface
   //full constructor
   J2CyclicBoundingSurfacePlaneStrain(int tag, double G, double K, double su, double rho, double h, double m, double h0, double chi, double beta);
 
-  //null constructor
-  J2CyclicBoundingSurfacePlaneStrain();
-
   //destructor
   ~J2CyclicBoundingSurfacePlaneStrain();
 

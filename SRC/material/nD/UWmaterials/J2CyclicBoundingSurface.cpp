@@ -32,13 +32,12 @@
 #include <Information.h>
 #include <Parameter.h>
 #include <string.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
+#include <assert.h> 
 #include <plastic/Voigt.hpp>
 
 using namespace OpenSees;
 
-//parameters
+// parameters
 
 char  unsigned      J2CyclicBoundingSurface::m_ElastFlag = 1;  // --> default visco-elasto -plastic   
 //char  unsigned      J2CyclicBoundingSurface::m_ElastFlag = 2; // default visco-elastic
@@ -47,11 +46,11 @@ char  unsigned      J2CyclicBoundingSurface::m_ElastFlag = 1;  // --> default vi
 
 
 //null constructor
-J2CyclicBoundingSurface::J2CyclicBoundingSurface() :
-    NDMaterial()
-{
+// J2CyclicBoundingSurface::J2CyclicBoundingSurface() :
+//     NDMaterial()
+// {
 
-}
+// }
 
 
 // full constructor
@@ -65,8 +64,7 @@ J2CyclicBoundingSurface::J2CyclicBoundingSurface(int  tag, int classTag,
     double h0,
     double chi,
     double beta)
-    :
-    NDMaterial(tag, classTag),
+  : NDMaterial(tag, classTag),
     // m_sigma0_n(6), m_sigma0_np1(6), m_stress_n(6), m_stress_np1(6), 
     m_sigma0_n{}, m_sigma0_np1{}, m_stress_n{}, m_stress_np1{}, 
     m_strain_np1{}, m_strain_n{}, m_strainRate_n{}, m_strainRate_n1{}, 
@@ -84,9 +82,9 @@ J2CyclicBoundingSurface::J2CyclicBoundingSurface(int  tag, int classTag,
     }
 
     m_su = su;
-    m_bulk = K; // E / 3 / (1-2*nu)
+    m_bulk  = K; // E / 3 / (1-2*nu)
     m_shear = G;  // E / 2 / (1 + nu);
-    m_R = sqrt(8. / 3.)*su;
+    m_R = std::sqrt(8. / 3.)*su;
     m_density = rho;
     m_kappa_inf = 1.0e10;
     m_h_par = h;
@@ -134,7 +132,7 @@ J2CyclicBoundingSurface::integrate()
 void
 J2CyclicBoundingSurface::elastic_integrator()
 {
-    VectorND<6> dStrain = m_strain_np1 - m_strain_n; //delta strain for the step
+    VectorND<6> dStrain = m_strain_np1 - m_strain_n; // delta strain for the step
     m_stress_np1 = m_stress_n + m_Ce*dStrain;
     m_stress_t_n1 = m_stress_np1;
 }
@@ -473,19 +471,19 @@ J2CyclicBoundingSurface::H(double kappa)
 NDMaterial*
 J2CyclicBoundingSurface::getCopy(const char* type)
 {
-    if (strcmp(type, "ThreeDimensional") == 0 || strcmp(type, "3D") == 0) {
-        J2CyclicBoundingSurface3D* clone;
-        clone = new J2CyclicBoundingSurface3D(this->getTag(), m_shear, m_bulk, m_su, m_density, m_h_par, m_m_par, m_h0_par, m_chi, m_beta);
-        return clone;
-    }
-    else if (strcmp(type, "PlaneStrain2D") == 0 || strcmp(type, "PlaneStrain") == 0) {
-        J2CyclicBoundingSurfacePlaneStrain* clone;
-        clone = new J2CyclicBoundingSurfacePlaneStrain(this->getTag(), m_shear, m_bulk, m_su, m_density, m_h_par, m_m_par, m_h0_par, m_chi, m_beta);
-        return clone;
-    }
-    else {
-        return this->NDMaterial::getCopy(type);
-    }
+  if (strcmp(type, "ThreeDimensional") == 0 || strcmp(type, "3D") == 0) {
+    J2CyclicBoundingSurface3D* clone;
+    clone = new J2CyclicBoundingSurface3D(this->getTag(), m_shear, m_bulk, m_su, m_density, m_h_par, m_m_par, m_h0_par, m_chi, m_beta);
+    return clone;
+  }
+  else if (strcmp(type, "PlaneStrain2D") == 0 || strcmp(type, "PlaneStrain") == 0) {
+    J2CyclicBoundingSurfacePlaneStrain* clone;
+    clone = new J2CyclicBoundingSurfacePlaneStrain(this->getTag(), m_shear, m_bulk, m_su, m_density, m_h_par, m_m_par, m_h0_par, m_chi, m_beta);
+    return clone;
+  }
+  else {
+    return this->NDMaterial::getCopy(type);
+  }
 }
 
 
