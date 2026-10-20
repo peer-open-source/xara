@@ -258,7 +258,7 @@ BoundingCamClay::getCopy(const char *type)
 }
 
 int 
-BoundingCamClay::commitState(void)
+BoundingCamClay::commitState()
 {
 	// update state variables for next step
 	mEpsilon_n_P  = mEpsilon_P;
@@ -446,7 +446,6 @@ BoundingCamClay::plastic_integrator()
     
         	// recenter ellipse if stress reversal
         	if (!flagReversal) {
-                //opserr << "re-centering -------------- " << endln;
            	   	mSIGMAo = mSigma_n/mR_n;
         		flagReversal = true;
         	}
@@ -455,7 +454,6 @@ BoundingCamClay::plastic_integrator()
         	Vector sigma_o(6); 
         	Vector beta(6);
         	Vector temp(6);
-        	double a, b, c;
         
         	// projection center
         	sigma_o = R*mSIGMAo;
@@ -464,10 +462,10 @@ BoundingCamClay::plastic_integrator()
         
         	// terms for quadratic eqn in kappa
         	temp = DoubleDot2_4((sigma - sigma_o), mM);
-        	a = DoubleDot2_2(temp, (sigma - sigma_o));
-        	b = 2.0*(DoubleDot2_2(temp, (sigma - beta)));
+        	double a = DoubleDot2_2(temp, (sigma - sigma_o));
+        	double b = 2.0*(DoubleDot2_2(temp, (sigma - beta)));
         	temp = DoubleDot2_4((sigma - beta), mM);
-        	c = (DoubleDot2_2(temp, (sigma - beta))) - R*R;
+        	double c = (DoubleDot2_2(temp, (sigma - beta))) - R*R;
         
     		// update kappa
         	kappa = (-b + sqrt((b*b - 4.0*a*c)))/(2.0*a);
@@ -648,9 +646,6 @@ BoundingCamClay::plastic_integrator()
     
     		// update plastic strain
     		mEpsilon_P = mEpsilon - epsilonE;
-			//opserr << "updating plastic strain " << endln;
-			//opserr << "mEpsilon " << mEpsilon << endln;
-			//opserr << "epsilonE " << epsilonE << endln;
     
     		// compute elastic compliance tensor
     		Matrix De(6,6);
@@ -711,8 +706,6 @@ BoundingCamClay::GetElasticOperator(double p, double ev, double es, Vector n)
 
 	// elastic tangent operator (contravariant)
 	Ce = two3*De22*mIIcon + (De11 - (2.0/9.0)*De22)*mIIvol + root23*De12*temp;
-
-	//opserr << "elastic tangent " << Ce << endln;
 
 	return Ce;
 }
