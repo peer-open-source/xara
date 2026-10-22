@@ -23,9 +23,7 @@
 //
 // Description: This file contains the class definition for Tri31.
 //
-#ifndef Tri31_h
-#define Tri31_h
-
+#pragma once
 #include <array>
 #include <Element.h>
 #include <Matrix.h>
@@ -132,7 +130,5 @@ class Tri31 : public Element
 
     Matrix *Ki;
 };
+
 } // namespace OpenSees
-
-#endif
-
