@@ -21,6 +21,8 @@
 #include <Parameter.h>
 #include <string.h>
 
+#define ND_TAG_PrevostMultiYield03 -1
+
 int PrevostMultiYield03::matCount=0;
 int* PrevostMultiYield03::loadStagex = 0;  //=0 if elastic; =1 if plastic
 int*    PrevostMultiYield03::ndmx=0;  //num of dimensions (2 or 3)
@@ -64,126 +66,6 @@ Vector PrevostMultiYield03::workV6(6);
 T2Vector PrevostMultiYield03::workT2V;
 const	double pi = 3.14159265358979;
 
-void * OPS_ADD_RUNTIME_VPV(OPS_PrevostMultiYield03)
-{
-    const int numParam = 18;
-    const int totParam = 23;
-    int tag;
-    double param[totParam];
-    param[numParam] = 20;
-    param[numParam + 1] = 1.0;
-    param[numParam + 2] = 0.;
-    param[numParam + 3] = 101.;
-    param[numParam + 4] = 1.73;
-
-    const char* arg[] = {"nd", "rho", "refShearModul", "refBulkModul", "frictionAng",
-                         "peakShearStra", "refPress", "pressDependCoe", "phaseTransformAngle",
-                         "mType", "ca", "cb", "cc", "cd", "ce", "da", "db", "dc",
-                         "numberOfYieldSurf (=20)", "liquefactionParam1=1.0", "liquefactionParam2=0.0",
-                         "Atmospheric pressure (=101)", "cohesi (=1.73)"};
-
-    int argc = OPS_GetNumRemainingInputArgs() + 2;
-    if (argc < (3 + numParam)) {  
-      // 3 refers to "nDMaterial PrevostMultiYield03  $tag"
-        opserr << "WARNING insufficient arguments\n";
-        opserr << "Want: nDMaterial PrevostMultiYield03 tag? " << arg[0];
-        opserr << "? "
-               << "\n";
-        opserr << arg[1] << "? " << arg[2] << "? " << arg[3] << "? "
-               << "\n";
-        opserr << arg[4] << "? " << arg[5] << "? " << arg[6] << "? "
-               << "\n";
-        opserr << arg[7] << "? " << arg[8] << "? " << arg[9] << "? "
-               << "\n";
-        opserr << arg[10] << "? " << arg[11] << "? " << arg[12] << "? "
-               << "\n";
-        opserr << arg[13] << "? " << arg[14] << "? " << arg[15] << "? "
-               << "\n";
-        opserr << arg[16] << "? " << arg[17] << "? " << arg[18] << "? "
-               << "\n";
-        opserr << arg[19] << "? " << arg[20] << "? " << arg[21] << "? "
-               << "\n";
-        opserr << arg[22] << "? "
-               << "\n";
-        return 0;
-    }
-
-    int numdata = 1;
-    if (OPS_GetIntInput(&numdata, &tag) < 0) {
-        opserr << "WARNING invalid PrevostMultiYield03 tag"
-               << "\n";
-        return 0;
-    }
-
-    int in = 22;
-    for (int i = 3; (i < argc && i < in); i++) {
-        if (OPS_GetDoubleInput(&numdata, &param[i - 3]) < 0) {
-            opserr << "WARNING invalid " << arg[i - 3] << "\n";
-            opserr << "nDMaterial PrevostMultiYield03: " << tag << "\n";
-            return 0;
-        }
-    }
-
-    static double* gredu = 0;
-
-    // user defined yield surfaces
-    if (param[numParam] < 0 && param[numParam] > -100) {
-        param[numParam] = -int(param[numParam]);
-        gredu = new double[int(2 * param[numParam])];
-
-        for (int i = 0; i < 2 * param[numParam]; i++) {
-            if (OPS_GetDoubleInput(&numdata, &gredu[i]) < 0) {
-                opserr << "WARNING invalid " << arg[i - 3]
-                       << "\n";
-                opserr << "nDMaterial PressureIndependMultiYield03: "
-                       << tag << "\n";
-                return 0;
-            }
-        }
-    }
-
-    if (gredu != 0) {
-        for (int i = in + int(2 * param[numParam]); i < argc; i++) {
-          if (OPS_GetDoubleInput(&numdata, &param[i - 3 - int(2 * param[numParam])]) < 0) {
-              opserr << "WARNING invalid "
-                      << arg[i - 3 - int(2 * param[numParam])]
-                      << "\n";
-              opserr << "nDMaterial PrevostMultiYield03: " << tag << "\n";
-              return 0;
-          }
-        }
-    } else {
-        for (int i = in; i < argc; i++) {
-          if (OPS_GetDoubleInput(&numdata, &param[i - 3]) < 0) {
-            opserr << "WARNING invalid "
-                    << arg[i - 3 - int(2 * param[numParam])]
-                    << "\n";
-            opserr << "nDMaterial PrevostMultiYield03: " << tag << "\n";
-            return 0;
-          }
-        }
-    }
-
-    PrevostMultiYield03* temp =
-        new PrevostMultiYield03(tag,
-                                       param[0], param[1], param[2],
-                                       param[3], param[4], param[5],
-                                       param[6], param[7], param[8],
-                                       param[9], param[10], param[11],
-                                       param[12], param[13], param[14],
-                                       param[15], param[16], param[17],
-                                       param[18], gredu,
-                                       param[19], param[20], param[21],
-                                       param[22]);
-
-    if (gredu != 0) {
-        delete[] gredu;
-        gredu = 0;
-    }
-
-    return temp;
-}
-
 PrevostMultiYield03::PrevostMultiYield03 (int tag, int nd,
 						    double r, double refShearModul,
 						    double refBulkModul, double frictionAng,
@@ -199,9 +81,9 @@ PrevostMultiYield03::PrevostMultiYield03 (int tag, int nd,
                 double da,
                 double db,
                 double dc,
-					        int   numberOfYieldSurf,
+                int   numberOfYieldSurf,
 						    double * gredu,
-					        double liquefactionParam1,
+                double liquefactionParam1,
 						    double liquefactionParam2,
 						    double atm, double cohesi)
  : NDMaterial(tag,ND_TAG_PrevostMultiYield03), currentStress(),
@@ -209,36 +91,6 @@ PrevostMultiYield03::PrevostMultiYield03 (int tag, int nd,
    PPZPivot(), PPZCenter(), PPZPivotCommitted(), PPZCenterCommitted(),
    PivotStrainRate(6), PivotStrainRateCommitted(6), check(0)
 {
-  if (nd !=2 && nd !=3) {
-    opserr << "FATAL:PrevostMultiYield03:: dimension error" << endln;
-    opserr << "Dimension has to be 2 or 3, you give nd= " << nd << endln;
-   exit(-1);
-  }
-  if (refShearModul <= 0) {
-    opserr << "FATAL:PrevostMultiYield03:: refShearModulus <= 0" << endln;
-   exit(-1);
-  }
-  if (refBulkModul <= 0) {
-    opserr << "FATAL:PrevostMultiYield03:: refBulkModulus <= 0" << endln;
-   exit(-1);
-  }
-  if (frictionAng <= 0.) {
-    opserr << "FATAL:PrevostMultiYield03:: frictionAngle <= 0" << endln;
-   exit(-1);
-  }
-  if (frictionAng >= 90.) {
-    opserr << "FATAL:PrevostMultiYield03:: frictionAngle >= 90" << endln;
-   exit(-1);
-  }
-  if (phaseTransformAng <= 0.) {
-    opserr << "FATAL:PrevostMultiYield03:: phaseTransformAng "<< phaseTransformAng << "<= 0" << endln;
-   exit(-1);
-  }
-  /*if (phaseTransformAng > frictionAng) {
-    opserr << "WARNING:PrevostMultiYield03:: phaseTransformAng > frictionAng" << endln;
-    opserr << "Will set phaseTransformAng = frictionAng." <<endln;
-    phaseTransformAng = frictionAng+0.1;
-  }*/
   if (cohesi < 0) {
     opserr << "WARNING:PrevostMultiYield03:: cohesion < 0" << endln;
     opserr << "Will reset cohesion to 0.3." << endln;

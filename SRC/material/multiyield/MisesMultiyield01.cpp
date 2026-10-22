@@ -23,17 +23,6 @@
 
 Matrix MisesMultiyield01::theTangent(6,6);
 T2Vector MisesMultiyield01::subStrainRate;
-int     MisesMultiyield01::matCount=0;
-int*    MisesMultiyield01::loadStagex=0;  //=0 if elastic; =1 if plastic
-int*    MisesMultiyield01::ndmx=0;        //num of dimensions (2 or 3)
-double* MisesMultiyield01::rhox=0;
-double* MisesMultiyield01::frictionAnglex=0;
-double* MisesMultiyield01::peakShearStrainx=0;
-double* MisesMultiyield01::refPressurex=0;
-double* MisesMultiyield01::cohesionx=0;
-double* MisesMultiyield01::pressDependCoeffx=0;
-int*    MisesMultiyield01::numOfSurfacesx=0;
-double* MisesMultiyield01::residualPressx=0;
 
 
 MisesMultiyield01::MisesMultiyield01 (int tag, int nd,
@@ -42,67 +31,22 @@ MisesMultiyield01::MisesMultiyield01 (int tag, int nd,
                 double cohesi, double peakShearStra,
                 double frictionAng, double refPress, double pressDependCoe,
                 int numberOfYieldSurf, double * gredu)
- : NDMaterial(tag,ND_TAG_MisesMultiyield01), currentStress(),
+ : NDMaterial(tag,ND_TAG_MisesMultiyield01), m_data{}, currentStress(),
    trialStress(), currentStrain(), strainRate()
 {
-  int *    temp1 = loadStagex;
-  int *    temp2 = ndmx;
-  double * temp3 = rhox;
-  double * temp6 = frictionAnglex;
-  double * temp7 = peakShearStrainx;
-  double * temp8 = refPressurex;
-  double * temp9 = cohesionx;
-  double * temp10 = pressDependCoeffx;
-  int * temp11 = numOfSurfacesx;
-  double * temp12 = residualPressx;
-  
-  int newCount = matCount+1;
-  loadStagex = new int[newCount];
-  ndmx = new int[newCount];
-  rhox = new double[newCount];
-  frictionAnglex = new double[newCount];
-  peakShearStrainx = new double[newCount];
-  refPressurex = new double[newCount];
-  cohesionx = new double[newCount];
-  pressDependCoeffx = new double[newCount];
-  numOfSurfacesx = new int[newCount];
-  residualPressx = new double[newCount];
-
-  for (int i=0; i<matCount; i++) {
-    loadStagex[i] = temp1[i];
-    ndmx[i] = temp2[i];
-    rhox[i] = temp3[i];
-    frictionAnglex[i] = temp6[i];
-    peakShearStrainx[i] = temp7[i];
-    refPressurex[i] = temp8[i];
-    cohesionx[i] = temp9[i];
-    pressDependCoeffx[i] = temp10[i];
-    numOfSurfacesx[i] = temp11[i];
-    residualPressx[i] = temp12[i];
-  }
-
-  if (matCount > 0) {
-    delete [] temp1; delete [] temp2; delete [] temp3;
-    delete [] temp6; delete [] temp7; delete [] temp8;
-    delete [] temp9; delete [] temp10; delete [] temp11;
-    delete [] temp12;
-  }
-
-  ndmx[matCount] = nd;
-  loadStagex[matCount] = 0;   // default
+  m_data.ndm = nd;
+  m_data.loadStage = 0;   // default
   refShearModulus = refShearModul;
   refBulkModulus = refBulkModul;
-  frictionAnglex[matCount] = frictionAng;
-  peakShearStrainx[matCount] = peakShearStra;
-  refPressurex[matCount] = -refPress;  //compression is negative
-  cohesionx[matCount] = cohesi;
-  pressDependCoeffx[matCount] = pressDependCoe;
-  numOfSurfacesx[matCount] = numberOfYieldSurf;
-  rhox[matCount] = r;
+  m_data.frictionAngle = frictionAng;
+  m_data.peakShearStrain = peakShearStra;
+  m_data.refPressure = -refPress;  //compression is negative
+  m_data.cohesion = cohesi;
+  m_data.pressDependCoeff = pressDependCoe;
+  m_data.numOfSurfaces = numberOfYieldSurf;
+  m_data.density = r;
 
   e2p = 0;
-  matN = matCount;
-  matCount=newCount;
 
   theSurfaces = new MultiYieldSurface[numberOfYieldSurf+1]; // first surface not used
   committedSurfaces = new MultiYieldSurface[numberOfYieldSurf+1];
@@ -114,16 +58,15 @@ MisesMultiyield01::MisesMultiyield01 (int tag, int nd,
 
 
 MisesMultiyield01::MisesMultiyield01(const MisesMultiyield01 & a)
- : NDMaterial(a.getTag(),ND_TAG_MisesMultiyield01),
+ : NDMaterial(a.getTag(),ND_TAG_MisesMultiyield01), m_data(a.m_data),
    currentStress(a.currentStress), trialStress(a.trialStress),
   currentStrain(a.currentStrain), strainRate(a.strainRate)
 {
-  matN = a.matN;
   e2p = a.e2p;
   refShearModulus = a.refShearModulus;
   refBulkModulus = a.refBulkModulus;
 
-  int numOfSurfaces = numOfSurfacesx[matN];
+  int numOfSurfaces = m_data.numOfSurfaces;
 
   committedActiveSurf = a.committedActiveSurf;
   activeSurfaceNum = a.activeSurfaceNum;
@@ -147,9 +90,9 @@ MisesMultiyield01::~MisesMultiyield01()
 void 
 MisesMultiyield01::elast2Plast()
 {
-  int loadStage = loadStagex[matN];
-  double frictionAngle = frictionAnglex[matN];
-  int numOfSurfaces = numOfSurfacesx[matN];
+  int loadStage = m_data.loadStage;
+  double frictionAngle = m_data.frictionAngle;
+  int numOfSurfaces = m_data.numOfSurfaces;
 
   if (loadStage != 1 || e2p == 1) return;
   e2p = 1;
@@ -179,8 +122,8 @@ MisesMultiyield01::elast2Plast()
 
 int MisesMultiyield01::setTrialStrain(const Vector &strain)
 {
-  int ndm = ndmx[matN];
-  if (ndmx[matN] == 0)
+  int ndm = m_data.ndm;
+  if (m_data.ndm == 0)
     ndm = 2;
 
   assert((ndm==2 && strain.Size()==3) || (ndm==3 && strain.Size()==6));
@@ -215,8 +158,8 @@ MisesMultiyield01::setTrialStrain(const Vector &strain, const Vector &rate)
 int
 MisesMultiyield01::setTrialStrainIncr(const Vector &strain)
 {
-  int ndm = ndmx[matN];
-  if (ndmx[matN] == 0) ndm = 2;
+  int ndm = m_data.ndm;
+  if (m_data.ndm == 0) ndm = 2;
 
   static Vector temp(6);
   if (ndm==3 && strain.Size()==6)
@@ -247,9 +190,9 @@ MisesMultiyield01::setTrialStrainIncr(const Vector &strain, const Vector &rate)
 const Matrix & 
 MisesMultiyield01::getTangent()
 {
-  int loadStage = loadStagex[matN];
-  int ndm = ndmx[matN];
-  if (ndmx[matN] == 0) ndm = 3;
+  int loadStage = m_data.loadStage;
+  int ndm = m_data.ndm;
+  if (m_data.ndm == 0) ndm = 3;
 
   if (loadStage == 1 && e2p == 0)
     elast2Plast();
@@ -321,8 +264,8 @@ MisesMultiyield01::getTangent()
 const Matrix & 
 MisesMultiyield01::getInitialTangent()
 {
-  int ndm = ndmx[matN];
-  if (ndmx[matN] == 0) ndm = 3;
+  int ndm = m_data.ndm;
+  if (m_data.ndm == 0) ndm = 3;
 
   for (int i=0;i<6;i++)
     for (int j=0;j<6;j++) {
@@ -353,10 +296,10 @@ MisesMultiyield01::getInitialTangent()
 const Vector & 
 MisesMultiyield01::getStress()
 {
-  int loadStage = loadStagex[matN];
-  int numOfSurfaces = numOfSurfacesx[matN];
-  int ndm = ndmx[matN];
-  if (ndmx[matN] == 0) ndm = 3;
+  int loadStage = m_data.loadStage;
+  int numOfSurfaces = m_data.numOfSurfaces;
+  int ndm = m_data.ndm;
+  if (m_data.ndm == 0) ndm = 3;
 
   int i;
   if (loadStage == 1 && e2p == 0) elast2Plast();
@@ -421,8 +364,8 @@ MisesMultiyield01::getStrain()
 
 int MisesMultiyield01::commitState()
 {
-  int loadStage = loadStagex[matN];
-  int numOfSurfaces = numOfSurfacesx[matN];
+  int loadStage = m_data.loadStage;
+  int numOfSurfaces = m_data.numOfSurfaces;
 
   currentStress = trialStress;
 
@@ -475,8 +418,8 @@ MisesMultiyield01::getCopy(const char *code)
 const char * 
 MisesMultiyield01::getType() const
 {
-  int ndm = ndmx[matN];
-  if (ndmx[matN] == 0) ndm = 2;
+  int ndm = m_data.ndm;
+  if (m_data.ndm == 0) ndm = 2;
 
   return (ndm == 2) ? "PlaneStrain" : "ThreeDimensional";
 }
@@ -485,8 +428,8 @@ MisesMultiyield01::getType() const
 int
 MisesMultiyield01::getOrder() const
 {
-  int ndm = ndmx[matN];
-  if (ndmx[matN] == 0) ndm = 2;
+  int ndm = m_data.ndm;
+  if (m_data.ndm == 0) ndm = 2;
 
   return (ndm == 2) ? 3 : 6;
 }
@@ -523,21 +466,21 @@ int
 MisesMultiyield01::updateParameter(int responseID, Information &info)
 {    
   if (responseID == 1) {
-    loadStagex[matN] = info.theInt;
+    m_data.loadStage = info.theInt;
   } else if (responseID==10) {
     refShearModulus = info.theDouble;
   } else if (responseID==11) {
     refBulkModulus = info.theDouble;
   }
   else if (responseID==12) {
-    frictionAnglex[matN] = info.theDouble;
+    m_data.frictionAngle = info.theDouble;
     double *g = 0;
     setUpSurfaces(g);
     paramScaling();
     initSurfaceUpdate();
   }
   else if (responseID==13) {
-    cohesionx[matN] = info.theDouble;
+    m_data.cohesion = info.theDouble;
     double *g = 0;
     setUpSurfaces(g);
     paramScaling();
@@ -545,8 +488,8 @@ MisesMultiyield01::updateParameter(int responseID, Information &info)
   }
 
   // used by BBarFourNodeQuadUP element
-  else if (responseID==20 && ndmx[matN] == 2)
-		ndmx[matN] = 0;
+  else if (responseID==20 && m_data.ndm == 2)
+		m_data.ndm = 0;
 
   return 0;
 }
@@ -572,7 +515,7 @@ MisesMultiyield01::setResponse (const char **argv, int argc, OPS_Stream &output)
     return new MaterialResponse(this, 3, this->getTangent());
 
   else if (strcmp(argv[0],"backbone") == 0) {
-    int numOfSurfaces = numOfSurfacesx[matN];
+    int numOfSurfaces = m_data.numOfSurfaces;
     static Matrix curv(numOfSurfaces+1,(argc-1)*2);
     for (int i=1; i<argc; i++)
       curv(0,(i-1)*2) = atoi(argv[i]);
@@ -624,10 +567,10 @@ MisesMultiyield01::getResponse (int responseID, Information &matInfo)
 
 void MisesMultiyield01::getBackbone(Matrix & bb)
 {
-  double residualPress = residualPressx[matN];
-  double refPressure = refPressurex[matN];
-  double pressDependCoeff =pressDependCoeffx[matN];
-  int numOfSurfaces = numOfSurfacesx[matN];
+  double residualPress = m_data.residualPress;
+  double refPressure = m_data.refPressure;
+  double pressDependCoeff =m_data.pressDependCoeff;
+  int numOfSurfaces = m_data.numOfSurfaces;
 
   double vol, conHeig, scale, factor, shearModulus, stress1,
 		     stress2, strain1, strain2, plastModulus, elast_plast, gre;
@@ -671,23 +614,23 @@ MisesMultiyield01::Print(OPS_Stream &s, int flag )
       << "{"
       << "\"name\": " << this->getTag() << ", "
       << "\"type\": \"" << this->getClassType() << "\", "
-      << "\"stage\": " <<  loadStagex[matN] 
+      << "\"stage\": " <<  m_data.loadStage
       << "}";
     return;
   }
-  s << "MisesMultiyield01 - loadStage: " <<  loadStagex[matN] << endln;
+  s << "MisesMultiyield01 - loadStage: " <<  m_data.loadStage << endln;
 }
 
 
 const Vector & 
 MisesMultiyield01::getCommittedStress()
 {
-	int ndm = ndmx[matN];
-    if (ndmx[matN] == 0) ndm = 2;
-	int numOfSurfaces = numOfSurfacesx[matN];
+	int ndm = m_data.ndm;
+    if (m_data.ndm == 0) ndm = 2;
+	int numOfSurfaces = m_data.numOfSurfaces;
 
 	double scale = sqrt(3./2.)*currentStress.deviatorLength()/committedSurfaces[numOfSurfaces].size();
-	if (loadStagex[matN] != 1) scale = 0.;
+	if (m_data.loadStage != 1) scale = 0.;
 	if (ndm==3) {
 		static Vector temp7(7), temp6(6);
 		temp6 = currentStress.t2Vector();
@@ -716,8 +659,8 @@ MisesMultiyield01::getCommittedStress()
 const Vector & 
 MisesMultiyield01::getStressToRecord(int numOutput)
 {
-  int ndm = ndmx[matN];
-  if (ndmx[matN] == 0) ndm = 2;
+  int ndm = m_data.ndm;
+  if (m_data.ndm == 0) ndm = 2;
 
   if (ndm==3) {
     static Vector temp7(7);
@@ -772,8 +715,8 @@ MisesMultiyield01::getStressToRecord(int numOutput)
 const Vector &
 MisesMultiyield01::getCommittedStrain (void)
 {
-	int ndm = ndmx[matN];
-    if (ndmx[matN] == 0) ndm = 2;
+	int ndm = m_data.ndm;
+    if (m_data.ndm == 0) ndm = 2;
 
   if (ndm==3)
     return currentStrain.t2Vector(1);
@@ -792,13 +735,13 @@ MisesMultiyield01::getCommittedStrain (void)
 void
 MisesMultiyield01::setUpSurfaces(double * gredu)
 {
-	double residualPress = residualPressx[matN];
-	double refPressure = refPressurex[matN];
-	double pressDependCoeff =pressDependCoeffx[matN];
-	int numOfSurfaces = numOfSurfacesx[matN];
-	double frictionAngle = frictionAnglex[matN];
-	double cohesion = cohesionx[matN];
-	double peakShearStrain = peakShearStrainx[matN];
+	double residualPress = m_data.residualPress;
+	double refPressure = m_data.refPressure;
+	double pressDependCoeff =m_data.pressDependCoeff;
+	int numOfSurfaces = m_data.numOfSurfaces;
+	double frictionAngle = m_data.frictionAngle;
+	double cohesion = m_data.cohesion;
+	double peakShearStrain = m_data.peakShearStrain;
 
 	double  stress1, stress2, strain1, strain2, size, elasto_plast_modul, plast_modul;
 	double pi = 3.14159265358979;
@@ -910,9 +853,9 @@ MisesMultiyield01::setUpSurfaces(double * gredu)
 		}
 	}
 
-	residualPressx[matN] = residualPress;
-	frictionAnglex[matN] = frictionAngle;
-	cohesionx[matN] = cohesion;
+	m_data.residualPress = residualPress;
+	m_data.frictionAngle = frictionAngle;
+	m_data.cohesion = cohesion;
 }
 
 
@@ -935,7 +878,7 @@ MisesMultiyield01::deviatorScaling(T2Vector & stress, const MultiYieldSurface * 
                                             int surfaceNum, int count)
 {
 	count++;
-	int numOfSurfaces = numOfSurfacesx[matN];
+	int numOfSurfaces = m_data.numOfSurfaces;
 
 	double diff = yieldFunc(stress, surfaces, surfaceNum);
 
@@ -967,7 +910,7 @@ MisesMultiyield01::initSurfaceUpdate()
 {
 	if (committedActiveSurf == 0) return;
 
-	int numOfSurfaces = numOfSurfacesx[matN];
+	int numOfSurfaces = m_data.numOfSurfaces;
 
 	static Vector devia(6);
 	devia = currentStress.deviator();
@@ -990,11 +933,11 @@ MisesMultiyield01::initSurfaceUpdate()
 void
 MisesMultiyield01::paramScaling()
 {
-	int numOfSurfaces = numOfSurfacesx[matN];
-	double frictionAngle = frictionAnglex[matN];
-    double residualPress = residualPressx[matN];
-    double refPressure = refPressurex[matN];
-    double pressDependCoeff =pressDependCoeffx[matN];
+	int numOfSurfaces = m_data.numOfSurfaces;
+	double frictionAngle = m_data.frictionAngle;
+    double residualPress = m_data.residualPress;
+    double refPressure = m_data.refPressure;
+    double pressDependCoeff =m_data.pressDependCoeff;
 
 	if (frictionAngle == 0.) return;
 
@@ -1031,7 +974,7 @@ MisesMultiyield01::setTrialStress(T2Vector & stress)
 int
 MisesMultiyield01::setSubStrainRate()
 {
-  int numOfSurfaces = numOfSurfacesx[matN];
+  int numOfSurfaces = m_data.numOfSurfaces;
 
 	//if (activeSurfaceNum==numOfSurfaces) return 1;
 
@@ -1165,7 +1108,7 @@ void MisesMultiyield01::stressCorrection(int crossedSurface)
 void
 MisesMultiyield01::updateActiveSurface()
 {
-  int numOfSurfaces = numOfSurfacesx[matN];
+  int numOfSurfaces = m_data.numOfSurfaces;
 
   if (activeSurfaceNum == numOfSurfaces) return;
 
@@ -1265,7 +1208,7 @@ MisesMultiyield01::updateInnerSurface()
 int
 MisesMultiyield01::isCrossingNextSurface()
 {
-  int numOfSurfaces = numOfSurfacesx[matN];
+  int numOfSurfaces = m_data.numOfSurfaces;
   if (activeSurfaceNum == numOfSurfaces) return 0;
 
   if (yieldFunc(trialStress, theSurfaces, activeSurfaceNum+1) > 0) return 1;
