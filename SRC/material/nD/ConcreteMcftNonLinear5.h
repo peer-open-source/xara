@@ -17,10 +17,6 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
-// $Revision: 1.19 $
-// $Date: 2007/11/30 23:34:33 $
-// $Source: /usr/local/cvs/OpenSees/SRC/material/uniaxial/Concrete01.cpp,v $
 //
 // Written: Murat  
 // Created: 03/08
@@ -79,8 +75,8 @@ public:
   virtual int getOrder () const ;
 
 
-   int sendSelf(int commitTag, Channel &theChannel);
-   int recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker);
+   int sendSelf(int commitTag, Channel &);
+   int recvSelf(int commitTag, Channel &, FEM_ObjectBroker &);
 
     Response *setResponse (const char **argv, int argc, OPS_Stream &s);
     int getResponse (int responseID, Information &matInformation);
