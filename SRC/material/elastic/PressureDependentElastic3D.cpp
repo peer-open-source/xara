@@ -49,13 +49,7 @@ OPS_ADD_RUNTIME_VPV(OPS_PressureDependentElastic3D)
       opserr << "WARNING invalid PressureDependentElastic3D tag\n";
       return 0;
     }
-    
-    // double E = 0.0;
-    // double v = 0.0;
-    // double rho = 0.0;
-    // double expp = 0.0;
-    // double prp = 0.0;
-    // double pop = 0.0;
+
     double data[6] = {0,0,0,0,0,0};
     numdata = OPS_GetNumRemainingInputArgs();
     if (numdata > 6) numdata = 6;
@@ -64,12 +58,10 @@ OPS_ADD_RUNTIME_VPV(OPS_PressureDependentElastic3D)
       return 0;
     }
 
-    if( argc == 6 )
-    {
+    if( argc == 6 ) {
       return new PressureDependentElastic3D (tag, data[0], data[1], data[2]);
     }
-    else if( argc == 7 )
-    {
+    else if( argc == 7 ) {
       return new PressureDependentElastic3D (tag, data[0], data[1], data[2], data[3]);
     }
     else if (argc == 8 )
@@ -89,9 +81,9 @@ Matrix PressureDependentElastic3D::D(6,6);
 Vector PressureDependentElastic3D::sigma(6);
 
 
-PressureDependentElastic3D::PressureDependentElastic3D
-(int tag, double E, double nu, double rhop, double expp, double pr, double pop):
- ElasticIsotropicMaterial(tag, ND_TAG_PressureDependentElastic3D, E, nu, rhop),
+PressureDependentElastic3D::PressureDependentElastic3D(int tag, 
+  double E, double nu, double rhop, double expp, double pr, double pop)
+: ElasticIsotropicMaterial(tag, ND_TAG_PressureDependentElastic3D, E, nu, rhop),
  exp0(expp), p_ref(pr), p_cutoff(pop), epsilon(6), p_n(0.0), p_n1(0.0)
 {
 
@@ -104,7 +96,7 @@ PressureDependentElastic3D::PressureDependentElastic3D():
 
 }
 
-PressureDependentElastic3D::~PressureDependentElastic3D ()
+PressureDependentElastic3D::~PressureDependentElastic3D()
 {
 
 }
@@ -292,24 +284,25 @@ PressureDependentElastic3D::getOrder() const
 
 void PressureDependentElastic3D::Print(OPS_Stream &s, int flag)
 {
-    if (flag == OPS_PRINT_PRINTMODEL_MATERIAL) {
-        s << "PressureDependentElastic3D" << "\n";
-        s << "tag: " << this->getTag() << "\n";
-        s << "E: " << E << "\n";
-        s << "v: " << v << "\n";
-        s << "exp: " << exp0 << "\n";
-        s << "p_ref: " << p_ref << "\n";
-        s << "p_cutoff: " << p_cutoff << "\n";
-    }
-    
-    if (flag == OPS_PRINT_PRINTMODEL_JSON) {
-        s << "\t\t\t{";
-        s << "\"name\": \"" << this->getTag() << "\", ";
-        s << "\"type\": \"PressureDependentElastic3D\", ";
-        s << "\"E\": " << E << ", ";
-        s << "\"nu\": " << v << ", ";
-        s << "\"exp\": " << exp0 << ", ";
-        s << "\"pRef\": " << p_ref << ", ";
-        s << "\"pCutoff\": " << p_cutoff << "}";
-    }
+  if (flag == OPS_PRINT_PRINTMODEL_MATERIAL) {
+    s << "PressureDependentElastic3D" << "\n";
+    s << "tag: " << this->getTag() << "\n";
+    s << "E: " << E << "\n";
+    s << "v: " << v << "\n";
+    s << "exp: " << exp0 << "\n";
+    s << "p_ref: " << p_ref << "\n";
+    s << "p_cutoff: " << p_cutoff << "\n";
+    return;
+  }
+
+  if (flag == OPS_PRINT_PRINTMODEL_JSON) {
+    s << "\t\t\t{";
+    s << "\"name\": \"" << this->getTag() << "\", ";
+    s << "\"type\": \"PressureDependentElastic3D\", ";
+    s << "\"E\": " << E << ", ";
+    s << "\"nu\": " << v << ", ";
+    s << "\"exp\": " << exp0 << ", ";
+    s << "\"pRef\": " << p_ref << ", ";
+    s << "\"pCutoff\": " << p_cutoff << "}";
+  }
 }

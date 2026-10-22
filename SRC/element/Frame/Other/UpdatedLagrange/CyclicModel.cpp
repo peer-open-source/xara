@@ -238,9 +238,6 @@ int CyclicModel::createHalfCycleTask()
 
 int CyclicModel::createFullCycleTask()
 {
-	opserr << "Creating new full-cycle task\n";
-	// opserr << *this;
-    // opserr << "\a";
     
 	initCyc = true;
 	int res =  initNewTask();

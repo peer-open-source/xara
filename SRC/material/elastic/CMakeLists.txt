@@ -22,6 +22,9 @@ target_sources(OPS_Material
     ElasticOrthotropicMaterial.cpp
     ElasticOrthotropicPlaneStress.cpp
     ElasticOrthotropicThreeDimensional.cpp
+    # 
+    PressureDependentElastic3D.cpp
+
   PUBLIC
     ElasticIsotropicPlaneStrain2D.h
     ElasticIsotropicPlaneStress2D.h

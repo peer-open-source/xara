@@ -27,8 +27,6 @@
 #include <Frame/BasicFrame3d.h>
 #include "PrismFrame3d.h"
 #include <Domain.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 
 #include <Information.h>
 #include <Parameter.h>

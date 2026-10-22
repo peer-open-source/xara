@@ -220,6 +220,6 @@ protected :
 
   static Vector MCPparameter; // debug tool
 
-} ; //end of MultiaxialCyclicPlasticity declarations
+};
 
 #endif

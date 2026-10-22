@@ -2945,8 +2945,6 @@ ForceBeamColumn3dThermal::getInitialDeformations(Vector &v0)
 	 kappa_y(i) = vs(sectionKey2); 
      }
 
-     //cout << "kappa_y: " << kappa_y;   
-     //cout << "kappa_z: " << kappa_z;   
 
      Vector v(numSections), w(numSections);
      static Vector xl(NDM), uxb(NDM);

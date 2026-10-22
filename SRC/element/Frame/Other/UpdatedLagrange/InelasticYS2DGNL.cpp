@@ -755,8 +755,6 @@ Matrix Ktp(6,6); //Ke(6,6); // want to leave 'K' unmodified for now
 
 	if(lamda < 0)
 	{
-		//cout << "lamda = " << lamda << endln;
-		//cin.get();
 		use_Kr = false;
 		lamda = 0.0;
 	}
@@ -948,11 +946,8 @@ Matrix Ktp(6,6);
 	double lamda = Lm(0);
 	if(fabs(lamda) < ERROR) lamda = 0.0; // to get rid of -1e-15 etc
 
-	if(lamda < 0)
+	if (lamda < 0)
 	{
-		//cout << "lamda = " << lamda << endln;
-		//cin.get();
-
 		lamda = 0.0;
 	}
 
@@ -1023,12 +1018,7 @@ Matrix Ktp(6,6);
 	
 	Vector Lm(2);
 	Lm(0) = G1(0,0)*dF_in(0) + G1(2,0)*dF_in(2);
-	Lm(1) = G2(3,0)*dF_in(3) + G2(5,0)*dF_in(5);	
-	
-	//cout << "dF = "  << dF_in;
-	//cout << "G  = "  << G;
-	//cout << "Lm = " << Lm;
-	//cout << "KI = " << KI;
+	Lm(1) = G2(3,0)*dF_in(3) + G2(5,0)*dF_in(5);
 	
 	double mx = max_(Lm(0), Lm(1));
 	double mn = min_(Lm(0), Lm(1));
@@ -1047,9 +1037,7 @@ Matrix Ktp(6,6);
 	}
 	
 	Lm = Lm/KI;
-	
-	//cout << " Lamda = " << Lm; //cin.get();
-	
+
 	double lamda1 = Lm(0);
 	double lamda2 = Lm(1);
 	

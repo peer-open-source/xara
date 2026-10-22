@@ -29,7 +29,6 @@
 #include <ElasticIsotropicMaterial.h>
 
 
-
 class PressureDependentElastic3D : public ElasticIsotropicMaterial
 {
   public:
@@ -40,7 +39,7 @@ class PressureDependentElastic3D : public ElasticIsotropicMaterial
                                 double expp = 0.6,
                                 double pr = 100.0,
                                 double pop = 0.5);
-    PressureDependentElastic3D ();
+    PressureDependentElastic3D();
     ~PressureDependentElastic3D ();
 
     const char *getClassType() const {return "PressureDependentElastic";}
@@ -76,7 +75,7 @@ class PressureDependentElastic3D : public ElasticIsotropicMaterial
     Vector epsilon;
     Vector Cepsilon;
 
-    double p_n; // committed pressure
+    double p_n;  // committed pressure
     double p_n1; // trial pressure
 };
 

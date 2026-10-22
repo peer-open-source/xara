@@ -112,8 +112,6 @@ class MultiaxialCyclicPlasticityPlaneStrain : public MultiaxialCyclicPlasticity 
   static Vector strain_vec ;     //strain in vector notation
   static Vector stress_vec ;     //stress in vector notation
   static Matrix tangent_matrix ; //material tangent in matrix notation
-} ; 
-
-//end of MultiaxialCyclicPlasticityPlaneStrain declarations
+};
 
 #endif

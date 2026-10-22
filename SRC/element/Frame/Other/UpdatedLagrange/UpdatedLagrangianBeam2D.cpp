@@ -96,7 +96,6 @@ void UpdatedLagrangianBeam2D::setDomain(Domain *theDomain)
 	L = 0;
     }
     // first set the node pointers
-    //cout <<  "Element " << getTag() << ", Nodes = " << connectedExternalNodes; cin.get();
 
     int Nd1 = connectedExternalNodes(0);
     int Nd2 = connectedExternalNodes(1);

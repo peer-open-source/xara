@@ -1461,7 +1461,7 @@ DispBeamColumn3d::setParameter(const char **argv, int argc, Parameter &param)
 
   // don't do anything if MaterialStageParameter calls this element
   if (strcmp(argv[0],"updateMaterialStage") == 0) {
-      return -1;
+    return -1;
   }
   
   // If the parameter belongs to the element itself

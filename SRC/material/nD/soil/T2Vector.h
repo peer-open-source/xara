@@ -20,9 +20,7 @@
 // --------
 //
 
-#ifndef _T2Vector_H_
-#define _T2Vector_H_
-
+#pragma once
 #include <Vector.h>
 #include <Channel.h>
 #include <float.h>
@@ -96,5 +94,3 @@ private:
 };
 
 } // namespace OpenSees
-
-#endif
