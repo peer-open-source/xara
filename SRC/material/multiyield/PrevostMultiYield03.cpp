@@ -1069,11 +1069,6 @@ int PrevostMultiYield03::getResponse (int responseID, Information &matInfo)
 }
 
 
-void 
-PrevostMultiYield03::Print(OPS_Stream &s, int flag )
-{
-  s << "PrevostMultiYield03" << "\n";
-}
 
 
 const Vector & 
@@ -2163,7 +2158,7 @@ void PrevostMultiYield03::updateInnerSurface(void)
 }
 
 
-int PrevostMultiYield03:: isCrossingNextSurface(void)
+int PrevostMultiYield03::isCrossingNextSurface()
 {
     int numOfSurfaces = numOfSurfacesx[matN];
 
@@ -2174,3 +2169,27 @@ int PrevostMultiYield03:: isCrossingNextSurface(void)
   return 0;
 }
 
+
+void 
+PrevostMultiYield03::Print(OPS_Stream &s, int flag )
+{
+  if (flag == OPS_PRINT_PRINTMODEL_JSON) {
+    s << OPS_PRINT_JSON_MATE_INDENT
+      << "{"
+      << "\"name\": " << this->getTag() << ", "
+      << "\"type\": \"" << this->getClassType() << "\", "
+      << "\"stage\": " <<  loadStagex[matN] << ", "
+      << "\"ndm\": " << ndmx[matN] << ", "
+      << "\"density\": " << this->getRho() << ", "
+      << "\"G\": " << refShearModulusx[matN] << ", "
+      << "\"K\": " << refBulkModulusx[matN] << ", "
+      << "\"FrictionAngle\": " << frictionAnglex[matN] << ", "
+      << "\"RefPressure\": " << refPressurex[matN] << ", "
+      << "\"ResidualPressure\": " << residualPressx[matN] << ", "
+      << "\"PressDependCoeff\": " << pressDependCoeffx[matN]
+      << "}";
+    return;
+  }
+  else
+    s << "PrevostMultiYield03" << "\n";
+}
