@@ -150,49 +150,6 @@ ElasticIsotropicMaterial::getType() const
 }
 
 
-int
-ElasticIsotropicMaterial::sendSelf(int commitTag, Channel &theChannel)
-{
-  int res = 0;
-
-  static Vector data(4);
-  
-  data(0) = this->getTag();
-  data(1) = E;
-  data(2) = v;
-  data(3) = rho;
-
-  res += theChannel.sendVector(this->getDbTag(), commitTag, data);
-  if (res < 0) {
-    opserr << "ElasticIsotropicMaterial::sendSelf -- could not send Vector\n";
-    return res;
-  }
-
- return res;
-}
-
-
-int
-ElasticIsotropicMaterial::recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker)
-{
-  int res = 0;
-  
-  static Vector data(4);
-  
-  res += theChannel.recvVector(this->getDbTag(), commitTag, data);
-  if (res < 0) {
-   opserr << "ElasticIsotropicMaterial::recvSelf -- could not recv Vector\n";
-   return res;
-  }
-
-  this->setTag((int)data(0));
-  E = data(1);
-  v = data(2);
-  rho = data(3);
-  return res;
-}
-
-
 void
 ElasticIsotropicMaterial::Print(OPS_Stream &s, int flag)
 {
@@ -215,8 +172,7 @@ ElasticIsotropicMaterial::Print(OPS_Stream &s, int flag)
 }
 
 int
-ElasticIsotropicMaterial::setParameter(const char **argv, int argc,
-				      Parameter &param)
+ElasticIsotropicMaterial::setParameter(const char **argv, int argc, Parameter &param)
 {
   if (strcmp(argv[0],"E") == 0) {
     param.setValue(E);
@@ -257,6 +213,5 @@ int
 ElasticIsotropicMaterial::activateParameter(int paramID)
 {
   parameterID = paramID;
-
   return 0;
 }
