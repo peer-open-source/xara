@@ -20,7 +20,7 @@ class PrevostMultiYield02 : public NDMaterial
 public:
     // Initialization constructor
     PrevostMultiYield02 (int tag,
-                int nd,
+                int nd, // Ignored; always 3D.
                 double rho,
                 double refShearModul,
                 double refBulkModul,
@@ -113,7 +113,6 @@ public:
 private:
     // Material parameters are not altered by state determination.
     struct MatData {
-        int ndm;  //num of dimensions (2 or 3)
         int loadStage;  //=0 if elastic; =1 or 2 if plastic
         double density;  //mass density
         double refShearModulus;

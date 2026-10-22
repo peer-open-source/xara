@@ -62,7 +62,7 @@ T2Vector MisesMultiyield02::subStrainRate;
 
 MisesMultiyield02::MisesMultiyield02 (
             int tag, 
-            int nd, 
+            int /*nd*/,
             double r,
             double refShearModul,
             double refBulkModul, 
@@ -92,11 +92,6 @@ MisesMultiyield02::MisesMultiyield02 (
 	dCommittedMultiSurfaceCenter=0;
 	surfacesSensitivityMark=0;
   //............more ..............
-
-// changed by guquan temporily !!!!!!! changed back  ----------
-  m_data.ndm = nd; // we ignore 2d material
-//  m_data.ndm = 3;
-// end changed by guquan ---------------------------------------
 
   m_data.loadStage = 0;   //default
   refShearModulus = refShearModul;
@@ -215,21 +210,13 @@ MisesMultiyield02::elast2Plast()
 int
 MisesMultiyield02::setTrialStrain(const Vector &strain)
 {
-  int ndm = m_data.ndm;
-  assert((ndm==3 && strain.Size()==6) || (ndm==2 && strain.Size()==3));
-
-  static Vector temp(6);
-  if (ndm==3 && strain.Size() == 6) 
-    temp = strain;
-  else if (ndm==2 && strain.Size()==3) {
-    temp[0] = strain[0];
-    temp[1] = strain[1];
-    temp[2] = 0.0;
-    temp[3] = strain[2];
-    temp[4] = 0.0;
-    temp[5] = 0.0;
+  if (strain.Size() != 6) {
+    opserr << "MisesMultiyield02::setTrialStrain requires a strain vector of size 6" << endln;
+    return -1;
   }
 
+  static Vector temp(6);
+  temp = strain;
   //strainRate.setData(temp-currentStrain.t2Vector(1),1);
   temp -= currentStrain.t2Vector(T2Vector::Basis::Strain);
   strainRate.setData(temp, 1);
@@ -248,18 +235,13 @@ MisesMultiyield02::setTrialStrain(const Vector &strain, const Vector &rate)
 int
 MisesMultiyield02::setTrialStrainIncr(const Vector &strain)
 {
-  int ndm = m_data.ndm;
-  assert((ndm==3 && strain.Size()==6) || (ndm==2 && strain.Size()==3));
+  if (strain.Size() != 6) {
+    opserr << "MisesMultiyield02::setTrialStrainIncr requires a strain vector of size 6" << endln;
+    return -1;
+  }
 
   static Vector temp(6);
-  if (ndm==3 && strain.Size()==6) 
-    temp = strain;
-  else if (ndm==2 && strain.Size()==3) {
-    temp[0] = strain[0];
-    temp[1] = strain[1];
-    temp[3] = strain[2];
-  }
-  
+  temp = strain;
   strainRate.setData(temp,1);
   return 0;
 }
@@ -276,11 +258,10 @@ const Matrix &
 MisesMultiyield02::getTangent()
 {
   const int loadStage = m_data.loadStage;
-  const int ndm = m_data.ndm;
 
   if (loadStage == 1 && e2p == 0) {
-	  opserr << "FATAL:MisesMultiyield02::Can not deal with e2p" << endln;
-    
+	  opserr << "FATAL:MisesMultiyield02::Can not deal with e2p" << "\n";
+
     double coeff;
     if (activeSurfaceNum > 0) {
       devia = trialStress.deviator();
@@ -315,21 +296,7 @@ MisesMultiyield02::getTangent()
 		theTangent.addMatrix(0.0,consistentTangent,1.0);
   } // else
 
-  if (ndm==3) 
-    return theTangent;
-  else {
-    static Matrix workM(3,3);
-    workM(0,0) = theTangent(0,0);
-    workM(0,1) = theTangent(0,1);
-    workM(0,2) = theTangent(0,3);
-    workM(1,0) = theTangent(1,0);
-    workM(1,1) = theTangent(1,1);
-    workM(1,2) = theTangent(1,3);
-    workM(2,0) = theTangent(3,0);
-    workM(2,1) = theTangent(3,1);
-    workM(2,2) = theTangent(3,3);
-    return workM;
-  }
+  return theTangent;
 }
 
 
@@ -338,31 +305,15 @@ MisesMultiyield02::getTangent()
 const Matrix & 
 MisesMultiyield02::getInitialTangent()
 {
-  int ndm = m_data.ndm;
-
-  for (int i=0;i<6;i++) 
+  for (int i=0;i<6;i++) {
     for (int j=0;j<6;j++) {
       theTangent(i,j) = 0.;
       if (i==j) theTangent(i,j) += refShearModulus;
       if (i<3 && j<3 && i==j) theTangent(i,j) += refShearModulus;
       if (i<3 && j<3) theTangent(i,j) += (refBulkModulus - 2.*refShearModulus/3.);
     }
-
-  if (ndm==3) 
-    return theTangent;
-  else {
-    static Matrix workM(3,3);
-    workM(0,0) = theTangent(0,0);
-    workM(0,1) = theTangent(0,1);
-    workM(0,2) = theTangent(0,3);
-    workM(1,0) = theTangent(1,0);
-    workM(1,1) = theTangent(1,1);
-    workM(1,2) = theTangent(1,3);
-    workM(2,0) = theTangent(3,0);
-    workM(2,1) = theTangent(3,1);
-    workM(2,2) = theTangent(3,3);
-    return workM;
   }
+  return theTangent;
 }
 
 
@@ -370,14 +321,14 @@ const Vector &
 MisesMultiyield02::getStress()
 {
   const int loadStage = m_data.loadStage;
-  const int numOfSurfaces = m_data.numOfSurfaces;
-  const int ndm = m_data.ndm;
+  const int nys = m_data.numOfSurfaces;
 
-  int i;
   if (loadStage == 1 && e2p == 0)
     elast2Plast();
 
-  if (loadStage != 1) {  // linear elastic
+  if (loadStage != 1) {
+    // forced linear elastic
+
     //trialStrain.setData(currentStrain.t2Vector() + strainRate.t2Vector());
     getTangent();
     static Vector a(6);
@@ -387,7 +338,7 @@ MisesMultiyield02::getStress()
   }
 
   else {
-    for (int i=1; i<=numOfSurfaces; i++)
+    for (int i=1; i<=nys; i++)
       theSurfaces[i] = committedSurfaces[i];
 
     activeSurfaceNum = committedActiveSurf;
@@ -410,7 +361,6 @@ MisesMultiyield02::getStress()
         continue;
       if (activeSurfaceNum==0)
         activeSurfaceNum++;
-//	  opserr << "enter into plasticity "<< endln;
       stressCorrection(0);
       updateActiveSurface();
     }
@@ -460,21 +410,11 @@ MisesMultiyield02::getStress()
 
     // save consistent tangent into consistangent
     consistentTangent.addMatrix(0.0,dTrialStressdStrain,1.0);
-
   }
 
 	static Vector temp6(6);
 	temp6.addVector(0.0,trialStress.t2Vector(),1.0);
-  if (ndm==3)
-    return temp6;
-//	  return trialStress.t2Vector();
-  else {
-    static Vector workV(3);
-    workV[0] = trialStress.t2Vector()[0];
-    workV[1] = trialStress.t2Vector()[1];
-    workV[2] = trialStress.t2Vector()[3];
-    return workV;
-  }
+  return temp6;
 }
 
 
@@ -586,7 +526,7 @@ MisesMultiyield02::getCopy()
 NDMaterial * 
 MisesMultiyield02::getCopy(const char *code)
 {
-  if (strcmp(code,"MisesMultiyield02") == 0 || strcmp(code,"PlaneStrain") == 0
+  if (strcmp(code,"MisesMultiyield02") == 0
       || strcmp(code,"ThreeDimensional") == 0) {
     MisesMultiyield02 * copy = new MisesMultiyield02(*this);
     return copy;
@@ -599,18 +539,14 @@ MisesMultiyield02::getCopy(const char *code)
 const char * 
 MisesMultiyield02::getType() const
 {
-  int ndm = m_data.ndm;
-
-  return (ndm == 2) ? "PlaneStrain" : "ThreeDimensional";
+  return "ThreeDimensional";
 }
 
 
 int
 MisesMultiyield02::getOrder() const
 {
-  int ndm = m_data.ndm;
-
-  return (ndm == 2) ? 3 : 6;
+  return 6;
 }
 
 
@@ -632,6 +568,9 @@ MisesMultiyield02::setResponse(const char **argv, int argc, OPS_Stream &theOutpu
     for (int i=1; i<argc; i++)
       curv(0,(i-1)*2) = atoi(argv[i]);
     return new MaterialResponse(this, 4, curv);
+  }
+  else if (strcmp(argv[0],"voigt_stress") == 0) {
+    return new MaterialResponse(this, 40, this->getStress());
   }
   else if (strcmp(argv[0],"stressSensitivity") == 0 || strcmp(argv[0],"stresssensitivity") == 0) {
     int gradientNum = atoi(argv[1]);
@@ -665,10 +604,12 @@ MisesMultiyield02::getResponse(int responseID, Information &matInfo)
 			return matInfo.setMatrix(this->getTangent());
 
 		case 4:
-			if (matInfo.theMatrix != 0) 
+			if (matInfo.theMatrix != nullptr)
 				getBackbone(*(matInfo.theMatrix));
 			return 0;
 
+    case 40:
+      return matInfo.setVector(this->getStress());
 
         // for sensitivity use Quan Gu Fe.2.05
 		default:    // sensitivity
@@ -756,53 +697,27 @@ MisesMultiyield02::Print(OPS_Stream &s, int flag)
 const Vector &
 MisesMultiyield02::getCommittedStress() const
 {
-	int ndm = m_data.ndm;
 	int numOfSurfaces = m_data.numOfSurfaces;
 
 	double scale = sqrt(3./2.)*currentStress.deviatorLength()/committedSurfaces[numOfSurfaces].size();
 	if (m_data.loadStage != 1) scale = 0.;
-	if (ndm==3) {
-		static Vector temp7(7);
-//		static Vector temp6(6);
-		temp6 = currentStress.t2Vector();
-    temp7[0] = temp6[0];
-    temp7[1] = temp6[1];
-    temp7[2] = temp6[2];
-    temp7[3] = temp6[3];
-    temp7[4] = temp6[4];
-    temp7[5] = temp6[5];
-    temp7[6] = scale;
-		return temp7;
-	}
-  else {
-    static Vector temp3(3);
-	//, temp6(6);
-		temp6 = currentStress.t2Vector();
-    temp3[0] = temp6[0];
-    temp3[1] = temp6[1];
-//    temp5[2] = temp6[2];
-    temp3[2] = temp6[3];
-//    temp5[4] = scale;
-    return temp3;
-  }
+  static Vector temp7(7);
+  temp6 = currentStress.t2Vector();
+  temp7[0] = temp6[0];
+  temp7[1] = temp6[1];
+  temp7[2] = temp6[2];
+  temp7[3] = temp6[3];
+  temp7[4] = temp6[4];
+  temp7[5] = temp6[5];
+  temp7[6] = scale;
+  return temp7;
 }
 
 
 const Vector &
 MisesMultiyield02::getCommittedStrain() const
-{	
-	int ndm = m_data.ndm;
-
-  if (ndm==3)
-    return currentStrain.t2Vector(1);
-  else {
-    static Vector workV(3);//, temp6(6);
-		temp6 = currentStrain.t2Vector(1);
-    workV[0] = temp6[0];
-    workV[1] = temp6[1];
-    workV[2] = temp6[3];
-    return workV;
-  }
+{
+  return currentStrain.t2Vector(1);
 }
 
 
@@ -2271,7 +2186,6 @@ MisesMultiyield02::getStressSensitivity(int passedGradNumber,
 //------------------ Program ------------------------------
   int loadStage = m_data.loadStage;
   int numOfSurfaces = m_data.numOfSurfaces;
-  int ndm = m_data.ndm;
 
   int i;
   if (loadStage == 1 && e2p == 0) //elast2PlastSensitivity();
@@ -2373,21 +2287,17 @@ MisesMultiyield02::getStressSensitivity(int passedGradNumber,
 
 	temp6.addVector(0.0,dTrialStress.t2Vector(),1.0);
 
-  if (ndm==3)
-    //return dTrialStress.t2Vector();   ~~~~~guquan ~~~~~ change by following line
-    return temp6;
-  else {
-    static Vector workV(3);
-    workV[0] = temp6[0];
-    workV[1] = temp6[1];
-    workV[2] = temp6[3];
-    return workV;
-  }
+  //return dTrialStress.t2Vector();   ~~~~~guquan ~~~~~ change by following line
+  return temp6;
 }
 
 
 int
 MisesMultiyield02::commitSensitivity (const Vector & strainSens, int passedGradNumber, int numGrads) {
+  if (strainSens.Size() != 6) {
+    opserr << "MisesMultiyield02::commitSensitivity requires a strain vector of size 6" << endln;
+    return -1;
+  }
 
 //	gradNumber=passedGradNumber;  
 
@@ -2396,26 +2306,8 @@ MisesMultiyield02::commitSensitivity (const Vector & strainSens, int passedGradN
     passedGradNumber=passedGradNumber+1;
 	gradNumber = passedGradNumber;
 
-
-  int ndm = m_data.ndm;
-
   static Vector strainSensitivity(6);
-  if (ndm==3 && strainSens.Size()==6) 
-    strainSensitivity = strainSens;
-  else if (ndm==2 && strainSens.Size()==3) {
-    strainSensitivity[0] = strainSens[0];
-    strainSensitivity[1] = strainSens[1];
-    strainSensitivity[2] = 0.0;
-    strainSensitivity[3] = strainSens[2];
-    strainSensitivity[4] = 0.0;
-    strainSensitivity[5] = 0.0;
-  }
-  else {
-    opserr << "Fatal:D2PressDepMYS:: Material dimension is: " << ndm << endln;
-    opserr << "But strain vector size is: " << strainSens.Size() << endln;
-    exit(-1);
-  }
-
+  strainSensitivity = strainSens;
 
 
 
@@ -2540,7 +2432,6 @@ MisesMultiyield02::commitSensitivity (const Vector & strainSens, int passedGradN
 //------------------ Program ------------------------------
   int loadStage = m_data.loadStage;
   int numOfSurfaces = m_data.numOfSurfaces;
-//  int ndm = m_data.ndm;
 
   if (loadStage == 1 && e2p == 0) //elast2PlastSensitivity();
   {  
@@ -2695,7 +2586,6 @@ void MisesMultiyield02::setSurfacesSensitivitySetUpMark(int passedGradNumber){
 const Vector &MisesMultiyield02::getCommittedStressSensitivity(int GradientNumber) const{
 
 
-	int ndm = m_data.ndm;
 //	static Vector temp6(6);
 	temp6.Zero();
 	int i;
@@ -2703,17 +2593,7 @@ const Vector &MisesMultiyield02::getCommittedStressSensitivity(int GradientNumbe
 	if (SHVs !=0){
 		for(i=0;i<6;i++)  temp6(i)=(*SHVs)(i+6,GradientNumber-1);	 
 	}
-	if (ndm==3)
-		return temp6;
-	
-	else {
-    static Vector workV(3);
-	
-    workV[0] = temp6[0];
-    workV[1] = temp6[1];
-    workV[2] = temp6[3];
-    return workV;
-  }
+	return temp6;
 }
 
 
@@ -2723,7 +2603,6 @@ const Vector &MisesMultiyield02::getCommittedStressSensitivity(int GradientNumbe
 const Vector &
 MisesMultiyield02::getCommittedStrainSensitivity(int GradientNumber) const{
 
-	int ndm = m_data.ndm;
 //	static Vector temp6(6);
 	temp6.Zero();
 	int i;
@@ -2731,17 +2610,7 @@ MisesMultiyield02::getCommittedStrainSensitivity(int GradientNumber) const{
 	if (SHVs !=0){
 		for(i=0;i<6;i++) 	temp6(i)=(*SHVs)(i,GradientNumber-1);	
 	}
-	if (ndm==3)
-		return temp6;
-	
-	else {
-    static Vector workV(3);
-	
-    workV[0] = temp6[0];
-    workV[1] = temp6[1];
-    workV[2] = temp6[3];
-    return workV;
-  }
+	return temp6;
 }
 
 

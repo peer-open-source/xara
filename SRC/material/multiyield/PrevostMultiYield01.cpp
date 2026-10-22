@@ -34,7 +34,7 @@ T2Vector PrevostMultiYield01::workT2V;
 const	double pi = 3.14159265358979;
 
 
-PrevostMultiYield01::PrevostMultiYield01 (int tag, int nd,
+PrevostMultiYield01::PrevostMultiYield01 (int tag, int /*nd*/,
 						    double r, double refShearModul,
 						    double refBulkModul, double frictionAng,
 						    double peakShearStra, double refPress,
@@ -59,11 +59,6 @@ PrevostMultiYield01::PrevostMultiYield01 (int tag, int nd,
    PPZPivotCommitted(), PPZCenterCommitted(),
    lockStressCommitted()
 {
-  if (nd !=2 && nd !=3) {
-    opserr << "FATAL:PrevostMultiYield01:: dimension error" << endln;
-    opserr << "Dimension has to be 2 or 3, you give nd= " << nd << endln;
-   exit(-1);
-  }
   if (refShearModul <= 0) {
     opserr << "FATAL:PrevostMultiYield01:: refShearModulus <= 0" << endln;
    exit(-1);
@@ -131,7 +126,6 @@ PrevostMultiYield01::PrevostMultiYield01 (int tag, int nd,
    exit(-1);
   }
 
-  m_data.ndm = nd;
   m_data.loadStage = 0;   //default
   m_data.refShearModulus = refShearModul;
   m_data.refBulkModulus = refBulkModul;
@@ -277,24 +271,12 @@ PrevostMultiYield01::elast2Plast()
 int
 PrevostMultiYield01::setTrialStrain(const Vector &strain)
 {
-  int ndm = m_data.ndm;
-  if (m_data.ndm == 0) ndm = 2;
+  if (strain.Size() != 6) {
+    opserr << "PrevostMultiYield01::setTrialStrain requires 6 strain components" << endln;
+    return -1;
+  }
 
-  if (ndm==3 && strain.Size()==6)
-    workV6 = strain;
-  else if (ndm==2 && strain.Size()==3) {
-    workV6[0] = strain[0];
-    workV6[1] = strain[1];
-    workV6[2] = 0.0;
-    workV6[3] = strain[2];
-    workV6[4] = 0.0;
-    workV6[5] = 0.0;
-  }
-  else {
-    opserr << "Fatal:PrevostMultiYield01:: Material dimension is: " << ndm << endln;
-    opserr << "But strain vector size is: " << strain.Size() << endln;
-   exit(-1);
-  }
+  workV6 = strain;
 
   //strainRate.setData(workV6-currentStrain.t2Vector(1),1);
   workV6 -= currentStrain.t2Vector(1);
@@ -313,24 +295,12 @@ PrevostMultiYield01::setTrialStrain (const Vector &strain, const Vector &rate)
 int
 PrevostMultiYield01::setTrialStrainIncr(const Vector &strain)
 {
-  int ndm = m_data.ndm;
-  if (m_data.ndm == 0) ndm = 2;
+  if (strain.Size() != 6) {
+    opserr << "PrevostMultiYield01::setTrialStrainIncr requires 6 strain components" << endln;
+    return -1;
+  }
 
-  if (ndm==3 && strain.Size()==6)
-    workV6 = strain;
-  else if (ndm==2 && strain.Size()==3) {
-    workV6[0] = strain[0];
-    workV6[1] = strain[1];
-    workV6[2] = 0.0;
-    workV6[3] = strain[2];
-    workV6[4] = 0.0;
-    workV6[5] = 0.0;
-  }
-  else {
-    opserr << "Fatal:PrevostMultiYield01:: Material dimension is: " << ndm << endln;
-    opserr << "But strain vector size is: " << strain.Size() << endln;
-    exit(-1);
-  }
+  workV6 = strain;
 
   strainRate.setData(workV6,1);
   return 0;
@@ -351,8 +321,6 @@ PrevostMultiYield01::getTangent()
   double pressDependCoeff = m_data.pressDependCoeff;
   double refPressure = m_data.refPressure;
   double residualPress = m_data.residualPress;
-  int ndm = m_data.ndm;
-  if (m_data.ndm == 0) ndm = 3;
 
   if (loadStage == 1 && e2p == 0) elast2Plast();
   if (loadStage==2 && initPress==refPressure)
@@ -425,30 +393,7 @@ PrevostMultiYield01::getTangent()
       }
   }
 
-  if (ndm==3)
-    return theTangent;
-  else {
-    static Matrix workM(3,3);
-    workM(0,0) = theTangent(0,0);
-    workM(0,1) = theTangent(0,1);
-    workM(0,2) = 0.;
-
-    workM(1,0) = theTangent(1,0);
-    workM(1,1) = theTangent(1,1);
-    workM(1,2) = 0.;
-
-    workM(2,0) = 0.;
-    workM(2,1) = 0.;
-    workM(2,2) = theTangent(3,3);
-
-    /* non-symmetric stiffness
-       workM(0,2) = theTangent(0,3);
-       workM(1,2) = theTangent(1,3);
-       workM(2,0) = theTangent(3,0);
-       workM(2,1) = theTangent(3,1);*/
-
-    return workM;
-  }
+  return theTangent;
 }
 
 const Matrix &
@@ -460,8 +405,6 @@ PrevostMultiYield01::getInitialTangent()
   double pressDependCoeff = m_data.pressDependCoeff;
   double refPressure = m_data.refPressure;
   double residualPress = m_data.residualPress;
-  int ndm = m_data.ndm;
-  if (m_data.ndm == 0) ndm = 3;
 
   if (loadStage==2 && initPress==refPressure)
 	  initPress = currentStress.volume();
@@ -485,29 +428,7 @@ PrevostMultiYield01::getInitialTangent()
       if (i<3 && j<3) theTangent(i,j) += (refBulkModulus - 2.*refShearModulus/3.)*factor;
     }
 
-  if (ndm==3)
-    return theTangent;
-  else {
-    static Matrix workM(3,3);
-    workM(0,0) = theTangent(0,0);
-    workM(0,1) = theTangent(0,1);
-    workM(0,2) = 0.;
-
-    workM(1,0) = theTangent(1,0);
-    workM(1,1) = theTangent(1,1);
-    workM(1,2) = 0.;
-
-    workM(2,0) = 0.;
-    workM(2,1) = 0.;
-    workM(2,2) = theTangent(3,3);
-
-/* non-symmetric stiffness
-    workM(0,2) = theTangent(0,3);
-    workM(1,2) = theTangent(1,3);
-    workM(2,0) = theTangent(3,0);
-    workM(2,1) = theTangent(3,1);*/
-    return workM;
-  }
+  return theTangent;
 }
 
 const Vector &
@@ -515,8 +436,6 @@ PrevostMultiYield01::getStress()
 {
   int loadStage = m_data.loadStage;
   int numOfSurfaces = m_data.numOfSurfaces;
-  int ndm = m_data.ndm;
-  if (m_data.ndm == 0) ndm = 3;
 
   int i, is;
   if (loadStage == 1 && e2p == 0)
@@ -590,15 +509,7 @@ PrevostMultiYield01::getStress()
     }
   }
 
-  if (ndm==3)
-    return trialStress.t2Vector();
-  else {
-		static Vector workV(3);
-    workV[0] = trialStress.t2Vector()[0];
-    workV[1] = trialStress.t2Vector()[1];
-    workV[2] = trialStress.t2Vector()[3];
-    return workV;
-  }
+  return trialStress.t2Vector();
 }
 
 const Vector &
@@ -662,8 +573,7 @@ PrevostMultiYield01::getCopy()
 NDMaterial *
 PrevostMultiYield01::getCopy (const char *code)
 {
-  if (strcmp(code,"PlaneStrain") == 0 ||
-      strcmp(code,"ThreeDimensional") == 0) {
+  if (strcmp(code,"ThreeDimensional") == 0) {
     PrevostMultiYield01 * copy = new PrevostMultiYield01(*this);
     return copy;
   }
@@ -674,19 +584,13 @@ PrevostMultiYield01::getCopy (const char *code)
 const char *
 PrevostMultiYield01::getType() const
 {
-  int ndm = m_data.ndm;
-  if (m_data.ndm == 0) ndm = 2;
-
-  return (ndm == 2) ? "PlaneStrain" : "ThreeDimensional";
+  return "ThreeDimensional";
 }
 
 int
 PrevostMultiYield01::getOrder() const
 {
-  int ndm = m_data.ndm;
-  if (m_data.ndm == 0) ndm = 2;
-
-  return (ndm == 2) ? 3 : 6;
+  return 6;
 }
 
 int PrevostMultiYield01::setParameter(const char **argv, int argc, Parameter &param)
@@ -728,9 +632,6 @@ PrevostMultiYield01::updateParameter(int responseID, Information &info)
     m_data.refBulkModulus=info.theDouble;
   }
 
-  // used by BBarFourNodeQuadUP element
-  else if (responseID==20 && m_data.ndm == 2)
-		m_data.ndm = 0;
 
   return 0;
 }
@@ -741,10 +642,12 @@ PrevostMultiYield01::setResponse (const char **argv, int argc, OPS_Stream &outpu
 {
   // begin change by Alborz Ghofrani - UW --- get only 6 components of stress
   if (strcmp(argv[0],"stress") == 0 || strcmp(argv[0],"stresses") == 0)
-	  if ((argc > 1) && (atoi(argv[1]) > 2) && (atoi(argv[1]) < 8)) 
+	  if ((argc > 1) && ((atoi(argv[1]) == 6) || (atoi(argv[1]) == 7)))
 		 return new MaterialResponse(this, 2 + atoi(argv[1]), this->getStressToRecord(atoi(argv[1])));
-	  else
+	  else if (argc == 1)
 		 return new MaterialResponse(this, 1, this->getCommittedStress());
+	  else
+		 return nullptr;
 	// end change by Alborz Ghofrani - UW
 
   else if (strcmp(argv[0],"strain") == 0 || strcmp(argv[0],"strains") == 0)
@@ -831,14 +734,6 @@ PrevostMultiYield01::getResponse(int responseID, Information &matInfo)
     }
     return 0;
 		// begin change by Alborz Ghofrani UW --- get 6 components of stress
-  case 5:
-    return matInfo.setVector(this->getStressToRecord(3));
-
-  case 6:
-    return matInfo.setVector(this->getStressToRecord(4));
-
-  case 7:
-    return matInfo.setVector(this->getStressToRecord(5));
   case 8:
     return matInfo.setVector(this->getStressToRecord(6));
   case 9:
@@ -853,102 +748,43 @@ PrevostMultiYield01::getResponse(int responseID, Information &matInfo)
 const Vector &
 PrevostMultiYield01::getCommittedStress() const
 {
-  int ndm = m_data.ndm;
-    if (m_data.ndm == 0) ndm = 2;
   int numOfSurfaces = m_data.numOfSurfaces;
   double residualPress = m_data.residualPress;
 
   double scale = currentStress.deviatorRatio(residualPress)/committedSurfaces[numOfSurfaces].size();
   if (m_data.loadStage != 1) scale = 0.;
-  if (ndm==3) {
-		static Vector temp7(7);
-		workV6 = currentStress.t2Vector();
-    temp7[0] = workV6[0];
-    temp7[1] = workV6[1];
-    temp7[2] = workV6[2];
-    temp7[3] = workV6[3];
-    temp7[4] = workV6[4];
-    temp7[5] = workV6[5];
-    temp7[6] = scale;
-		return temp7;
-	}
-
-  else {
-    static Vector temp5(5);
-		workV6 = currentStress.t2Vector();
-    temp5[0] = workV6[0];
-    temp5[1] = workV6[1];
-    temp5[2] = workV6[2];
-    temp5[3] = workV6[3];
-    temp5[4] = scale;
-    /*temp5[5] = committedActiveSurf;
-	temp5[6] = m_data.stressRatioPT;
-	temp5[7] = currentStress.deviatorRatio(m_data.residualPress);
-    temp5[8] = pressureDCommitted;
-    temp5[9] = cumuDilateStrainOctaCommitted;
-    temp5[10] = maxCumuDilateStrainOctaCommitted;
-    temp5[11] = cumuTranslateStrainOctaCommitted;
-    temp5[12] = onPPZCommitted;
-    temp5[13] = PPZSizeCommitted;*/
-    return temp5;
-  }
+  static Vector temp7(7);
+  workV6 = currentStress.t2Vector();
+  temp7[0] = workV6[0];
+  temp7[1] = workV6[1];
+  temp7[2] = workV6[2];
+  temp7[3] = workV6[3];
+  temp7[4] = workV6[4];
+  temp7[5] = workV6[5];
+  temp7[6] = scale;
+  return temp7;
 }
 
 // begin change by Alborz Ghofrani UW --- get 6 components of stress
 const Vector &
 PrevostMultiYield01::getStressToRecord (int numOutput) const
 {
-  int ndm = m_data.ndm;
-    if (m_data.ndm == 0) ndm = 2;
-
-  if (ndm==3) {
-    static Vector temp7(7);
-    temp7 = this->getCommittedStress();
-    if (numOutput == 6)
-    {
-      static Vector temp6(6);
-      temp6[0] = temp7[0];
-      temp6[1] = temp7[1];
-      temp6[2] = temp7[2];
-      temp6[3] = temp7[3];
-      temp6[4] = temp7[4];
-      temp6[5] = temp7[5];
-      return temp6;
-    } else if (numOutput == 7) 
-    {
-      return temp7;
-    } 
-    else {
-      opserr << "Wrong number of stress components to record!" << endln;
-      return temp7;
-    }
-  }
-
-  else {
-    static Vector temp5(5);
-    temp5 = this->getCommittedStress();
-    if (numOutput == 3)
-    {
-      static Vector temp3(3);
-      temp3[0] = temp5[0];
-      temp3[1] = temp5[1];
-      temp3[2] = temp5[3];
-      return temp3;
-    } else if (numOutput == 4) 
-    {
-      static Vector temp4(4);
-      temp4[0] = temp5[0];
-      temp4[1] = temp5[1];
-      temp4[2] = temp5[2];
-      temp4[3] = temp5[3];
-      return temp4;
-    } 
-    else if (numOutput == 5) {
-      return temp5;
-    } else {
-      opserr << "Wrong number of stress components to record!" << endln;
-      return temp5;
-    }
+  static Vector temp7(7);
+  temp7 = this->getCommittedStress();
+  if (numOutput == 6) {
+    static Vector temp6(6);
+    temp6[0] = temp7[0];
+    temp6[1] = temp7[1];
+    temp6[2] = temp7[2];
+    temp6[3] = temp7[3];
+    temp6[4] = temp7[4];
+    temp6[5] = temp7[5];
+    return temp6;
+  } else if (numOutput == 7) {
+    return temp7;
+  } else {
+    opserr << "Wrong number of stress components to record!" << endln;
+    return temp7;
   }
 }
 // end change by Alborz Ghofrani UW
@@ -956,19 +792,7 @@ PrevostMultiYield01::getStressToRecord (int numOutput) const
 const
 Vector & PrevostMultiYield01::getCommittedStrain() const
 {
-  int ndm = m_data.ndm;
-  if (m_data.ndm == 0) ndm = 2;
-
-  if (ndm==3)
-    return currentStrain.t2Vector(1);
-  else {
-		static Vector workV(3);
-		workV6 = currentStrain.t2Vector(1);
-    workV[0] = workV6[0];
-    workV[1] = workV6[1];
-    workV[2] = workV6[3];
-    return workV;
-  }
+  return currentStrain.t2Vector(1);
 }// NOTE: surfaces[0] is not used
 
 

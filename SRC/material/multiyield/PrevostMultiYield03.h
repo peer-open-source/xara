@@ -25,7 +25,7 @@ class PrevostMultiYield03 : public NDMaterial
 public:
     // Initialization constructor
     PrevostMultiYield03(int tag,
-        int nd,
+        int nd, // Ignored; always 3D.
         double rho,
         double refShearModul,
         double refBulkModul,
@@ -99,10 +99,10 @@ public:
     // Return a copy of itself if "code"="PrevostMultiYield03", otherwise return null.
     NDMaterial *getCopy (const char *code);
 
-    // Return the string "PrevostMultiYield03".
+    // Return the string "ThreeDimensional".
     const char *getType () const ;
 
-    // Return ndm.
+    // Return the number of strain components.
     int getOrder() const ;
 
     Response *setResponse (const char **argv, int argc, OPS_Stream &s);
@@ -121,7 +121,6 @@ public:
 private:
     // Material parameters are not altered by state determination.
     struct MatData {
-        int ndm;  //num of dimensions (2 or 3)
         int loadStage;  //=0 if elastic; =1 or 2 if plastic
         double density;  //mass density
         double refShearModulus;

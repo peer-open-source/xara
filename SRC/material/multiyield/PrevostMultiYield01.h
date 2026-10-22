@@ -18,6 +18,7 @@ class MultiYieldSurface;
 class PrevostMultiYield01 : public NDMaterial
 {
 public:
+    // Always three-dimensional; nd is retained for source compatibility.
     // Initialization constructor
     PrevostMultiYield01 (int tag, 
                             int nd,
@@ -92,7 +93,7 @@ public:
 
     const char *getType() const ;
 
-    // Return ndm.
+    // Return the number of strain components (6).
     int getOrder() const ;
 
     Response *setResponse (const char **argv, int argc, OPS_Stream &s);
@@ -109,7 +110,6 @@ private:
     void getBackbone(Matrix &) const;
     // Material parameters are not altered by state determination.
     struct MatData {
-        int ndm;  // num of dimensions (2 or 3)
         int loadStage;  // =0 if elastic; =1 or 2 if plastic
         double density;
         double refShearModulus;

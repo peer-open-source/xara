@@ -19,7 +19,7 @@ class MisesMultiyield01 : public NDMaterial
 public:
     // Initialization constructor
     MisesMultiyield01 (int tag, 
-                int nd,
+                int nd, // Ignored; this material always operates in 3D.
                 double rho, 
                 double refShearModul,
                 double refBulkModul,
@@ -74,7 +74,7 @@ public:
 
     const char *getType() const;
 
-    // Return ndm.
+    // Return the number of strain components (6).
     int getOrder() const ;  
 
     Response *setResponse (const char **argv, int argc, OPS_Stream &s);
@@ -92,7 +92,6 @@ public:
 private:
 	// Material parameters are not altered by state determination.
 	struct MatData {
-		int ndm;  // num of dimensions (2 or 3)
 		int loadStage;  // =0 if elastic; =1 if plastic
 		double density;
 		double frictionAngle;
@@ -110,14 +109,14 @@ private:
     } m_past, m_pres;
 
     struct MatState {
-      int e2p;
+        // int e2p;
+        double refShearModulus;
+        double refBulkModulus;
     } m_state;
 
 	// internal
 	static Matrix theTangent;
 	int e2p;
-	double refShearModulus;
-	double refBulkModulus;
 	T2Vector currentStress;
 	T2Vector trialStress;
 	T2Vector currentStrain;
@@ -127,7 +126,7 @@ private:
 
 	void elast2Plast();
 	// Called by constructor
-	void setUpSurfaces(double *);  
+	void setUpSurfaces(double *, double cohesion);
 
 	double yieldFunc(const T2Vector &stress, const MultiYieldSurface * surfaces, int i) const;
 
