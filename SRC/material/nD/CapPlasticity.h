@@ -74,10 +74,7 @@ class CapPlasticity : public NDMaterial {
   
   const char *getType() const;
   int getOrder() const;
-  
-  int sendSelf(int commitTag, Channel &theChannel) ;
-  int recvSelf(int commitTag, Channel &theChannel,
-	       FEM_ObjectBroker &theBroker ) ;
+
   
   Response*setResponse (const char **argv, int argc, OPS_Stream &output);
 
