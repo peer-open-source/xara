@@ -17,9 +17,6 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                       
-#ifndef ElasticIsotropicMaterial_h
-#define ElasticIsotropicMaterial_h
 //
 // Description: This file contains the class definition for ElasticIsotropicMaterialModel.
 // ElasticIsotropicMaterialModel is an abstract base class and thus no objects of it's type
@@ -30,6 +27,7 @@
 // Created: Feb 2000
 // Revision: A
 //
+#pragma once
 #include <NDMaterial.h>
 
 #include <Matrix.h>
@@ -65,9 +63,6 @@ class ElasticIsotropicMaterial : public NDMaterial
     virtual const char *getType() const;
 
     int getOrder() const override=0;
-    
-    virtual int sendSelf(int commitTag, Channel &);  
-    virtual int recvSelf(int commitTag, Channel &, FEM_ObjectBroker &);    
 
     void Print(OPS_Stream &s, int flag) override;
 
@@ -87,5 +82,3 @@ class ElasticIsotropicMaterial : public NDMaterial
 
 };
 } //
-
-#endif
