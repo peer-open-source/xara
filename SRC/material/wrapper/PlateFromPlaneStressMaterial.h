@@ -26,10 +26,13 @@
 //
 // Generic Plate Material from Plane Stress Material
 //
-/* Ref: Lu X, Lu XZ, Guan H, Ye LP, Collapse simulation of reinforced 
-concrete high-rise building induced by extreme earthquakes, 
-Earthquake Engineering & Structural Dynamics, 2013, 42(5): 705-723*/
-
+// References
+//
+// Lu X, Lu XZ, Guan H, Ye LP, Collapse simulation of reinforced 
+// concrete high-rise building induced by extreme earthquakes, 
+// Earthquake Engineering & Structural Dynamics, 2013, 42(5): 705-723
+//
+#pragma once
 
 #include <stdio.h>
 #include <stdlib.h>
