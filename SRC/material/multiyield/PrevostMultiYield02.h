@@ -74,42 +74,32 @@ public:
      int setTrialStrainIncr(const Vector &v, const Vector &r);
 
      // Calculates current tangent stiffness.
-     const Matrix &getTangent (void);
-     const Matrix &getInitialTangent (void);
+     const Matrix &getTangent();
+     const Matrix &getInitialTangent();
 
      void getBackbone (Matrix &);
 
      // Calculates the corresponding stress increment (rate), for a given strain increment.
-     const Vector &getStress ();
+     const Vector &getStress();
      const Vector &getStrain ();
-     const Vector &getCommittedStress (void);
+     const Vector &getCommittedStress();
      const Vector &getStressToRecord (int numOutput); // Added by Alborz Ghofrani - UW
-     const Vector &getCommittedStrain (void);
+     const Vector &getCommittedStrain();
 
      // Accepts the current trial strain values as being on the solution path, and updates
      // all model parameters related to stress/strain states. Return 0 on success.
      int commitState();
-
-     // Revert the stress/strain states to the last committed states. Return 0 on success.
      int revertToLastCommit();
 
      int revertToStart(void) {return 0;}
 
      // Return an exact copy of itself.
-     NDMaterial *getCopy (void);
+     NDMaterial *getCopy();
+     NDMaterial *getCopy(const char *code);
+     const char *getType() const ;
 
-     // Return a copy of itself if "code"="PrevostMultiYield02", otherwise return null.
-     NDMaterial *getCopy (const char *code);
+     int getOrder() const;
 
-     // Return the string "PrevostMultiYield02".
-     const char *getType (void) const ;
-
-     // Return ndm.
-     int getOrder (void) const ;
-
-     int sendSelf(int commitTag, Channel &theChannel);
-     int recvSelf(int commitTag, Channel &theChannel,
-		  FEM_ObjectBroker &theBroker);
      Response *setResponse (const char **argv, int argc, OPS_Stream &s);
      int getResponse (int responseID, Information &matInformation);
      void Print(OPS_Stream &s, int flag);

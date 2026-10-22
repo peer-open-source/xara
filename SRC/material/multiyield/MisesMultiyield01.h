@@ -34,9 +34,6 @@ public:
 				 int   numberOfYieldSurf = 20,
 				 double * gredu = 0);
 
-     // Default constructor
-     MisesMultiyield01();
-
      // Copy constructor
      MisesMultiyield01(const MisesMultiyield01 &);
 
@@ -45,14 +42,11 @@ public:
 
      const char *getClassType() const {return "MisesMultiyield01";}
 
-     double getRho() {return rhox[matN];} ;
+     double getRho() {return m_data.density;} ;
 
      // Sets the values of the trial strain tensor.
      int setTrialStrain (const Vector &strain);
-
-     // Sets the values of the trial strain and strain rate tensors.
      int setTrialStrain(const Vector &v, const Vector &r);
-
      int setTrialStrainIncr(const Vector &v);
      int setTrialStrainIncr(const Vector &v, const Vector &r);
 
@@ -72,10 +66,7 @@ public:
      // Accepts the current trial strain values as being on the solution path, and updates 
      // all model parameters related to stress/strain states. Return 0 on success.
      int commitState();
-
-     // Revert the stress/strain states to the last committed states. Return 0 on success.
      int revertToLastCommit();
-
      int revertToStart() {return 0;}
 
      // Return an exact copy of itself.
@@ -86,17 +77,12 @@ public:
      const char *getType() const;
 
      // Return ndm.
-     int getOrder() const ;
-
-     int sendSelf(int commitTag, Channel &theChannel);  
-     int recvSelf(int commitTag, Channel &theChannel, 
-		  FEM_ObjectBroker &theBroker);    
+     int getOrder() const ;  
 
      Response *setResponse (const char **argv, int argc, OPS_Stream &s);
      int getResponse (int responseID, Information &matInformation);
      void Print(OPS_Stream &s, int flag);
 
-     //void setCurrentStress(const Vector stress) { currentStress=T2Vector(stress); }
      int setParameter(const char **argv, int argc, Parameter &param);
      int updateParameter(int responseID, Information &eleInformation);	
 
@@ -118,6 +104,14 @@ private:
 	static double* cohesionx;
 	static double* pressDependCoeffx;
 	static int*    numOfSurfacesx;
+	struct MatData {
+		double density;
+		double frictionAngle;
+		double peakShearStrain;
+		double refPressure;
+		double cohesion;
+		double pressDependCoeff;
+	} m_data;
 
 	// internal
 	static double* residualPressx;
