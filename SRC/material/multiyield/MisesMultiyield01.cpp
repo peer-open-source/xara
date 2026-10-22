@@ -936,25 +936,25 @@ MisesMultiyield01::paramScaling()
 {
   int numOfSurfaces = m_data.numOfSurfaces;
   double frictionAngle = m_data.frictionAngle;
-  double residualPress = m_data.residualPress;
-  double refPressure = m_data.refPressure;
-  double pressDependCoeff =m_data.pressDependCoeff;
+  double pr = m_data.residualPress;
+  double po = m_data.refPressure;
+  double d  = m_data.pressDependCoeff;
 
   if (frictionAngle == 0.)
     return;
 
-  double conHeig = - (currentStress.volume() - residualPress);
-  double scale = -conHeig / (refPressure-residualPress);
+  double conHeig = -(currentStress.volume() - pr);
+  double scale = -conHeig / (po - pr);
+  scale = std::pow(scale, d);
 
-  scale = std::pow(scale, pressDependCoeff);
   refShearModulus *= scale;
   refBulkModulus  *= scale;
 
-  static Vector temp(6);
+  VectorND<6> zero{};
   for (int i=1; i<=numOfSurfaces; i++) {
     double Kp   = committedSurfaces[i].modulus() * scale;
     double size = committedSurfaces[i].size() * conHeig;
-    committedSurfaces[i] =  MultiYieldSurface(temp,size,Kp);
+    committedSurfaces[i] =  MultiYieldSurface(zero, size, Kp);
   }
 }
 
