@@ -18,29 +18,29 @@
 **                                                                    **
 ** ****************************************************************** */
 
-#include <math.h>
+#include <cmath>
 #include <IMKPeakOriented.h>
-#include <elementAPI.h>
 #include <Vector.h>
 #include <Channel.h>
-#include <OPS_Globals.h>
+#include <Logging.h>
 #include <algorithm>
 
 #include <cstdlib>
 #include <iomanip>
-#include <iostream>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string>
+
 using namespace std;
 
-static int numIMKPeakOrientedMaterials = 0;
 
+#include <elementAPI.h>
 void * OPS_ADD_RUNTIME_VPV(OPS_IMKPeakOriented)
 {
+    static int numIMKPeakOrientedMaterials = 0;
     if (numIMKPeakOrientedMaterials == 0) {
         numIMKPeakOrientedMaterials++;
-        opserr << "IMK with Peak-Oriented Response - Code by AE_KI (Sep23)\n";
+        opslog << "IMK with Peak-Oriented Response - Code by AE_KI (Sep23)\n";
     }
 
     // Pointer to a uniaxial material that will be returned
@@ -399,33 +399,28 @@ int IMKPeakOriented::setTrialStrain(double strain, double strainRate)
     return 0;
 }
 
-double IMKPeakOriented::getStress(void)
+double IMKPeakOriented::getStress()
 {
-    //cout << " getStress" << endln;
     return (Fi);
 }
 
-double IMKPeakOriented::getTangent(void)
+double IMKPeakOriented::getTangent()
 {
-    //cout << " getTangent" << endln;
     return (KgetTangent);
 }
 
 double IMKPeakOriented::getInitialTangent(void)
 {
-    //cout << " getInitialTangent" << endln;
     return (Ke);
 }
 
 double IMKPeakOriented::getStrain(void)
 {
-    //cout << " getStrain" << endln;
     return (Ui);
 }
 
 int IMKPeakOriented::commitState(void)
 {
-    //cout << " commitState" << endln;
 
     //commit trial  variables
 // 12 Pos U and F
@@ -471,7 +466,6 @@ int IMKPeakOriented::commitState(void)
 
 int IMKPeakOriented::revertToLastCommit(void)
 {
-    //cout << " revertToLastCommit" << endln;
     //the opposite of commit trial history variables
 // 12 Positive U and F
     posUy = cPosUy;
@@ -514,7 +508,7 @@ int IMKPeakOriented::revertToLastCommit(void)
     return 0;
 }
 
-int IMKPeakOriented::revertToStart(void)
+int IMKPeakOriented::revertToStart()
 {
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////\\
     //////////////////////////////////////////////////////////////////// ONE TIME CALCULATIONS ////////////////////////////////////////////////////////////////////\\
@@ -855,7 +849,11 @@ int IMKPeakOriented::recvSelf(int cTag, Channel &theChannel, FEM_ObjectBroker &t
     return res;
 }
 
-void IMKPeakOriented::Print(OPS_Stream &s, int flag)
-{
-    cout << "IMKPeakOriented tag: " << this->getTag() << endln;
+void
+IMKPeakOriented::Print(OPS_Stream &s, int flag)
+{    if (flag == OPS_PRINT_PRINTMODEL_JSON) {
+        this->UniaxialMaterial::Print(s, flag);
+    }
+    else
+        s << "IMKPeakOriented tag: " << this->getTag() << endln;
 }

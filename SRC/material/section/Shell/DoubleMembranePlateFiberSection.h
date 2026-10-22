@@ -28,6 +28,7 @@
 //
 // MHS - Modified for "back to back" sections separated by a specified distance
 //
+#pragma once
 #include <stdlib.h>
 #include <math.h>
 

@@ -53,8 +53,7 @@ class ArctangentBackbone : public HystereticBackbone
   void Print(OPS_Stream &s, int flag);
   
   int sendSelf(int commitTag, Channel &theChannel);  
-  int recvSelf(int commitTag, Channel &theChannel, 
-	       FEM_ObjectBroker &theBroker);    
+  int recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker);    
   
  private:
   double K1;

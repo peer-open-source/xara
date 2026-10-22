@@ -18,9 +18,6 @@
 **                                                                    **
 ** ****************************************************************** */
 //
-#ifndef MovableObject_h
-#define MovableObject_h
-
 // Written: fmk
 // Created: 11/96
 // Revision: A
@@ -31,7 +28,7 @@
 // can send/receive itself to/from a Channel object.
 //
 // What: "@(#) MovableObject.h, revA"
-
+#pragma once
 #include <classTags.h>
 #include <cstddef>
 
@@ -75,5 +72,3 @@ class MovableObject
     ClassTag classTag;
     int dbTag;
 };
-
-#endif

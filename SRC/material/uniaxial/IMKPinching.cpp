@@ -29,18 +29,18 @@
 #include <cstdlib>
 #include <iomanip>
 #include <iostream>
-#include <stdio.h>
 #include <stdlib.h>
 #include <string>
-using namespace std;
 
-static int numIMKPinchingMaterials = 0;
+using namespace std;
 
 void * OPS_ADD_RUNTIME_VPV(OPS_IMKPinching)
 {
+
+    static int numIMKPinchingMaterials = 0;
     if (numIMKPinchingMaterials == 0) {
         numIMKPinchingMaterials++;
-        opserr << "IMK with Pinched Response - Code by AE_KI (Sep23)\n";
+        opslog << "IMK with Pinched Response - Code by AE_KI (Sep23)\n";
     }
 
     // Pointer to a uniaxial material that will be returned
@@ -453,33 +453,31 @@ int IMKPinching::setTrialStrain(double strain, double strainRate)
     return 0;
 }
 
-double IMKPinching::getStress(void)
+double 
+IMKPinching::getStress()
 {
-    //cout << " getStress" << endln;
     return (Fi);
 }
 
-double IMKPinching::getTangent(void)
+double 
+IMKPinching::getTangent()
 {
-    //cout << " getTangent" << endln;
     return (KgetTangent);
 }
 
-double IMKPinching::getInitialTangent(void)
+double 
+IMKPinching::getInitialTangent()
 {
-    //cout << " getInitialTangent" << endln;
     return (Ke);
 }
 
-double IMKPinching::getStrain(void)
+double IMKPinching::getStrain()
 {
-    //cout << " getStrain" << endln;
     return (Ui);
 }
 
-int IMKPinching::commitState(void)
+int IMKPinching::commitState()
 {
-    //cout << " commitState" << endln;
 
     //commit trial  variables
 // 12 Pos U and F
@@ -528,7 +526,6 @@ int IMKPinching::commitState(void)
 
 int IMKPinching::revertToLastCommit(void)
 {
-    //cout << " revertToLastCommit" << endln;
     //the opposite of commit trial history variables
 // 12 Positive U and F
     posUy = cPosUy;
@@ -933,7 +930,13 @@ int IMKPinching::recvSelf(int cTag, Channel &theChannel, FEM_ObjectBroker &theBr
     return res;
 }
 
-void IMKPinching::Print(OPS_Stream &s, int flag)
+
+void 
+IMKPinching::Print(OPS_Stream &s, int flag)
 {
-    cout << "IMKPinching tag: " << this->getTag() << endln;
+    if (flag == OPS_PRINT_PRINTMODEL_JSON) {
+        this->UniaxialMaterial::Print(s, flag);
+    }
+    else
+        s << "IMKPinching tag: " << this->getTag() << "\n";
 }

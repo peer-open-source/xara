@@ -45,17 +45,16 @@ class NDMaterial;
 class ContinuumUniaxial: public UniaxialMaterial {
  public:
   ContinuumUniaxial(int tag, MaterialBuilder &);
-  ContinuumUniaxial();
   virtual ~ContinuumUniaxial();
 
   const char *getClassType() const {return "ContinuumUniaxial";}
   
   int setTrialStrain(double strain, double strainRate = 0.0);
-  double getStrain();
-  double getStress();
-  double getTangent();
+  double getStrain() override;
+  double getStress() override;
+  double getTangent() override;
   double getInitialTangent();
-  
+
   int commitState();
   int revertToLastCommit();
   int revertToStart();
@@ -63,10 +62,7 @@ class ContinuumUniaxial: public UniaxialMaterial {
   UniaxialMaterial *getCopy();
 
   void Print(OPS_Stream &s, int flag);
-  
-  int sendSelf(int commitTag, Channel &);
-  int recvSelf(int commitTag, Channel &, FEM_ObjectBroker &);
-  
+
   // AddingSensitivity:BEGIN //////////////////////////////////////////
   int setParameter (const char **argv, int argc, Parameter &param);
   double getStressSensitivity(int gradIndex, bool conditional);

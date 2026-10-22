@@ -49,8 +49,7 @@ class LiquefiedSand : public HystereticBackbone {
   int getVariable(int varID, double &theValue);
 
   int sendSelf(int commitTag, Channel &theChannel);
-  int recvSelf(int commitTag, Channel &theChannel,
-               FEM_ObjectBroker &theBroker);
+  int recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker);
 
  private:
   double X;

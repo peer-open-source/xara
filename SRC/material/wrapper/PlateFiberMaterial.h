@@ -42,13 +42,12 @@ class PlateFiberMaterial : public NDMaterial {
 
 public:
   PlateFiberMaterial();
-
   PlateFiberMaterial(int tag, NDMaterial& the3DMaterial);
 
   virtual ~PlateFiberMaterial();
 
   virtual const char*
-  getClassType(void) const
+  getClassType() const override
   {
     return "PlateFiberMaterial";
   }
@@ -64,7 +63,7 @@ public:
   int commitState();
   int revertToLastCommit();
   int revertToStart();
-  int setTrialStrain(const Vector& strainFromElement);
+  int setTrialStrain(const Vector& );
 
   const Vector& getStrain();
   const Vector& getStress();
@@ -76,8 +75,8 @@ public:
 
   void Print(OPS_Stream& s, int flag);
 
-  int sendSelf(int commitTag, Channel& theChannel);
-  int recvSelf(int commitTag, Channel& theChannel, FEM_ObjectBroker& theBroker);
+  int sendSelf(int commitTag, Channel& );
+  int recvSelf(int commitTag, Channel& , FEM_ObjectBroker& theBroker);
 
   int setParameter(const char** argv, int argc, Parameter& param);
   Response* setResponse(const char** argv, int argc, OPS_Stream& s);
@@ -96,7 +95,7 @@ private:
   static Vector stress;
 
   static Matrix tangent;
-}; //end of PlateFiberMaterial declarations
+};
 
 
 #endif

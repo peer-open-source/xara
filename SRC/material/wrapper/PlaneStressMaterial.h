@@ -67,7 +67,7 @@ class PlaneStressMaterial: public NDMaterial{
     int revertToStart() override;
 
     // get the strain 
-    int setTrialStrain(const Vector &strainFromElement) override;
+    int setTrialStrain(const Vector &) override;
 
     const Vector& getStrain() override;
     const Vector& getStress() override;

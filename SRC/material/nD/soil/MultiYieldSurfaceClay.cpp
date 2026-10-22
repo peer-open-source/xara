@@ -10,20 +10,22 @@
 //   2. only plastic state ( no elast2plast transfer)
 //   3. original strain only ( setSubStrainRate() does not work)
 //
-// refer to [1]
+// refer to [1]. Hardening was described in [4].
 //
 // References
 // [1] "Finite element response sensitivity analysis of multi-yield-surface J2 
-// plasticity model by direct differentiation method", Quan Gu, Joel P. Conte, Ahmed Elgamal
-// and Zhaohui Yang, Computer Methods in Applied Mechanics and Engineering
-// Volume 198, Issues 30-32, 1 June 2009, Pages 2272-2285 
-// [2] J.-H. Prévost, A. Asce, and R. Fellow, 
+//     plasticity model by direct differentiation method", Quan Gu, Joel P. Conte, Ahmed Elgamal
+//     and Zhaohui Yang, Computer Methods in Applied Mechanics and Engineering
+//     Volume 198, Issues 30-32, 1 June 2009, Pages 2272-2285 
+//
+// [2] Q. Gu, J. Conte, Z. Yang, and A.-W. Elgamal, 
+//     "Consistent tangent moduli for multi-yield-surface J2 plasticity model,"
+//     Computational Mechanics, vol. 48, pp. 97–120, Jul. 2011, doi: 10.1007/s00466-011-0576-7.
+//
+// [3] J.-H. Prévost, A. Asce, and R. Fellow, 
 //     "Anisotropic Undrained Stress-Strain Behavior of Clays,” 1978.
 //
-//
-//
-// MultiYieldSurfaceClay.cpp
-// -------------------
+// [4] Parra E (1996) Numerical modeling of liquefaction and lateral ground deformation including cyclic mobility and dilative behavior in soil systems. PhD dissertation, Department of Civil Engineering, Rensselaer Polytechnic Institute
 //
 #include <math.h>
 #include <stdlib.h>
@@ -35,7 +37,6 @@
 #include <ID.h>
 #include <MaterialResponse.h>
 #include <string.h>
-#include <elementAPI.h>
 using namespace OpenSees;
 
 Matrix MultiYieldSurfaceClay::theTangent(6,6);
@@ -71,78 +72,25 @@ double* MultiYieldSurfaceClay::pressDependCoeffx=0;
 int*    MultiYieldSurfaceClay::numOfSurfacesx=0;
 double* MultiYieldSurfaceClay::residualPressx=0;
 
-void * OPS_ADD_RUNTIME_VPV(OPS_MultiYieldSurfaceClay)
-{
-    const int numParam = 6;
-    const int totParam = 10;
 
-    int argc = OPS_GetNumRemainingInputArgs() + 2;
-
-    const char * arg[] = {"nd", "rho", "refShearModul", "refBulkModul",
-		          "cohesi", "peakShearStra",
-		          "frictionAng (=0)", "refPress (=100)", "pressDependCoe (=0.0)",
-		          "numberOfYieldSurf (=20)"};
-    if (argc < (3+numParam)) {
-      opserr << "WARNING insufficient arguments\n";
-      opserr << "Want: nDMaterial MultiYieldSurfaceClay tag? " << arg[0];
-      opserr << "? "<< "\n";
-      opserr << arg[1] << "? "<< arg[2] << "? "<< arg[3] << "? "<< "\n";
-      opserr << arg[4] << "? "<< arg[5] << "? "<< arg[6] << "? "<< "\n";
-      opserr << arg[7] << "? "<< arg[8] << "? "<< arg[9] << "? \n";
-      return 0;
-    }
-    
-    int tag;
-    int numdata = 1;
-    if (OPS_GetIntInput(&numdata, &tag) < 0) {
-      opserr << "WARNING invalid MultiYieldSurfaceClay tag\n";
-      return 0;
-    }
-
-    double param[10];
-    param[6] = 0.0;
-    param[7] = 100.;
-    param[8] = 0.0;
-    param[9] = 20;
-    numdata = 10;
-    if (OPS_GetDoubleInput(&numdata, param) < 0) {
-      opserr << "WARNING invalid MultiYieldSurfaceClay double inputs\n";
-      return 0;
-    }
-
-    static double * gredu = 0;
-    // user defined yield surfaces
-    if (param[9] < 0 && param[9] > -40) {
-      param[9] = -int(param[9]);
-      numdata = int(2*param[9]);
-      gredu = new double[numdata];
-      if (OPS_GetDoubleInput(&numdata, gredu) < 0) {
-          opserr << "WARNING invalid MultiYieldSurfaceClay double inputs\n";
-          return 0;
-      }
-    }
-
-    MultiYieldSurfaceClay * clay =
-	new MultiYieldSurfaceClay (tag, param[0], param[1], param[2],
-				   param[3], param[4], param[5], param[6],
-				   param[7], param[8], param[9], gredu);
-    if (gredu != 0) {
-	delete [] gredu;
-	gredu = 0;
-    }
-
-    return clay;
-}
-
-MultiYieldSurfaceClay::MultiYieldSurfaceClay (int tag, int nd, 
-							double r, double refShearModul,
-							double refBulkModul, 
-							double cohesi, double peakShearStra, 
-							double frictionAng, double refPress, double pressDependCoe,
-							int numberOfYieldSurf, double * gredu)
+MultiYieldSurfaceClay::MultiYieldSurfaceClay (
+            int tag, 
+            int nd, 
+            double r,
+            double refShearModul,
+            double refBulkModul, 
+            double cohesi, 
+            double peakShearStra, 
+            double frictionAng, 
+            double refPress, 
+            double pressDependCoe,
+            int numberOfYieldSurf,
+            double * gredu
+)
 /* : NDMaterial(tag,ND_TAG_MultiYieldSurfaceClay), currentStress(),
    trialStress(), currentStrain(), strainRate(),consistentTangent(6,6)*/
-   : NDMaterial(tag,ND_TAG_MultiYieldSurfaceClay),consistentTangent(6,6)
+   : NDMaterial(tag,ND_TAG_MultiYieldSurfaceClay),
+     consistentTangent(6,6)
 {
 
   if (nd !=2 && nd !=3) {
@@ -200,21 +148,19 @@ MultiYieldSurfaceClay::MultiYieldSurfaceClay (int tag, int nd,
     opserr << "Will use rho = 0." << endln;
     r = 0.;
   }
-// for sensitivity
-	
 
+  //
+  // for sensitivity
+  //
 	parameterID = 0;        
 	SHVs = 0;
 	myNumGrads=1;
 	dCommittedMultiSurfaceSize=0;
-//	dCommittedMultiSurfaceElastPlastModul=0;
 	dCommittedMultiSurfacePlastModul=0;
 	dMultiSurfaceCenter=0;
 	dCommittedMultiSurfaceCenter=0;
-//	dVolume=0.0;
 	surfacesSensitivityMark=0;
-//............more ..............
-
+  //............more ..............
 
   if (matCount%20 == 0) {
     int * temp1 = loadStagex;
@@ -238,7 +184,7 @@ MultiYieldSurfaceClay::MultiYieldSurfaceClay (int tag, int nd,
     numOfSurfacesx = new int[matCount+20];
     residualPressx = new double[matCount+20];
 
-	 for (int i=0; i<matCount; i++) {
+    for (int i=0; i<matCount; i++) {
       loadStagex[i] = temp1[i];
       ndmx[i] = temp2[i];
       rhox[i] = temp3[i];
@@ -251,13 +197,14 @@ MultiYieldSurfaceClay::MultiYieldSurfaceClay (int tag, int nd,
       residualPressx[i] = temp12[i];
     }
 
-	 if (matCount > 0) {
+    if (matCount > 0) {
       delete [] temp1; delete [] temp2; delete [] temp3;
       delete [] temp_6; delete [] temp7; delete [] temp8; 
       delete [] temp9; delete [] temp10; delete [] temp11; 
       delete [] temp12;
     }
   }
+
 // changed by guquan temporily !!!!!!! changed back  ----------
   ndmx[matCount] = nd; // we ignore 2d material       
 //  ndmx[matCount] = 3;
@@ -285,19 +232,6 @@ MultiYieldSurfaceClay::MultiYieldSurfaceClay (int tag, int nd,
   setUpSurfaces(gredu);  // residualPress is calculated inside.
   debugMarks=0;   // quan debug nov. 2005
 
-
-  // === update to plastic now ==== 2009 July
-  loadStagex[matN] = 1; 
-
-}
-   
-
-MultiYieldSurfaceClay::MultiYieldSurfaceClay () 
- : NDMaterial(0,ND_TAG_MultiYieldSurfaceClay), 
-   currentStress(), trialStress(), currentStrain(), 
-  strainRate(), theSurfaces(0), committedSurfaces(0)
-{
-  //does nothing
   // === update to plastic now ==== 2009 July
   loadStagex[matN] = 1; 
 }
@@ -319,8 +253,9 @@ MultiYieldSurfaceClay::MultiYieldSurfaceClay(const MultiYieldSurfaceClay & a)
   committedActiveSurf = a.committedActiveSurf;
   activeSurfaceNum = a.activeSurfaceNum; 
 
-// for sensitivity
-
+  //
+  // for sensitivity
+  //
 	parameterID = 0;        
 	SHVs = 0;
 	myNumGrads=1;
@@ -329,12 +264,10 @@ MultiYieldSurfaceClay::MultiYieldSurfaceClay(const MultiYieldSurfaceClay & a)
 	dCommittedMultiSurfacePlastModul=0;
 	dMultiSurfaceCenter=0;
 	dCommittedMultiSurfaceCenter=0;
-//	dVolume=0.0;
 	surfacesSensitivityMark=0;
 	debugMarks = a.debugMarks;
-//............more ..............
 
-
+  //............more ..............
   theSurfaces = new MultiYieldSurface[numOfSurfaces+1];  //first surface not used
   committedSurfaces = new MultiYieldSurface[numOfSurfaces+1];  
   for (int i=1; i<=numOfSurfaces; i++) {
@@ -347,7 +280,7 @@ MultiYieldSurfaceClay::MultiYieldSurfaceClay(const MultiYieldSurfaceClay & a)
 }
 
 
-MultiYieldSurfaceClay::~MultiYieldSurfaceClay ()
+MultiYieldSurfaceClay::~MultiYieldSurfaceClay()
 {
   if (theSurfaces != 0) delete [] theSurfaces;
   if (committedSurfaces != 0) delete [] committedSurfaces;
@@ -371,14 +304,14 @@ MultiYieldSurfaceClay::elast2Plast()
   e2p = 1;
 
   if (currentStress.volume() > 0. && frictionAngle > 0.) {
-    //opserr << "WARNING:MultiYieldSurfaceClay::elast2Plast(): material in tension." << endln;
     currentStress.setData(currentStress.deviator(),0);
   }
 
   paramScaling();  // scale surface parameters corresponding to initial confinement
 
   // Active surface is 0, return
-  if (currentStress.deviatorLength() == 0.) return;
+  if (currentStress.deviatorLength() == 0.)
+    return;
 
   // Find active surface
   while (yieldFunc(currentStress, committedSurfaces, ++committedActiveSurf) > 0) {
@@ -453,72 +386,6 @@ MultiYieldSurfaceClay::setTrialStrainIncr(const Vector &strain, const Vector &ra
   return setTrialStrainIncr(strain);
 }
 
-/*
-const Matrix & MultiYieldSurfaceClay::getTangent (void)
-{
-  int loadStage = loadStagex[matN];
-  int ndm = ndmx[matN];
-
-  if (loadStage == 1 && e2p == 0) elast2Plast();
-
-  if (loadStage!=1) {  //linear elastic
-    for (int i=0;i<6;i++) 
-      for (int j=0;j<6;j++) {
-	theTangent(i,j) = 0.;
-	if (i==j) theTangent(i,j) += refShearModulus;
-	if (i<3 && j<3 && i==j) theTangent(i,j) += refShearModulus;
-	if (i<3 && j<3) theTangent(i,j) += (refBulkModulus - 2.*refShearModulus/3.);
-      }
-  }
-  else {
-    double coeff;
-    static Vector devia(6);
-  
-
-	if (activeSurfaceNum > 0) {
-      devia = trialStress.deviator();
-      devia -= theSurfaces[activeSurfaceNum].center();
-	
-      double size = theSurfaces[activeSurfaceNum].size();
-      double plastModul = theSurfaces[activeSurfaceNum].modulus();
-      coeff = 6.*refShearModulus*refShearModulus/(2.*refShearModulus+plastModul)/size/size; }
-
-//		theTangent.addMatrix(0.0,consistentTangent,1.0); }
-
-
-	 else 
-			coeff = 0.;
-    
-		for (int i=0;i<6;i++) 
-			for (int j=0;j<6;j++) {
-			theTangent(i,j) = - coeff*devia[i]*devia[j];
-			if (i==j) theTangent(i,j) += refShearModulus;
-			if (i<3 && j<3 && i==j) theTangent(i,j) += refShearModulus;
-			if (i<3 && j<3) theTangent(i,j) += (refBulkModulus - 2.*refShearModulus/3.);
-			} //for
-	 	 
-
-  }
-
-  if (ndm==3) 
-    return theTangent;
-  else {
-    static Matrix workM(3,3);
-    workM(0,0) = theTangent(0,0);
-    workM(0,1) = theTangent(0,1);
-    workM(0,2) = theTangent(0,3);
-    workM(1,0) = theTangent(1,0);
-    workM(1,1) = theTangent(1,1);
-    workM(1,2) = theTangent(1,3);
-    workM(2,0) = theTangent(3,0);
-    workM(2,1) = theTangent(3,1);
-    workM(2,2) = theTangent(3,3);
-    return workM;
-  }
-}
-*/
-
-
 
 const Matrix &
 MultiYieldSurfaceClay::getTangent()
@@ -527,76 +394,41 @@ MultiYieldSurfaceClay::getTangent()
   const int ndm = ndmx[matN];
 
   if (loadStage == 1 && e2p == 0) {
-	  opserr << "FATAL:MultiYieldSurfaceClay::Can not deal with e2p" << endln; 
-	  //exit(-1);
-	double coeff;
-	if (activeSurfaceNum > 0) {
-    devia = trialStress.deviator();
-    devia -= theSurfaces[activeSurfaceNum].center();
-
-    double size = theSurfaces[activeSurfaceNum].size();
-    double plastModul = theSurfaces[activeSurfaceNum].modulus();
-    coeff = 6.*refShearModulus*refShearModulus/(2.*refShearModulus+plastModul)/size/size; 
-	}
-	else 
-			coeff = 0.;
+	  opserr << "FATAL:MultiYieldSurfaceClay::Can not deal with e2p" << endln;
     
-	for (int i=0;i<6;i++) 
-		for (int j=0;j<6;j++) {
-			theTangent(i,j) = - coeff*devia[i]*devia[j];
-			if (i==j) theTangent(i,j) += refShearModulus;
-			if (i<3 && j<3 && i==j) theTangent(i,j) += refShearModulus;
-			if (i<3 && j<3) theTangent(i,j) += (refBulkModulus - 2.*refShearModulus/3.);
-		
-		} //for  
-  
-  
+    double coeff;
+    if (activeSurfaceNum > 0) {
+      devia = trialStress.deviator();
+      devia -= theSurfaces[activeSurfaceNum].center();
+
+      double size = theSurfaces[activeSurfaceNum].size();
+      double plastModul = theSurfaces[activeSurfaceNum].modulus();
+      coeff = 6.*refShearModulus*refShearModulus/(2.*refShearModulus+plastModul)/size/size; 
+    }
+    else 
+      coeff = 0.;
+
+    for (int i=0;i<6;i++) {
+      for (int j=0;j<6;j++) {
+        theTangent(i,j) = - coeff*devia[i]*devia[j];
+        if (i==j) theTangent(i,j) += refShearModulus;
+        if (i<3 && j<3 && i==j) theTangent(i,j) += refShearModulus;
+        if (i<3 && j<3) theTangent(i,j) += (refBulkModulus - 2.*refShearModulus/3.);
+      } //for  
+    }
   } //  if (loadStage == 1 && e2p == 0) {
 
 
-  if (loadStage!=1) {  //linear elastic
+  if (loadStage != 1) {  // linear elastic
     {
-	  opserr << "FATAL:MultiYieldSurfaceClay::can not deal with linear elastic" 
-	       << endln; 
-	  exit(-1);
-	}
+      opserr << "FATAL:MultiYieldSurfaceClay::can not deal with linear elastic" 
+          << endln; 
+      exit(-1);
+    }
   }
   else {
-
-//    double coeff;
- //   static Vector devia(6);
-  
-/*   guquan
-	if (activeSurfaceNum > 0) {
-      devia = trialStress.deviator();
-      devia -= theSurfaces[activeSurfaceNum].center();
-	
-      double size = theSurfaces[activeSurfaceNum].size();
-      double plastModul = theSurfaces[activeSurfaceNum].modulus();
-      coeff = 6.*refShearModulus*refShearModulus/(2.*refShearModulus+plastModul)/size/size; }
-
-
-
-
-	 else 
-			coeff = 0.;
-    
-		for (int i=0;i<6;i++) 
-			for (int j=0;j<6;j++) {
-			theTangent(i,j) = - coeff*devia[i]*devia[j];
-			if (i==j) theTangent(i,j) += refShearModulus;
-			if (i<3 && j<3 && i==j) theTangent(i,j) += refShearModulus;
-			if (i<3 && j<3) theTangent(i,j) += (refBulkModulus - 2.*refShearModulus/3.);
-			} //for
-
-//        opserr << "getTangent by zhaohui"<< theTangent << endln; 
- end guquan */
-   
-		theTangent.addMatrix(0.0,consistentTangent,1.0); 
-
-//		opserr << "getTangent by Guquan"<< theTangent << endln; 
-
-  }  //else
+		theTangent.addMatrix(0.0,consistentTangent,1.0);
+  } // else
 
   if (ndm==3) 
     return theTangent;
@@ -672,10 +504,9 @@ MultiYieldSurfaceClay::getStress()
   else {
     for (int i=1; i<=numOfSurfaces; i++)
       theSurfaces[i] = committedSurfaces[i];
+
     activeSurfaceNum = committedActiveSurf;
     subStrainRate = strainRate;
-	// output strainRate for debug
-
 
     setTrialStress(currentStress);
     if (isLoadReversal()) {
@@ -699,59 +530,52 @@ MultiYieldSurfaceClay::getStress()
       updateActiveSurface();
     }
 
-	//--------- add consistent tangent part code -------------------
-	// unitTensor = I*I 
-	static Matrix unitTensor(6,6);
-	unitTensor.Zero();
-	for(int i=0;i<3;i++){
-		for(int j=0;j<3;j++){
-			unitTensor(i,j)=1.0;
-		}
-	}
-	// change derivation to deviatoric strain into deviation to totall strain
-	//tempTangent=dTrialStressdStrain*unitTensor;    cause problem !
+    //
+    //--------- add consistent tangent part code -------------------
+    //
+    // unitTensor = I*I 
+    static Matrix unitTensor(6,6);
+    unitTensor.Zero();
+    for(int i=0;i<3;i++){
+      for(int j=0;j<3;j++){
+        unitTensor(i,j)=1.0;
+      }
+    }
+    // change derivation to deviatoric strain into deviation to totall strain
+    //tempTangent=dTrialStressdStrain*unitTensor;    cause problem !
 
-	static Matrix tempTangent(6,6);
-	doubledotMatrixProduct(tempTangent,dTrialStressdStrain,unitTensor);
-	tempTangent /= -3.0;
-	dTrialStressdStrain.addMatrix(1.0, tempTangent,1.0);
+    static Matrix tempTangent(6,6);
+    doubledotMatrixProduct(tempTangent,dTrialStressdStrain,unitTensor);
+    tempTangent /= -3.0;
+    dTrialStressdStrain.addMatrix(1.0, tempTangent,1.0);
 
-//	opserr << "step6. getStress, change into total strain trialStress is," << trialStress.deviator()<< endln;
-//	opserr << "step6. getStress, change into total strain dTrialStressdStrain is," << dTrialStressdStrain<< endln;
-
-
-  //--------------------------------------------------------------------
+  //	opserr << "step6. getStress, change into total strain trialStress is," << trialStress.deviator()<< endln;
 
 
-  //volume stress change
-  double volum = refBulkModulus*(strainRate.volume()*3.);
-  volum += currentStress.volume();
-  // if (volum > 0) volum = 0.;
+    //--------------------------------------------------------------------
 
 
-  static Vector temp(6);
-  temp.addVector(0.0,trialStress.deviator(),1.0);
-  trialStress.setData(temp,volum);
+    // volume stress change
+    double volum = refBulkModulus*(strainRate.volume()*3.);
+    volum += currentStress.volume();
 
 
-	// ----------- add consistent tangent part code ----------------------
-
-	dTrialStressdStrain.addMatrix(1.0,unitTensor,refBulkModulus);
-
-//	opserr << "step7. getStress, deal with volume, trialStress is," << trialStress.t2Vector()<< endln;
-//	opserr << "step7. getStress, deal with volume, dTrialStressdStrain is," << dTrialStressdStrain<< endln;
+    static Vector temp(6);
+    temp.addVector(0.0,trialStress.deviator(),1.0);
+    trialStress.setData(temp,volum);
 
 
-	// save consistent tangent into consistangent
-	consistentTangent.addMatrix(0.0,dTrialStressdStrain,1.0);
-	
-	/* recover to strain
-	for ( i=0;i<6;i++){
-		for(int j=3;j<6;j++){
-			consistentTangent(i,j) *=2.;
-		}
-	}
-  */
+    // ----------- add consistent tangent part code ----------------------
+
+    dTrialStressdStrain.addMatrix(1.0,unitTensor,refBulkModulus);
+
+  //	opserr << "step7. getStress, deal with volume, trialStress is," << trialStress.t2Vector()<< endln;
+  //	opserr << "step7. getStress, deal with volume, dTrialStressdStrain is," << dTrialStressdStrain<< endln;
+
+
+    // save consistent tangent into consistangent
+    consistentTangent.addMatrix(0.0,dTrialStressdStrain,1.0);
+
   }
 
 	static Vector temp6(6);
@@ -905,174 +729,6 @@ MultiYieldSurfaceClay::getOrder() const
 }
 
 
-
-
-int 
-MultiYieldSurfaceClay::sendSelf(int commitTag, Channel &theChannel)
-{
-  int loadStage = loadStagex[matN];
-  int ndm = ndmx[matN];
-  int numOfSurfaces = numOfSurfacesx[matN];
-  double rho = rhox[matN];
-  double frictionAngle = frictionAnglex[matN];
-  double peakShearStrain = peakShearStrainx[matN];
-  double refPressure = refPressurex[matN];
-  double cohesion = cohesionx[matN];
-  double pressDependCoeff = pressDependCoeffx[matN];
-  double residualPress = residualPressx[matN];
-
-  int i, res = 0;
-
-  static ID idData(5);
-  idData(0) = this->getTag();
-  idData(1) = numOfSurfaces;
-  idData(2) = loadStage;
-  idData(3) = ndm;
-  idData(4) = matN;
-
-  res += theChannel.sendID(this->getDbTag(), commitTag, idData);
-  if (res < 0) {
-    opserr << "PressureDependMultiYield::sendSelf -- could not send ID\n";
-    return res;
-  }
-
-  Vector data(23+numOfSurfaces*8);
-  data(0) = rho;
-  data(1) = refShearModulus;
-  data(2) = refBulkModulus;
-  data(3) = frictionAngle;
-  data(4) = peakShearStrain;
-  data(5) = refPressure;
-  data(6) = cohesion;
-  data(7) = pressDependCoeff;
-  data(8) = residualPress;
-  data(9) = e2p;
-  data(10) = committedActiveSurf;
-
-  static Vector temp(6);
-  temp = currentStress.t2Vector();
-  for(i = 0; i < 6; i++)
-    data(i+11) = temp[i];
-  
-  temp = currentStrain.t2Vector();
-  for(i = 0; i < 6; i++)
-    data(i+17) = temp[i];
-  
-  for(i = 0; i < numOfSurfaces; i++) {
-    int k = 23 + i*8;
-    data(k) = committedSurfaces[i+1].size();
-    data(k+1) = committedSurfaces[i+1].modulus();
-    temp = committedSurfaces[i+1].center();
-    data(k+2) = temp(0);
-    data(k+3) = temp(1);
-    data(k+4) = temp(2);
-    data(k+5) = temp(3);
-    data(k+6) = temp(4);
-    data(k+7) = temp(5);
-  }
-
-  res += theChannel.sendVector(this->getDbTag(), commitTag, data);
-  if (res < 0) {
-    opserr << "PressureDependMultiYield::sendSelf -- could not send Vector\n";
-    return res;
-  }
-  
-  return res;
-}
-
-
-int MultiYieldSurfaceClay::recvSelf(int commitTag, Channel &theChannel, 
-					 FEM_ObjectBroker &theBroker) 
-{
-  int i, res = 0;
-
-  static ID idData(5);
-
-  res += theChannel.recvID(this->getDbTag(), commitTag, idData);
-  if (res < 0) {
-    opserr << "PressureDependMultiYield::recvSelf -- could not recv ID\n";
-    return res;
-  }
-
-  this->setTag((int)idData(0));
-  int numOfSurfaces = idData(1);
-  int loadStage = idData(2);
-  int ndm = idData(3);
-  matN = idData(4);
-
-  Vector data(23+idData(1)*8);
-//  static Vector temp(6);
-  
-  res += theChannel.recvVector(this->getDbTag(), commitTag, data);
-  if (res < 0) {
-    opserr << "PressureDependMultiYield::recvSelf -- could not recv Vector\n";
-    return res;
-  }
-    
-  double rho = data(0);
-  double refShearModulus = data(1);
-  double refBulkModulus = data(2);
-  double frictionAngle = data(3);
-  double peakShearStrain = data(4);
-  double refPressure = data(5);
-  double cohesion = data(6);
-  double pressDependCoeff = data(7);
-  double residualPress = data(8);
-  e2p = data(9);
-  committedActiveSurf = data(10);
-  {
-    VectorND<6> temp{};
-    for(i = 0; i < 6; i++)
-      temp[i] = data(i+11);
-    currentStress.setData(temp, T2Vector::Basis::Stress);
-  }
-  {
-    VectorND<6> temp{};
-    for(i = 0; i < 6; i++)
-      temp[i] = data(i+17);
-    currentStrain.setData(temp);
-  }
-
-  if (committedSurfaces != 0) {
-    delete [] committedSurfaces;
-    delete [] theSurfaces;
-  }
-
-  theSurfaces = new MultiYieldSurface[numOfSurfaces+1]; //first surface not used
-  committedSurfaces = new MultiYieldSurface[numOfSurfaces+1]; 
-  for (i=1; i<=numOfSurfaces; i++) {
-    committedSurfaces[i] = MultiYieldSurface();
-  }
-  
-  {
-    VectorND<6> center{};
-    for(i = 0; i < numOfSurfaces; i++) {
-      int k = 23 + i*8;
-      center(0) = data(k+2);
-      center(1) = data(k+3);
-      center(2) = data(k+4);
-      center(3) = data(k+5);
-      center(4) = data(k+6);
-      center(5) = data(k+7);
-      committedSurfaces[i+1].setData(center, data(k), data(k+1));
-    }
-  }
-  
-  loadStagex[matN] = loadStage;
-  ndmx[matN] = ndm;
-  numOfSurfacesx[matN] = numOfSurfaces;
-  rhox[matN] = rho;
-  frictionAnglex[matN] = frictionAngle;
-  peakShearStrainx[matN] = peakShearStrain;
-  refPressurex[matN] = refPressure;
-  cohesionx[matN] = cohesion;
-  pressDependCoeffx[matN] = pressDependCoeff;
-  residualPressx[matN] = residualPress;
-
-  return res;
-}
-
-
 Response*
 MultiYieldSurfaceClay::setResponse(const char **argv, int argc, OPS_Stream &theOutput)
 {
@@ -1165,17 +821,17 @@ MultiYieldSurfaceClay::getBackbone(Matrix & bb)
   double pressDependCoeff =pressDependCoeffx[matN];
   int numOfSurfaces = numOfSurfacesx[matN];
 
-  double vol, conHeig, scale, factor, shearModulus, stress1, 
+  double scale, factor, shearModulus, stress1, 
 		     stress2, strain1, strain2, plastModulus, elast_plast, gre;
 
 	for (int k=0; k<bb.noCols()/2; k++) {
-		vol = bb(0,k*2);
+		double vol = bb(0,k*2);
 		if (vol<=0.) {
 			opserr <<k<< "\nNDMaterial " <<this->getTag()
 			  << ": invalid confinement for backbone recorder, " << vol << "\n";
 			continue;
 		}
-		conHeig = vol + residualPress;
+		double conHeig = vol + residualPress;
 		scale = -conHeig / (refPressure-residualPress);
 		factor = pow(scale, pressDependCoeff); 
 		shearModulus = factor*refShearModulus;
@@ -1195,7 +851,7 @@ MultiYieldSurfaceClay::getBackbone(Matrix & bb)
 			}
 		}
 	}
-
+  // return 0;
 }
 
 void
@@ -1551,7 +1207,7 @@ void MultiYieldSurfaceClay::setTrialStress(T2Vector & stress)
 }
 
 
-int MultiYieldSurfaceClay::setSubStrainRate(void)
+int MultiYieldSurfaceClay::setSubStrainRate()
 {
   int numOfSurfaces = numOfSurfacesx[matN];
 
@@ -1654,7 +1310,7 @@ int MultiYieldSurfaceClay::isLoadReversal()
 
 
 void
-MultiYieldSurfaceClay::getSurfaceNormal(const T2Vector & stress, Vector &surfaceNormal)
+MultiYieldSurfaceClay::getSurfaceNormal(const T2Vector &stress, Vector &surfaceNormal)
 {
   //Q = stress.deviator() - theSurfaces[activeSurfaceNum].center();
   // return Q / sqrt(Q && Q);
@@ -1738,7 +1394,8 @@ double MultiYieldSurfaceClay::getLoadingFunc(const T2Vector & contactStress,
 }
 
 
-void MultiYieldSurfaceClay::stressCorrection(int crossedSurface)
+void
+MultiYieldSurfaceClay::stressCorrection(int crossedSurface)
 {
 	static T2Vector contactStress;
 	this->getContactStress(contactStress);
@@ -1759,15 +1416,7 @@ void MultiYieldSurfaceClay::stressCorrection(int crossedSurface)
 	dTrialStressdStrain.addMatrix(1.0,dSurfaceNormaldStrain,-2.*refShearModulus*loadingFunc);
 
 
-    trialStress.setData(devia, 0.0);
-
-
-
-	// output strainRate for debug
-//	opserr << "step5.stressCorrection, trialStress is," << trialStress.deviator() << endln;
-//   opserr << "step5.stressCorrection, dTrialStressdStrain is," << dTrialStressdStrain << endln;
-
-
+  trialStress.setData(devia, 0.0);
 
 	deviatorScaling(trialStress, theSurfaces, activeSurfaceNum);
 
@@ -1853,7 +1502,8 @@ MultiYieldSurfaceClay::updateActiveSurface()
 }      
 
 
-void MultiYieldSurfaceClay::updateInnerSurface()
+void
+MultiYieldSurfaceClay::updateInnerSurface()
 {
 	if (activeSurfaceNum <= 1) return;
 
@@ -1975,29 +1625,29 @@ MultiYieldSurfaceClay::setUpSurfacesSensitivity(int passedGradNumber)
 		}
 	}
 
-    int numOfSurfaces = numOfSurfacesx[matN];
-    double frictionAngle = frictionAnglex[matN];
-	
-	double cohesion = cohesionx[matN];
-    double peakShearStrain = peakShearStrainx[matN];
+  int numOfSurfaces = numOfSurfacesx[matN];
+  double frictionAngle = frictionAnglex[matN];
 
-	double  stress1, stress2, strain1, strain2, size, elasto_plast_modul, plast_modul;
-	double pi = 3.14159265358979;
-	double refStrain, peakShear;
+  double cohesion = cohesionx[matN];
+  double peakShearStrain = peakShearStrainx[matN];
+
+  double  stress1, stress2, strain1, strain2, size, elasto_plast_modul, plast_modul;
+  double pi = 3.14159265358979;
+  double refStrain, peakShear;
 
 
-	double dPeakShear;
-	double dRefShearModulus;
-	double dRefStrain;
-    double stressInc;
-    double dStressInc;
-	double dStress1;
-	double dStress2;
-	double dStrain1;
-	double dStrain2;
-	double dSize;
-	double dElasto_plast_modul;
-	double dPlast_modul;
+  double dPeakShear;
+  double dRefShearModulus;
+  double dRefStrain;
+  double stressInc;
+  double dStressInc;
+  double dStress1;
+  double dStress2;
+  double dStrain1;
+  double dStrain2;
+  double dSize;
+  double dElasto_plast_modul;
+  double dPlast_modul;
 
 
 
@@ -2176,7 +1826,7 @@ void MultiYieldSurfaceClay::setTrialStressSensitivity(T2Vector & stress,T2Vector
 
 
 
-void MultiYieldSurfaceClay::updateInnerSurfaceSensitivity(void)
+void MultiYieldSurfaceClay::updateInnerSurfaceSensitivity()
 {
 	if (activeSurfaceNum <= 1) return;
 
@@ -2235,10 +1885,6 @@ void MultiYieldSurfaceClay::updateInnerSurfaceSensitivity(void)
 		dTempStress.addVector(1.0,tempStress,-1.0);
 
 		for (int N=0;N<6;N++) dMultiSurfaceCenter[N+ii*6+(gradNumber-1)*6*(numOfSurfaces+1)]=dTempStress(N);
-
-//       opserr << "step2. updateInnerSurfaceSensitivity, Sensitiviry of theSurfaces "<<ii<<" is:"<< endln;
-//       opserr << dTempStress<< endln;
-
 	
 	} //for ii
 	
@@ -2246,7 +1892,8 @@ void MultiYieldSurfaceClay::updateInnerSurfaceSensitivity(void)
 
 
 
-int MultiYieldSurfaceClay::setSubStrainRateSensitivity(void)
+int
+MultiYieldSurfaceClay::setSubStrainRateSensitivity()
 {
     int numOfSurfaces = numOfSurfacesx[matN];
 
@@ -2282,12 +1929,11 @@ int MultiYieldSurfaceClay::setSubStrainRateSensitivity(void)
 	incre /= numOfSub;
 	subStrainRate.setData(incre);
 
-// -------------- sensitivity part ---------------------------------
+  // -------------- sensitivity part ---------------------------------
 
 
-	static	
-		Vector dTempStrain(6);
-    dTempStrain=dStrainRate.deviator();
+	static Vector dTempStrain(6);
+  dTempStrain=dStrainRate.deviator();
 	dTempStrain/=numOfSub;
 	dSubStrainRate.setData(dTempStrain,0.0);
 
@@ -2301,8 +1947,7 @@ int MultiYieldSurfaceClay::setSubStrainRateSensitivity(void)
 void
 MultiYieldSurfaceClay::getContactStressSensitivity(T2Vector &contactStress)
 {
-	static 
-		Vector center(6);
+	static Vector center(6);
 	center = theSurfaces[activeSurfaceNum].center(); 
 	//static 		Vector devia(6);
 	//devia = trialStress.deviator() - center;
@@ -2314,19 +1959,14 @@ MultiYieldSurfaceClay::getContactStressSensitivity(T2Vector &contactStress)
 	devia *= theSurfaces[activeSurfaceNum].size() / Ms;
 	devia += center;
 
-	contactStress.setData(devia,0.0); 
-//    opserr << "step41. getContactStressSensitivity, contactStress is:"<< endln;
-//    opserr << contactStress.deviator()<< endln;
+	contactStress.setData(devia,0.0);
 
 
-// -------------- sensitivity part -------------------------------------
+  // -------------- sensitivity part -------------------------------------
 
-
-	
-	static 
-		Vector dTempStress(6),dCenter(6),tempStress(6);
+	static Vector dTempStress(6),dCenter(6),tempStress(6);
 	double dMs;
-    int numOfSurfaces = numOfSurfacesx[matN];
+  int numOfSurfaces = numOfSurfacesx[matN];
 
 	devia = trialStress.deviator();
 	devia -= center;
@@ -2347,11 +1987,7 @@ MultiYieldSurfaceClay::getContactStressSensitivity(T2Vector &contactStress)
 	tempStress /=pow(Ms,2);
 	tempStress +=dCenter;
 
-
 	dContactStress.setData(tempStress,0.0);
-//    opserr << "step41. getContactStressSensitivity, dContactStress is:"<< endln;
-//    opserr << dContactStress.deviator()<< endln;
-
 }
 
 
@@ -2409,7 +2045,6 @@ double MultiYieldSurfaceClay::getLoadingFuncSensitivity(const T2Vector & contact
 									 const Vector & surfaceNormal,const Vector & dSurfaceNormal,
 									 int crossedSurface)
 {
-  double loadingFunc;
   double temp1 = 2. * refShearModulus ;
   double temp2 = theSurfaces[activeSurfaceNum].modulus();
 
@@ -2420,9 +2055,9 @@ double MultiYieldSurfaceClay::getLoadingFuncSensitivity(const T2Vector & contact
 	static Vector temp(6);
   temp = trialStress.deviator();
   temp -= contactStress.deviator();
-  loadingFunc = (surfaceNormal && temp)/temp_1;
-   //for crossing more than one surface
-  if(crossedSurface) {
+  double loadingFunc = (surfaceNormal && temp)/temp_1;
+  // for crossing more than one surface
+  if (crossedSurface) {
     double temp3 = theSurfaces[activeSurfaceNum-1].modulus();
     loadingFunc *= (temp3 - temp2)/temp3;
   }
@@ -2430,40 +2065,34 @@ double MultiYieldSurfaceClay::getLoadingFuncSensitivity(const T2Vector & contact
 //------------ sensitivity part --------------------------------
 
  double dPlastModulus,dRefShearModulus;
- double temp4,temp5;
- static Vector dTempStress(6);
  int numOfSurfaces = numOfSurfacesx[matN];
  
- dPlastModulus=dCommittedMultiSurfacePlastModul[activeSurfaceNum+(gradNumber-1)*(numOfSurfaces+1)];
- dRefShearModulus=0.0;
+ dPlastModulus = dCommittedMultiSurfacePlastModul[activeSurfaceNum+(gradNumber-1)*(numOfSurfaces+1)];
+ dRefShearModulus = 0.0;
  
  // -------switch 2 here --------------------
  //place 2 need add if (parameterID 1=0)
  if (parameterID !=0){
 	if (parameterID==1) dRefShearModulus=1.0;  
 //	if (parameterID==2); //  dPeakShear=1.0;  doing nothing, dPeakShear never used
- }//end change
+  } // end change
 
- temp4=(dSurfaceNormal && temp);
- dTempStress=dTrialStress.deviator();
- dTempStress.addVector(1.0,dContactStress.deviator(),-1.0);
- 
- temp4=temp4+(surfaceNormal && dTempStress);
- 
- temp5=(surfaceNormal && temp);
- temp5 *=(dPlastModulus+2.*dRefShearModulus);
- dLoadingFunc = (temp4*temp_1-temp5)/pow(temp_1,2);
+  double temp4 = (dSurfaceNormal && temp);
+  static Vector dTempStress(6);
+  dTempStress = dTrialStress.deviator();
+  dTempStress.addVector(1.0,dContactStress.deviator(),-1.0);
+  
+  temp4 = temp4 + (surfaceNormal && dTempStress);
+  
+  double temp5 = (surfaceNormal && temp)*(dPlastModulus+2.*dRefShearModulus);
+  dLoadingFunc = (temp4*temp_1-temp5)/pow(temp_1,2);
 
- if(crossedSurface) {
+  if(crossedSurface) {
     double temp3 = theSurfaces[activeSurfaceNum-1].modulus();
-	double dTemp3=dCommittedMultiSurfacePlastModul[(activeSurfaceNum-1)+(gradNumber-1)*(numOfSurfaces+1)];
-	dLoadingFunc *=(temp3-temp2)/temp3;
-	dLoadingFunc +=loadingFunc*(-1.0*dPlastModulus*temp3+temp2*dTemp3)/pow(temp3,2);
-
+    double dTemp3=dCommittedMultiSurfacePlastModul[(activeSurfaceNum-1)+(gradNumber-1)*(numOfSurfaces+1)];
+    dLoadingFunc *=(temp3-temp2)/temp3;
+    dLoadingFunc +=loadingFunc*(-1.0*dPlastModulus*temp3+temp2*dTemp3)/pow(temp3,2);
   }
-
-//    opserr << "step43. getLoadingFunc, dLoadingFunc is:"<< endln;
-//    opserr <<  dLoadingFunc<< endln;
 
   return loadingFunc;
 }
@@ -2505,7 +2134,10 @@ MultiYieldSurfaceClay::updateActiveSurfaceSensitivity()
 	B = 2. * (t1 && t2);
 	C = (t2 && t2) - 2./3.* outsize * outsize;
 	X = secondOrderEqn(A,B,C,0);
-	if ( fabs(X-1.) < LOW_LIMIT ) {X = 1.; mark=1;}
+	if ( fabs(X-1.) < LOW_LIMIT ) {
+    X = 1.; 
+    mark=1;
+  }
 	if (X < 1.){
 	  opserr << "FATAL:MultiYieldSurfaceClay::updateActiveSurface(): error in Direction of surface motion." 
 	       << endln; 
@@ -2517,23 +2149,23 @@ MultiYieldSurfaceClay::updateActiveSurfaceSensitivity()
 	static Vector dTempStress(6),dCenter(6),tempStress(6),dOutCenter(6);
 
 	Vector dTempStress1(6),dMu(6);
-	double	dA,dB,dC,dX,dSize,dOutSize;
+	double dX,dSize,dOutSize;
 	dSize   = dCommittedMultiSurfaceSize[activeSurfaceNum+(gradNumber-1)*(numOfSurfaces+1)];
 	dOutSize= dCommittedMultiSurfaceSize[activeSurfaceNum+1+(gradNumber-1)*(numOfSurfaces+1)];
 	static
 		T2Vector dDirection;
 
 	for (int N=0;N<6;N++) dCenter(N)=dMultiSurfaceCenter[N+activeSurfaceNum*6+(gradNumber-1)*6*(numOfSurfaces+1)];
-	for (int N=0;N<6;N++)     dOutCenter(N)=dMultiSurfaceCenter[N+(activeSurfaceNum+1)*6+(gradNumber-1)*6*(numOfSurfaces+1)];
+	for (int N=0;N<6;N++) dOutCenter(N)=dMultiSurfaceCenter[N+(activeSurfaceNum+1)*6+(gradNumber-1)*6*(numOfSurfaces+1)];
 	
 	dTempStress=dTrialStress.deviator();
 	dTempStress.addVector(1.0,dCenter,-1.0);
 
 	dOutCenter.addVector(-1.0,dCenter,1.0);
 	
-	dA=2.*(dTempStress && t1);
-	dB=2.*(dOutCenter && t1)+2.*(t2 &&dTempStress);
-	dC=2.*(dOutCenter && t2)-4./3.*outsize*dOutSize;
+  double dA = 2.*(dTempStress && t1);
+  double dB = 2.*(dOutCenter && t1)+2.*(t2 &&dTempStress);
+  double dC = 2.*(dOutCenter && t2)-4./3.*outsize*dOutSize;
 	
 	dX = (-dA*X*X-dB*X-dC)/(2.*A*X+B);
 //	if ( fabs(X-1.) < LOW_LIMIT ) dX = 0.; 
@@ -2572,9 +2204,6 @@ MultiYieldSurfaceClay::updateActiveSurfaceSensitivity()
 	dTempStress1=dCenter;
 	dTempStress1.addVector(1.0,t1,dX);
 	dTempStress1.addVector(1.0,dTempStress,X);
-
-//	opserr << "step51. updateActiveSurface. dTaoStar is:"<< endln;
-//    opserr <<  dTempStress1 << endln;
 
 
 	tempStress.addVector(1.0,outcenter,-1.0);
@@ -2630,20 +2259,15 @@ MultiYieldSurfaceClay::updateActiveSurfaceSensitivity()
 
 	dCenter.addVector(1.0,temp,dX);
 	dCenter.addVector(1.0,dMu,X);
-	for (int N=0;N<6;N++) dMultiSurfaceCenter[N+activeSurfaceNum*6+(gradNumber-1)*6*(numOfSurfaces+1)]=dCenter(N);
-
-/* 	opserr << "step53. updateActiveSurface. center(m) is:"<< endln;
-    opserr <<  center<< endln;
-    opserr << "step53. updateActiveSurface. dCenter is:"<< endln;
-    opserr <<  dCenter << endln;
-*/
-
-}      
+	for (int N=0;N<6;N++)
+    dMultiSurfaceCenter[N+activeSurfaceNum*6+(gradNumber-1)*6*(numOfSurfaces+1)]=dCenter(N);
+}
 
 
 
 
-void MultiYieldSurfaceClay::stressCorrectionSensitivity(int crossedSurface)
+void
+MultiYieldSurfaceClay::stressCorrectionSensitivity(int crossedSurface)
 {
 	// most probably, this part wrong.
 	static
@@ -2713,16 +2337,9 @@ MultiYieldSurfaceClay::getStressSensitivity(int passedGradNumber,
 
 
 
-/*
-opserr << "---------------------------------"<< endln;
-opserr << "| Begin getStressSensitivity    |"<< endln;
-opserr << "---------------------------------"<< endln;
-*/
 // --------- sensitivity part ------------------------------------
- static 
-	 T2Vector dLastStrain;   
- static 
-	 Vector dTempStress(6),dTempStrain(6);
+ static T2Vector dLastStrain;   
+ static Vector dTempStress(6),dTempStrain(6);
  double dLastStrainVolume;
  
 
@@ -2741,28 +2358,20 @@ opserr << "---------------------------------"<< endln;
 		exit (-1);
 	} //else
   }
- 
- if (SHVs==0) { 
+  
+  if (SHVs==0) {
 	  dTempStrain.Zero();
 	  dTempStress.Zero(); 
   }
-
 
   else if (SHVs !=0){
 		for (int i=0;i<6;i++)	{
 			dTempStrain(i)=(*SHVs)(i,gradNumber-1);
 			dTempStress(i)=(*SHVs)(i+6,gradNumber-1);
-			}
-	    
+    }
 	}
   
-//============================
-  
- /* if (debugMarks ==1){
-	  opserr.setPrecision(20);
-	  opserr<<"getStressSens step1, dTempStress is "<<dTempStrain<<" and dTempStrain is "<<dTempStrain<<endln;
-	  opserr<<"getStressSens step1, dTempStress is "<<dTempStress<<" and dTempStrain is "<<dTempStress<<endln;
-  }   ==> always 0. correct  */  
+
  // ===========================
   // get volume part stress and strian firstly
   double dLastStressVolume=(dTempStress(0)+dTempStress(1)+dTempStress(2))/3.;
@@ -2772,14 +2381,9 @@ opserr << "---------------------------------"<< endln;
 
    dCurrentStress.setData(dTempStress,0.0);    
    dLastStrain.setData(dTempStrain,0.0);  
- 
- /*  if (debugMarks ==1){
-	  opserr.setPrecision(20);
-	  opserr<<"getStressSens step1, dCurrentStress is "<<dCurrentStress.t2Vector()<<" and dLastStrain is "<<dLastStrain.t2Vector()<<endln;
 
-  }  yes, 0 */
 
-// --------------------------------------------------------	
+//	
 //------------------ Program ------------------------------
   int loadStage = loadStagex[matN];
   int numOfSurfaces = numOfSurfacesx[matN];
@@ -2802,7 +2406,9 @@ opserr << "---------------------------------"<< endln;
 	  for (i=1; i<=numOfSurfaces; i++){
 			for(int j=0;j<myNumGrads;j++){
 
-				for(int k=0;k<6;k++) dMultiSurfaceCenter[k+i*6+j*6*(numOfSurfaces+1)]=dCommittedMultiSurfaceCenter[k+i*6+j*6*(numOfSurfaces+1)];
+				for(int k=0;k<6;k++)
+          dMultiSurfaceCenter[k+i*6+j*6*(numOfSurfaces+1)] = dCommittedMultiSurfaceCenter[k+i*6+j*6*(numOfSurfaces+1)];
+
 /*				if (debugMarks ==1){
 					 opserr.setPrecision(20);
 					 for(int k=0;k<6;k++) opserr<< dMultiSurfaceCenter[k+i*6+j*6*(numOfSurfaces+1)]<<"  ";
@@ -2816,69 +2422,64 @@ opserr << "---------------------------------"<< endln;
 
 //   dSubStrainRate.deviator=dCurrentStrain.deviator()-dStrain.deviator();
 
-  dCurrentStrain.Zero();
-  dTempStrain=dCurrentStrain.deviator();
-  dTempStrain.addVector(1.0,dLastStrain.deviator(),-1.0);
-  dStrainRate.setData(dTempStrain,0.0);
-  dSubStrainRate.setData(dTempStrain,0.0);
+    dCurrentStrain.Zero();
+    dTempStrain=dCurrentStrain.deviator();
+    dTempStrain.addVector(1.0,dLastStrain.deviator(),-1.0);
+    dStrainRate.setData(dTempStrain,0.0);
+    dSubStrainRate.setData(dTempStrain,0.0);
 
-// ----------------------------------------------------------------	
-/*  === already wrong in 1e-14 scale.
-	  if (debugMarks ==1){
-		  opserr.setPrecision(20);
-		  opserr<<"getStressSens step1, dTrialStress is "<<dTrialStress.t2Vector()<<endln;
-	  }  */
+  // ----------------------------------------------------------------	
+  /*  === already wrong in 1e-14 scale.
+      if (debugMarks ==1){
+        opserr.setPrecision(20);
+        opserr<<"getStressSens step1, dTrialStress is "<<dTrialStress.t2Vector()<<endln;
+      }  */
 
-  setTrialStress(currentStress);
-  if (isLoadReversal()) {
+    setTrialStress(currentStress);
+    if (isLoadReversal()) {
+      updateInnerSurfaceSensitivity();
+      activeSurfaceNum = 0;
+    }
 
-    updateInnerSurfaceSensitivity(); 
-
-
-    activeSurfaceNum = 0;
-  }
-
-  int numSubIncre = setSubStrainRateSensitivity();
-  
-  for (i=0; i<numSubIncre; i++) {
-    if (i==0) 
-      setTrialStressSensitivity(currentStress,dCurrentStress);
-    else 
-      setTrialStressSensitivity(trialStress,dTrialStress); 
-
-    if (activeSurfaceNum==0 && !isCrossingNextSurface()) continue;
-    if (activeSurfaceNum==0) activeSurfaceNum++;
-
-    stressCorrectionSensitivity(0); 
-
-  }
+    int numSubIncre = setSubStrainRateSensitivity();
     
-	//----------volume stress change and its sensitivity-----
-  double volum = refBulkModulus*(strainRate.volume()*3.);
-  volum += currentStress.volume();
+    for (i=0; i<numSubIncre; i++) {
+      if (i==0) 
+        setTrialStressSensitivity(currentStress,dCurrentStress);
+      else 
+        setTrialStressSensitivity(trialStress,dTrialStress); 
 
-  static Vector temp(6);
-  temp.addVector(0.0,trialStress.deviator(),1.0);
-  trialStress.setData(temp,volum);
+      if (activeSurfaceNum==0 && !isCrossingNextSurface()) continue;
+      if (activeSurfaceNum==0) activeSurfaceNum++;
 
-  double dRefBulkModulus =0.0;
+      stressCorrectionSensitivity(0);
+    }
+      
+    //----------volume stress change and its sensitivity-----
+    double volum = refBulkModulus*(strainRate.volume()*3.);
+    volum += currentStress.volume();
 
-//---- switch 4 ----------------	
-	if (parameterID !=0) { 
-		if(parameterID==3) dRefBulkModulus=1.0 ;
-	} //end change	
+    static Vector temp(6);
+    temp.addVector(0.0,trialStress.deviator(),1.0);
+    trialStress.setData(temp,volum);
+
+    double dRefBulkModulus =0.0;
+
+  //---- switch 4 ----------------	
+    if (parameterID !=0) { 
+      if(parameterID==3) dRefBulkModulus=1.0 ;
+    } //end change
 
 
-//   
-	double dCurrentStressVolume=dLastStressVolume-3.0*refBulkModulus*dLastStrainVolume+3*dRefBulkModulus*subStrainRate.volume();
+    //   
+    double dCurrentStressVolume=dLastStressVolume-3.0*refBulkModulus*dLastStrainVolume+3*dRefBulkModulus*subStrainRate.volume();
 
-//	dTrialStress.setData(dTrialStress.deviator(),dCurrentStressVolume);	
+    // dTrialStress.setData(dTrialStress.deviator(),dCurrentStressVolume);	
 
-	Vector dTemp6(dTrialStress.deviator());
-	dTrialStress.setData(dTemp6,dCurrentStressVolume);	
-
-
+    Vector dTemp6(dTrialStress.deviator());
+    dTrialStress.setData(dTemp6,dCurrentStressVolume);	
   }
+
 //  opserr << "---------------------------------"<< endln;
 //  opserr << "| End getStressSensitivity    |"<< endln;
 //  opserr << "---------------------------------"<< endln;
@@ -2888,31 +2489,21 @@ opserr << "---------------------------------"<< endln;
 
 	temp6.addVector(0.0,dTrialStress.t2Vector(),1.0);
 
-
-
-
-
   if (ndm==3)
     //return dTrialStress.t2Vector();   ~~~~~guquan ~~~~~ change by following line
-	return temp6;
+    return temp6;
   else {
     static Vector workV(3);
     workV[0] = temp6[0];
     workV[1] = temp6[1];
     workV[2] = temp6[3];
     return workV;
-  }    
-
-	}
-
+  }
+}
 
 
-
-
-
-
-	
-int MultiYieldSurfaceClay::commitSensitivity (const Vector & strainSens, int passedGradNumber, int numGrads) {
+int
+MultiYieldSurfaceClay::commitSensitivity (const Vector & strainSens, int passedGradNumber, int numGrads) {
 
 //	gradNumber=passedGradNumber;  
 
@@ -2947,173 +2538,145 @@ int MultiYieldSurfaceClay::commitSensitivity (const Vector & strainSens, int pas
 	if (SHVs == 0) {
 		SHVs = new Matrix(12,numGrads);
 
+    (*SHVs).Zero();
 
-		(*SHVs).Zero();
+    //-----gu2004.10.-- plan to change 1. extend to real size. myNumGrads by default is set to 1.-----
+    //
+    //  what array we need extend ?
+    //  1. SHVs (12, NumGrads)   ---- no need !!
 
+    //  2.  dMultiSurfaceCenter = new double [6*(numOfSurfaces+1)*myNumGrads];
+    //  3.  dCommittedMultiSurfaceCenter = new double [6*(numOfSurfaces+1)*myNumGrads];
 
+    //  4.  dCommittedMultiSurfaceSize=new double [(numOfSurfaces+1)*myNumGrads];
+    //  5.  dCommittedMultiSurfacePlastModul=new double [(numOfSurfaces+1)*myNumGrads];
+    //  6.   surfacesSensitivityMark = new int (myNumGrads);
+    //
+    //    
+    if (numGrads>myNumGrads) {
 
-
-
-//-----gu2004.10.-- plan to change 1. extend to real size. myNumGrads by default is set to 1.-----
-//
-//  what array we need extend ?		
-//  1. SHVs (12, NumGrads)   ---- no need !!
-
-//	2.	dMultiSurfaceCenter = new double [6*(numOfSurfaces+1)*myNumGrads];
-//	3.	dCommittedMultiSurfaceCenter = new double [6*(numOfSurfaces+1)*myNumGrads];
-
-//	4.	dCommittedMultiSurfaceSize=new double [(numOfSurfaces+1)*myNumGrads];
-//	5.	dCommittedMultiSurfacePlastModul=new double [(numOfSurfaces+1)*myNumGrads];
-//	6. 	surfacesSensitivityMark = new int (myNumGrads);
-//
-//		
-	if (numGrads>myNumGrads) {
-
-
-	
-	int numOfSurfaces = numOfSurfacesx[matN];
-    double * dTemp;
-	int * dTemp1;
-	dTemp=new double [6*(numOfSurfaces+1)*myNumGrads];
-    int i;
-// ----------- copy old data	----------------------------------------------
-	for( i=0; i<6*(numOfSurfaces+1)*myNumGrads;i++) dTemp[i]=dMultiSurfaceCenter[i];
-	delete [] dMultiSurfaceCenter;
-	dMultiSurfaceCenter = new double [6*(numOfSurfaces+1)*numGrads];
+      int numOfSurfaces = numOfSurfacesx[matN];
+      double * dTemp;
+      int * dTemp1;
+      dTemp = new double [6*(numOfSurfaces+1)*myNumGrads];
+      int i;
+      // ----------- copy old data	----------------------------------------------
+      for(int i=0; i<6*(numOfSurfaces+1)*myNumGrads;i++)
+        dTemp[i] = dMultiSurfaceCenter[i];
+      delete [] dMultiSurfaceCenter;
+      dMultiSurfaceCenter = new double [6*(numOfSurfaces+1)*numGrads];
 
 
-    for( i=0; i<6*(numOfSurfaces+1)*myNumGrads;i++) dMultiSurfaceCenter[i]=dTemp[i];
-    for( i=6*(numOfSurfaces+1)*myNumGrads; i<6*(numOfSurfaces+1)*numGrads;i++) dMultiSurfaceCenter[i]=0;
-   
-//-------------------------------------------------------------------------------
-	for( i=0; i<6*(numOfSurfaces+1)*myNumGrads;i++) dTemp[i]=dCommittedMultiSurfaceCenter[i];
-	delete [] dCommittedMultiSurfaceCenter;
-	dCommittedMultiSurfaceCenter = new double [6*(numOfSurfaces+1)*numGrads];
-    for( i=0; i<6*(numOfSurfaces+1)*myNumGrads;i++) dCommittedMultiSurfaceCenter[i]=dTemp[i];
-    for( i=6*(numOfSurfaces+1)*myNumGrads; i<6*(numOfSurfaces+1)*numGrads;i++) dCommittedMultiSurfaceCenter[i]=0;
-  
-	
+      for (int i=0; i<6*(numOfSurfaces+1)*myNumGrads;i++)
+        dMultiSurfaceCenter[i] = dTemp[i];
+      for (int i=6*(numOfSurfaces+1)*myNumGrads; i<6*(numOfSurfaces+1)*numGrads;i++)
+        dMultiSurfaceCenter[i]=0;
 
-	delete [] dTemp;
-	
-//--------------------------------------------------------------------------------
-	dTemp=new double [(numOfSurfaces+1)*myNumGrads];
-	for( i=0;i<(numOfSurfaces+1)*myNumGrads;i++) dTemp[i]=dCommittedMultiSurfaceSize[i];
-	delete [] dCommittedMultiSurfaceSize;
-	dCommittedMultiSurfaceSize=new double [(numOfSurfaces+1)*numGrads];
-    for( i=0;i<(numOfSurfaces+1)*myNumGrads;i++) dCommittedMultiSurfaceSize[i]=dTemp[i];
-    for( i=(numOfSurfaces+1)*myNumGrads;i<(numOfSurfaces+1)*numGrads;i++) dCommittedMultiSurfaceSize[i]=0;
+      //-------------------------------------------------------------------------------
+      for (int i=0; i<6*(numOfSurfaces+1)*myNumGrads;i++)
+        dTemp[i]=dCommittedMultiSurfaceCenter[i];
+      delete [] dCommittedMultiSurfaceCenter;
+      dCommittedMultiSurfaceCenter = new double [6*(numOfSurfaces+1)*numGrads];
+      for (int i=0; i<6*(numOfSurfaces+1)*myNumGrads;i++) dCommittedMultiSurfaceCenter[i]=dTemp[i];
+      for (int i=6*(numOfSurfaces+1)*myNumGrads; i<6*(numOfSurfaces+1)*numGrads;i++) dCommittedMultiSurfaceCenter[i]=0;
 
-//--------------------------------------------------------------------------------
-	
-	for( i=0;i<(numOfSurfaces+1)*myNumGrads;i++) dTemp[i]=dCommittedMultiSurfacePlastModul[i];
-	delete [] dCommittedMultiSurfacePlastModul;
-	dCommittedMultiSurfacePlastModul=new double [(numOfSurfaces+1)*numGrads];
-    for( i=0;i<(numOfSurfaces+1)*myNumGrads;i++) dCommittedMultiSurfacePlastModul[i]=dTemp[i];
-    for( i=(numOfSurfaces+1)*myNumGrads;i<(numOfSurfaces+1)*numGrads;i++) dCommittedMultiSurfacePlastModul[i]=0;
+      delete [] dTemp;
 
-	delete [] dTemp;
+    //--------------------------------------------------------------------------------
+      dTemp=new double [(numOfSurfaces+1)*myNumGrads];
+      for( i=0;i<(numOfSurfaces+1)*myNumGrads;i++) dTemp[i]=dCommittedMultiSurfaceSize[i];
+      delete [] dCommittedMultiSurfaceSize;
+      dCommittedMultiSurfaceSize=new double [(numOfSurfaces+1)*numGrads];
+      for( i=0;i<(numOfSurfaces+1)*myNumGrads;i++) dCommittedMultiSurfaceSize[i]=dTemp[i];
+      for( i=(numOfSurfaces+1)*myNumGrads;i<(numOfSurfaces+1)*numGrads;i++) dCommittedMultiSurfaceSize[i]=0;
 
-//----------------------------------------------------------------------------------
-	dTemp1=new int [myNumGrads];
-	for( i=0; i<myNumGrads;i++) dTemp1[i]=surfacesSensitivityMark[i];
-	delete [] surfacesSensitivityMark;
-	surfacesSensitivityMark = new int [numGrads];
-	for( i=0; i<myNumGrads;i++) surfacesSensitivityMark[i]=dTemp1[i];
-	for( i=myNumGrads;i<numGrads;i++) surfacesSensitivityMark[i]=0;
+    //--------------------------------------------------------------------------------
 
-	delete [] dTemp1;
+      for (int i=0;i<(numOfSurfaces+1)*myNumGrads;i++) dTemp[i]=dCommittedMultiSurfacePlastModul[i];
+      delete [] dCommittedMultiSurfacePlastModul;
+      dCommittedMultiSurfacePlastModul=new double [(numOfSurfaces+1)*numGrads];
+      for (int i=0;i<(numOfSurfaces+1)*myNumGrads;i++) dCommittedMultiSurfacePlastModul[i]=dTemp[i];
+      for (int i=(numOfSurfaces+1)*myNumGrads;i<(numOfSurfaces+1)*numGrads;i++) dCommittedMultiSurfacePlastModul[i]=0;
 
+      delete [] dTemp;
 
-//--------------------------------------------------------------------------------
-	myNumGrads=numGrads;
+      //----------------------------------------------------------------------------------
+      dTemp1=new int [myNumGrads];
+      for( i=0; i<myNumGrads;i++) dTemp1[i]=surfacesSensitivityMark[i];
+      delete [] surfacesSensitivityMark;
+      surfacesSensitivityMark = new int [numGrads];
+      for( i=0; i<myNumGrads;i++) surfacesSensitivityMark[i]=dTemp1[i];
+      for( i=myNumGrads;i<numGrads;i++) surfacesSensitivityMark[i]=0;
 
+      delete [] dTemp1;
 
-	}   // end 	if (numGrads>myNumGrads)
+      //--------------------------------------------------------------------------------
+      myNumGrads=numGrads;
+    } // end 	if (numGrads>myNumGrads)
 
-
-
-			
-} // end if (SHVs ==0)
+  } // end if (SHVs ==0)
 
 
-//debugMarks=1;
 
 // --------- sensitivity part ------------------------------------
- static
-	 T2Vector dLastStrain;   
- static
-	 Vector dTempStress(6),dTempStrain(6);
- double dLastStrainVolume;
- double dCurrentStrainVolume;
+  static T2Vector dLastStrain;   
+  static Vector dTempStress(6),dTempStrain(6);
+  double dLastStrainVolume;
+  double dCurrentStrainVolume;
 
-		for (int i=0;i<6;i++)	{
-			dTempStrain(i)=(*SHVs)(i,gradNumber-1);
-			dTempStress(i)=(*SHVs)(i+6,gradNumber-1);
-			}
-        
-//============================
-/*		if (debugMarks ==1){
-			opserr.setPrecision(20);
-			opserr<<"commitStressSens step1a, dTempStress is "<<dTempStress<<" and dTempStrain is "<<dTempStrain<<endln;
-		}  */
- // ===========================
-		
+  for (int i=0;i<6;i++)	{
+    dTempStrain(i)=(*SHVs)(i,gradNumber-1);
+    dTempStress(i)=(*SHVs)(i+6,gradNumber-1);
+  }
 
  // get volume part stress and strian firstly
   double dLastStressVolume=(dTempStress(0)+dTempStress(1)+dTempStress(2))/3.;
-   dLastStrainVolume=(dTempStrain(0)+dTempStrain(1)+dTempStrain(2))/3.;
-   dCurrentStrainVolume=(strainSensitivity(0)+strainSensitivity(1)+strainSensitivity(2))/3.;
+  dLastStrainVolume=(dTempStrain(0)+dTempStrain(1)+dTempStrain(2))/3.;
+  dCurrentStrainVolume=(strainSensitivity(0)+strainSensitivity(1)+strainSensitivity(2))/3.;
 
 
 //    opserr << "-------------------------------------------"<< endln;
 //    opserr << "| step AAA the currentStrainSensitivity(total)|"<< endln;
 //    opserr << "-------------------------------------------"<< endln;
-//	opserr << strainSensitivity<< endln;
- 
+
 	static Vector tempaa(6);
 	tempaa = currentStrain.t2Vector();
-	 tempaa += strainRate.t2Vector();
+	tempaa += strainRate.t2Vector();
   
 //    opserr << "| step AAA the currentStrain(total)  is   |"<< endln;
 //    opserr << "-------------------------------------------"<< endln;
  
   // get deviator part only
-
-
-   dCurrentStress.setData(dTempStress,0.0);    
-   dLastStrain.setData(dTempStrain,0.0);  
+  dCurrentStress.setData(dTempStress,0.0);
+  dLastStrain.setData(dTempStrain,0.0);
 
 
 
-// --------------------------------------------------------	
+//	
 //------------------ Program ------------------------------
   int loadStage = loadStagex[matN];
   int numOfSurfaces = numOfSurfacesx[matN];
 //  int ndm = ndmx[matN];
 
   if (loadStage == 1 && e2p == 0) //elast2PlastSensitivity();
-  {  opserr << "Fatal: can not deal with elast2plast right now" << endln;
-     exit(-1);
+  {  
+    opserr << "Fatal: can not deal with elast2plast right now" << endln;
+    exit(-1);
   }
   if (loadStage!=1) {  //linear elastic
-     opserr << "Fatal: can not deal with linear elastic material right now" << endln;
-     exit(-1);
+    opserr << "Fatal: can not deal with linear elastic material right now" << endln;
+    exit(-1);
   }
- 
   else {
-	  
-int i;
-	  for (i=1; i<=numOfSurfaces; i++)  theSurfaces[i] = committedSurfaces[i];
+    int i;
+	  for (int i=1; i<=numOfSurfaces; i++)  theSurfaces[i] = committedSurfaces[i];
 
-
-	  for (i=1; i<=numOfSurfaces; i++){
+	  for (int i=1; i<=numOfSurfaces; i++){
 			for(int j=0;j<myNumGrads;j++){
-				
-				for(int k=0;k<6;k++) dMultiSurfaceCenter[k+i*6+j*6*(numOfSurfaces+1)]=dCommittedMultiSurfaceCenter[k+i*6+j*6*(numOfSurfaces+1)];
-
+				for(int k=0;k<6;k++)
+          dMultiSurfaceCenter[k+i*6+j*6*(numOfSurfaces+1)]=dCommittedMultiSurfaceCenter[k+i*6+j*6*(numOfSurfaces+1)];
 			}
-		} //for
+		} // for
 
     activeSurfaceNum = committedActiveSurf;
     subStrainRate = strainRate;
@@ -3123,38 +2686,29 @@ int i;
 //    dCurrentStrain.setData(strainGradient);  anyproblem?
 
 	dCurrentStrain.setData(strainSensitivity,1);
-    dTempStrain=dCurrentStrain.deviator();
+  dTempStrain=dCurrentStrain.deviator();
 	dTempStrain.addVector(1.0,dLastStrain.deviator(),-1.0);
-    dStrainRate.setData(dTempStrain,0.0);
+  dStrainRate.setData(dTempStrain,0.0);
 	dSubStrainRate.setData(dTempStrain,0.0);
 // ----------------------------------------------------------------	
 
-
-
-	setTrialStress(currentStress);
+    setTrialStress(currentStress);
     if (isLoadReversal()) {
-
       updateInnerSurfaceSensitivity();
       activeSurfaceNum = 0;
     }
     int numSubIncre = setSubStrainRateSensitivity();
 
     for (i=0; i<numSubIncre; i++) {
-      if (i==0) 
-
-	   setTrialStressSensitivity(currentStress,dCurrentStress);
-
-      else 
-
-	   setTrialStressSensitivity(trialStress,dTrialStress);
+      if (i==0)
+        setTrialStressSensitivity(currentStress,dCurrentStress);
+      else
+        setTrialStressSensitivity(trialStress,dTrialStress);
       if (activeSurfaceNum==0 && !isCrossingNextSurface()) continue;
       if (activeSurfaceNum==0) activeSurfaceNum++;
 
       stressCorrectionSensitivity(0);
       updateActiveSurfaceSensitivity();
-
-
-
     }
     
 	//----------volume stress change and its sensitivity-----
@@ -3276,15 +2830,14 @@ const Vector &MultiYieldSurfaceClay::getCommittedStressSensitivity(int GradientN
     workV[2] = temp6[3];
     return workV;
   }
-
-
 }
 
 
 
 
 
-const Vector &MultiYieldSurfaceClay::getCommittedStrainSensitivity(int GradientNumber){
+const Vector &
+MultiYieldSurfaceClay::getCommittedStrainSensitivity(int GradientNumber){
 
 	int ndm = ndmx[matN];
 //	static Vector temp6(6);
@@ -3305,8 +2858,6 @@ const Vector &MultiYieldSurfaceClay::getCommittedStrainSensitivity(int GradientN
     workV[2] = temp6[3];
     return workV;
   }
-
-
 }
 
 

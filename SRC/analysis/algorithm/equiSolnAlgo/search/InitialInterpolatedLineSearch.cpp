@@ -21,6 +21,8 @@
 // Written: fmk 
 // Created: 11/01
 //
+// References:
+//
 // [1] M.A. Crissfield, Nonlinear Finite Element Analysis of Solid and Structures,
 //     Wiley. 97
 //

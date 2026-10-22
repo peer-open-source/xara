@@ -25,13 +25,7 @@
 //
 //
 
-#ifndef CycLiqCP_h
-#define CycLiqCP_h
-
-
-#include <stdlib.h> 
-#include <math.h> 
-#include <cassert>
+#pragma once
 #include <Vector.h>
 #include <Matrix.h>
 #include <NDMaterial.h>
@@ -214,6 +208,4 @@ private:
   static Vector stress_vec ;     //stress in vector notation
   static Matrix tangent_matrix ; //material tangent in matrix notation
 
-} ; //end of CycLiqCP declarations
-
-#endif
+};

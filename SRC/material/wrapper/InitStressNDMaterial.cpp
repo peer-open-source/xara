@@ -17,14 +17,10 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
-// $Revision$
-// $Date$
-// $Source$
-
+//
 // Written: MHS
 // Created: Dec 2012
-
+//
 #include <stdlib.h>
 #include <math.h>
 

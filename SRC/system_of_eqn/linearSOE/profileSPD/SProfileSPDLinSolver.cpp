@@ -18,10 +18,7 @@
 **                                                                    **
 ** ****************************************************************** */
 //
-// Description: This file contains the implementation for ProfileSPDLinSOESolver
-// Description: This file contains the class definition for 
-// ProfileSPDLinDirectSolver. ProfileSPDLinDirectSolver is a subclass 
-// of LinearSOESOlver. 
+// Description: This file contains the implementation for ProfileSPDLinSOESolver. 
 // It solves a ProfileSPDLinSOE object using
 // the LDL^t factorization.
 //
@@ -40,8 +37,8 @@
 
 
 SProfileSPDLinSolver::SProfileSPDLinSolver(double tol)
-:LinearSOESolver(SOLVER_TAGS_SProfileSPDLinSolver),
- theSOE(nullptr), minDiagTol(tol), size(0), RowTop(0), topRowPtr(0), invD(0)
+ : LinearSOESolver(SOLVER_TAGS_SProfileSPDLinSolver),
+   theSOE(nullptr), minDiagTol(tol), size(0), RowTop(0), topRowPtr(0), invD(0)
 {
 
 }
@@ -49,9 +46,9 @@ SProfileSPDLinSolver::SProfileSPDLinSolver(double tol)
     
 SProfileSPDLinSolver::~SProfileSPDLinSolver()
 {
-    if (RowTop != 0) delete [] RowTop;
-    if (topRowPtr != 0) free((void *)topRowPtr);
-    if (invD != 0) delete [] invD;
+  if (RowTop != 0) delete [] RowTop;
+  if (topRowPtr != 0) free((void *)topRowPtr);
+  if (invD != 0) delete [] invD;
 }
 
 int

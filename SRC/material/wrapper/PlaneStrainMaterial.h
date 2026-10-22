@@ -30,7 +30,6 @@
 #include <NDMaterial.h>
 
 
-
 class PlaneStrainMaterial: public NDMaterial {
   public : 
     PlaneStrainMaterial();
@@ -72,5 +71,5 @@ private :
     Vector strain ;
     static Vector stress;
     static Matrix tangent;
-} ;
+};
 

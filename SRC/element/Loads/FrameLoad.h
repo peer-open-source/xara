@@ -222,13 +222,14 @@ public:
                       const Matrix3D& R0,
                       const Matrix3D& R) const
   {
-    // NOTE: Here R is the pure global rotation field taken directly from the nodes;
-    // it does not include the element orientation.
     if (w == 0.0)
       return;
 
     // const Vector3D theta = LogSO3(R);
     // const Matrix3D T = dLogSO3(theta);// TanSO3(theta);//
+
+    // NOTE: Here R is the pure global rotation field taken directly from the nodes;
+    // it does not include the element orientation.
     for (unsigned q = 0; q < r.size(); q++) {
       Vector3D px,mx,rx;
       rx = r[q];
@@ -236,17 +237,17 @@ public:
       rx = R*(R0*rx);
       switch (basis) {
         case Embedding:
-            px = p[q];
-            mx = (m[q] + rx.cross(px));
-            break;
+          px = p[q];
+          mx = (m[q] + rx.cross(px));
+          break;
         case Reference:
-            px = R0 * p[q];
-            mx = R0 * m[q] + rx.cross(px);
-            break;
+          px = R0 * p[q];
+          mx = R0 * m[q] + rx.cross(px);
+          break;
         case Director:
-            px = R * R0*p[q];
-            mx = R * R0*m[q] + rx.cross(px);
-            break;
+          px = R * R0*p[q];
+          mx = R * R0*m[q] + rx.cross(px);
+          break;
       }
 
       double scale = -w*pattern.getLoadFactor();

@@ -18,30 +18,104 @@
 **                                                                    **
 ** ****************************************************************** */
 
-#include <math.h>
+//////////////////////////// Variables Definitions /////////////////////////////
+/*
+Ke 					Initial elastic stiffness
+posUp_0 		Initial pre-capping plastic rotation in the +ve loading direction
+posUpc_0   	Initial post-capping plastic rotation in the +ve loading direction
+posUu_0 		Ultimate rotation in the +ve loading direction
+posFy_0 			Initial effective plastic moment in the +ve loading direction
+posFcapFy_0 		Initial maximum-to-effective plastic moment ratio in the +ve loading direction
+posFresFy_0 			Residual moment in the +ve loading direction
+negUp_0 		Initial pre-capping plastic rotation in the -ve loading direction
+negUpc_0   	Initial post-capping plastic rotation in the -ve loading direction
+negUu_0    	Ultimate rotation in the -ve loading direction
+negFy_0        	Initial effective plastic moment in the -ve loading direction
+negFcapFy_0    	Initial maximum-to-effective plastic moment ratio in the -ve loading direction
+negFresFy_0       	Residual moment in the -ve loading direction
+LAMBDA_S 			Cyclic deterioration parameter for strength deterioration 
+LAMBDA_C 			Cyclic deterioration parameter for post-capping strength deterioration
+LAMBDA_K 			Cyclic deterioration parameter for unloading stiffness deterioration 
+c_S 				Rate of strength deterioration.
+c_C 				Rate of post-capping strength deterioration.
+c_K 				Rate of unloading stiffness deterioration.
+D_pos 				Rate of cyclic deterioration in the +ve loading direction
+D_neg 				Rate of cyclic deterioration in the -ve loading direction
+n					Parameter identifying the offset rotation on the unloading side
+Roffset				Offset rotation identifying the Smooth Transition region
+LAMBDA_F			Cyclic deterioration parameter for Smooth Transition deterioration 
+c_F					Cyclic deterioration parameter for Smooth Transition deterioration
+Ui 					Rotation at current step
+Fi 					Moment at current step 
+Di 					Rotation Direction at current step 
+Ui_1  				Rotation at previous step
+Fi_1            	Moment at previous step 
+Di_1            	Rotation Direction at previous step
+Ulocal 			Rotation at direction reversal points
+Flocal 			Moment at direction reversal points
+Ktangent 			Tangent stiffness
+Kunload 				Unloading stiffness in the previous excursion
+posUy 	Yielding rotation in the previous +ve excursion
+posUcap 	Capping point rotation in the previous +ve excursion
+posKp 	Pre-capping slope in the previous +ve excursion
+posKpc 	Post-capping slope in the previous +ve excursion
+posFy 		Effective plastic moment in the previous +ve excursion
+posFyProj  Projed effective plastic moment in the previous +ve excursion
+posFcap        Maximum moment in the previous +ve excursion
+posFcapProj Projed maximum  moment in the previous +ve excursion
+negUy     Yielding rotation in the previous -ve excursion
+negUcap   Capping point rotation in the previous -ve excursion
+negKp     Pre-capping slope in the previous -ve excursion
+negKpc    Post-capping slope in the previous -ve excursion
+negFy         Effective plastic moment in the previous -ve excursion
+negFyProj  Projed effective plastic moment in the previous -ve 
+negFcap        Maximum moment in the previous -ve excursion
+negFcapProj Projed maximum  moment in the previous -ve excursion
+betaS    
+betaC    
+betaK    
+betaF 	  
+engRefS    	Refernence energy for strength deterioration
+engRefC    	Refernence energy for post-capping strength deterioration
+engRefK    	Refernence energy for unloading stiffness deterioration
+engRefF    	Refernence energy for Smooth Transition deterioration
+Excursion_Flag 		Flag for Excursion occurrence (i.e.,	crossing the x-axis)
+Reversal_Flag 		Flag for Loading direction reversal occurrence
+Yield_Flag 			Flag for Yielding occurrence
+posFail_State 		Flag for reaching the ultimate rotation in the +ve loading direction
+negFail_State 		Flag for reaching the ultimate rotation in the -ve loading direction
+Mrpos_Flag 			Flag for reaching the residual moment in the +ve loading direction
+Mrneg_Flag 			Flag for reaching the residual moment in the -ve loading direction
+Failure_State 		Flag for reaching the reference energy
+engDspt	Dissipated energy in previous excursion
+Ei 		Dissipated energy in current excursion
+engRvrs 			Total dissipated energy till previous load reversal point
+engAcml 		Total dissipated energy till current step
+*/
+
+#include <cmath>
 #include <IMKBilin.h>
-#include <elementAPI.h>
 #include <Vector.h>
 #include <Channel.h>
-#include <OPS_Globals.h>
+#include <Logging.h>
 #include <algorithm>
 
 #include <cstdlib>
 #include <iomanip>
-#include <iostream>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string>
 using namespace std;
 
-static int numIMKBilinMaterials = 0;
 
+#include <elementAPI.h>
 void *
 OPS_ADD_RUNTIME_VPV(OPS_IMKBilin)
 {
+    static int numIMKBilinMaterials = 0;
     if (numIMKBilinMaterials == 0) {
         numIMKBilinMaterials++;
-        opserr << "IMK with Bilinear Response - Code by AE_KI (Nov22)\n";
+        opslog << "IMK with Bilinear Response - Code by AE_KI (Nov22)\n";
     }
 
     // Pointer to a uniaxial material that will be returned
@@ -130,9 +204,7 @@ int IMKBilin::setTrialStrain(double strain, double strainRate)
     Ui          = U;
     double dU   = Ui - Ui_1;    // Incremental deformation at current step
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ////////////////////////////////////////////////////////  MAIN CODE //////////////////////////////////////////////////////////
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     if (Failure_State==5) {     // When a failure has already occured
         Fi  = 0;
@@ -337,33 +409,33 @@ int IMKBilin::setTrialStrain(double strain, double strainRate)
     return 0;
 }
 
-double IMKBilin::getStress(void)
+double
+IMKBilin::getStress()
 {
-    //cout << " getStress" << endln;
-    return (Fi);
+    return Fi;
 }
 
-double IMKBilin::getTangent(void)
+double
+IMKBilin::getTangent()
 {
-    //cout << " getTangent" << endln;
-    return (KgetTangent);
+    return KgetTangent;
 }
 
-double IMKBilin::getInitialTangent(void)
+double
+IMKBilin::getInitialTangent()
 {
-    //cout << " getInitialTangent" << endln;
-    return (Ke);
+    return Ke;
 }
 
-double IMKBilin::getStrain(void)
+double
+IMKBilin::getStrain()
 {
-    //cout << " getStrain" << endln;
-    return (U);
+    return U;
 }
 
-int IMKBilin::commitState(void)
+int
+IMKBilin::commitState()
 {
-    //cout << " commitState" << endln;
 
     //commit trial  variables
 // 7 Pos U and F
@@ -397,9 +469,8 @@ int IMKBilin::commitState(void)
     return 0;
 }
 
-int IMKBilin::revertToLastCommit(void)
+int IMKBilin::revertToLastCommit()
 {
-    //cout << " revertToLastCommit" << endln;
     //the opposite of commit trial history variables
 // 7 Positive U and F
     posUy	        = cPosUy;
@@ -717,7 +788,12 @@ int IMKBilin::recvSelf(int cTag, Channel &theChannel, FEM_ObjectBroker &theBroke
     return res;
 }
 
-void IMKBilin::Print(OPS_Stream &s, int flag)
+void
+IMKBilin::Print(OPS_Stream &s, int flag)
 {
-    cout << "IMKBilin tag: " << this->getTag() << endln;
+    if (flag == OPS_PRINT_PRINTMODEL_JSON) {
+        this->UniaxialMaterial::Print(s, flag);
+    }
+    else
+        s << "IMKBilin tag: " << this->getTag() << "\n";
 }

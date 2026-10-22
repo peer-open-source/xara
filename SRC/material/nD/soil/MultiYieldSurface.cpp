@@ -15,16 +15,31 @@ namespace OpenSees {
 
 // YieldSurface class methods
 MultiYieldSurface::MultiYieldSurface():
-theSize(0.0), theCenter(6), plastShearModulus(0.0)
+theSize(0.0), theCenter{}, plastShearModulus(0.0)
 {
+  center_wrapper.setData(theCenter);
+}
 
+
+MultiYieldSurface::MultiYieldSurface(const VectorND<6> &theCenter_init, 
+                                     double theSize_init, 
+                                     double plas_modul)
+: theSize(theSize_init)
+, plastShearModulus(plas_modul)
+{
+  for (int i=0; i<6; i++)
+    theCenter[i] = theCenter_init(i);
+  center_wrapper.setData(theCenter);
 }
 
 MultiYieldSurface::MultiYieldSurface(const Vector & theCenter_init, 
-                                     double theSize_init, double plas_modul):
-theSize(theSize_init), theCenter(theCenter_init), plastShearModulus(plas_modul)
+                                     double theSize_init, 
+                                     double plas_modul):
+theSize(theSize_init), plastShearModulus(plas_modul)
 {
-
+  for (int i=0; i<6; i++)
+    theCenter[i] = theCenter_init(i);
+  center_wrapper.setData(theCenter);
 }
 
 MultiYieldSurface::~MultiYieldSurface()
@@ -34,10 +49,11 @@ MultiYieldSurface::~MultiYieldSurface()
 
 void 
 MultiYieldSurface::setData(const Vector & theCenter_init, 
-                            double theSize_init, double plas_modul)
+                           double theSize_init, double plas_modul)
 {
   theSize = theSize_init;
-  theCenter = theCenter_init;
+  for (int i=0; i<6; i++)
+    theCenter[i] = theCenter_init(i);
   plastShearModulus = plas_modul;
 }
 
@@ -48,9 +64,7 @@ MultiYieldSurface::setData(const VectorND<6> & theCenter_init,
                             double plas_modul)
 {
   theSize = theSize_init;
-  for (int i=0; i<6; ++i)
-    theCenter(i) = theCenter_init[i];
-
+  theCenter = theCenter_init;
   plastShearModulus = plas_modul;
 }
 
@@ -59,7 +73,8 @@ void
 MultiYieldSurface::setCenter(const Vector & newCenter)
 {
   assert(newCenter.Size() == 6);
-  theCenter = newCenter;
+  for (int i=0; i<6; i++)
+    theCenter[i] = newCenter(i);
 }
 
 

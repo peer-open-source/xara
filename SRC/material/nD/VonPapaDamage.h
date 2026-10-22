@@ -16,9 +16,6 @@
 #ifndef VonPapaDamage_h
 #define VonPapaDamage_h
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <math.h>
 
 #include <Vector.h>
 #include <Matrix.h>
@@ -157,7 +154,7 @@ private :
   // condensation on tangent
   void index_map( int matrix_index, int &i, int &j ) ;
 
-} ; //end of VonPapaDamage declarations
+};
 
 
 #endif

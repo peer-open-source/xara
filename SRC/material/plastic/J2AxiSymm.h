@@ -49,10 +49,7 @@
 // 
 //  set eta := 0 for rate independent case
 //
-
-#include <stdio.h> 
-#include <stdlib.h> 
-#include <math.h> 
+#pragma once
 
 #include <Vector.h>
 #include <Matrix.h>
@@ -103,10 +100,6 @@ public:
   int revertToLastCommit() override;
   int revertToStart() override;
 
-  // sending and receiving
-  int sendSelf(int commitTag, Channel &) override;
-  int recvSelf(int commitTag, Channel &, FEM_ObjectBroker &) override;
-
 
 protected:
   // matrix index to tensor index mapping
@@ -124,6 +117,4 @@ private:
   double commitEps01;
   double commitEps22;
  				     
-} ; //end of J2AxiSymm declarations
-
-
+};

@@ -18,8 +18,6 @@
 
 #include <Domain.h>
 #include <Node.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <FrameSection.h>
 #include <VectorND.h>
 #include <Parameter.h>

@@ -26,15 +26,7 @@
 //  Cutting Plane Integration Scheme 
 //
 //
-
-#ifndef CycLiqCPSP_h
-#define CycLiqCPSP_h
-
-
-#include <cassert>
-#include <stdlib.h> 
-#include <math.h> 
-
+#pragma once
 #include <Vector.h>
 #include <Matrix.h>
 #include <NDMaterial.h>
@@ -239,6 +231,4 @@ class CycLiqCPSP : public NDMaterial {
   static Vector stress_vec ;     //stress in vector notation
   static Matrix tangent_matrix ; //material tangent in matrix notation
 
-} ; //end of CycLiqCPSP declarations
-
-#endif
+};

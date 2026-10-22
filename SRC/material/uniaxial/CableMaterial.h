@@ -21,11 +21,7 @@
 // $Revision: 1.6 $
 // $Date: 2006-08-03 23:42:19 $: 2001/07/16 08:23:22 $
 // $Source: /usr/local/cvs/OpenSees/SRC/material/uniaxial/CableMaterial.h,v $
-                                                                        
-                                                                        
-#ifndef CableMaterial_h
-#define CableMaterial_h
-
+//
 // Written: Charles Chadwell
 // Created: 07/01
 //
@@ -43,8 +39,8 @@
 //
 //
 // What: "@(#) CableMaterial.h, revA"
-
-
+//
+#pragma once
 #include <UniaxialMaterial.h>
 
 class CableMaterial : public UniaxialMaterial
@@ -91,7 +87,3 @@ class CableMaterial : public UniaxialMaterial
     double trialStress;      // current trial stress
     double trialTangent;     // current trial tangent
 };
-
-
-#endif
-

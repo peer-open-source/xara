@@ -573,7 +573,6 @@ int HDR::update()
     }
     dDelta_dU = -1.0*DeltaC*b3*n/pow(1.0+b3*dU,2);
     
-    //cout<<"R: "<<R<<" n(0): "<<n(0)<<" n(1): "<<n(1)<<" dR_dU(0): "<<dR_dU(0)<<" dR_dU(1): "<<dR_dU(1)<<" dn_dU(0,0): "<<dn_dU(0,0)<<" dn_dU(0,1): "<<dn_dU(0,1)<<" dn_dU(1,0): "<<dn_dU(1,0)<<" dn_dU(1,1): "<<dn_dU(1,1)<<endln;
     dFhat_dU = n%dR_dU + R*dn_dU;
     if (Fnorm > DBL_EPSILON) {
         dMu_dU = (1.0/Fnorm)*(I-Mu%Mu)*dFhat_dU;

@@ -27,6 +27,10 @@
 //
 //
 
+#include <cassert>
+#include <stdlib.h> 
+#include <math.h> 
+
 #include <CycLiqCPSP.h>
 
 #include <Channel.h>
@@ -54,16 +58,17 @@ double CycLiqCPSP::IIdev[3][3][3][3] ; //rank 4 deviatoric
 double CycLiqCPSP::IbunI[3][3][3][3] ; //rank 4 I bun I 
 double CycLiqCPSP::mElastFlag = 0;
 
+
+
 #include <elementAPI.h>
 #define OPS_Export 
 
-static int numCycLiqCPSPMaterials = 0;
-
 OPS_Export void * OPS_ADD_RUNTIME_VPV(OPS_CycLiqCPSPMaterial)
 {
+  static int numCycLiqCPSPMaterials = 0;
   if (numCycLiqCPSPMaterials == 0) {
     numCycLiqCPSPMaterials=1;
-    opslog<<"\nCycLiqCPSP - Written: Rui Wang, Jian-Min Zhang, Gang Wang\nPlease refer to: Wang R., Zhang J.M., Wang G., 2014. A unified plasticity model for large post-liquefaction shear deformation of sand. Computers and Geotechnics. 59, 54-66.\n";
+    opslog << "\nCycLiqCPSP - Written: Rui Wang, Jian-Min Zhang, Gang Wang\nPlease refer to: Wang R., Zhang J.M., Wang G., 2014. A unified plasticity model for large post-liquefaction shear deformation of sand. Computers and Geotechnics. 59, 54-66.\n";
   }
 
   NDMaterial *theMaterial = 0;
@@ -359,7 +364,7 @@ CycLiqCPSP :: ~CycLiqCPSP( )
 {  } 
 
 //send back type of material
-const char* CycLiqCPSP :: getType( ) const 
+const char* CycLiqCPSP::getType() const 
 {
     opserr << "CycLiqCPSP::getCopy -- subclass responsibility\n"; 
   exit(-1);
@@ -367,9 +372,8 @@ const char* CycLiqCPSP :: getType( ) const
 }
 
 int
-CycLiqCPSP::getOrder (void) const
+CycLiqCPSP::getOrder () const
 {
-     opserr << "CycLiqCPSP::getCopy -- subclass responsibility\n"; 
   exit(-1);
   return 0;
 }

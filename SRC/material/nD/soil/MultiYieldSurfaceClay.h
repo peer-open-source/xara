@@ -13,11 +13,7 @@
 // and Zhaohui Yangc, Computer Methods in Applied Mechanics and Engineering
 // Volume 198, Issues 30-32, 1 June 2009, Pages 2272-2285 
 //
-// What: "@(#) MultiYieldSurfaceClay.h, revA"
-
-#ifndef MultiYieldSurfaceClay_h
-#define MultiYieldSurfaceClay_h
-
+#pragma once
 #include <NDMaterial.h>
 #include <Matrix.h>
 #include "soil/T2Vector.h"
@@ -45,9 +41,6 @@ public:
                 int   numberOfYieldSurf = 20,
                 double * gredu = 0);
 
-     // Default constructor
-     MultiYieldSurfaceClay();
-
      // Copy constructor
      MultiYieldSurfaceClay(const MultiYieldSurfaceClay &);
 
@@ -62,15 +55,13 @@ public:
 
      // Sets the values of the trial strain and strain rate tensors.
      int setTrialStrain(const Vector &v, const Vector &r);
-
      int setTrialStrainIncr(const Vector &v);
      int setTrialStrainIncr(const Vector &v, const Vector &r);
 
      // Calculates current tangent stiffness.
      const Matrix &getTangent();
      const Matrix &getInitialTangent();
-        
-     void getBackbone(Matrix &);
+
 
      // Calculates the corresponding stress increment (rate), for a given strain increment. 
      const Vector &getStress();
@@ -79,31 +70,22 @@ public:
      const Vector &getCommittedStrain();
 
      // Accepts the current trial strain values as being on the solution path, and updates 
-     // all model parameters related to stress/strain states. Return 0 on success.
+     // all model parameters related to stress/strain states.
      int commitState();
-
-     // Revert the stress/strain states to the last committed states. Return 0 on success.
      int revertToLastCommit();
-
      int revertToStart();
 
      // Return an exact copy of itself.
      NDMaterial *getCopy();
-
-     // Return a copy of itself if "code"="MultiYieldSurfaceClay", otherwise return null.
-     NDMaterial *getCopy(const char *code);
-
-     const char *getType() const;
-
-     // Return ndm.
-     int getOrder() const ;
-
-     int sendSelf(int commitTag, Channel &);
-     int recvSelf(int commitTag, Channel &, FEM_ObjectBroker &);    
+     NDMaterial *getCopy(const char *code) override;
+     const char *getType() const override;
+     int getOrder() const override;
 
      Response *setResponse (const char **argv, int argc, OPS_Stream &);
      int getResponse (int responseID, Information &);
      void Print(OPS_Stream &s, int flag);
+
+     void getBackbone(Matrix &);
 
      //void setCurrentStress(const Vector stress) { currentStress=T2Vector(stress); }
 //     int updateParameter(int responseID, Information &eleInformation,int Yang);
@@ -150,7 +132,7 @@ private:
     double yieldFunc(const T2Vector & stress, const MultiYieldSurface * surfaces, int surface_num);
 
     void deviatorScaling(T2Vector & stress, const MultiYieldSurface * surfaces, 
-                 int surfaceNum, int count=0);
+                         int surfaceNum, int count=0);
 
     void initSurfaceUpdate();
 
@@ -158,11 +140,8 @@ private:
 
     // Return num_strain_subincre
     int setSubStrainRate();
-
     int isLoadReversal();
-
     void getContactStress(T2Vector &contactStress);
-
     void getSurfaceNormal(const T2Vector & stress, Vector &surfaceNormal); 
 
     void setTrialStress(T2Vector & stress); 
@@ -202,11 +181,12 @@ public:
     void       updateActiveSurfaceSensitivity();
     void       stressCorrectionSensitivity(int crossedSurface);
     int        isSurfacesSensitivitySetUp(int gradNumber);
-    void       setSurfacesSensitivitySetUpMark(int gradNumber)    ;
+    void       setSurfacesSensitivitySetUpMark(int gradNumber);
 
-        // new methods for recorder requested by Quan .. Feb 1 05
+    // new methods for recorder requested by Quan .. Feb 1 05
     const  Vector &getCommittedStressSensitivity(int GradientNumber);
-    const  Vector &getCommittedStrainSensitivity(int GradientNumber); 
+    const  Vector &getCommittedStrainSensitivity(int GradientNumber);
+
 private:    
     // Sensitivity history variables
     Matrix *SHVs;
@@ -256,6 +236,3 @@ private:
 };
 
 } // namespace OpenSees
-
-#endif
-

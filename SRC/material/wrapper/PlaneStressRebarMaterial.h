@@ -33,7 +33,7 @@
 #include <NDMaterial.h>
 
 class PlaneStressRebarMaterial: public NDMaterial {
-  public : 
+public:
     PlaneStressRebarMaterial();
     PlaneStressRebarMaterial(int tag, UniaxialMaterial &uniMat, double ang);
 
@@ -42,10 +42,10 @@ class PlaneStressRebarMaterial: public NDMaterial {
     NDMaterial *getCopy();
     NDMaterial *getCopy(const char *type);
 
-    int getOrder( ) const ;
-    const char *getType( ) const override;
+    int getOrder() const override;
+    const char *getType() const override;
 
-    int commitState();
+    int commitState() override;
     int revertToLastCommit();
     int revertToStart();
 
@@ -54,19 +54,17 @@ class PlaneStressRebarMaterial: public NDMaterial {
     const Vector& getStrain();
     const Vector& getStress();
     const Matrix& getTangent();
-    const Matrix& getInitialTangent( );
+    const Matrix& getInitialTangent();
 
     double getRho();
 
-    void Print( OPS_Stream &s, int flag);
+    void Print(OPS_Stream &s, int flag);
 
-private :
+private:
     UniaxialMaterial *theMat ;
     double angle, c, s;
 
-    Vector strain ;
-    static Vector stress ;
-    static Matrix tangent ;
-
-} ;
-
+    Vector strain;
+    static Vector stress;
+    static Matrix tangent;
+};

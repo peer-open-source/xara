@@ -17,7 +17,6 @@
 #include <MaterialResponse.h>
 #include <Parameter.h>
 #include <string.h>
-#include <elementAPI.h>
 #include <MultiYieldSurface.h>
 
 
@@ -35,82 +34,6 @@ double* PressureIndependMultiYield::pressDependCoeffx=0;
 int*    PressureIndependMultiYield::numOfSurfacesx=0;
 double* PressureIndependMultiYield::residualPressx=0;
 
-void * OPS_ADD_RUNTIME_VPV(OPS_PressureIndependMultiYield)
-{
-  const int numParam = 6;
-  const int totParam = 10;
-
-  int argc = OPS_GetNumRemainingInputArgs() + 2;
-
-  const char * arg[] = {
-        "nd", "rho", "refShearModul", "refBulkModul",
-        "cohesi", "peakShearStra",
-        "frictionAng (=0)", "refPress (=100)", "pressDependCoe (=0.0)",
-        "numberOfYieldSurf (=20)"
-  };
-  if (argc < (3+numParam)) {
-    opserr << "WARNING insufficient arguments\n";
-    opserr << "Want: nDMaterial PressureIndependMultiYield tag? " << arg[0];
-    opserr << "? "<< "\n";
-    opserr << arg[1] << "? "<< arg[2] << "? "<< arg[3] << "? "<< "\n";
-    opserr << arg[4] << "? "<< arg[5] << "? "<< arg[6] << "? "<< "\n";
-    opserr << arg[7] << "? "<< arg[8] << "? "<< arg[9] << "? "<<"\n";
-    return 0;
-  }
-  
-  int tag;
-  int numdata = 1;
-  if (OPS_GetIntInput(&numdata, &tag) < 0) {
-    opserr << "WARNING invalid PressureIndependMultiYield tag" << "\n";
-    return 0;
-  }
-
-  int nd;
-  if (OPS_GetIntInput(&numdata, &nd) < 0) {
-    opserr << "WARNING invalid PressureIndependMultiYield nd" << "\n";
-    return 0;
-  }
-
-  double param[8];
-  param[5] = 0.0;
-  param[6] = 100.;
-  param[7] = 0.0;
-  numdata = 8;
-  if (OPS_GetDoubleInput(&numdata, &param[0]) < 0) {
-    opserr << "WARNING invalid PressureIndependMultiYield double inputs" << "\n";
-    return 0;
-  }
-
-  int numberOfYieldSurf = 20;
-  numdata = 1;
-  if (OPS_GetIntInput(&numdata, &numberOfYieldSurf) < 0) {
-    opserr << "WARNING invalid PressureIndependMultiYield numberOfYieldSurf" << "\n";
-    return 0;
-  }
-
-  static double * gredu = 0;
-  // user defined yield surfaces
-  if (numberOfYieldSurf < 0 && numberOfYieldSurf > -40) {
-    numberOfYieldSurf = -int(numberOfYieldSurf);
-    numdata = int(2*numberOfYieldSurf);
-    gredu = new double[numdata];
-    if (OPS_GetDoubleInput(&numdata, gredu) < 0) {
-      opserr << "WARNING invalid PressureIndependMultiYield double inputs" << "\n";
-      return 0;
-    }
-  }
-
-  PressureIndependMultiYield * temp =
-    new PressureIndependMultiYield (tag, nd, param[0], param[1], param[2],
-            param[3], param[4], param[5], param[6],
-            param[7], numberOfYieldSurf, gredu);
-  if (gredu != 0) {
-    delete [] gredu;
-    gredu = 0;
-  }
-
-  return temp;
-}
 
 PressureIndependMultiYield::PressureIndependMultiYield (int tag, int nd,
                 double r, double refShearModul,
@@ -301,7 +224,6 @@ PressureIndependMultiYield::elast2Plast()
   e2p = 1;
 
   if (currentStress.volume() > 0. && frictionAngle > 0.) {
-    //opserr << "WARNING:PressureIndependMultiYield::elast2Plast(): material in tension." << endln;
     currentStress.setData(currentStress.deviator(),0);
   }
 
@@ -695,211 +617,6 @@ int PressureIndependMultiYield::updateParameter(int responseID, Information &inf
 }
 
 
-int PressureIndependMultiYield::sendSelf(int commitTag, Channel &theChannel)
-{
-  int loadStage = loadStagex[matN];
-  int ndm = ndmx[matN];
-  int numOfSurfaces = numOfSurfacesx[matN];
-  double rho = rhox[matN];
-  double frictionAngle = frictionAnglex[matN];
-  double peakShearStrain = peakShearStrainx[matN];
-  double refPressure = refPressurex[matN];
-  double cohesion = cohesionx[matN];
-  double pressDependCoeff = pressDependCoeffx[matN];
-  double residualPress = residualPressx[matN];
-
-  int i, res = 0;
-
-  static ID idData(6);
-  idData(0) = this->getTag();
-  idData(1) = numOfSurfaces;
-  idData(2) = loadStage;
-  idData(3) = ndm;
-  idData(4) = matN;
-  idData(5) = matCount;
-
-  res += theChannel.sendID(this->getDbTag(), commitTag, idData);
-  if (res < 0) {
-    opserr << "PressureIndependMultiYield::sendSelf -- could not send ID\n";
-    return res;
-  }
-
-  Vector data(24+numOfSurfaces*8);
-  static Vector temp(6);
-  data(0) = rho;
-  data(1) = refShearModulus;
-  data(2) = refBulkModulus;
-  data(3) = frictionAngle;
-  data(4) = peakShearStrain;
-  data(5) = refPressure;
-  data(6) = cohesion;
-  data(7) = pressDependCoeff;
-  data(8) = residualPress;
-  data(9) = e2p;
-  data(10) = committedActiveSurf;
-  data(11) = activeSurfaceNum;
-
-  temp = currentStress.t2Vector();
-  for(int i = 0; i < 6; i++) data(i+12) = temp[i];
-
-  temp = currentStrain.t2Vector();
-  for(int i = 0; i < 6; i++) data(i+18) = temp[i];
-
-  for(i = 0; i < numOfSurfaces; i++) {
-    int k = 24 + i*8;
-    data(k) = committedSurfaces[i+1].size();
-    data(k+1) = committedSurfaces[i+1].modulus();
-    temp = committedSurfaces[i+1].center();
-    data(k+2) = temp(0);
-    data(k+3) = temp(1);
-    data(k+4) = temp(2);
-    data(k+5) = temp(3);
-    data(k+6) = temp(4);
-    data(k+7) = temp(5);
-  }
-
-  res += theChannel.sendVector(this->getDbTag(), commitTag, data);
-  if (res < 0) {
-    opserr << "PressureIndependMultiYield::sendSelf -- could not send Vector\n";
-    return res;
-  }
-
-  return res;
-}
-
-
-int PressureIndependMultiYield::recvSelf(int commitTag, Channel &theChannel,
-					 FEM_ObjectBroker &theBroker)
-{
-  int i, res = 0;
-
-  static ID idData(6);
-
-  res += theChannel.recvID(this->getDbTag(), commitTag, idData);
-  if (res < 0) {
-    opserr << "PressureIndependMultiYield::recvSelf -- could not recv ID\n";
-    return res;
-  }
-
-  this->setTag((int)idData(0));
-  int numOfSurfaces = idData(1);
-  int loadStage = idData(2);
-  int ndm = idData(3);
-  matN = idData(4);
-
-  int matCountSendSide = idData(5);
-
-  Vector data(24+idData(1)*8);
-  static Vector temp(6);
-
-  res += theChannel.recvVector(this->getDbTag(), commitTag, data);
-  if (res < 0) {
-    opserr << "PressureIndependMultiYield::recvSelf -- could not recv Vector\n";
-    return res;
-  }
-
-  double rho = data(0);
-  refShearModulus = data(1);
-  refBulkModulus = data(2);
-  double frictionAngle = data(3);
-  double peakShearStrain = data(4);
-  double refPressure = data(5);
-  double cohesion = data(6);
-  double pressDependCoeff = data(7);
-  double residualPress = data(8);
-  e2p = data(9);
-  committedActiveSurf = data(10);
-  activeSurfaceNum = data(11);
-
-  for(i = 0; i < 6; i++) 
-    temp[i] = data(i+12);
-  currentStress.setData(temp);
-
-  for(i = 0; i < 6; i++) 
-    temp[i] = data(i+18);
-  currentStrain.setData(temp);
-
-  if (committedSurfaces != 0) {
-    delete [] committedSurfaces;
-    delete [] theSurfaces;
-  }
-
-  theSurfaces = new MultiYieldSurface[numOfSurfaces+1]; //first surface not used
-  committedSurfaces = new MultiYieldSurface[numOfSurfaces+1];
-
-  for(i = 0; i < numOfSurfaces; i++) {
-    int k = 24 + i*8;
-    temp(0) = data(k+2);
-    temp(1) = data(k+3);
-    temp(2) = data(k+4);
-    temp(3) = data(k+5);
-    temp(4) = data(k+6);
-    temp(5) = data(k+7);
-    committedSurfaces[i+1].setData(temp, data(k), data(k+1));
-  }
-
-  int *temp1, *temp2, *temp11;
-  double *temp3, *temp6, *temp7, *temp8, *temp9, *temp10, *temp12;
-
-  if (matCountSendSide > matCount) {
-
-	 temp1 = loadStagex;
-	 temp2 = ndmx;
-	 temp3 = rhox;
-	 temp6 = frictionAnglex;
-	 temp7 = peakShearStrainx;
-	 temp8 = refPressurex;
-	 temp9 = cohesionx;
-	 temp10 = pressDependCoeffx;
-	 temp11 = numOfSurfacesx;
-	 temp12 = residualPressx;
-
-	 loadStagex = new int[matCountSendSide];
-	 ndmx = new int[matCountSendSide];
-	 rhox = new double[matCountSendSide];
-	 frictionAnglex = new double[matCountSendSide];
-	 peakShearStrainx = new double[matCountSendSide];
-	 refPressurex = new double[matCountSendSide];
-	 cohesionx = new double[matCountSendSide];
-	 pressDependCoeffx = new double[matCountSendSide];
-	 numOfSurfacesx = new int[matCountSendSide];
-	 residualPressx = new double[matCountSendSide];
-	 
-	 for (int i=0; i<matCount; i++) {
-	   loadStagex[i] = temp1[i];
-	   ndmx[i] = temp2[i];
-	   rhox[i] = temp3[i];
-	   frictionAnglex[i] = temp6[i];
-	   peakShearStrainx[i] = temp7[i];
-	   refPressurex[i] = temp8[i];
-	   cohesionx[i] = temp9[i];
-	   pressDependCoeffx[i] = temp10[i];
-	   numOfSurfacesx[i] = temp11[i];
-	   residualPressx[i] = temp12[i];
-	 }
-	 if( matCount > 0 ) {
-	   delete [] temp1; delete [] temp2; delete [] temp3;
-	   delete [] temp6; delete [] temp7; delete [] temp8;
-	   delete [] temp9; delete [] temp10; delete [] temp11;
-	   delete [] temp12;
-	 }
-	 matCount = matCountSendSide;
-  }
-  
-  loadStagex[matN] = loadStage;
-  ndmx[matN] = ndm;
-  numOfSurfacesx[matN] = numOfSurfaces;
-  rhox[matN] = rho;
-  frictionAnglex[matN] = frictionAngle;
-  peakShearStrainx[matN] = peakShearStrain;
-  refPressurex[matN] = refPressure;
-  cohesionx[matN] = cohesion;
-  pressDependCoeffx[matN] = pressDependCoeff;
-  residualPressx[matN] = residualPress;
-
-  return res;
-}
-
 
 Response*
 PressureIndependMultiYield::setResponse (const char **argv, int argc, OPS_Stream &output)
@@ -970,7 +687,8 @@ PressureIndependMultiYield::getResponse (int responseID, Information &matInfo)
 }
 
 
-void PressureIndependMultiYield::getBackbone(Matrix & bb)
+void
+PressureIndependMultiYield::getBackbone(Matrix & bb)
 {
   double residualPress = residualPressx[matN];
   double refPressure = refPressurex[matN];
@@ -1343,11 +1061,11 @@ PressureIndependMultiYield::initSurfaceUpdate()
 void
 PressureIndependMultiYield::paramScaling()
 {
-	int numOfSurfaces = numOfSurfacesx[matN];
-	double frictionAngle = frictionAnglex[matN];
-    double residualPress = residualPressx[matN];
-    double refPressure = refPressurex[matN];
-    double pressDependCoeff =pressDependCoeffx[matN];
+  int numOfSurfaces = numOfSurfacesx[matN];
+  double frictionAngle = frictionAnglex[matN];
+  double residualPress = residualPressx[matN];
+  double refPressure = refPressurex[matN];
+  double pressDependCoeff = pressDependCoeffx[matN];
 
 	if (frictionAngle == 0.) return;
 
@@ -1356,7 +1074,7 @@ PressureIndependMultiYield::paramScaling()
 
 	scale = pow(scale, pressDependCoeff);
 	refShearModulus *= scale;
-   	refBulkModulus *= scale;
+  refBulkModulus *= scale;
 
 	double plastModul, size;
 	static Vector temp(6);
@@ -1365,7 +1083,6 @@ PressureIndependMultiYield::paramScaling()
 	  size = committedSurfaces[i].size() * conHeig;
 	  committedSurfaces[i] =  MultiYieldSurface(temp,size,plastModul);
 	}
-
 }
 
 

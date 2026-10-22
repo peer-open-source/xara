@@ -39,17 +39,17 @@ Vector  PlaneStrainMaterial::stress(3);
 Matrix  PlaneStrainMaterial::tangent(3,3);
 
 
-PlaneStrainMaterial::PlaneStrainMaterial() : 
-NDMaterial(0, ND_TAG_PlaneStrainMaterial), 
-strain(3) 
+PlaneStrainMaterial::PlaneStrainMaterial()
+ : NDMaterial(0, ND_TAG_PlaneStrainMaterial)
+ , strain(3) 
 {
 
 }
 
 
 
-PlaneStrainMaterial::PlaneStrainMaterial(int tag, NDMaterial &the3DMaterial) :
-NDMaterial( tag, ND_TAG_PlaneStrainMaterial ),
+PlaneStrainMaterial::PlaneStrainMaterial(int tag, NDMaterial &the3DMaterial)
+ : NDMaterial( tag, ND_TAG_PlaneStrainMaterial ),
 strain(3)
 {
   theMaterial = the3DMaterial.getCopy("ThreeDimensional");

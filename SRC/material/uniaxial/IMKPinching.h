@@ -39,9 +39,9 @@ public:
         double LAMBDA_S, double LAMBDA_C, double LAMBDA_A, double LAMBDA_K, double c_S, double c_C, double c_A, double c_K, double D_pos, double D_neg, double kappaF, double kappaD);
     IMKPinching();
     ~IMKPinching();
-    const char *getClassType(void) const { return "IMKPinching"; };
+    const char *getClassType() const { return "IMKPinching"; }
     int setTrialStrain(double strain, double strainRate = 0.0);
-    double  getStrain(void);
+    double  getStrain();
     double  getStress(void);
     double  getTangent(void);
     double  getInitialTangent(void);
@@ -51,7 +51,7 @@ public:
     UniaxialMaterial *getCopy(void);
     int sendSelf(int commitTag, Channel &theChannel);
     int recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker);
-    void Print(OPS_Stream &s, int flag = 0);
+    void Print(OPS_Stream &s, int flag);
 
 
 private:

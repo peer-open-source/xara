@@ -48,6 +48,9 @@
 //
 //  set eta := 0 for rate independent case
 //
+
+#include <stdlib.h>
+#include <math.h>
 #include <VonPapaDamage.h>
 #include <Channel.h>
 #include <FEM_ObjectBroker.h>
@@ -74,7 +77,7 @@ int VonPapaDamage::NJUMP = 0;
 
 
 
-void* OPS_VonPapaDamage(void)
+void* OPS_VonPapaDamage()
 {
 
   opserr << "ndMaterial VonPapaDamage tag E1, E2, nu12, nu21, G12, rho, Xt ,Xc ,Yt ,Yc ,S  ,c1 ,c2 ,c3 ,c4 ,c5 ,c6 ,c7 ,c8 ,c9 , b \n";
@@ -129,33 +132,6 @@ void* OPS_VonPapaDamage(void)
   c8 = dData[18];
   c9 = dData[19];
   b  = dData[20];
-
-  opserr << "Creating new VonPapaDamage with \n"
-         << "tag  = " << tag  << endln
-         << "E1   = " << E1   << endln
-         << "E2   = " << E2   << endln
-         << "nu12 = " << nu12 << endln
-         << "nu21 = " << nu21 << endln
-         << "G12  = " << G12  << endln
-         << "rho  = " << rho  << endln
-         << "Xt   = " << Xt   << endln
-         << "Xc   = " << Xc   << endln
-         << "Yt   = " << Yt   << endln
-         << "Yc   = " << Yc   << endln
-         << "S    = " << S    << endln
-         << "c1   = " << c1   << endln
-         << "c2   = " << c2   << endln
-         << "c3   = " << c3   << endln
-         << "c4   = " << c4   << endln
-         << "c5   = " << c5   << endln
-         << "c6   = " << c6   << endln
-         << "c7   = " << c7   << endln
-         << "c8   = " << c8   << endln
-         << "c9   = " << c9   << endln
-         << "b    = " << b    << endln << endln ;
-
-
-
 
   NDMaterial *theMaterial =  new VonPapaDamage (tag, E1, E2, nu12, nu21, G12, rho, Xt, Xc, Yt, Yc, S, c1, c2, c3, c4, c5, c6, c7, c8, c9, b);
 
@@ -321,10 +297,9 @@ VonPapaDamage::getRho( )
 }
 
 //get the strain and integrate plasticity equations
-int VonPapaDamage :: setTrialStrain( const Vector &strain_from_element )
+int 
+VonPapaDamage::setTrialStrain( const Vector &strain_from_element )
 {
-  // opserr << "VonPapaDamage :: setTrialStrain called!" << endln;
-  // opserr << "strain_from_element = " << strain_from_element << endln;
   strain_vec = strain_from_element;
 
   // Σ11 = max(abs(sigma11),Σ11);
@@ -335,20 +310,12 @@ int VonPapaDamage :: setTrialStrain( const Vector &strain_from_element )
   // advanceDamageState(100);
 
 
-  return 0 ;
+  return 0;
 }
 
-void VonPapaDamage :: resetMaxStress()
+void 
+VonPapaDamage::resetMaxStress()
 {
-
-  // opserr << "VonPapaDamage :: resetMaxStress called" << endln;
-
-  // opserr <<'deltaSigma1_t = '<< deltaSigma1_t  << endln;
-  // opserr <<'deltaSigma1_c = '<< deltaSigma1_c  << endln;
-  // opserr <<'deltaSigma2_t = '<< deltaSigma2_t  << endln;
-  // opserr <<'deltaSigma2_c = '<< deltaSigma2_c  << endln;
-  // opserr <<'deltaSigma12_t= '<< deltaSigma12_t << endln;
-  // opserr <<'deltaSigma12_c= '<< deltaSigma12_c << endln;
 
   // Resetting max stresses
   deltaSigma1_t  = 0.0;
@@ -472,27 +439,6 @@ VonPapaDamage::commitState( )
   stress(0) = Q(0, 0) * (epsilon(0) - strain1_p) + Q(0, 1) * (epsilon(1) - strain2_p) + Q(0, 2) * epsilon(2);
   stress(1) = Q(1, 0) * (epsilon(0) - strain1_p) + Q(1, 1) * (epsilon(1) - strain2_p) + Q(1, 2) * epsilon(2);
   stress(2) = Q(2, 0) * epsilon(0) +               Q(2, 1) * epsilon(1) +               Q(2, 2) * epsilon(2);
-
-  // if (stress(0) != 0)
-  // {
-  //   opserr << "stress(0) = " << stress(0) << endln;
-  //   opserr << "deltaSigma1_t = " << deltaSigma1_t << endln;
-  //   opserr << "deltaSigma1_c = " << deltaSigma1_c << endln << endln;
-  // }
-
-  // if (stress(1) != 0)
-  // {
-  //   opserr << "stress(1) = " << stress(1) << endln;
-  //   opserr << "deltaSigma2_t = " << deltaSigma2_t << endln;
-  //   opserr << "deltaSigma2_c =" << deltaSigma2_c << endln << endln;
-  // }
-
-  // if (stress(2) != 0)
-  // {
-  //   opserr << "stress(2) = " << stress(2) << endln;
-  //   opserr << "deltaSigma12_t = " << deltaSigma12_t << endln;
-  //   opserr << "deltaSigma12_c = " << deltaSigma12_c << endln << endln;
-  // }
 
 
   // // Updating max stresses

@@ -116,6 +116,6 @@ class CycLiqCPSP3D : public CycLiqCPSP {
   static Vector stress_vec ;     //stress in vector notation
   static Matrix tangent_matrix ; //material tangent in matrix notation
 
-} ; //end of CycLiqCPSP declarations
+};
 
 #endif
