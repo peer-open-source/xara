@@ -132,16 +132,16 @@ PrevostMultiYield03::PrevostMultiYield03 (int tag, int nd,
   double pv = 1.0;
 
   if (matCount%20 == 0) {
-     int * temp1 = loadStagex;
-	 int * temp2 = ndmx;
-	 double * temp3 = rhox;
-     double * temp4 = refShearModulusx;
-     double * temp5 = refBulkModulusx;
-     double * temp6 = frictionAnglex;
-     double * temp7 = peakShearStrainx;
-     double * temp8 = refPressurex;
-     double * temp9 = cohesionx;
-     double * temp10 = pressDependCoeffx;
+    int * temp1 = loadStagex;
+    int * temp2 = ndmx;
+    double * temp3 = rhox;
+    double * temp4 = refShearModulusx;
+    double * temp5 = refBulkModulusx;
+    double * temp6 = frictionAnglex;
+    double * temp7 = peakShearStrainx;
+    double * temp8 = refPressurex;
+    double * temp9 = cohesionx;
+    double * temp10 = pressDependCoeffx;
 	 int * temp11 = numOfSurfacesx;
      double * temp12 = residualPressx;
      double * temp13 = phaseTransfAnglex;

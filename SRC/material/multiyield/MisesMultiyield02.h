@@ -49,7 +49,7 @@ public:
 
      const char *getClassType() const final {return "MisesMultiyield02";}
 
-     double getRho() {return rhox[matN];}
+     double getRho() {return m_data.density;}
      // Sets the values of the trial strain tensor.
      int setTrialStrain (const Vector &strain);
 
@@ -122,22 +122,22 @@ public:
     const  Vector &getCommittedStrainSensitivity(int GradientNumber);
 
 private:
-    static int  matCount;
-    static int* loadStagex;  //=0 if elastic; =1 if plastic
+    // Material parameters are not altered by state determination.
+    struct MatData {
+        int ndm;  // num of dimensions (2 or 3)
+        int loadStage;  // =0 if elastic; =1 if plastic
+        double density;
+        double frictionAngle;
+        double peakShearStrain;
+        double refPressure;
+        double cohesion;
+        double pressDependCoeff;
+        int numOfSurfaces;
+        double residualPress;
+    } m_data;
 
-    // user supplied
-    static int*    ndmx;  //num of dimensions (2 or 3)
-    static double* rhox;
-    static double* frictionAnglex;
-    static double* peakShearStrainx;
-    static double* refPressurex;
-    static double* cohesionx;
-    static double* pressDependCoeffx;
-    static int*    numOfSurfacesx;
     // internal
-    static double* residualPressx;
     int e2p;
-    int matN;
     double refShearModulus;
     double refBulkModulus;
     MultiYieldSurface * theSurfaces; // NOTE: surfaces[0] is not used  

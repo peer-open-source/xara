@@ -918,7 +918,7 @@ PrevostMultiYield01::getBackbone(Matrix & bb)
 
     for (int i=1; i<=numOfSurfaces; i++) {
       if (i==1) {
-        stress2 = committedSurfaces[i].size()*conHeig/sqrt(3.0);
+        stress2 = committedSurfaces[i].size()*conHeig/std::sqrt(3.0);
         strain2 = stress2/shearModulus;
         bb(1,k*2) = strain2; 
         bb(1,k*2+1) = shearModulus;
@@ -926,7 +926,7 @@ PrevostMultiYield01::getBackbone(Matrix & bb)
         stress1 = stress2; strain1 = strain2;
         plastModulus = factor*committedSurfaces[i-1].modulus();
         elast_plast = 2*shearModulus*plastModulus/(2*shearModulus+plastModulus);
-        stress2 = committedSurfaces[i].size()*conHeig/sqrt(3.0);
+        stress2 = committedSurfaces[i].size()*conHeig/std::sqrt(3.0);
         strain2 = 2*(stress2-stress1)/elast_plast + strain1;
         gre = stress2/strain2;
         bb(i,k*2) = strain2; 
@@ -975,22 +975,6 @@ PrevostMultiYield01::getResponse(int responseID, Information &matInfo)
   }
 }
 
-void
-PrevostMultiYield01::Print(OPS_Stream &s, int flag )
-{
-  
-  if (flag == OPS_PRINT_PRINTMODEL_JSON) {
-    s << OPS_PRINT_JSON_MATE_INDENT
-      << "{"
-      << "\"name\": " << this->getTag() << ", "
-      << "\"type\": \"" << this->getClassType() << "\", "
-      << "\"stage\": " <<  loadStagex[matN] 
-      << "}";
-    return;
-  }
-  int theLoadStage = loadStagex[matN];
-  s << "PrevostMultiYield01 - loadSatge: " << theLoadStage << endln;
-}
 
 const Vector &
 PrevostMultiYield01::getCommittedStress()
@@ -1986,3 +1970,19 @@ PrevostMultiYield01::isCrossingNextSurface()
   return 0;
 }
 
+
+void
+PrevostMultiYield01::Print(OPS_Stream &s, int flag )
+{
+  if (flag == OPS_PRINT_PRINTMODEL_JSON) {
+    s << OPS_PRINT_JSON_MATE_INDENT
+      << "{"
+      << "\"name\": " << this->getTag() << ", "
+      << "\"type\": \"" << this->getClassType() << "\", "
+      << "\"stage\": " <<  loadStagex[matN] 
+      << "}";
+    return;
+  }
+  int theLoadStage = loadStagex[matN];
+  s << "PrevostMultiYield01 - loadSatge: " << theLoadStage << endln;
+}

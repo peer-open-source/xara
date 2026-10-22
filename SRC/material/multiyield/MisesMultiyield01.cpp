@@ -120,7 +120,8 @@ MisesMultiyield01::elast2Plast()
 }
 
 
-int MisesMultiyield01::setTrialStrain(const Vector &strain)
+int
+MisesMultiyield01::setTrialStrain(const Vector &strain)
 {
   int ndm = m_data.ndm;
   if (m_data.ndm == 0)
@@ -462,6 +463,7 @@ MisesMultiyield01::setParameter(const char **argv, int argc, Parameter &param)
   return -1;
 }
 
+
 int
 MisesMultiyield01::updateParameter(int responseID, Information &info)
 {    
@@ -565,37 +567,38 @@ MisesMultiyield01::getResponse (int responseID, Information &matInfo)
 }
 
 
-void MisesMultiyield01::getBackbone(Matrix & bb)
+void
+MisesMultiyield01::getBackbone(Matrix & bb)
 {
-  double residualPress = m_data.residualPress;
-  double refPressure = m_data.refPressure;
+  double pr = m_data.residualPress;
+  double po   = m_data.refPressure;
   double pressDependCoeff =m_data.pressDependCoeff;
   int numOfSurfaces = m_data.numOfSurfaces;
 
-  double vol, conHeig, scale, factor, shearModulus, stress1,
-		     stress2, strain1, strain2, plastModulus, elast_plast, gre;
+  double conHeig, scale, factor, stress1,
+		     stress2, strain1, strain2, elast_plast, gre;
 
 	for (int k=0; k<bb.noCols()/2; k++) {
-		vol = bb(0,k*2);
+		double vol = bb(0,k*2);
 		if (vol<=0.) {
 			opserr <<k<< "\nNDMaterial " <<this->getTag()
 			  <<": invalid confinement for backbone recorder, " << vol << endln;
 			continue;
 		}
-		conHeig = vol + residualPress;
-		scale = -conHeig / (refPressure-residualPress);
-		factor = pow(scale, pressDependCoeff);
-		shearModulus = factor*refShearModulus;
+		conHeig = vol + pr;
+		scale  = -conHeig / (po-pr);
+		factor = std::pow(scale, pressDependCoeff);
+		double G = factor*refShearModulus;
 		for (int i=1; i<=numOfSurfaces; i++) {
 			if (i==1) {
-				stress2 = committedSurfaces[i].size()*factor/sqrt(3.0);
-				strain2 = stress2/shearModulus;
-				bb(1,k*2) = strain2; bb(1,k*2+1) = shearModulus;
+				stress2 = committedSurfaces[i].size()*factor/std::sqrt(3.0);
+				strain2 = stress2/G;
+				bb(1,k*2) = strain2; bb(1,k*2+1) = G;
 			} else {
 				stress1 = stress2; strain1 = strain2;
-				plastModulus = factor*committedSurfaces[i-1].modulus();
-				elast_plast = 2*shearModulus*plastModulus/(2*shearModulus+plastModulus);
-				stress2 = factor*committedSurfaces[i].size()/sqrt(3.0);
+				double Kp = factor*committedSurfaces[i-1].modulus();
+				elast_plast = 2*G*Kp/(2*G + Kp);
+				stress2 = factor*committedSurfaces[i].size()/std::sqrt(3.0);
 			  strain2 = 2*(stress2-stress1)/elast_plast + strain1;
 				gre = stress2/strain2;
                 bb(i,k*2) = strain2; bb(i,k*2+1) = gre;
