@@ -27,7 +27,7 @@ PrintSyntax()
         -uKnot [list of uKnots] \n\
         -vKnot [list of vKnots] \n\
         -controlPts [list coordinates of control points, u-direction first] \n\
-        " << endln;
+        " << "\n";
 }
 
 static
@@ -53,13 +53,10 @@ void* OPS_ADD_RUNTIME_VPV(OPS_IGASurfacePatch)
     Vector gFact(3);
 
 
-
-    opserr << "Creating IGA Patch:" << endln;
     if (OPS_GetIntInput(&numdata, &tag) < 0){
       PrintSyntax();
       return 0;  
-    } 
-    opserr << "tag = " << tag << endln;
+    }
     if (OPS_GetIntInput(&numdata, &nodeStartTag) < 0){
       PrintSyntax();
       return 0;  
@@ -68,25 +65,20 @@ void* OPS_ADD_RUNTIME_VPV(OPS_IGASurfacePatch)
     if (OPS_GetIntInput(&numdata, &P) < 0){
       PrintSyntax();
       return 0;  
-    } 
-    opserr << "P = " << P << endln;
+    }
     if (OPS_GetIntInput(&numdata, &Q) < 0){
       PrintSyntax();
       return 0;  
-    } 
-    opserr << "Q = " << Q << endln;
+    }
     if (OPS_GetIntInput(&numdata, &noPtsX) < 0){
       PrintSyntax();
       return 0;  
-    } 
-    opserr << "noPtsX = " << noPtsX << endln;
+    }
     if (OPS_GetIntInput(&numdata, &noPtsY) < 0){
       PrintSyntax();
       return 0;  
-    } 
-    opserr << "noPtsY = " << noPtsY << endln;
+    }
     
-    // opserr << "OPS_IGASurfacePatch OPS_GetNumRemainingInputArgs() = " << OPS_GetNumRemainingInputArgs() << endln;
 
     // get other inputs
     std::vector<double> theta_stdVector, 
@@ -104,7 +96,6 @@ void* OPS_ADD_RUNTIME_VPV(OPS_IGASurfacePatch)
         const char* arg = OPS_GetString();
         loc++;
 
-        // opserr << "arg = " << arg << endln;
 
         // check arg
         if (strcmp(arg, "-type") == 0) { //matTags
