@@ -12,7 +12,7 @@
 // MisesMultiyield01.cpp
 // -------------------
 //
-#include <math.h>
+#include <cmath>
 #include <stdlib.h>
 #include "MisesMultiyield01.h"
 #include <Information.h>
@@ -565,7 +565,6 @@ MisesMultiyield01::getBackbone(Matrix & bb) const
       }
     }
   }
-
 }
 
 
@@ -574,7 +573,7 @@ MisesMultiyield01::getCommittedStress() const
 {
   int numOfSurfaces = m_data.numOfSurfaces;
 
-  double scale = sqrt(3./2.)*currentStress.deviatorLength()/m_past.surfaces[numOfSurfaces].size();
+  double scale = std::sqrt(3./2.)*currentStress.deviatorLength()/m_past.surfaces[numOfSurfaces].size();
   if (m_data.loadStage != 1)
     scale = 0.;
 
@@ -748,7 +747,7 @@ MisesMultiyield01::setUpSurfaces(double * gredu, double cohesion)
 
       if (i==(numOfSurfaces-1)) {
         plast_modul = 0;
-        size = sqrt(3.) * stress2 / coneHeight;
+        size = std::sqrt(3.) * stress2 / coneHeight;
         m_past.surfaces[i+1] = MultiYieldSurface(temp,size,plast_modul);
       }
     }
@@ -786,7 +785,7 @@ MisesMultiyield01::deviatorScaling(T2Vector & stress, const MultiYieldSurface * 
 
   if ( surfaceNum < numOfSurfaces && diff < 0. ) {
     double sz = surfaces[surfaceNum].size();
-    double deviaSz = sqrt(sz*sz + diff);
+    double deviaSz = std::sqrt(sz*sz + diff);
     static Vector devia(6);
     devia = stress.deviator();
     static Vector temp(6);
@@ -798,10 +797,10 @@ MisesMultiyield01::deviatorScaling(T2Vector & stress, const MultiYieldSurface * 
     deviatorScaling(stress, surfaces, surfaceNum, count);  // recursive call
   }
 
-  if (surfaceNum==numOfSurfaces && fabs(diff) > LOW_LIMIT) {
+  if (surfaceNum==numOfSurfaces && std::fabs(diff) > LOW_LIMIT) {
     double sz = surfaces[surfaceNum].size();
     static Vector newDevia(6);
-    newDevia.addVector(0.0, stress.deviator(), sz/sqrt(diff+sz*sz));
+    newDevia.addVector(0.0, stress.deviator(), sz/std::sqrt(diff+sz*sz));
     stress.setData(newDevia, stress.volume());
   }
 }
@@ -816,7 +815,7 @@ MisesMultiyield01::initSurfaceUpdate()
 
   static Vector devia(6);
   devia = currentStress.deviator();
-  double Ms = sqrt(3./2.*(devia && devia));
+  double Ms = std::sqrt(3./2.*(devia && devia));
   static Vector newCenter(6);
 
   if (m_past.active_surface < numOfSurfaces) { // failure surface can't move
@@ -903,7 +902,7 @@ MisesMultiyield01::setSubStrainRate() const
   static T2Vector increStress;
   increStress.setData(incre, 0);
   double singleCross = m_pres.surfaces[numOfSurfaces].size() / numOfSurfaces;
-  double totalCross = 3.*increStress.octahedralShear() / sqrt(2.);
+  double totalCross = 3.*increStress.octahedralShear() / std::sqrt(2.);
   int numOfSub = totalCross/singleCross + 1;
   if (numOfSub > numOfSurfaces) numOfSub = numOfSurfaces;
   //incre = strainRate.t2Vector() / numOfSub;
@@ -925,7 +924,7 @@ MisesMultiyield01::getContactStress(T2Vector &contactStress) const
   devia = trialStress.deviator();
   devia -= center;
 
-  double Ms = sqrt(3./2.*(devia && devia));
+  double Ms = std::sqrt(3./2.*(devia && devia));
   //devia = devia * m_pres.surfaces[m_pres.active_surface].size() / Ms + center;
   devia *= m_pres.surfaces[m_pres.active_surface].size() / Ms;
   devia += center;
@@ -962,7 +961,7 @@ MisesMultiyield01::getSurfaceNormal(const T2Vector & stress, Vector &surfaceNorm
 
   surfaceNormal  = stress.deviator();
   surfaceNormal -= m_pres.surfaces[m_pres.active_surface].center();
-  surfaceNormal /= sqrt(surfaceNormal && surfaceNormal);
+  surfaceNormal /= std::sqrt(surfaceNormal && surfaceNormal);
 }
 
 
@@ -1049,7 +1048,7 @@ MisesMultiyield01::updateActiveSurface()
   double B = 2. * (t1 && t2);
   double C = (t2 && t2) - 2./3.* outsize * outsize;
   double X = secondOrderEqn(A,B,C,0);
-  if ( fabs(X-1.) < LOW_LIMIT )
+  if ( std::fabs(X-1.) < LOW_LIMIT )
     X = 1.;
   if (X < 1.){
     opserr << "FATAL:MisesMultiyield01::updateActiveSurface(): error in Direction of surface motion." 
@@ -1072,12 +1071,12 @@ MisesMultiyield01::updateActiveSurface()
   temp = direction.deviator();
   A = temp && temp;
   B = - 2 * (t1 && temp);
-  if (fabs(B) < LOW_LIMIT) B = 0.;
+  if (std::fabs(B) < LOW_LIMIT) B = 0.;
   C = (t1 && t1) - 2./3.* size * size;
-  if ( fabs(C) < LOW_LIMIT || fabs(C)/(t1 && t1) < LOW_LIMIT ) return;
+  if ( std::fabs(C) < LOW_LIMIT || std::fabs(C)/(t1 && t1) < LOW_LIMIT ) return;
 
   // Added by Alborz Ghofrani UW to avoid solving quadratic equations with very small coefficients B and C
-  if ( (fabs(B) < 1.0e-10) && (fabs(C) < 1.0e-10) ){
+  if ( (std::fabs(B) < 1.0e-10) && (std::fabs(C) < 1.0e-10) ){
     return;
   }
   // End Alborz Ghofrani UW

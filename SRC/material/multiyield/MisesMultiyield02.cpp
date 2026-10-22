@@ -25,7 +25,7 @@
 //
 // [4] Parra E (1996) Numerical modeling of liquefaction and lateral ground deformation including cyclic mobility and dilative behavior in soil systems. PhD dissertation, Department of Civil Engineering, Rensselaer Polytechnic Institute
 //
-#include <math.h>
+#include <cmath>
 #include <stdlib.h>
 #include "MisesMultiyield02.h"
 #include <MultiYieldSurface.h>
@@ -659,7 +659,7 @@ MisesMultiyield02::getBackbone(Matrix & bb) const
 		}
 		double conHeig = vol + residualPress;
 		scale = -conHeig / (refPressure-residualPress);
-		factor = pow(scale, pressDependCoeff); 
+		factor = std::pow(scale, pressDependCoeff); 
 		shearModulus = factor*refShearModulus;
 		for (int i=1; i<=numOfSurfaces; i++) {
 			if (i==1) {
@@ -699,7 +699,7 @@ MisesMultiyield02::getCommittedStress() const
 {
 	int numOfSurfaces = m_data.numOfSurfaces;
 
-	double scale = sqrt(3./2.)*currentStress.deviatorLength()/committedSurfaces[numOfSurfaces].size();
+	double scale = std::sqrt(3./2.)*currentStress.deviatorLength()/committedSurfaces[numOfSurfaces].size();
 	if (m_data.loadStage != 1) scale = 0.;
   static Vector temp7(7);
   temp6 = currentStress.t2Vector();
@@ -741,11 +741,11 @@ MisesMultiyield02::setUpSurfaces(double * gredu)
 
 	if (gredu == 0) {  //automatic generation of surfaces
 	  if (frictionAngle > 0) {
-	    double sinPhi = sin(frictionAngle * pi/180.);
+	    double sinPhi = std::sin(frictionAngle * pi/180.);
 	    double Mnys = 6.*sinPhi/(3.-sinPhi);
-	    residualPress = 3.* cohesion / (sqrt(2.) * Mnys);
+	    residualPress = 3.* cohesion / (std::sqrt(2.) * Mnys);
 		  coneHeight = - (refPressure - residualPress);
-		  peakShear = sqrt(2.) * coneHeight * Mnys / 3.; 
+		  peakShear = std::sqrt(2.) * coneHeight * Mnys / 3.; 
 		  refStrain = (peakShearStrain * peakShear) 
 			            / (refShearModulus * peakShearStrain - peakShear);
 		}
@@ -764,8 +764,8 @@ MisesMultiyield02::setUpSurfaces(double * gredu)
       stress2 = stress1 + stressInc;
       strain1 = stress1 * refStrain / (refShearModulus * refStrain - stress1);
       strain2 = stress2 * refStrain / (refShearModulus * refStrain - stress2);
-      if (frictionAngle > 0.) size = 3. * stress1 / sqrt(2.) / coneHeight;
-      else if (frictionAngle == 0.) size = 3. * stress1 / sqrt(2.);
+      if (frictionAngle > 0.) size = 3. * stress1 / std::sqrt(2.) / coneHeight;
+      else if (frictionAngle == 0.) size = 3. * stress1 / std::sqrt(2.);
 
       elasto_plast_modul = 2.*(stress2 - stress1)/(strain2 - strain1);
 
@@ -792,9 +792,9 @@ MisesMultiyield02::setUpSurfaces(double * gredu)
     if (frictionAngle > 0) {   // ignore user defined frictionAngle 
       int ii = 2*(numOfSurfaces-1);
       double tmax = refShearModulus*gredu[ii]*gredu[ii+1];
-      double Mnys = -(sqrt(3.) * tmax - 2. * cohesion) / refPressure;
+      double Mnys = -(std::sqrt(3.) * tmax - 2. * cohesion) / refPressure;
       if (Mnys <= 0) {   // also ignore user defined cohesion
-        cohesion = sqrt(3.)/2 * tmax;
+        cohesion = std::sqrt(3.)/2 * tmax;
         frictionAngle = 0.;  
         coneHeight = 1.;
         residualPress = 0.;
@@ -808,13 +808,13 @@ MisesMultiyield02::setUpSurfaces(double * gredu)
         if (residualPress < 0.01)
           residualPress = 0.01; 
         coneHeight = - (refPressure - residualPress);
-        frictionAngle = asin(sinPhi)*180/pi;
+        frictionAngle = std::asin(sinPhi)*180/pi;
       }
     } 
     else if (frictionAngle == 0.) {   // ignore user defined cohesion
       int ii = 2*(numOfSurfaces-1);
       double tmax = refShearModulus*gredu[ii]*gredu[ii+1];
-      cohesion = sqrt(3.)/2 * tmax;
+      cohesion = std::sqrt(3.)/2 * tmax;
       coneHeight = 1.;
       residualPress = 0.;
     }
@@ -832,7 +832,7 @@ MisesMultiyield02::setUpSurfaces(double * gredu)
       strain2 = gredu[ii+2]; 
       stress2 = refShearModulus*gredu[ii+3]*strain2; 
 
-      size = sqrt(3.) * stress1 / coneHeight;
+      size = std::sqrt(3.) * stress1 / coneHeight;
       elasto_plast_modul = 2.*(stress2 - stress1)/(strain2 - strain1);
       if ( (2.*refShearModulus - elasto_plast_modul) <= 0) 
           plast_modul = UP_LIMIT;
@@ -853,7 +853,7 @@ MisesMultiyield02::setUpSurfaces(double * gredu)
         committedSurfaces[i] = MultiYieldSurface(zero6,size,plast_modul);
         if (i==(numOfSurfaces-1)) {
           plast_modul = 0;
-          size = sqrt(3.) * stress2 / coneHeight;
+          size = std::sqrt(3.) * stress2 / coneHeight;
           committedSurfaces[i+1] = MultiYieldSurface(zero6,size,plast_modul);
         }
       }
@@ -897,7 +897,7 @@ MisesMultiyield02::deviatorScaling(T2Vector & stress, const MultiYieldSurface * 
 		opserr <<"deviatorScaling called, less than 0" << endln;
 
 		double sz = surfaces[surfaceNum].size();
-		double deviaSz = sqrt(sz*sz + diff);
+		double deviaSz = std::sqrt(sz*sz + diff);
 //		static Vector devia(6);
 		devia = stress.deviator(); 
 		static Vector temp(6);
@@ -909,11 +909,11 @@ MisesMultiyield02::deviatorScaling(T2Vector & stress, const MultiYieldSurface * 
 		deviatorScaling(stress, surfaces, surfaceNum, count);  // recursive call
 	}
 
-	if (surfaceNum==numOfSurfaces && fabs(diff) > LOW_LIMIT) {
+	if (surfaceNum==numOfSurfaces && std::fabs(diff) > LOW_LIMIT) {
 		opserr <<"deviatorScaling called,bigger than bound" << endln;
 		double sz = surfaces[surfaceNum].size();
 		static Vector newDevia(6);
-		newDevia.addVector(0.0, stress.deviator(), sz/sqrt(diff+sz*sz));
+		newDevia.addVector(0.0, stress.deviator(), sz/std::sqrt(diff+sz*sz));
 		stress.setData(newDevia, stress.volume());
 	}
 }
@@ -928,7 +928,7 @@ MisesMultiyield02::initSurfaceUpdate()
 
 //	static Vector devia(6);
 	devia = currentStress.deviator();
-	double Ms = sqrt(3./2.*(devia && devia));
+	double Ms = std::sqrt(3./2.*(devia && devia));
 	static Vector newCenter(6);
 
 	if (activeSurfaceNum < numOfSurfaces) { // failure surface can't move
@@ -1037,7 +1037,7 @@ int MisesMultiyield02::setSubStrainRate() const
   static T2Vector increStress;
   increStress.setData(incre, 0);
   double singleCross = theSurfaces[numOfSurfaces].size() / numOfSurfaces;
-  double totalCross = 3.*increStress.octahedralShear() / sqrt(2.);
+  double totalCross = 3.*increStress.octahedralShear() / std::sqrt(2.);
   int numOfSub = totalCross/singleCross + 1;
   if (numOfSub > numOfSurfaces) numOfSub = numOfSurfaces;
   //incre = strainRate.t2Vector() / numOfSub;
@@ -1070,7 +1070,7 @@ MisesMultiyield02::getContactStress(T2Vector &contactStress) const
 	// save for use later
 	tempStress=devia;
 	
-	double Ms = sqrt(3./2.*(devia && devia));
+	double Ms = std::sqrt(3./2.*(devia && devia));
 	//devia = devia * theSurfaces[activeSurfaceNum].size() / Ms + center;
 	devia *= theSurfaces[activeSurfaceNum].size() / Ms;
 	devia += center;
@@ -1123,9 +1123,9 @@ MisesMultiyield02::getSurfaceNormal(const T2Vector &stress, Vector &surfaceNorma
   surfaceNormal -= theSurfaces[activeSurfaceNum].center();
   // save for use later
   tempStress.addVector(0.0,surfaceNormal,1.0);
-  double k=1/sqrt(surfaceNormal && surfaceNormal);
+  double k=1/std::sqrt(surfaceNormal && surfaceNormal);
 
-  surfaceNormal /= sqrt(surfaceNormal && surfaceNormal);
+  surfaceNormal /= std::sqrt(surfaceNormal && surfaceNormal);
 
 
 
@@ -1256,7 +1256,7 @@ MisesMultiyield02::updateActiveSurface()
 	double B = 2. * (t1 && t2);
 	double C = (t2 && t2) - 2./3.* outsize * outsize;
 	double X = secondOrderEqn(A,B,C,0);
-	if ( fabs(X-1.) < LOW_LIMIT )
+	if ( std::fabs(X-1.) < LOW_LIMIT )
     X = 1.;
 	if (X < 1.) {
 	  opserr << "FATAL:MisesMultiyield02::updateActiveSurface(): error in Direction of surface motion." 
@@ -1281,12 +1281,12 @@ MisesMultiyield02::updateActiveSurface()
 	temp = direction.deviator();  
 	A = temp && temp;
 	B = - 2 * (t1 && temp);
-	if (fabs(B) < LOW_LIMIT) B = 0.; 
+	if (std::fabs(B) < LOW_LIMIT) B = 0.; 
 	C = (t1 && t1) - 2./3.* size * size;
-	if ( fabs(C) < LOW_LIMIT || fabs(C)/(t1 && t1) < LOW_LIMIT ) return;
+	if ( std::fabs(C) < LOW_LIMIT || std::fabs(C)/(t1 && t1) < LOW_LIMIT ) return;
 
 // guquan 2005 Apr. 21
-	if (fabs(C)<1.0e-12)   C=0;
+	if (std::fabs(C)<1.0e-12)   C=0;
 // end guquan
 
 	if (B > 0. || C < 0.) {
@@ -1482,7 +1482,7 @@ int grad_Number=passedGradNumber-1;
 		  refStrain = (peakShearStrain * peakShear) 
 			            / (refShearModulus * peakShearStrain - peakShear);
 
-		  dRefStrain=1.0/pow(refShearModulus*peakShearStrain-peakShear,2)*
+		  dRefStrain=1.0/std::pow(refShearModulus*peakShearStrain-peakShear,2)*
 			  ((dPeakShear*peakShearStrain)*(refShearModulus * peakShearStrain - peakShear)
 			  -peakShearStrain * peakShear*(dRefShearModulus*peakShearStrain-dPeakShear));
 
@@ -1499,12 +1499,12 @@ int grad_Number=passedGradNumber-1;
 		dStress2=dStress1+dStressInc;
         
 		strain1 = stress1 * refStrain / (refShearModulus * refStrain - stress1);
-		dStrain1=1.0/pow((refShearModulus * refStrain - stress1),2)*(
+		dStrain1=1.0/std::pow((refShearModulus * refStrain - stress1),2)*(
 			(dStress1 * refStrain+stress1*dRefStrain)*(refShearModulus * refStrain - stress1)
 			-(stress1 * refStrain)*(dRefShearModulus * refStrain+refShearModulus * dRefStrain - dStress1));
         
 		strain2 = stress2 * refStrain / (refShearModulus * refStrain - stress2);
-		dStrain2=1.0/pow((refShearModulus * refStrain - stress2),2)*(
+		dStrain2=1.0/std::pow((refShearModulus * refStrain - stress2),2)*(
 			(dStress2 * refStrain+stress2*dRefStrain)*(refShearModulus * refStrain - stress2)
 			-(stress2 * refStrain)*(dRefShearModulus * refStrain+refShearModulus * dRefStrain - dStress2));
         
@@ -1513,11 +1513,11 @@ int grad_Number=passedGradNumber-1;
 				opserr << "Fatal: can not deal with frictionAngle != 0 case now" << endln;
 				exit(-1);}
         else if (frictionAngle == 0.) {
-				size = 3. * stress1 / sqrt(2.);
-				dSize=3.*dStress1/sqrt(2.);}
+				size = 3. * stress1 / std::sqrt(2.);
+				dSize=3.*dStress1/std::sqrt(2.);}
  
         elasto_plast_modul = 2.*(stress2 - stress1)/(strain2 - strain1);
-		dElasto_plast_modul=2./pow((strain2 - strain1),2)*((dStress2 - dStress1)*(strain2 - strain1)
+		dElasto_plast_modul=2./std::pow((strain2 - strain1),2)*((dStress2 - dStress1)*(strain2 - strain1)
 			-(stress2 - stress1)*(dStrain2 - dStrain1));
 
 			if ( (2.*refShearModulus - elasto_plast_modul) <= 0)  {
@@ -1527,7 +1527,7 @@ int grad_Number=passedGradNumber-1;
 			else {
 			plast_modul = (2.*refShearModulus * elasto_plast_modul)/
                         (2.*refShearModulus - elasto_plast_modul);
-			dPlast_modul = 2./pow((2.*refShearModulus - elasto_plast_modul),2)*(
+			dPlast_modul = 2./std::pow((2.*refShearModulus - elasto_plast_modul),2)*(
 				(dRefShearModulus * elasto_plast_modul+refShearModulus * dElasto_plast_modul)*
 				(2.*refShearModulus - elasto_plast_modul)-(refShearModulus * elasto_plast_modul)*
 				(2.*dRefShearModulus - dElasto_plast_modul));
@@ -1678,7 +1678,7 @@ void MisesMultiyield02::updateInnerSurfaceSensitivity()
 		devia *= theSurfaces[ii].size();
 		devia *= dCommittedMultiSurfaceSize[activeSurfaceNum+(gradNumber-1)*(numOfSurfaces+1)];
 
-		tempStress.addVector(1./pow(size,2),devia,-1./pow(size,2)); ///????
+		tempStress.addVector(1./std::pow(size,2),devia,-1./std::pow(size,2)); ///????
 
 		dTempStress=dCurrentStress.deviator();
 		dTempStress.addVector(1.0,tempStress,-1.0);
@@ -1717,7 +1717,7 @@ MisesMultiyield02::setSubStrainRateSensitivity() const
 		T2Vector increStress;
 	increStress.setData(incre, 0);
 	double singleCross = theSurfaces[numOfSurfaces].size() / numOfSurfaces;
-	double totalCross = 3.*increStress.octahedralShear() / sqrt(2.);
+	double totalCross = 3.*increStress.octahedralShear() / std::sqrt(2.);
 	int numOfSub = totalCross/singleCross + 1;
 	if (numOfSub > numOfSurfaces) numOfSub = numOfSurfaces;
 	//incre = strainRate.t2Vector() / numOfSub;
@@ -1753,7 +1753,7 @@ MisesMultiyield02::getContactStressSensitivity(T2Vector &contactStress) const
 	devia = trialStress.deviator();
 	devia -= center;
 
-	double Ms = sqrt(3./2.*(devia && devia));
+	double Ms = std::sqrt(3./2.*(devia && devia));
 	//devia = devia * theSurfaces[activeSurfaceNum].size() / Ms + center;
 	devia *= theSurfaces[activeSurfaceNum].size() / Ms;
 	devia += center;
@@ -1783,7 +1783,7 @@ MisesMultiyield02::getContactStressSensitivity(T2Vector &contactStress) const
 	dTempStress *= Ms*theSurfaces[activeSurfaceNum].size();
 	
 	tempStress.addVector(1.0,dTempStress,1.0);
-	tempStress /=pow(Ms,2);
+	tempStress /=std::pow(Ms,2);
 	tempStress +=dCenter;
 
 	dContactStress.setData(tempStress,0.0);
@@ -1809,7 +1809,7 @@ MisesMultiyield02::getSurfaceNormalSensitivity(const T2Vector & stress,
 	surfaceNormal -= theSurfaces[activeSurfaceNum].center();
 
 	tempStress = surfaceNormal;
-	tempNormal= sqrt(surfaceNormal && surfaceNormal);
+	tempNormal= std::sqrt(surfaceNormal && surfaceNormal);
 
 	surfaceNormal /= tempNormal;
 // 	opserr << "step42. getSurfaceNormalSensitivity, surfaceNormal is:"<< endln;
@@ -1826,7 +1826,7 @@ MisesMultiyield02::getSurfaceNormalSensitivity(const T2Vector & stress,
 	temp=(dSurfaceNormal && tempStress)/tempNormal;
 
 	dSurfaceNormal.addVector(tempNormal,tempStress,-1.0*temp);
-	dSurfaceNormal /= pow(tempNormal,2);
+	dSurfaceNormal /= std::pow(tempNormal,2);
 
 //	opserr << "step42. getSurfaceNormalSensitivity, dSurfaceNormal is:"<< endln;
 //    opserr <<  dSurfaceNormal<< endln;
@@ -1884,13 +1884,13 @@ double MisesMultiyield02::getLoadingFuncSensitivity(const T2Vector & contactStre
   temp4 = temp4 + (surfaceNormal && dTempStress);
   
   double temp5 = (surfaceNormal && temp)*(dPlastModulus+2.*dRefShearModulus);
-  dLoadingFunc = (temp4*temp_1-temp5)/pow(temp_1,2);
+  dLoadingFunc = (temp4*temp_1-temp5)/std::pow(temp_1,2);
 
   if(crossedSurface) {
     double temp3 = theSurfaces[activeSurfaceNum-1].modulus();
     double dTemp3=dCommittedMultiSurfacePlastModul[(activeSurfaceNum-1)+(gradNumber-1)*(numOfSurfaces+1)];
     dLoadingFunc *=(temp3-temp2)/temp3;
-    dLoadingFunc +=loadingFunc*(-1.0*dPlastModulus*temp3+temp2*dTemp3)/pow(temp3,2);
+    dLoadingFunc +=loadingFunc*(-1.0*dPlastModulus*temp3+temp2*dTemp3)/std::pow(temp3,2);
   }
 
   return loadingFunc;
@@ -1933,7 +1933,7 @@ MisesMultiyield02::updateActiveSurfaceSensitivity()
 	B = 2. * (t1 && t2);
 	C = (t2 && t2) - 2./3.* outsize * outsize;
 	X = secondOrderEqn(A,B,C,0);
-	if ( fabs(X-1.) < LOW_LIMIT ) {
+	if ( std::fabs(X-1.) < LOW_LIMIT ) {
     X = 1.; 
     mark=1;
   }
@@ -2006,7 +2006,7 @@ MisesMultiyield02::updateActiveSurfaceSensitivity()
 
 
 	tempStress.addVector(1.0,outcenter,-1.0);
-	double tt=(dSize*outsize-size*dOutSize)/(pow(outsize,2));
+	double tt=(dSize*outsize-size*dOutSize)/(std::pow(outsize,2));
 
 	dMu=dTempStress1;
 	dMu.addVector(1.0,dCenter,-1.0);
@@ -2026,9 +2026,9 @@ MisesMultiyield02::updateActiveSurfaceSensitivity()
 	temp = direction.deviator();  
 	A = temp && temp;
 	B = - 2 * (t1 && temp);
-	if (fabs(B) < LOW_LIMIT) { B = 0.; mark=1;}; 
+	if (std::fabs(B) < LOW_LIMIT) { B = 0.; mark=1;}; 
 	C = (t1 && t1) - 2./3.* size * size; 
-	if ( fabs(C) < LOW_LIMIT || fabs(C)/(t1 && t1) < LOW_LIMIT ) return;
+	if ( std::fabs(C) < LOW_LIMIT || std::fabs(C)/(t1 && t1) < LOW_LIMIT ) return;
 
 	if (B > 0. || C < 0.) {
 	  opserr << "FATAL:MisesMultiyield02::updateActiveSurface(): error in surface motion.\n" 
