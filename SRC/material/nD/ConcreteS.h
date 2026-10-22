@@ -25,12 +25,7 @@
 // Yuli Huang (yulihuang@gmail.com) & Xinzheng Lu (luxz@tsinghua.edu.cn)
 //
 // Simple Concrete Model, plane stress
-// 
-
-
-#include <stdio.h> 
-#include <stdlib.h> 
-#include <math.h> 
+//
 
 #include <Vector.h>
 #include <Matrix.h>
