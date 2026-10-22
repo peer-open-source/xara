@@ -110,8 +110,8 @@ public:
     void       getSurfaceNormalSensitivity(const T2Vector & stress,const T2Vector & dStress1, 
                                          Vector &surfaceNormal,Vector &dSurfaceNormal) const;
     double     getLoadingFuncSensitivity(const T2Vector & contactStress, 
-                                     const Vector & surfaceNormal,const Vector & dSurfaceNormal,
-                                     int crossedSurface);
+                                        const Vector & surfaceNormal,const Vector & dSurfaceNormal,
+                                        int crossedSurface);
     void       updateActiveSurfaceSensitivity();
     void       stressCorrectionSensitivity(int crossedSurface);
     int        isSurfacesSensitivitySetUp(int gradNumber);
