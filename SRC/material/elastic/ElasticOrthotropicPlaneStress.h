@@ -13,12 +13,7 @@
 **                                                                    **
 ** ****************************************************************** */
 
-#ifndef ElasticOrthotropicPlaneStress_h
-#define ElasticOrthotropicPlaneStress_h
-
-#include <stdio.h> 
-#include <stdlib.h> 
-#include <math.h> 
+#pragma once
 
 #include <Vector.h>
 #include <Matrix.h>
@@ -30,7 +25,7 @@ class ElasticOrthotropicPlaneStress : public NDMaterial {
   public : 
 
   //null constructor
-  ElasticOrthotropicPlaneStress( ) ;
+  ElasticOrthotropicPlaneStress();
 
   //full constructor
   ElasticOrthotropicPlaneStress(int tag, 
@@ -39,11 +34,11 @@ class ElasticOrthotropicPlaneStress : public NDMaterial {
                    double nu12,
                    double nu21,
                    double G12,
-                   double rho) ;
+                   double rho);
 
 
   //destructor
-  ~ElasticOrthotropicPlaneStress( ) ;
+  ~ElasticOrthotropicPlaneStress();
 
   const char *getClassType(void) const {return "ElasticOrthotropicPlaneStress";};
 
@@ -52,7 +47,7 @@ class ElasticOrthotropicPlaneStress : public NDMaterial {
   //send back type of material
   const char* getType( ) const ;
 
-    int getOrder( ) const ;
+  int getOrder( ) const ;
 
   //mass per unit volume
   double getRho();
@@ -97,7 +92,4 @@ class ElasticOrthotropicPlaneStress : public NDMaterial {
   // condensation on tangent
   void index_map( int matrix_index, int &i, int &j ) ;
 
-} ; //end of ElasticOrthotropicPlaneStress declarations
-
-
-#endif
+};
