@@ -60,7 +60,7 @@ public:
     // Destructor: clean up memory storage space.
     virtual ~PrevostMultiYield03 ();
 
-    double getRho() {return rhox[matN];} ;
+    double getRho() {return m_data.density;} ;
 
     // Sets the values of the trial strain tensor.
     int setTrialStrain (const Vector &strain);
@@ -119,46 +119,46 @@ public:
     friend class QzLiq1; // Sumeet
 
 private:
-  // user supplied
-    static int matCount;
-    static int* ndmx;  //num of dimensions (2 or 3)
-    static int* loadStagex;  //=0 if elastic; =1 or 2 if plastic
-    static double* rhox;  //mass density
-    static double* refShearModulusx;
-    static double* refBulkModulusx;
-    static double* frictionAnglex;
-    static double* peakShearStrainx;
-    static double* refPressurex;
-    static double* cohesionx;
-    static double* pressDependCoeffx;
-    static int*    numOfSurfacesx;
-    static double* phaseTransfAnglex;
-    static int* mTypex;
-    static double* contractParam1x;
-    static double* contractParam2x;
-    static double* contractParam3x;
-    static double* contractParam4x;
-    static double* contractParam5x;
-    static double* dilateParam1x;
-    static double* dilateParam2x;
-    static double* dilateParam3x;
-    static double* liquefyParam1x;
-    static double* liquefyParam2x;
-    static double* einitx;    //initial void ratio
-    static double* volLimit1x;
-    static double* volLimit2x;
-    static double* volLimit3x;
-    static double pAtm;
-    static double* Hvx;
-    static double* Pvx;
-    
+    // Material parameters are not altered by state determination.
+    struct MatData {
+        int ndm;  //num of dimensions (2 or 3)
+        int loadStage;  //=0 if elastic; =1 or 2 if plastic
+        double density;  //mass density
+        double refShearModulus;
+        double refBulkModulus;
+        double frictionAngle;
+        double peakShearStrain;
+        double refPressure;
+        double cohesion;
+        double pressDependCoeff;
+        int numOfSurfaces;
+        double phaseTransfAngle;
+        int mType;
+        double contractParam1;
+        double contractParam2;
+        double contractParam3;
+        double contractParam4;
+        double contractParam5;
+        double dilateParam1;
+        double dilateParam2;
+        double dilateParam3;
+        double liquefyParam1;
+        double liquefyParam2;
+        double einit;    //initial void ratio
+        double volLimit1;
+        double volLimit2;
+        double volLimit3;
+        double pAtm = 101.;
+        double Hv;
+        double Pv;
+        double residualPress;
+        double stressRatioPT;
+    } m_data;
+
     // internal
-    static double* residualPressx;
-    static double* stressRatioPTx;
     static Matrix theTangent;
     double * mGredu;
 
-    int matN;
     int e2p;
     MultiYieldSurface * theSurfaces; // NOTE: surfaces[0] is not used
     MultiYieldSurface * committedSurfaces;

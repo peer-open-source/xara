@@ -104,15 +104,20 @@ private:
 		double residualPress;
 	} m_data;
 
+    struct MatHist {
+      int active_surface;
+      MultiYieldSurface * surfaces; // NOTE: surfaces[0] is not used
+    } m_past, m_pres;
+
+    struct MatState {
+      int e2p;
+    } m_state;
+
 	// internal
 	static Matrix theTangent;
 	int e2p;
 	double refShearModulus;
 	double refBulkModulus;
-	MultiYieldSurface * theSurfaces; // NOTE: surfaces[0] is not used  
-	MultiYieldSurface * committedSurfaces;  
-	int    activeSurfaceNum;  
-	int    committedActiveSurf;
 	T2Vector currentStress;
 	T2Vector trialStress;
 	T2Vector currentStrain;
@@ -124,11 +129,9 @@ private:
 	// Called by constructor
 	void setUpSurfaces(double *);  
 
-	double yieldFunc(const T2Vector & stress, const MultiYieldSurface * surfaces, 
-			 int surface_num);
+	double yieldFunc(const T2Vector &stress, const MultiYieldSurface * surfaces, int i);
 
-	void deviatorScaling(T2Vector & stress, const MultiYieldSurface * surfaces, 
-			     int surfaceNum, int count=0);
+	void deviatorScaling(T2Vector &stress, const MultiYieldSurface * surfaces, int i, int count=0);
 
 	void initSurfaceUpdate();
 	void paramScaling();

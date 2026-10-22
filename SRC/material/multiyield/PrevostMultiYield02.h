@@ -59,7 +59,7 @@ public:
 
     const char *getClassType() const final {return "PrevostMultiYield02";}
 
-    double getRho() {return rhox[matN];} ;
+    double getRho() {return m_data.density;} ;
 
     // Sets the values of the trial strain tensor.
     int setTrialStrain (const Vector &strain);
@@ -111,43 +111,44 @@ public:
     friend class QzLiq1; // Sumeet
 
 private:
-  // user supplied
-    static int matCount;
-    static int* ndmx;  //num of dimensions (2 or 3)
-    static int* loadStagex;  //=0 if elastic; =1 or 2 if plastic
-    static double* rhox;  //mass density
-    static double* refShearModulusx;
-    static double* refBulkModulusx;
-    static double* frictionAnglex;
-    static double* peakShearStrainx;
-    static double* refPressurex;
-    static double* cohesionx;
-    static double* pressDependCoeffx;
-    static int*    numOfSurfacesx;
-    static double* phaseTransfAnglex;
-    static double* contractParam1x;
-    static double* contractParam2x;
-    static double* contractParam3x;
-    static double* dilateParam1x;
-    static double* dilateParam2x;
-    static double* liquefyParam1x;
-    static double* liquefyParam2x;
-    static double* dilateParam3x;
-    static double* einitx;    //initial void ratio
-    static double* volLimit1x;
-    static double* volLimit2x;
-    static double* volLimit3x;
-    static double pAtm;
-    static double* Hvx;
-    static double* Pvx;
+    // Material parameters are not altered by state determination.
+    struct MatData {
+        int ndm;  //num of dimensions (2 or 3)
+        int loadStage;  //=0 if elastic; =1 or 2 if plastic
+        double density;  //mass density
+        double refShearModulus;
+        double refBulkModulus;
+        double frictionAngle;
+        double peakShearStrain;
+        double refPressure;
+        double cohesion;
+        double pressDependCoeff;
+        int numOfSurfaces;
+        double phaseTransfAngle;
+        double contractParam1;
+        double contractParam2;
+        double contractParam3;
+        double dilateParam1;
+        double dilateParam2;
+        double liquefyParam1;
+        double liquefyParam2;
+        double dilateParam3;
+        double einit;    //initial void ratio
+        double volLimit1;
+        double volLimit2;
+        double volLimit3;
+        double pAtm = 101.;
+        double Hv;
+        double Pv;
+        double residualPress;
+        double stressRatioPT;
+    } m_data;
+
 
     // internal
-    static double* residualPressx;
-    static double* stressRatioPTx;
     static Matrix theTangent;
     double * mGredu;
 
-    int matN;
     int e2p;
     MultiYieldSurface * theSurfaces; // NOTE: surfaces[0] is not used
     MultiYieldSurface * committedSurfaces;
@@ -193,15 +194,13 @@ private:
     static T2Vector workT2V;
     double maxPress;
 
-    void elast2Plast(void);
+    void elast2Plast();
     // Called by constructor
     void setUpSurfaces(double *);
-    double yieldFunc(const T2Vector & stress, const MultiYieldSurface * surfaces,
-            int surface_num);
-    void deviatorScaling(T2Vector & stress, const MultiYieldSurface * surfaces,
-            int surfaceNum);
-    void initSurfaceUpdate(void);
-    void initStrainUpdate(void);
+    double yieldFunc(const T2Vector & stress, const MultiYieldSurface * surfaces, int surface_num);
+    void deviatorScaling(T2Vector & stress, const MultiYieldSurface * surfaces, int surfaceNum);
+    void initSurfaceUpdate();
+    void initStrainUpdate();
 
     // Return num_strain_subincre
     int setSubStrainRate(void);
@@ -215,15 +214,15 @@ private:
     double getPPZLimits(int which, const T2Vector & contactStress);
     double getPlasticPotential(const T2Vector & stress, const T2Vector & surfaceNormal);
     void setTrialStress(T2Vector & stress);
-    double getLoadingFunc(const T2Vector & contact, const T2Vector & surfaceNormal,
-            double * plasticPotential,int crossedSurface);
+    double getLoadingFunc(const T2Vector & contact, const T2Vector & surfaceNormal, 
+                          double * plasticPotential,int crossedSurface);
     //return 1 if stress locked; o/w return 0.
     int stressCorrection(int crossedSurface);
-    void updateActiveSurface(void);
-    void updateInnerSurface(void);
+    void updateActiveSurface();
+    void updateInnerSurface();
 
     // Return 1 if crossing the active surface; return 0 o/w
-    int  isCrossingNextSurface(void);
+    int  isCrossingNextSurface();
 };
 
 } // namespace OpenSees
