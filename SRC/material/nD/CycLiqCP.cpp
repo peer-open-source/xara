@@ -28,6 +28,9 @@
 //
 #include <CycLiqCP.h>
 
+#include <stdlib.h> 
+#include <math.h> 
+#include <cassert>
 #include <Channel.h>
 #include <FEM_ObjectBroker.h>
 
@@ -142,14 +145,14 @@ CycLiqCP::zero()
 
 //null constructor
 CycLiqCP::CycLiqCP() 
- : NDMaterial( ),
-strain_n(3,3),
-alpha_n(3,3),
-r(3,3),
-stress_n(3,3),
-strain_nplus1(3,3),
-alpha_nplus1(3,3),
-stress_nplus1(3,3)
+ : NDMaterial(),
+   strain_n(3,3),
+   alpha_n(3,3),
+   r(3,3),
+   stress_n(3,3),
+   strain_nplus1(3,3),
+   alpha_nplus1(3,3),
+   stress_nplus1(3,3)
 { 
   G0=0.0;
   kappa=0.0;
