@@ -740,8 +740,7 @@ MisesMultiyield01::setUpSurfaces(double * gredu)
 {
 	double residualPress = m_data.residualPress;
 	double refPressure = m_data.refPressure;
-	double pressDependCoeff =m_data.pressDependCoeff;
-	int numOfSurfaces = m_data.numOfSurfaces;
+	int    numOfSurfaces = m_data.numOfSurfaces;
 	double frictionAngle = m_data.frictionAngle;
 	double cohesion = m_data.cohesion;
 	double peakShearStrain = m_data.peakShearStrain;
@@ -822,7 +821,6 @@ MisesMultiyield01::setUpSurfaces(double * gredu)
 			residualPress = 0.;
 		}
 
-		if (frictionAngle == 0.) pressDependCoeff = 0.; // ignore user defined pressDependCoeff
 
 		for (int i=1; i<numOfSurfaces; i++) {
 			int ii = 2*(i-1);
@@ -836,8 +834,7 @@ MisesMultiyield01::setUpSurfaces(double * gredu)
 			if ( (2.*refShearModulus - elasto_plast_modul) <= 0)
 				plast_modul = UP_LIMIT;
 			else
-				plast_modul = (2.*refShearModulus * elasto_plast_modul)/
-				(2.*refShearModulus - elasto_plast_modul);
+				plast_modul = (2.*refShearModulus * elasto_plast_modul)/(2.*refShearModulus - elasto_plast_modul);
 			if (plast_modul <= 0) {
 				opserr << "\nNDMaterial " <<this->getTag()<<": Surface " << i
 					<< " has plastic modulus < 0.\n Please modify G/Gmax curve.\n"<<endln;
@@ -864,7 +861,8 @@ MisesMultiyield01::setUpSurfaces(double * gredu)
 
 double 
 MisesMultiyield01::yieldFunc(const T2Vector & stress,
-                                      const MultiYieldSurface * surfaces, int surfaceNum)
+                             const MultiYieldSurface * surfaces, 
+                             int surfaceNum)
 {
 	static Vector temp(6);
 	//temp = stress.deviator() - surfaces[surfaceNum].center();
@@ -936,29 +934,28 @@ MisesMultiyield01::initSurfaceUpdate()
 void
 MisesMultiyield01::paramScaling()
 {
-	int numOfSurfaces = m_data.numOfSurfaces;
-	double frictionAngle = m_data.frictionAngle;
-    double residualPress = m_data.residualPress;
-    double refPressure = m_data.refPressure;
-    double pressDependCoeff =m_data.pressDependCoeff;
+  int numOfSurfaces = m_data.numOfSurfaces;
+  double frictionAngle = m_data.frictionAngle;
+  double residualPress = m_data.residualPress;
+  double refPressure = m_data.refPressure;
+  double pressDependCoeff =m_data.pressDependCoeff;
 
-	if (frictionAngle == 0.) return;
+  if (frictionAngle == 0.)
+    return;
 
-	double conHeig = - (currentStress.volume() - residualPress);
-	double scale = -conHeig / (refPressure-residualPress);
+  double conHeig = - (currentStress.volume() - residualPress);
+  double scale = -conHeig / (refPressure-residualPress);
 
-	scale = pow(scale, pressDependCoeff);
-	refShearModulus *= scale;
-   	refBulkModulus *= scale;
+  scale = std::pow(scale, pressDependCoeff);
+  refShearModulus *= scale;
+  refBulkModulus  *= scale;
 
-	double plastModul, size;
-	static Vector temp(6);
-	for (int i=1; i<=numOfSurfaces; i++) {
-	  plastModul = committedSurfaces[i].modulus() * scale;
-	  size = committedSurfaces[i].size() * conHeig;
-	  committedSurfaces[i] =  MultiYieldSurface(temp,size,plastModul);
-	}
-
+  static Vector temp(6);
+  for (int i=1; i<=numOfSurfaces; i++) {
+    double Kp   = committedSurfaces[i].modulus() * scale;
+    double size = committedSurfaces[i].size() * conHeig;
+    committedSurfaces[i] =  MultiYieldSurface(temp,size,Kp);
+  }
 }
 
 
