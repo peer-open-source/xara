@@ -202,16 +202,21 @@ CapPlasticity::CapPlasticity( const CapPlasticity & a)
 	
 };
 
-CapPlasticity::~CapPlasticity( ) {
+CapPlasticity::~CapPlasticity() 
+{
   return;
-  
-};
+}
 
-double CapPlasticity::getRho() {
+double
+CapPlasticity::getRho() 
+{
   return rho;
-};
+}
 
-int CapPlasticity::setTrialStrain(const Vector &pStrain) {  // strain from element is eng. strain!
+int
+CapPlasticity::setTrialStrain(const Vector &pStrain) 
+{
+  // strain from element is eng. strain!
   
   //  static Vector temp(6);
   if (ndm==3 && pStrain.Size()==6) 
@@ -284,7 +289,8 @@ int CapPlasticity::setTrialStrainIncr(const Vector &pStrainRate, const Vector &r
 
 
 
-const Vector & CapPlasticity::getStrain() 
+const Vector &
+CapPlasticity::getStrain() 
 {
   
   if (ndm==3){
@@ -300,14 +306,12 @@ const Vector & CapPlasticity::getStrain()
     workV[2] = -1.0*strain[3];
     return workV;
   }
-  
-  
-  
-};
+}
 
 
 
-int CapPlasticity::commitState() 
+int 
+CapPlasticity::commitState() 
 {
   CStrain = strain;
   CStress = stress;
@@ -364,10 +368,7 @@ int CapPlasticity::getOrder() const  {
   return (ndm == 2) ? 3 : 6;
 }
 
-int CapPlasticity::sendSelf(int commitTag, Channel &theChannel)  {return 0;};
 
-int CapPlasticity::recvSelf(int commitTag, Channel &theChannel,  
-			    FEM_ObjectBroker &theBroker )  {return 0;};
 
   
 Response*
@@ -445,7 +446,8 @@ CapPlasticity::Print(OPS_Stream &s, int flag)
 
 
 
-double CapPlasticity::CapBoundL(double k){
+double 
+CapPlasticity::CapBoundL(double k){
   if (k>0) 
     return k; 
   return 0;
@@ -867,7 +869,9 @@ const Matrix & CapPlasticity::getInitialTangent()
   return getTangent();
 }
 
-const Vector & CapPlasticity::getStress() {
+const Vector&
+CapPlasticity::getStress()
+{
   
   
   double CPlastStrainI1 = CPlastStrain(0)+CPlastStrain(1)+CPlastStrain(2);
@@ -937,7 +941,7 @@ const Vector & CapPlasticity::getStress() {
     hardening_k = Newton_k(tol_k, mode); //
     
     
-  } //mode ==2
+  } // mode ==2
   
   else if (mode ==3) {
     
@@ -954,8 +958,8 @@ const Vector & CapPlasticity::getStress() {
     else {
       //double normTS = pow(TStressDev && TStressDev, 0.5);
       hardening_k = Newton_I1(tol_k, mode, normTS, TStressI1);
-      if (flag ==0 )
-	hardening_k = Bisection(tol_k, normTS, TStressI1); 
+      if (flag == 0)
+        hardening_k = Bisection(tol_k, normTS, TStressI1); 
     } //if (TStressI1 == CHardening_k)
     
     this->stressI1 = TStressI1-3.0*bulkModulus*hardeningParameter_H(hardening_k, CHardening_k);
@@ -987,8 +991,6 @@ const Vector & CapPlasticity::getStress() {
     deltPlastStrainDev.Zero();
     deltPlastStrainI1 = 0.0;
     hardening_k = CHardening_k;
-    
-    
   } // mode ==6
   
   else if (mode ==5){
@@ -1003,9 +1005,7 @@ const Vector & CapPlasticity::getStress() {
     deltPlastStrainDev.addVector(0.0, stressDev, deltGammar1/normS);
     deltPlastStrainI1 = -3.0*deltGammar1*failureEnvelopDeriv(stressI1);
     
-    hardening_k = Newton_k(tol_k, mode); //
-    
-    
+    hardening_k = Newton_k(tol_k, mode);
   } //mode ==5
   
   // --- compute strain and stress --
@@ -1026,7 +1026,7 @@ const Vector & CapPlasticity::getStress() {
   theMode = mode;  //  ÎªÁË±£´æmodeµ½³ÉÔ±º¯Êý£¬ÎªÁËgetTangent()µ÷ÊÔÓÃ¡£
   
   
-  if (ndm==3){
+  if (ndm == 3){
     tempVector.addVector(0.0, stress,-1.0);
     return tempVector;
   }
@@ -1040,14 +1040,9 @@ const Vector & CapPlasticity::getStress() {
   } 
 }
 
-// ---------------- for consistent tangent modulus ----
-// ---------------- for consistent tangent modulus ----
-// ---------------- for consistent tangent modulus ----
-// ---------------- for consistent tangent modulus ----
-
-
+//  for consistent tangent modulus 
 Matrix &
-CapPlasticity::dF2dSigma ( int mode)
+CapPlasticity::dF2dSigma(int mode)
 { // the returned matrix has been consistent with notation (i.e., last 3 columns multiplied by 2) 
 
   tempMatrix.Zero();
@@ -1088,9 +1083,10 @@ CapPlasticity::dF2dSigma ( int mode)
 
     for (int i=0; i<6; i++) {
       for ( int j=0; j<3; j++)
-	tempMatrix(i,j) += -1.0/normS*N(i)*N(j)+tmp*I2(i)*I2(j);
+        tempMatrix(i,j) += -1.0/normS*N(i)*N(j)+tmp*I2(i)*I2(j);
       for (int j=3; j<6; j++)
-	tempMatrix(i,j) += (-1.0/normS*N(i)*N(j)+tmp*I2(i)*I2(j))*2.0;  // To be consistent with the transformation between 4th order tensor and matrix
+        // To be consistent with the transformation between 4th order tensor and matrix
+        tempMatrix(i,j) += (-1.0/normS*N(i)*N(j)+tmp*I2(i)*I2(j))*2.0;
     }
   }
   
@@ -1104,7 +1100,7 @@ CapPlasticity::dF2dSigma ( int mode)
     tempMatrix.addMatrix(0.0, I_dev, 1.0/Fe);
     for (int i=0; i<6; i++){
       for ( int j=0; j<3; j++)
-	tempMatrix(i,j) += -1.0/Fe*tmp(i)*tmp(j)+1.0/Fe/R/R*I2(i)*I2(j);
+        tempMatrix(i,j) += -1.0/Fe*tmp(i)*tmp(j)+1.0/Fe/R/R*I2(i)*I2(j);
       for (int j=3; j<6; j++)
 	tempMatrix(i,j) += -1.0/Fe*tmp(i)*tmp(j)*2.0+1.0/Fe/R/R*I2(i)*I2(j)*2.0; // To be consistent with the transformation between 4th order tensor and matrix
     }
@@ -1112,24 +1108,15 @@ CapPlasticity::dF2dSigma ( int mode)
   else if (mode ==1) {
     ;
   }
-  
   else {
-    opserr<< "warning: CapPlasticity::dF2dSigma() should not be called! mode is "<< mode<<endln;
+    opserr<< "warning: CapPlasticity::dF2dSigma() should not be called! mode is "<< mode<< "\n";
   }
-
-/*// ---- debug only ----------
-   opserr<<" CapPlasticity::dF2dSigma(): " <<endln;
-   for (  i =0; i<6; i++) {
-		for (int j=0; j<6; j++)
-			opserr<<tempMatrix(i,j)<<"   ";
-		opserr<<endln;
-   }
-//*/
 
 	return tempMatrix;
 }
 
-Vector & CapPlasticity::dFdSigma (int mode)
+Vector & 
+CapPlasticity::dFdSigma (int mode)
 {
 			
   Vector stressDev = stress;
@@ -1161,10 +1148,9 @@ Vector & CapPlasticity::dFdSigma (int mode)
   }
   else {
     opserr<< "warning: CapPlasticity::dFdSigma() should not be called! mode is "<< mode<<endln;
-    
   }
   return tempVector;
-};
+}
 
 double CapPlasticity::dFdk (int OrderOfDerivative){
   
@@ -1189,12 +1175,11 @@ double CapPlasticity::dFdk (int OrderOfDerivative){
     result += lambda*beta*beta*exp(-beta*hardening_k);
     
   }
-  
   return result;
-};
+}
 
-Vector CapPlasticity::dF2dSigmadk ( void){
-
+Vector CapPlasticity::dF2dSigmadk ()
+{
   Vector I2(6);   // unit vector order 2
   I2.Zero();
   
@@ -1219,16 +1204,18 @@ Vector CapPlasticity::dF2dSigmadk ( void){
   
   
   return tempVector;
-};
+}
 
-double CapPlasticity::dHdk(double hardening_k){
 
-   double result = 0.0;
-   
-   result =  D * W *exp(-D*CapBoundX(hardening_k))*(1.0+R* failureEnvelopDeriv(hardening_k) );
+double
+CapPlasticity::dHdk(double hardening_k)
+{
+  double result = 0.0;
+  
+  result =  D * W *exp(-D*CapBoundX(hardening_k))*(1.0+R* failureEnvelopDeriv(hardening_k) );
 
 	return result;
-};
+}
 
 
 double 
@@ -1250,13 +1237,13 @@ CapPlasticity::tripleTensorProduct (Vector &A, Matrix &B, Vector &C){ // result 
 		result += A(i)*tmp(i)*2.0;
 
 	return result;
-
-}; 
+}
 
 
 
 double 
-CapPlasticity::dFdIdk(){
+CapPlasticity::dFdIdk()
+{
 
 	double result =0;
 
@@ -1280,15 +1267,12 @@ CapPlasticity::dFdIdk(){
 	}
 
 	return result;
-
-
-
-
-};
+}
 
 
 int 
-CapPlasticity::computeConsistentTangent(double deltaGammar1, double deltaGammar2, double deltaGammar3, int mode){
+CapPlasticity::computeConsistentTangent(double deltaGammar1, double deltaGammar2, double deltaGammar3, int mode)
+{
  
     Matrix elasticTangent(6,6);
     Matrix invElastMatrix(6,6);
@@ -1772,24 +1756,21 @@ CapPlasticity::updateParameter(int passedParameterID,
 	default:
 		return -1;
 	}
-    
- 
+
 	return 0;
-	}
+}
 
 
-
-
-
-int CapPlasticity::activateParameter(int passedParameterID){
+int
+CapPlasticity::activateParameter(int passedParameterID)
+{
 	parameterID = passedParameterID;
 	return 0;						
-	}
+}
 
 
 const Vector & 
-CapPlasticity::getStressSensitivity  (int gradNumber, bool conditional){
-
-   opserr<<"Fatal: DDM for Cap Model is not implemented yet!"<<endln;
-    exit(-1);
+CapPlasticity::getStressSensitivity  (int gradNumber, bool conditional)
+{
+  opserr<<"Fatal: DDM for Cap Model is not implemented yet\n";
 }
