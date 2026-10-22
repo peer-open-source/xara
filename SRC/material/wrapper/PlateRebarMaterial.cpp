@@ -32,8 +32,6 @@
 //      Earthquake Engineering & Structural Dynamics, 2013, 42(5): 705-723
 //
 #include <PlateRebarMaterial.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <MaterialResponse.h>
 #include <math.h>
 
@@ -143,7 +141,7 @@ PlateRebarMaterial::setTrialStrain(const Vector& strainFromElement)
   else if (angle == 90)
     return theMat->setTrialStrain(strain(1));
 
-  return theMat->setTrialStrain(strain(0) * c * c + strain(1) * s * s + strain(2) * c * s, 0);
+  return theMat->setTrialStrain(strain(0)*c*c + strain(1)*s*s + strain(2)*c*s, 0);
 }
 
 
@@ -243,95 +241,4 @@ PlateRebarMaterial::Print(OPS_Stream& s, int flag)
     s << "\"angle\": " << angle << ", ";
     s << "\"material\": " << theMat->getTag() << "}";
   }
-}
-
-
-int
-PlateRebarMaterial::sendSelf(int commitTag, Channel& theChannel)
-{
-  int res = 0;
-
-  int dataTag = this->getDbTag();
-
-  int matDbTag;
-
-  static ID idData(3);
-  idData(0) = dataTag;
-  idData(1) = theMat->getClassTag();
-  matDbTag  = theMat->getDbTag();
-  if (matDbTag == 0) {
-    matDbTag = theChannel.getDbTag();
-    theMat->setDbTag(matDbTag);
-  }
-  idData(2) = matDbTag;
-
-  res = theChannel.sendID(dataTag, commitTag, idData);
-  if (res < 0) {
-    opserr << "PlateRebarMaterial::sendSelf() - failed to send data" << endln;
-    return res;
-  }
-
-  static Vector vecData(1);
-  vecData(0) = angle;
-
-  res = theChannel.sendVector(dataTag, commitTag, vecData);
-  if (res < 0) {
-    opserr << "PlateRebarMaterial::sendSelf() - failed to send data" << endln;
-    return res;
-  }
-
-  // now send the materials data
-  res += theMat->sendSelf(commitTag, theChannel);
-  if (res < 0)
-    opserr << "PlateRebarMaterial::sendSelf() - failed to send material1" << endln;
-
-  return res;
-}
-
-int
-PlateRebarMaterial::recvSelf(int commitTag, Channel& theChannel, FEM_ObjectBroker& theBroker)
-{
-  int res = 0;
-
-  int dataTag = this->getDbTag();
-
-  // recv an id containing the tag and associated materials class and db tags
-  static ID idData(3);
-  res = theChannel.recvID(dataTag, commitTag, idData);
-  if (res < 0) {
-    opserr << "PlateRebarMaterial::sendSelf() - failed to receive id data" << endln;
-    return res;
-  }
-
-  this->setTag(idData(0));
-  int matClassTag = idData(1);
-  if (theMat->getClassTag() != matClassTag) {
-    if (theMat != 0)
-      delete theMat;
-    theMat = theBroker.getNewUniaxialMaterial(matClassTag);
-    if (theMat == 0) {
-      opserr << "PlateRebarMaterial::recvSelf() - failed to get a material of type: " << matClassTag
-             << endln;
-      return -1;
-    }
-  }
-  theMat->setDbTag(idData(2));
-
-  static Vector vecData(1);
-  res = theChannel.recvVector(dataTag, commitTag, vecData);
-  if (res < 0) {
-    opserr << "PlateRebarMaterial::sendSelf() - failed to receive vector data" << endln;
-    return res;
-  }
-  angle       = vecData(0);
-  double rang = angle * 0.0174532925;
-  c           = cos(rang);
-  s           = sin(rang);
-
-  // now receive the materials data
-  res = theMat->recvSelf(commitTag, theChannel, theBroker);
-  if (res < 0)
-    opserr << "PlateRebarMaterial::sendSelf() - failed to receive material1" << endln;
-
-  return res;
 }
