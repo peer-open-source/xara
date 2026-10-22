@@ -75,14 +75,14 @@ public:
     const Matrix &getTangent();
     const Matrix &getInitialTangent();
 
-    void getBackbone (Matrix &);
+    void getBackbone (Matrix &) const;
 
     // Calculates the corresponding stress increment (rate), for a given strain increment.
     const Vector &getStress();
     const Vector &getStrain();
-    const Vector &getCommittedStress();
-    const Vector &getStressToRecord (int numOutput); // Added by Alborz Ghofrani - UW
-    const Vector &getCommittedStrain();
+    const Vector &getCommittedStress() const;
+    const Vector &getStressToRecord (int numOutput) const; // Added by Alborz Ghofrani - UW
+    const Vector &getCommittedStrain() const;
 
     // Accepts the current trial strain values as being on the solution path, and updates
     // all model parameters related to stress/strain states. Return 0 on success.
@@ -208,35 +208,35 @@ private:
     // Called by constructor
     void setUpSurfaces(double *);
     double yieldFunc(const T2Vector & stress, const MultiYieldSurface * surfaces,
-            int surface_num);
+            int surface_num) const;
     void deviatorScaling(T2Vector & stress, const MultiYieldSurface * surfaces,
-            int surfaceNum);
+            int surfaceNum) const;
     void initSurfaceUpdate(void);
     void initStrainUpdate(void);
 
     // Return num_strain_subincre
-    int setSubStrainRate(void);
-    int isLoadReversal(const T2Vector &);
-    int isCriticalState(const T2Vector & stress);
-    void getContactStress(T2Vector &contactStress);
-    void getSurfaceNormal(const T2Vector & stress, T2Vector &normal);
-    double getModulusFactor(T2Vector & stress);
+    int setSubStrainRate(void) const;
+    int isLoadReversal(const T2Vector &) const;
+    int isCriticalState(const T2Vector & stress) const;
+    void getContactStress(T2Vector &contactStress) const;
+    void getSurfaceNormal(const T2Vector & stress, T2Vector &normal) const;
+    double getModulusFactor(const T2Vector & stress) const;
     void updatePPZ(const T2Vector & stress);
     void PPZTranslation(const T2Vector & contactStress);
-    double getPPZLimits(int which, const T2Vector & contactStress);
+    double getPPZLimits(int which, const T2Vector & contactStress) const;
     double getPlasticPotential(const T2Vector & stress, const T2Vector & surfaceNormal);
     void setTrialStress(T2Vector & stress);
     double getLoadingFunc(const T2Vector & contact, const T2Vector & surfaceNormal,
-            double * plasticPotential,int crossedSurface);
+            double * plasticPotential,int crossedSurface) const;
     //return 1 if stress locked; o/w return 0.
     int stressCorrection(int crossedSurface);
     void updateActiveSurface(void);
     void updateInnerSurface(void);
 
     // Return 1 if crossing the active surface; return 0 o/w
-    int  isCrossingNextSurface();
+    int  isCrossingNextSurface() const;
 
-    double ContractionFactorC(); // new calibration for sand3
+    double ContractionFactorC() const; // new calibration for sand3
 };
 
 } // namespace OpenSees

@@ -842,7 +842,7 @@ PrevostMultiYield02::setResponse (const char **argv, int argc, OPS_Stream &s)
 
 
 void 
-PrevostMultiYield02::getBackbone(Matrix & bb)
+PrevostMultiYield02::getBackbone(Matrix & bb) const
 {
   double residualPress = m_data.residualPress;
   double refPressure = m_data.refPressure;
@@ -927,7 +927,7 @@ PrevostMultiYield02::getResponse(int responseID, Information &matInfo)
 
 
 const Vector & 
-PrevostMultiYield02::getCommittedStress()
+PrevostMultiYield02::getCommittedStress() const
 {
     int ndm = m_data.ndm;
     if (m_data.ndm == 0) ndm = 2;
@@ -983,7 +983,7 @@ PrevostMultiYield02::getCommittedStress()
 
 // begin change by Alborz Ghofrani - UW --- get 6 components of stress
 const Vector &
-PrevostMultiYield02::getStressToRecord (int numOutput)
+PrevostMultiYield02::getStressToRecord (int numOutput) const
 {
   int ndm = m_data.ndm;
     if (m_data.ndm == 0) ndm = 2;
@@ -1039,7 +1039,7 @@ PrevostMultiYield02::getStressToRecord (int numOutput)
 }
 // end change by Alborz Ghofrani - UW 
 
-const Vector & PrevostMultiYield02::getCommittedStrain (void)
+const Vector & PrevostMultiYield02::getCommittedStrain (void) const
 {
   int ndm = m_data.ndm;
   if (m_data.ndm == 0) ndm = 2;
@@ -1196,7 +1196,7 @@ void PrevostMultiYield02::setUpSurfaces (double * gredu)
 
 double PrevostMultiYield02::yieldFunc(const T2Vector & stress,
                        const MultiYieldSurface * surfaces,
-                       int surfaceNum)
+                       int surfaceNum) const
 {
   double residualPress = m_data.residualPress;
 
@@ -1213,7 +1213,7 @@ double PrevostMultiYield02::yieldFunc(const T2Vector & stress,
 
 void PrevostMultiYield02::deviatorScaling(T2Vector & stress,
                            const MultiYieldSurface * surfaces,
-                           int surfaceNum)
+                           int surfaceNum) const
 {
   double residualPress = m_data.residualPress;
   int numOfSurfaces = m_data.numOfSurfaces;
@@ -1328,7 +1328,7 @@ void PrevostMultiYield02::initStrainUpdate(void)
 }
 
 
-double PrevostMultiYield02::getModulusFactor(T2Vector & stress)
+double PrevostMultiYield02::getModulusFactor(const T2Vector & stress) const
 {
     double residualPress = m_data.residualPress;
     double refPressure = m_data.refPressure;
@@ -1368,7 +1368,7 @@ void PrevostMultiYield02::setTrialStress(T2Vector & stress)
 }
 
 
-int PrevostMultiYield02::setSubStrainRate(void)
+int PrevostMultiYield02::setSubStrainRate(void) const
 {
     double residualPress = m_data.residualPress;
     double refShearModulus = m_data.refShearModulus;
@@ -1410,7 +1410,7 @@ int PrevostMultiYield02::setSubStrainRate(void)
 
 
 void
-PrevostMultiYield02::getContactStress(T2Vector &contactStress)
+PrevostMultiYield02::getContactStress(T2Vector &contactStress) const
 {
     double residualPress = m_data.residualPress;
 
@@ -1428,7 +1428,7 @@ PrevostMultiYield02::getContactStress(T2Vector &contactStress)
 }
 
 
-int PrevostMultiYield02::isLoadReversal(const T2Vector & stress)
+int PrevostMultiYield02::isLoadReversal(const T2Vector & stress) const
 {
   if(activeSurfaceNum == 0) return 0;
 
@@ -1446,7 +1446,7 @@ int PrevostMultiYield02::isLoadReversal(const T2Vector & stress)
 
 
 void
-PrevostMultiYield02::getSurfaceNormal(const T2Vector & stress, T2Vector &normal)
+PrevostMultiYield02::getSurfaceNormal(const T2Vector & stress, T2Vector &normal) const
 {
     double residualPress = m_data.residualPress;
 
@@ -1538,7 +1538,7 @@ double PrevostMultiYield02::getPlasticPotential(const T2Vector & contactStress,
 }
 
 
-int PrevostMultiYield02::isCriticalState(const T2Vector & stress)
+int PrevostMultiYield02::isCriticalState(const T2Vector & stress) const
 {
     double einit = m_data.einit;
     double volLimit1 = m_data.volLimit1;
@@ -1726,7 +1726,7 @@ void PrevostMultiYield02::PPZTranslation(const T2Vector & contactStress)
 }
 
 
-double PrevostMultiYield02::getPPZLimits(int which, const T2Vector & contactStress)
+double PrevostMultiYield02::getPPZLimits(int which, const T2Vector & contactStress) const
 {
     double liquefyParam1 = m_data.liquefyParam1;
     double liquefyParam2 = m_data.liquefyParam2;
@@ -1759,7 +1759,7 @@ double PrevostMultiYield02::getPPZLimits(int which, const T2Vector & contactStre
 double PrevostMultiYield02::getLoadingFunc(const T2Vector & contactStress,
                         const T2Vector & surfaceNormal,
                         double * plasticPotential,
-                        int crossedSurface)
+                        int crossedSurface) const
 {
     int numOfSurfaces = m_data.numOfSurfaces;
     double refShearModulus = m_data.refShearModulus;
@@ -1959,7 +1959,7 @@ PrevostMultiYield02::updateInnerSurface()
 
 
 int
-PrevostMultiYield02::isCrossingNextSurface()
+PrevostMultiYield02::isCrossingNextSurface() const
 {
   int numOfSurfaces = m_data.numOfSurfaces;
 

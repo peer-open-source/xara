@@ -66,8 +66,8 @@ public:
      // Calculates the corresponding stress increment (rate), for a given strain increment. 
      const Vector &getStress();
      const Vector &getStrain();
-     const Vector &getCommittedStress();
-     const Vector &getCommittedStrain();
+     const Vector &getCommittedStress() const;
+     const Vector &getCommittedStrain() const;
 
      // Accepts the current trial strain values as being on the solution path, and updates 
      // all model parameters related to stress/strain states.
@@ -85,7 +85,7 @@ public:
      int getResponse (int responseID, Information &);
      void Print(OPS_Stream &s, int flag);
 
-     void getBackbone(Matrix &);
+     void getBackbone(Matrix &) const;
     
     friend class PyLiq1;
     friend class TzLiq1;
@@ -104,11 +104,11 @@ public:
     void       setUpSurfacesSensitivity(int GradNumber);
     void       setTrialStressSensitivity(T2Vector & stress,T2Vector & dStress);
     void       updateInnerSurfaceSensitivity();
-    int        setSubStrainRateSensitivity();
-    void       getContactStressSensitivity(T2Vector &contactStress);
+    int        setSubStrainRateSensitivity() const;
+    void       getContactStressSensitivity(T2Vector &contactStress) const;
 
     void       getSurfaceNormalSensitivity(const T2Vector & stress,const T2Vector & dStress1, 
-                                         Vector &surfaceNormal,Vector &dSurfaceNormal);
+                                         Vector &surfaceNormal,Vector &dSurfaceNormal) const;
     double     getLoadingFuncSensitivity(const T2Vector & contactStress, 
                                      const Vector & surfaceNormal,const Vector & dSurfaceNormal,
                                      int crossedSurface);
@@ -118,8 +118,8 @@ public:
     void       setSurfacesSensitivitySetUpMark(int gradNumber);
 
     // new methods for recorder requested by Quan .. Feb 1 05
-    const  Vector &getCommittedStressSensitivity(int GradientNumber);
-    const  Vector &getCommittedStrainSensitivity(int GradientNumber);
+    const  Vector &getCommittedStressSensitivity(int GradientNumber) const;
+    const  Vector &getCommittedStrainSensitivity(int GradientNumber) const;
 
 private:
     // Material parameters are not altered by state determination.
@@ -154,25 +154,25 @@ private:
     // Called by constructor
     void setUpSurfaces(double *);  
 
-    double yieldFunc(const T2Vector & stress, const MultiYieldSurface * surfaces, int surface_num);
+    double yieldFunc(const T2Vector & stress, const MultiYieldSurface * surfaces, int surface_num) const;
 
     void deviatorScaling(T2Vector & stress, const MultiYieldSurface * surfaces, 
-                         int surfaceNum, int count=0);
+                         int surfaceNum, int count=0) const;
 
     void initSurfaceUpdate();
 
     void paramScaling();
 
     // Return num_strain_subincre
-    int setSubStrainRate();
-    int isLoadReversal();
-    void getContactStress(T2Vector &contactStress);
-    void getSurfaceNormal(const T2Vector & stress, Vector &surfaceNormal); 
+    int setSubStrainRate() const;
+    int isLoadReversal() const;
+    void getContactStress(T2Vector &contactStress) const;
+    void getSurfaceNormal(const T2Vector & stress, Vector &surfaceNormal) const;
 
     void setTrialStress(T2Vector & stress); 
 
     double getLoadingFunc(const T2Vector & contact, 
-                  const Vector & surfaceNormal,int crossedSurface);
+                  const Vector & surfaceNormal,int crossedSurface) const;
 
     void stressCorrection(int crossedSurface);
     
@@ -180,7 +180,7 @@ private:
     void updateInnerSurface();
 
     // Return 1 if crossing the active surface; return 0 o/w
-    int  isCrossingNextSurface();
+    int  isCrossingNextSurface() const;
 
 private:
     static Matrix theTangent;  //classwise member

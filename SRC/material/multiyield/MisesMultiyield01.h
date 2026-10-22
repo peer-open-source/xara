@@ -52,14 +52,14 @@ public:
     const Matrix &getTangent();
     const Matrix &getInitialTangent ();
     
-    void getBackbone(Matrix &);
+    void getBackbone(Matrix &) const;
 
     // Calculates the corresponding stress increment (rate), for a given strain increment. 
     const Vector &getStress();
     const Vector &getStrain();
-    const Vector &getCommittedStress ();
-    const Vector &getStressToRecord (int numOutput); // Added by Alborz Ghofrani - UW
-    const Vector &getCommittedStrain();
+    const Vector &getCommittedStress () const;
+    const Vector &getStressToRecord (int numOutput) const; // Added by Alborz Ghofrani - UW
+    const Vector &getCommittedStrain() const;
 
     // Accepts the current trial strain values as being on the solution path, and updates 
     // all model parameters related to stress/strain states. Return 0 on success.
@@ -129,26 +129,26 @@ private:
 	// Called by constructor
 	void setUpSurfaces(double *);  
 
-	double yieldFunc(const T2Vector &stress, const MultiYieldSurface * surfaces, int i);
+	double yieldFunc(const T2Vector &stress, const MultiYieldSurface * surfaces, int i) const;
 
-	void deviatorScaling(T2Vector &stress, const MultiYieldSurface * surfaces, int i, int count=0);
+	void deviatorScaling(T2Vector &stress, const MultiYieldSurface * surfaces, int i, int count=0) const;
 
 	void initSurfaceUpdate();
 	void paramScaling();
 	// Return num_strain_subincre
-	int setSubStrainRate();
+	int setSubStrainRate() const;
 
-	int isLoadReversal();
-	void getContactStress(T2Vector &contactStress);
-	void getSurfaceNormal(const T2Vector & stress, Vector &surfaceNormal); 
+	int isLoadReversal() const;
+	void getContactStress(T2Vector &contactStress) const;
+	void getSurfaceNormal(const T2Vector & stress, Vector &surfaceNormal) const;
 	void setTrialStress(T2Vector & stress); 
-	double getLoadingFunc(const T2Vector & contact, const Vector & surfaceNormal,int crossedSurface);
+	double getLoadingFunc(const T2Vector & contact, const Vector & surfaceNormal,int crossedSurface) const;
 	void stressCorrection(int crossedSurface);
 	void updateActiveSurface();
 	void updateInnerSurface();
 
 	// Return 1 if crossing the active surface; return 0 o/w
-	int  isCrossingNextSurface();
+	int  isCrossingNextSurface() const;
 };
 
 } // namespace OpenSees

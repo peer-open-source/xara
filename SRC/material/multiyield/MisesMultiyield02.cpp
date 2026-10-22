@@ -699,7 +699,7 @@ MisesMultiyield02::getResponse(int responseID, Information &matInfo)
 
 
 void
-MisesMultiyield02::getBackbone(Matrix & bb)
+MisesMultiyield02::getBackbone(Matrix & bb) const
 {
   double residualPress = m_data.residualPress;
   double refPressure = m_data.refPressure;
@@ -754,7 +754,7 @@ MisesMultiyield02::Print(OPS_Stream &s, int flag)
 
 
 const Vector &
-MisesMultiyield02::getCommittedStress()
+MisesMultiyield02::getCommittedStress() const
 {
 	int ndm = m_data.ndm;
 	int numOfSurfaces = m_data.numOfSurfaces;
@@ -789,7 +789,7 @@ MisesMultiyield02::getCommittedStress()
 
 
 const Vector &
-MisesMultiyield02::getCommittedStrain()
+MisesMultiyield02::getCommittedStrain() const
 {	
 	int ndm = m_data.ndm;
 
@@ -954,7 +954,7 @@ MisesMultiyield02::setUpSurfaces(double * gredu)
 
 double 
 MisesMultiyield02::yieldFunc(const T2Vector & stress, 
-											 const MultiYieldSurface * surfaces, int surfaceNum)
+											 const MultiYieldSurface * surfaces, int surfaceNum) const
 {
 	static Vector temp(6);
 	temp = stress.deviator();
@@ -967,7 +967,7 @@ MisesMultiyield02::yieldFunc(const T2Vector & stress,
 
 void
 MisesMultiyield02::deviatorScaling(T2Vector & stress, const MultiYieldSurface * surfaces, 
-																			int surfaceNum, int count)
+																			int surfaceNum, int count) const
 {
 //	changed by guquan Jan 31 2004
 	return;
@@ -1032,33 +1032,33 @@ MisesMultiyield02::initSurfaceUpdate()
 void
 MisesMultiyield02::paramScaling()
 {
-	int numOfSurfaces = m_data.numOfSurfaces;
-	double frictionAngle = m_data.frictionAngle;
-    double residualPress = m_data.residualPress;
-    double refPressure = m_data.refPressure;
-    double pressDependCoeff =m_data.pressDependCoeff;
+  int numOfSurfaces = m_data.numOfSurfaces;
+  double frictionAngle = m_data.frictionAngle;
+  double p_res = m_data.residualPress;
+  double p_ref = m_data.refPressure;
+  double expp = m_data.pressDependCoeff;
 
-	if (frictionAngle == 0.) return;
+  if (frictionAngle == 0.)
+    return;
 
-	double conHeig = - (currentStress.volume() - residualPress);
-	double scale = -conHeig / (refPressure-residualPress);
-           
-	scale = pow(scale, pressDependCoeff); 
-	refShearModulus *= scale;
-   	refBulkModulus *= scale;
+  double conHeig = - (currentStress.volume() - p_res);
+  double scale   = -conHeig / (p_ref - p_res);
 
-	double plastModul, size;
-	static Vector zero6(6);
-	zero6.Zero();
-	for (int i=1; i<=numOfSurfaces; i++) {
-	  plastModul = committedSurfaces[i].modulus() * scale;
-	  size = committedSurfaces[i].size() * conHeig;
-	  committedSurfaces[i] =  MultiYieldSurface(zero6,size,plastModul);
-	}
+  scale = std::pow(scale, expp); 
+  refShearModulus *= scale;
+  refBulkModulus *= scale;
+
+  static constexpr VectorND<6> zero6{};
+  for (int i=1; i<=numOfSurfaces; i++) {
+    double Kp = committedSurfaces[i].modulus() * scale;
+    double size = committedSurfaces[i].size() * conHeig;
+    committedSurfaces[i] =  MultiYieldSurface(zero6, size, Kp);
+  }
 }
 
 
-void MisesMultiyield02::setTrialStress(T2Vector & stress)
+void
+MisesMultiyield02::setTrialStress(T2Vector & stress)
 {
 //  static Vector devia(6);
   //devia = stress.deviator() + subStrainRate.deviator()*2.*refShearModulus;
@@ -1068,7 +1068,7 @@ void MisesMultiyield02::setTrialStress(T2Vector & stress)
   trialStress.setData(devia, 0.0);
   //-------- for consistent tangent---------------------------------------
   //-------- dTrialStressdStrain=2*G*I  (4th order tensor)----------------
-  
+
 
  /* int i,j,k,l,m,n;
   for( i=0;i<3;i++){
@@ -1086,13 +1086,13 @@ void MisesMultiyield02::setTrialStress(T2Vector & stress)
   // above is only to check. to avoid this stupid computation, we use:
   dTrialStressdStrain.Zero();
   for(int i=0;i<3;i++){ 
-	  dTrialStressdStrain(i,i)=2*refShearModulus;
-	  dTrialStressdStrain(i+3,i+3)=refShearModulus;
+	  dTrialStressdStrain(i,i) = 2*refShearModulus;
+	  dTrialStressdStrain(i+3,i+3) = refShearModulus;
   }
 }
 
 
-int MisesMultiyield02::setSubStrainRate()
+int MisesMultiyield02::setSubStrainRate() const
 {
   int numOfSurfaces = m_data.numOfSurfaces;
 
@@ -1138,7 +1138,7 @@ int MisesMultiyield02::setSubStrainRate()
 
 
 void
-MisesMultiyield02::getContactStress(T2Vector &contactStress)
+MisesMultiyield02::getContactStress(T2Vector &contactStress) const
 {
 	// static Vector center(6);
 	const Vector& center = theSurfaces[activeSurfaceNum].center(); 
@@ -1175,7 +1175,7 @@ MisesMultiyield02::getContactStress(T2Vector &contactStress)
 }
 
 
-int MisesMultiyield02::isLoadReversal()
+int MisesMultiyield02::isLoadReversal() const
 {
   if(activeSurfaceNum == 0) return 0;
 
@@ -1195,7 +1195,7 @@ int MisesMultiyield02::isLoadReversal()
 
 
 void
-MisesMultiyield02::getSurfaceNormal(const T2Vector &stress, Vector &surfaceNormal)
+MisesMultiyield02::getSurfaceNormal(const T2Vector &stress, Vector &surfaceNormal) const
 {
   //Q = stress.deviator() - theSurfaces[activeSurfaceNum].center();
   // return Q / sqrt(Q && Q);
@@ -1232,7 +1232,7 @@ MisesMultiyield02::getSurfaceNormal(const T2Vector &stress, Vector &surfaceNorma
 
 
 double MisesMultiyield02::getLoadingFunc(const T2Vector & contactStress, 
-									 const Vector & surfaceNormal, int crossedSurface)
+									 const Vector & surfaceNormal, int crossedSurface) const
 {
   double temp1 = 2. * refShearModulus ;
   double temp2 = theSurfaces[activeSurfaceNum].modulus();
@@ -1412,7 +1412,7 @@ MisesMultiyield02::updateInnerSurface()
 
 
 int
-MisesMultiyield02::isCrossingNextSurface()
+MisesMultiyield02::isCrossingNextSurface() const
 {
   int numOfSurfaces = m_data.numOfSurfaces;
   if (activeSurfaceNum == numOfSurfaces) return 0;  
@@ -1421,7 +1421,6 @@ MisesMultiyield02::isCrossingNextSurface()
   
   return 0;
 }
- 
 
 
 
@@ -1778,7 +1777,7 @@ void MisesMultiyield02::updateInnerSurfaceSensitivity()
 
 
 int
-MisesMultiyield02::setSubStrainRateSensitivity()
+MisesMultiyield02::setSubStrainRateSensitivity() const
 {
     int numOfSurfaces = m_data.numOfSurfaces;
 
@@ -1830,7 +1829,7 @@ MisesMultiyield02::setSubStrainRateSensitivity()
 
 
 void
-MisesMultiyield02::getContactStressSensitivity(T2Vector &contactStress)
+MisesMultiyield02::getContactStressSensitivity(T2Vector &contactStress) const
 {
 	static Vector center(6);
 	center = theSurfaces[activeSurfaceNum].center(); 
@@ -1882,7 +1881,7 @@ void
 MisesMultiyield02::getSurfaceNormalSensitivity(const T2Vector & stress,
 														const T2Vector & dStress1,
 														Vector &surfaceNormal,
-														Vector &dSurfaceNormal )
+														Vector &dSurfaceNormal ) const
 {
   //Q = stress.deviator() - theSurfaces[activeSurfaceNum].center();
   // return Q / sqrt(Q && Q);
@@ -2693,7 +2692,7 @@ void MisesMultiyield02::setSurfacesSensitivitySetUpMark(int passedGradNumber){
 }
 
 //Feb .1 05  need to change
-const Vector &MisesMultiyield02::getCommittedStressSensitivity(int GradientNumber){
+const Vector &MisesMultiyield02::getCommittedStressSensitivity(int GradientNumber) const{
 
 
 	int ndm = m_data.ndm;
@@ -2722,7 +2721,7 @@ const Vector &MisesMultiyield02::getCommittedStressSensitivity(int GradientNumbe
 
 
 const Vector &
-MisesMultiyield02::getCommittedStrainSensitivity(int GradientNumber){
+MisesMultiyield02::getCommittedStrainSensitivity(int GradientNumber) const{
 
 	int ndm = m_data.ndm;
 //	static Vector temp6(6);
