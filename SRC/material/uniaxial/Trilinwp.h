@@ -42,19 +42,19 @@ class Trilinwp : public UniaxialMaterial
   Trilinwp();
   ~Trilinwp();
 
-  const char *getClassType(void) const {return "Trilinwp";};
+  const char *getClassType() const override {return "Trilinwp";}
   
   int setTrialStrain(double strain, double strainRate =0.0 );
-  double getStrain(void);
-  double getStress(void);
-  double getTangent(void);
-  double getInitialTangent(void) {return E1p;};
+  double getStrain();
+  double getStress();
+  double getTangent();
+  double getInitialTangent() {return E1p;};
   
-  int commitState(void);
-  int revertToLastCommit(void);
-  int revertToStart(void);
+  int commitState();
+  int revertToLastCommit();
+  int revertToStart();
   
-  UniaxialMaterial *getCopy(void);
+  UniaxialMaterial *getCopy();
   
   int sendSelf(int commitTag, Channel &theChannel);  
   int recvSelf(int commitTag, Channel &theChannel, 
