@@ -6,7 +6,6 @@
 #define modifDebug  0
 #define returnDebug 0
 #define transDebug  0
-#define driftDebug  0
 
 #include <Logging.h>
 
@@ -482,14 +481,7 @@ double x0, y0, R0; // intersection
              a_int = a4;
              b_int = b4;
         }
-        else  // happened to be
-            opserr << "YieldSurface_BC2D::getDrift(..) - condition not possible, x = " << x << ", y = " << y << endln;
 
-        if (driftDebug)
-        {
-            opserr << "Equation Internal: a = " << a_int << ", b = " << b_int << "\n";
-            opserr << "Equation External: a = " << a_ext << ", b = " << b_ext << "\n";
-        }
         x0 = -(b_int - b_ext)/(a_int - a_ext);
         y0 = a_int*x0 + b_int;
     }
@@ -509,21 +501,11 @@ double x0, y0, R0; // intersection
 
     R0 = sqrt(x0*x0 + y0*y0);
 
-    if (driftDebug)
-    {
-        opserr << "R_xy = " << R_xy << " (x= " << x << ", y= " << y << "), R0 = " << R0;
-        opserr << " (x0= " << x0 << ", y0= " << y0 << ")\n";
-    }
 
     // If the R_xy < R0, then the point is inside the
     // internal quad, sdrift is correct
     if(R_xy < R0)
     {
-        if(driftDebug)
-        {
-            opserr << " R_xy < R0, returning sdrift " << sdrift << "\n";
-            opserr << "\a";
-        }
         return sdrift;
     }
     // Now the point can be between the inner quad and the ys
@@ -542,38 +524,26 @@ double xi, yi, Ri; //incremental
     yOld = y0;
 
 int count = 0;
-    while(1)
+    while (1)
     {
         Ri = sqrt(xOld*xOld + yOld*yOld);
 
         // check if point is between the inner quad and
         // the yield surface
-        if(R_xy < Ri)
+        if (R_xy < Ri)
         {
-            if(driftDebug)
-            {
-                opserr << " R_xy < Ri, returning sdrift " << sdrift << "\n";
-                opserr << "\a";
-            }
             return sdrift;
         }
         xNew = xOld + delx;
         yNew = yOld + dely;
 
-        if(getSurfaceDrift(xNew, yNew) > 0) // we just crossed the surface
+        if (getSurfaceDrift(xNew, yNew) > 0) // we just crossed the surface
         {
             double t = interpolateClose(xOld, yOld, xNew, yNew);
             xi =  xOld + t*delx;
             yi =  yOld + t*dely;
 
             Ri = sqrt(xi*xi + yi*yi);
-
-            if(driftDebug)
-            {
-                opserr << " Set to surface at xi = " << xi << ", yi = " << yi << ", Ri = " << Ri << "\n";
-                opserr << " Returning drift " << R_xy - Ri << "\n";
-                opserr << "\a";
-            }
             return (R_xy - Ri);
         }
 
