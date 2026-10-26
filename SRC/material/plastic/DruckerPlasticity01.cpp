@@ -267,20 +267,8 @@ DruckerPlasticity01::revertToStart()
 int
 DruckerPlasticity01::plastic_integrator()
 {
-  double norm_eta;
-  double Invariant_1;
-  double Invariant_ep;
-  double norm_ep;
-  double norm_dev_ep;
-  Vector epsilon_e(6);
-  Vector s(6);
-  Vector eta(6);
-  Vector dev_ep(6);
-
-  double fTOL;
-  double gTOL;
-  fTOL = 0.0;
-  gTOL = -1.0e-10;
+  constexpr double fTOL = 0.0;
+  constexpr double gTOL = -1.0e-10;
 
   // set trial state:
 
@@ -296,23 +284,23 @@ DruckerPlasticity01::plastic_integrator()
   mBeta_n1 = mBeta_n;
 
   // epsilon_elastic = epsilon_n+1 - epsilon_n_p
-  epsilon_e = mEpsilon - mEpsilon_n1_p;
+  Vector epsilon_e = mEpsilon - mEpsilon_n1_p;
 
   // trial stress
   mSigma = mCe * epsilon_e;
 
   // deviator stress tensor: s = 2G * IIdev * epsilon_e
   // I1_trial
-  Invariant_1 = (mSigma(0) + mSigma(1) + mSigma(2));
+  double Invariant_1 = (mSigma(0) + mSigma(1) + mSigma(2));
 
   // s_n+1_trial
-  s = mSigma - (Invariant_1 / 3.0) * mI1;
+  Vector s = mSigma - (Invariant_1 / 3.0) * mI1;
 
   // eta_trial = s_n+1_trial - beta_n;
-  eta = s - mBeta_n;
+  Vector eta = s - mBeta_n;
 
   // compute yield function value (contravariant norm)
-  norm_eta =
+  double norm_eta =
     std::sqrt(eta(0) * eta(0) + eta(1) * eta(1) + eta(2) * eta(2) +
               2 * (eta(3) * eta(3) + eta(4) * eta(4) + eta(5) * eta(5)));
 
@@ -326,30 +314,24 @@ DruckerPlasticity01::plastic_integrator()
   this->updateElasticParam();
 
   // check trial state
-  int count = 1;
-  bool okay; // boolean variable to ensure satisfaction of multisurface kuhn
-             // tucker conditions
-
   if ((f1 <= fTOL) && (f2 <= fTOL) || mElastFlag < 2) {
-
-    okay = true;
     // trial state = elastic state - don't need to do any updates.
     mCep = mCe;
-    count = 0;
 
     // set state variables for recorders
-    Invariant_ep = mEpsilon_n1_p(0) + mEpsilon_n1_p(1) + mEpsilon_n1_p(2);
+    double Invariant_ep =
+      mEpsilon_n1_p(0) + mEpsilon_n1_p(1) + mEpsilon_n1_p(2);
 
-    norm_ep = std::sqrt(mEpsilon_n1_p(0) * mEpsilon_n1_p(0) +
-                        mEpsilon_n1_p(1) * mEpsilon_n1_p(1) +
-                        mEpsilon_n1_p(2) * mEpsilon_n1_p(2) +
-                        0.5 * (mEpsilon_n1_p(3) * mEpsilon_n1_p(3) +
-                               mEpsilon_n1_p(4) * mEpsilon_n1_p(4) +
-                               mEpsilon_n1_p(5) * mEpsilon_n1_p(5)));
+    double norm_ep = std::sqrt(mEpsilon_n1_p(0) * mEpsilon_n1_p(0) +
+                               mEpsilon_n1_p(1) * mEpsilon_n1_p(1) +
+                               mEpsilon_n1_p(2) * mEpsilon_n1_p(2) +
+                               0.5 * (mEpsilon_n1_p(3) * mEpsilon_n1_p(3) +
+                                      mEpsilon_n1_p(4) * mEpsilon_n1_p(4) +
+                                      mEpsilon_n1_p(5) * mEpsilon_n1_p(5)));
 
-    dev_ep = mEpsilon_n1_p - one3 * Invariant_ep * mI1;
+    Vector dev_ep = mEpsilon_n1_p - one3 * Invariant_ep * mI1;
 
-    norm_dev_ep = std::sqrt(
+    double norm_dev_ep = std::sqrt(
       dev_ep(0) * dev_ep(0) + dev_ep(1) * dev_ep(1) + dev_ep(2) * dev_ep(2) +
       0.5 * (dev_ep(3) * dev_ep(3) + dev_ep(4) * dev_ep(4) +
              dev_ep(5) * dev_ep(5)));
@@ -363,7 +345,8 @@ DruckerPlasticity01::plastic_integrator()
   }
 
   // plastic correction required
-  okay = false;
+  int count = 1;
+  bool okay = false;
 
   VectorND<2> Jact{};
   // determine number of active surfaces.  size & fill Jact
@@ -381,19 +364,18 @@ DruckerPlasticity01::plastic_integrator()
     Jact(1) = 1;
   }
 
-  double alpha1;         // hardening parameter for DP surface
-  double alpha2;         // hardening parameter for tension cut-off
-  Vector n(6);           // normal to the yield surface in strain space
-  Vector R(2);           // residual vector
-  Vector gamma(2);       // vector of consistency parameters
-  Vector dgamma(2);      // incremental vector of consistency parameters
-  Matrix g(2, 2);        // jacobian of the corner region (return map)
-  Matrix g_contra(2, 2); // inverse of jacobian of the corner region
+  double alpha1 = mAlpha1_n; // hardening parameter for DP surface
+  double alpha2 = mAlpha2_n; // hardening parameter for tension cut-off
+  Vector n(6);               // normal to the yield surface in strain space
+  Vector gamma(2);           // vector of consistency parameters
+  Matrix g_contra(2, 2);     // inverse of jacobian of the corner region
 
   //-------------------------------------
   // MultiSurface Placity Return Map
   //-------------------------------------
   while (!okay) {
+    Vector R(2);    // residual vector
+    Matrix g(2, 2); // jacobian of the corner region (return map)
 
     alpha1 = mAlpha1_n;
     alpha2 = mAlpha2_n;
@@ -405,10 +387,8 @@ DruckerPlasticity01::plastic_integrator()
       n = eta / norm_eta;
     }
 
-    // initialize R, gamma1, gamma2, dgamma1, dgamma2 = 0
-    R.Zero();
+    // Reset consistency parameters; R is zero-initialized by its constructor.
     gamma.Zero();
-    dgamma.Zero();
     // initialize g such that det(g) = 1
     g(0, 0) = 1;
     g(1, 1) = 1;
@@ -442,7 +422,7 @@ DruckerPlasticity01::plastic_integrator()
     // iterate
     while ((std::fabs(R.Norm()) > 1e-10) && (m < 10)) {
 
-      dgamma = -1 * g_contra * R;
+      Vector dgamma = -1 * g_contra * R;
       gamma += dgamma;
 
       // update alpha1 and alpha2
@@ -534,11 +514,6 @@ DruckerPlasticity01::plastic_integrator()
 
   // update everything and return!
 
-  Vector b1(6);
-  Vector b2(6);
-  Vector temp1(6);
-  Vector temp2(6);
-
   // update alpha1 and alpha2
   mAlpha1_n1 = alpha1;
   mAlpha2_n1 = alpha2;
@@ -557,21 +532,21 @@ DruckerPlasticity01::plastic_integrator()
   mEpsilon_n1_p =
     mEpsilon_n_p + (mrho_bar * gamma(0) + gamma(1)) * mI1 + gamma(0) * n_covar;
 
-  Invariant_ep = mEpsilon_n1_p(0) + mEpsilon_n1_p(1) + mEpsilon_n1_p(2);
+  double Invariant_ep = mEpsilon_n1_p(0) + mEpsilon_n1_p(1) + mEpsilon_n1_p(2);
 
-  norm_ep = std::sqrt(mEpsilon_n1_p(0) * mEpsilon_n1_p(0) +
-                      mEpsilon_n1_p(1) * mEpsilon_n1_p(1) +
-                      mEpsilon_n1_p(2) * mEpsilon_n1_p(2) +
-                      0.5 * (mEpsilon_n1_p(3) * mEpsilon_n1_p(3) +
-                             mEpsilon_n1_p(4) * mEpsilon_n1_p(4) +
-                             mEpsilon_n1_p(5) * mEpsilon_n1_p(5)));
+  double norm_ep = std::sqrt(mEpsilon_n1_p(0) * mEpsilon_n1_p(0) +
+                             mEpsilon_n1_p(1) * mEpsilon_n1_p(1) +
+                             mEpsilon_n1_p(2) * mEpsilon_n1_p(2) +
+                             0.5 * (mEpsilon_n1_p(3) * mEpsilon_n1_p(3) +
+                                    mEpsilon_n1_p(4) * mEpsilon_n1_p(4) +
+                                    mEpsilon_n1_p(5) * mEpsilon_n1_p(5)));
 
-  dev_ep = mEpsilon_n1_p - one3 * Invariant_ep * mI1;
+  Vector dev_ep = mEpsilon_n1_p - one3 * Invariant_ep * mI1;
 
-  norm_dev_ep = std::sqrt(dev_ep(0) * dev_ep(0) + dev_ep(1) * dev_ep(1) +
-                          dev_ep(2) * dev_ep(2) +
-                          0.5 * (dev_ep(3) * dev_ep(3) + dev_ep(4) * dev_ep(4) +
-                                 dev_ep(5) * dev_ep(5)));
+  double norm_dev_ep = std::sqrt(
+    dev_ep(0) * dev_ep(0) + dev_ep(1) * dev_ep(1) + dev_ep(2) * dev_ep(2) +
+    0.5 *
+      (dev_ep(3) * dev_ep(3) + dev_ep(4) * dev_ep(4) + dev_ep(5) * dev_ep(5)));
 
   // update sigma
   mSigma -= (3 * mK * mrho_bar * gamma(0) + 3 * mK * gamma(1)) * mI1 +
@@ -592,6 +567,10 @@ DruckerPlasticity01::plastic_integrator()
 
   // update Cep
   // note: Cep is contravariant
+  Vector b1(6);
+  Vector b2(6);
+  Vector temp1(6);
+  Vector temp2(6);
   if ((Jact(0) == 1) && (Jact(1) == 0)) {
     b1 = 2 * mG * n + 3 * mK * mrho * mI1;
     b2.Zero();
@@ -684,9 +663,6 @@ Response *
 DruckerPlasticity01::setResponse(const char **argv, int argc,
                                  OPS_Stream &output)
 {
-  Response *theResponse = nullptr;
-  const char *matType = this->getType();
-
   output.tag("NdMaterialOutput");
   output.attr("matType", this->getClassType());
   output.attr("matTag", this->getTag());
@@ -698,7 +674,7 @@ DruckerPlasticity01::setResponse(const char **argv, int argc,
   else if (strcmp(argv[0], "state") == 0)
     return new GenericResponse(this, 3, this->getState());
   else if (strcmp(argv[0], "voigt_stress") == 0 &&
-           strcmp(matType, "ThreeDimensional") == 0)
+           strcmp(this->getType(), "ThreeDimensional") == 0)
     return new GenericResponse(this, 40, this->getStress());
   else
     return NDMaterial::setResponse(argv, argc, output);
