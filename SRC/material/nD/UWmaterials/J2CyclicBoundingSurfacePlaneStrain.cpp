@@ -25,10 +25,10 @@
 //
 #include "J2CyclicBoundingSurfacePlaneStrain.h"
 
-//static vectors and matrices
+// static vectors and matrices
 Vector J2CyclicBoundingSurfacePlaneStrain::strain(3);
 Vector J2CyclicBoundingSurfacePlaneStrain::stress(3);
-Matrix J2CyclicBoundingSurfacePlaneStrain::tangent(3, 3);
+Matrix J2CyclicBoundingSurfacePlaneStrain::tangent(3,3);
 
 // full constructor
 J2CyclicBoundingSurfacePlaneStrain::J2CyclicBoundingSurfacePlaneStrain(int tag, double G, double K, double su, double rho, double h, double m, double h0, double chi, double beta)
@@ -72,9 +72,7 @@ J2CyclicBoundingSurfacePlaneStrain::setTrialStrain(const Vector &strain_from_ele
 	m_strain_np1(1) = strain_from_element(1);
 	m_strain_np1(3) = strain_from_element(2);
 
-  this->integrate();
-
-	return 0;
+  return this->integrate();
 }
 
 // unused trial strain functions
@@ -110,20 +108,20 @@ J2CyclicBoundingSurfacePlaneStrain::getStress()
 const Matrix& 
 J2CyclicBoundingSurfacePlaneStrain::getTangent()
 {
-	Matrix C(6,6);
-	C = J2CyclicBoundingSurface::calcTangent();
+  Matrix C(6,6);
+  C = this->J2CyclicBoundingSurface::calcTangent();
 
-	tangent(0,0) = C(0,0);
-	tangent(0,1) = C(0,1);
-	tangent(0,2) = C(0,3);
-	tangent(1,0) = C(1,0);
-	tangent(1,1) = C(1,1);
-	tangent(1,2) = C(1,3);
-	tangent(2,0) = C(3,0);
-	tangent(2,1) = C(3,1);
-	tangent(2,2) = C(3,3);
+  tangent(0,0) = C(0,0);
+  tangent(0,1) = C(0,1);
+  tangent(0,2) = C(0,3);
+  tangent(1,0) = C(1,0);
+  tangent(1,1) = C(1,1);
+  tangent(1,2) = C(1,3);
+  tangent(2,0) = C(3,0);
+  tangent(2,1) = C(3,1);
+  tangent(2,2) = C(3,3);
 
-    return tangent;
+  return tangent;
 } 
 
 // send back the tangent 

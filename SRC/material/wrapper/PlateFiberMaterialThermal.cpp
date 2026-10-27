@@ -25,6 +25,9 @@
 // Ed "C++" Love
 //
 #include <PlateFiberMaterialThermal.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <math.h>
 #include <Channel.h>
 #include <FEM_ObjectBroker.h>
 #include <Logging.h>
@@ -57,7 +60,10 @@ PlateFiberMaterialThermal::PlateFiberMaterialThermal(int tag, NDMaterial& the3DM
 
 
 //destructor
-PlateFiberMaterialThermal::~PlateFiberMaterialThermal() { delete theMaterial; }
+PlateFiberMaterialThermal::~PlateFiberMaterialThermal()
+{
+  delete theMaterial; 
+}
 
 
 NDMaterial*

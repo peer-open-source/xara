@@ -33,10 +33,9 @@
 #include <assert.h>
 #include <math.h>
 
-
 #include <Channel.h>
 #include <FEM_ObjectBroker.h>
-#include <iostream>
+
 
 FullGenLinSOE::FullGenLinSOE(FullGenLinSolver &theSolvr)
 : LinearSOE(theSolvr, LinSOE_TAGS_FullGenLinSOE),

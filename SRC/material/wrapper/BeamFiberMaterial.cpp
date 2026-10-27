@@ -29,8 +29,6 @@
 // Modified: CMP, Jan 2026: Make thread safe
 //
 #include <BeamFiberMaterial.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <cstring>
 #include <Vector3D.h>
 #include <Matrix3D.h>
@@ -399,6 +397,7 @@ BeamFiberMaterial::getTangent()
 const Matrix&  
 BeamFiberMaterial::getInitialTangent()
 {
+  // TODO: Make threadsafe
   static Matrix tangent(3,3);
   const Matrix &Duu = theMaterial->getInitialTangent();
 

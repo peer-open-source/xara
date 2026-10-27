@@ -49,7 +49,7 @@ public:
                 double pv = 1.);
 
     // Default constructor
-    PrevostMultiYield02 ();
+    PrevostMultiYield02();
 
     // Copy constructor
     PrevostMultiYield02 (const PrevostMultiYield02 &);

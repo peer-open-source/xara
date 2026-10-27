@@ -50,15 +50,15 @@ class InitialStateAnalysisWrapper : public NDMaterial
 		// destructor
 		~InitialStateAnalysisWrapper();
 
-		int commitState(void);
-		int revertToLastCommit(void);
-		int revertToStart(void);
+		int commitState();
+		int revertToLastCommit();
+		int revertToStart();
 		
 		// set the strain to be sent to the main material
 		int setTrialStrain(const Vector &strain_from_element);
 
 		// get mass density from main material
-		double getRho(void);
+		double getRho();
 
 		// send back strain
 		const Vector& getStrain();
@@ -69,9 +69,9 @@ class InitialStateAnalysisWrapper : public NDMaterial
 		const Matrix& getInitialTangent();
 
 		NDMaterial *getCopy(const char *type);
-		NDMaterial *getCopy(void);
-		const char *getType(void) const;
-		int getOrder(void) const;
+		NDMaterial *getCopy();
+		const char *getType() const;
+		int getOrder() const;
 
 		Response *setResponse (const char **argv, int argc, OPS_Stream &output);
     	int getResponse (int responseID, Information &matInformation);

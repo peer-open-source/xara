@@ -25,10 +25,11 @@ Vector PrevostMultiYield02::workV6(6);
 T2Vector PrevostMultiYield02::workT2V;
 const    double pi = 3.14159265358979;
 
-// double check;
 
-PrevostMultiYield02::PrevostMultiYield02 (int tag, int /*nd*/,
-                            double r, double refShearModul,
+PrevostMultiYield02::PrevostMultiYield02(int tag,
+                            int /*nd*/,
+                            double r,
+                            double refShearModul,
                             double refBulkModul, double frictionAng,
                             double peakShearStra, double refPress,
                             double pressDependCoe,
@@ -47,7 +48,9 @@ PrevostMultiYield02::PrevostMultiYield02 (int tag, int /*nd*/,
                             double volLim1, double volLim2, double volLim3,
                             double atm, double cohesi,
                             double hv, double pv)
- : NDMaterial(tag,ND_TAG_PrevostMultiYield02), m_data{}, currentStress(),
+ : NDMaterial(tag,ND_TAG_PrevostMultiYield02),
+   m_data{},
+   currentStress(),
    trialStress(), updatedTrialStress(), currentStrain(), strainRate(),
    PPZPivot(), PPZCenter(), PPZPivotCommitted(), PPZCenterCommitted(),
    PivotStrainRate(6), PivotStrainRateCommitted(6), check(0)
@@ -80,6 +83,7 @@ PrevostMultiYield02::PrevostMultiYield02 (int tag, int /*nd*/,
     phaseTransformAng = frictionAng+0.1;
   }
   */
+
   if (cohesi < 0) {
     opserr << "WARNING:PrevostMultiYield02:: cohesion < 0" << endln;
     opserr << "Will reset cohesion to 0.3." << endln;

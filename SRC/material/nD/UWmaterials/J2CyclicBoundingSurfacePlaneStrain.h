@@ -24,10 +24,8 @@
 //          March 2020
 //
 // Description: This file contains the class definition for J2CyclicBoundingSurfacePlaneStrain.
-
-#ifndef J2CyclicBoundingSurfacePS_h
-#define J2CyclicBoundingSurfacePS_h
-
+//
+#pragma once
 #include <stdio.h> 
 #include <stdlib.h> 
 #include <math.h> 
@@ -40,17 +38,17 @@
 
 class J2CyclicBoundingSurfacePlaneStrain : public J2CyclicBoundingSurface
 {
-  public : 
+public:
 
-  //full constructor
+  // full constructor
   J2CyclicBoundingSurfacePlaneStrain(int tag, double G, double K, double su, double rho, double h, double m, double h0, double chi, double beta);
 
   //destructor
   ~J2CyclicBoundingSurfacePlaneStrain();
 
-  NDMaterial *getCopy(void);
-  const char *getType(void) const;
-  int getOrder(void) const;
+  NDMaterial *getCopy();
+  const char *getType() const;
+  int getOrder() const;
 
   int setTrialStrain(const Vector &strain_from_element);
 
@@ -71,5 +69,3 @@ class J2CyclicBoundingSurfacePlaneStrain : public J2CyclicBoundingSurface
   static Vector stress;
   static Matrix tangent;
 };
-
-#endif

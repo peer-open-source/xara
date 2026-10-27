@@ -36,7 +36,6 @@
 #include <stdlib.h> 
 #include <math.h> 
 #include <TaggedObject.h>
-#include <OPS_Globals.h>
 
 
 #ifndef ConcreteMcftNonLinear5_h
@@ -54,7 +53,7 @@ public:
   ConcreteMcftNonLinear5(); 
   ~ConcreteMcftNonLinear5();
 
-    NDMaterial* getCopy (void);
+    NDMaterial* getCopy();
     NDMaterial* getCopy (const char * type);
 
 	int setTrialStrain (const Vector &v);

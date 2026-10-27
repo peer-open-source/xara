@@ -18,7 +18,6 @@
 **                                                                    **
 ** ****************************************************************** */
 //
-// File: ~/OOP/analysis/algorithm/NewtonRaphson.h
 //
 // Written: fmk
 // Created: 11/96

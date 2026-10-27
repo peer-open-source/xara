@@ -58,8 +58,6 @@
 #include <Response.h>
 #include <MaterialResponse.h>
 
-
-
 // Includes for general things (Felipe Elgueta)
 #include <algorithm>  // for "max" function
 #include <stdlib.h>
@@ -160,7 +158,7 @@ VonPapaDamage ::  VonPapaDamage( ) :
 }
 
 
-//full constructor
+// full constructor
 VonPapaDamage ::
 VonPapaDamage(int tag,
               double E1_,

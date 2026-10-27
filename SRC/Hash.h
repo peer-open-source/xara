@@ -56,7 +56,7 @@ namespace Hash {
     return hasher< typename std::decay<T>::type >()(std::forward<T>(t));
   }
   inline namespace literals {
-    hash_t constexpr operator "" _hash(const char* s, size_t) {
+    hash_t constexpr operator ""_hash(const char* s, size_t) {
       return hasher<std::string>()(s);
     }
   }

@@ -33,8 +33,6 @@
 #include <MaterialResponse.h>
 #include <Parameter.h>
 
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <string.h>
 
 const double BoundingCamClay::one3   = 1.0/3.0 ;
@@ -1050,66 +1048,16 @@ BoundingCamClay::getResponse(int responseID, Information &matInfo)
 	}
 }
 
-int
-BoundingCamClay::sendSelf(int commitTag, Channel &theChannel)
-{
-  // we place all the data needed to define material and it's state
-  // int a vector object
-  static Vector data(8);
-  int cnt = 0;
-  data(cnt++) = this->getTag();
-  data(cnt++) = iC;
-  data(cnt++) = iOCR;
-  data(cnt++) = ikappa;
-  data(cnt++) = imu_o;
-  data(cnt++) = ialpha;
-  data(cnt++) = ilambda;
-  data(cnt++) = ih;
-  data(cnt++) = im;
-  data(cnt++) = iepsE_vo;
 
-  // send the vector object to the channel
-  if (theChannel.sendVector(this->getDbTag(), commitTag, data) < 0) {
-    opserr << "BoundingCamClay::sendSelf - failed to send vector to channel\n";
-    return -1;
+void
+BoundingCamClay::Print(OPS_Stream &s, int flag )
+{
+  if (flag == OPS_PRINT_PRINTMODEL_JSON) {
+	NDMaterial::Print(s, flag);
+	return;
   }
-  
-
-  return 0;
- 
-}
-
-int 
-BoundingCamClay::recvSelf(int commitTag, Channel &theChannel, 
-                                         FEM_ObjectBroker &theBroker)    
-{
-  // recv the vector object from the channel which defines material param and state
-  static Vector data(7);
-  if (theChannel.recvVector(this->getDbTag(), commitTag, data) < 0) {
-    opserr << "BoundingCamClay::recvSelf - failed to recv vector from channel\n";
-    return -1;
-  }
-
-  // set the material parameters and state variables
-  int cnt = 0;
-  this->setTag(data(cnt++));
-  iC = data(cnt++);
-  iOCR = data(cnt++);
-  ikappa = data(cnt++);
-  imu_o = data(cnt++);
-  ialpha = data(cnt++);
-  ilambda = data(cnt++);
-  ih = data(cnt++);
-  im = data(cnt++);
-  iepsE_vo = data(cnt++);
-
-  return 0;
-
-}
-
-void BoundingCamClay::Print(OPS_Stream &s, int flag )
-{
-  s << "BoundingCamClay" << endln;
+  else
+    s << "BoundingCamClay" << "\n";
 }
 
 int

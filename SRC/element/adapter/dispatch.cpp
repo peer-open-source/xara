@@ -39,8 +39,10 @@
 
 
 int
-TclCommand_addActuator(ClientData clientData, Tcl_Interp *interp, int argc,
-                            TCL_Char ** const argv)
+TclCommand_addActuator(ClientData clientData, 
+                       Tcl_Interp *interp, 
+                       ArgSize argc,
+                       TCL_Char ** const argv)
 {
   constexpr static int eleArgStart = 1;
   ModelRegistry *builder = (ModelRegistry*)clientData;

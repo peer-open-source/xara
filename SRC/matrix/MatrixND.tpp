@@ -10,10 +10,10 @@
 //
 #pragma once
 #include "MatrixND.h"
-
 #include "routines/xblas.h"
 #include "routines/cmx.h"
 #include <routines/small_solve.hpp>
+#include <cmath>
 
 
 //  NOTE: Currently MATRIX_BRANCHING is NECCESSARY to avoid undefined behavior
@@ -257,10 +257,11 @@ MatrixND<nr,nc,T>::invert(MatrixND<nr,nc,T> &M) const
   }
 
   // Use Lapack
+  MatrixND<nr, nc, T> work = *this;
+
   M.zero();
   M.addDiagonal(1.0); // Identity matrix 
 
-  MatrixND<nr, nc, T> work = *this;
 
   int pivot_ind[nr];
   int nrhs = nr;
@@ -277,6 +278,8 @@ MatrixND<nr,nc,T>::invert(MatrixND<nr,nc,T> &M) const
 
   if (info != 0)
     status = -std::abs(info);
+  else
+    status = 0;
   return status;
 }
 
@@ -340,7 +343,7 @@ MatrixND<NR,NC,T>::solve(const VectorND<NR> &V, VectorND<NR> &res) const noexcep
     int info = 0;
     res = V; // X will be overwritten with the solution
     DGESV(&nr, &nrhs, &work(0,0), &nr, pivot_ind, res.values, &nc, &info);
-    return -abs(info);
+    return -std::abs(info);
   }
 }
 
@@ -373,7 +376,7 @@ MatrixND<NR,NC,T>::solve(const MatrixND<n, n>& M, MatrixND<n, n>& X) const noexc
   int ldb   = NR;               // leading dim of X
   int info  = 0;
 
-  X = M;                               // copy RHS, DGESV overwrites
+  X = M;                        // copy RHS, DGESV overwrites
   DGESV(&n_eq, &nrhs,
         &work(0,0), &lda,
         &ipiv[0],

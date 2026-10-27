@@ -336,7 +336,7 @@ CycLiqCP::~CycLiqCP( )
 }
 
 //send back type of material
-const char* CycLiqCP :: getType( ) const 
+const char* CycLiqCP::getType( ) const 
 {
   opserr << "CycLiqCP::getCopy -- subclass responsibility\n"; 
   exit(-1);
@@ -482,7 +482,7 @@ CycLiqCP::plastic_integrator()
         index_map( ii, i, j ) ;
         index_map( jj, k, l ) ;
 
-        //elastic terms
+        // elastic terms
         tangent[i][j][k][l]  = K * IbunI[i][j][k][l] ;
 
         tangent[i][j][k][l] += (2.0*G) * IIdev[i][j][k][l] ;

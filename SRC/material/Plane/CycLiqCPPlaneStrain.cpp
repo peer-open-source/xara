@@ -28,7 +28,6 @@
 //  Cutting Plane Integration Scheme 
 //
 //
-
 #include <CycLiqCPPlaneStrain.h>
 
 #include <Channel.h>
@@ -47,7 +46,9 @@ Matrix CycLiqCPPlaneStrain :: tangent_matrix(3,3) ;
 //null constructor
 CycLiqCPPlaneStrain :: CycLiqCPPlaneStrain() :
 CycLiqCP()
-{}
+{
+
+}
 
 CycLiqCPPlaneStrain :: CycLiqCPPlaneStrain(    int    tag,
 	           double G01,

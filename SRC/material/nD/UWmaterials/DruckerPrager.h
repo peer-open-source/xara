@@ -21,9 +21,6 @@
 **                                                                    **
 ** ****************************************************************** */
 
-#ifndef DruckerPrager_h
-#define DruckerPrager_h
-
 // $Revision: 1.1 $
 // $Date: 2010-02-04 00:44:04 $
 // $Source: /usr/local/cvs/OpenSees/SRC/material/nD/DruckerPrager.h,v $
@@ -33,7 +30,7 @@
 //
 // Description: This file contains the class definition for DruckerPrager. 
 //
-
+#pragma once
 #include <assert.h>
 #include <stdlib.h>
 #include <math.h>
@@ -145,5 +142,3 @@ protected:
   static const double two3;
   static const double root23;
 };
-
-#endif

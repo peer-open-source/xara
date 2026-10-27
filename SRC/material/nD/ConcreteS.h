@@ -26,48 +26,47 @@
 //
 // Simple Concrete Model, plane stress
 //
-
+#pragma once
 #include <Vector.h>
 #include <Matrix.h>
 #include <ID.h> 
 #include <NDMaterial.h>
 
 
-
 class ConcreteS: public NDMaterial {
-  public : 
-    ConcreteS( ) ;
-    ConcreteS(int tag, double rE, double rnu, double rfc, double rft, double rEs) ;
+public : 
+  ConcreteS();
+  ConcreteS(int tag, double rE, double rnu, double rfc, double rft, double rEs) ;
 
-    virtual ~ConcreteS();
+  virtual ~ConcreteS();
 
-    NDMaterial *getCopy();
-    NDMaterial *getCopy( const char *type ) ;
+  NDMaterial *getCopy();
+  NDMaterial *getCopy( const char *type ) ;
 
-    int getOrder() const;
+  int getOrder() const;
 
-    const char *getType() const;
+  const char *getType() const;
 
-    void setInitials();
+  void setInitials();
 
-    //swap history variables
-    int commitState();
-    int revertToLastCommit();
-    int revertToStart();
+  //swap history variables
+  int commitState();
+  int revertToLastCommit();
+  int revertToStart();
 
-    //get the strain 
-    int setTrialStrain( const Vector &strainFromElement ) ;
+  //get the strain 
+  int setTrialStrain( const Vector &strainFromElement ) ;
 
-    const Vector& getStrain();
-    const Vector& getStress();
-    const Matrix& getTangent();
+  const Vector& getStrain();
+  const Vector& getStress();
+  const Matrix& getTangent();
 
-    const Matrix& getInitialTangent();
+  const Matrix& getInitialTangent();
 
-    void Print(OPS_Stream &s, int flag);
+  void Print(OPS_Stream &s, int flag);
 
-    int sendSelf(int commitTag, Channel &);
-    int recvSelf(int commitTag, Channel &, FEM_ObjectBroker &);
+  int sendSelf(int commitTag, Channel &);
+  int recvSelf(int commitTag, Channel &, FEM_ObjectBroker &);
 
 private :
     Matrix tangent, eTangent ;

@@ -28,10 +28,6 @@
 //Modified for SIF modelling by Liming Jiang [http://openseesforfire.github.io]
 
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <math.h>
-
 #include <Vector.h>
 #include <Matrix.h>
 #include <ID.h>
@@ -56,7 +52,7 @@ public:
   getClassType(void) const
   {
     return "PlateFiberMaterialThermal";
-  };
+  }
 
   NDMaterial* getCopy();
   NDMaterial* getCopy(const char* type);
@@ -68,20 +64,17 @@ public:
 
   //swap history variables
   int commitState();
-
   int revertToLastCommit();
-
   int revertToStart();
 
   //get the strain
   int setTrialStrain(const Vector& strainFromElement);
 
   const Vector& getStrain();
-
   const Vector& getStress();
 
   const Matrix& getTangent();
-  const Matrix& getInitialTangent(void);
+  const Matrix& getInitialTangent();
   const Vector& getTempAndElong();
 
   //density
@@ -112,4 +105,4 @@ private:
 
   int indexMap(int i);
 
-}; //end of PlateFiberMaterialThermal declarations
+};

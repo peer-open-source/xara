@@ -18,7 +18,6 @@
 #include <MaterialResponse.h>
 #include <Parameter.h>
 #include <string.h>
-#include <elementAPI.h>
 #include <MultiYieldSurface.h>
 
 using namespace OpenSees;

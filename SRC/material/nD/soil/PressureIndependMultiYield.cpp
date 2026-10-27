@@ -576,7 +576,7 @@ PressureIndependMultiYield::setParameter(const char **argv, int argc, Parameter 
       return param.addObject(1, this);
     } else if (strcmp(argv[0],"shearModulus") == 0) {
       return param.addObject(10, this);
-	} else if (strcmp(argv[0],"bulkModulus") == 0) {
+    } else if (strcmp(argv[0],"bulkModulus") == 0) {
       return param.addObject(11, this);
     } else if (strcmp(argv[0],"frictionAngle") == 0) {
       return param.addObject(12, this);
@@ -587,7 +587,8 @@ PressureIndependMultiYield::setParameter(const char **argv, int argc, Parameter 
   return -1;
 }
 
-int PressureIndependMultiYield::updateParameter(int responseID, Information &info)
+int
+PressureIndependMultiYield::updateParameter(int responseID, Information &info)
 {    
   if (responseID == 1) {
     loadStagex[matN] = info.theInt;
@@ -601,7 +602,8 @@ int PressureIndependMultiYield::updateParameter(int responseID, Information &inf
     setUpSurfaces(g);
     paramScaling();
     initSurfaceUpdate();
-  } else if (responseID==13) {
+  }
+  else if (responseID==13) {
     cohesionx[matN] = info.theDouble;
     double *g = 0;
     setUpSurfaces(g);
@@ -619,7 +621,7 @@ int PressureIndependMultiYield::updateParameter(int responseID, Information &inf
 
 
 Response*
-PressureIndependMultiYield::setResponse (const char **argv, int argc, OPS_Stream &output)
+PressureIndependMultiYield::setResponse(const char **argv, int argc, OPS_Stream &output)
 {
   // begin change by Alborz Ghofrani - UW --- get only 6 components of stress
   if (strcmp(argv[0],"stress") == 0 || strcmp(argv[0],"stresses") == 0)

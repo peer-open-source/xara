@@ -737,6 +737,10 @@ MultiYieldSurfaceClay::setResponse(const char **argv, int argc, OPS_Stream &theO
 
   else if (strcmp(argv[0],"strain") == 0 || strcmp(argv[0],"strains") == 0)
     return new MaterialResponse(this, 2, this->getCommittedStrain());
+  
+  else if (strcmp(argv[0],"voigt_stress") == 0)
+    return new MaterialResponse(this, 40, this->getStress());
+
     
   else if (strcmp(argv[0],"tangent") == 0)
     return new MaterialResponse(this, 3, this->getTangent());
@@ -783,6 +787,8 @@ MultiYieldSurfaceClay::getResponse(int responseID, Information &matInfo)
 			if (matInfo.theMatrix != 0) 
 				getBackbone(*(matInfo.theMatrix));
 			return 0;
+    case 40:
+      return matInfo.setVector(this->getStress());
 
 
         // for sensitivity use Quan Gu Fe.2.05
@@ -956,7 +962,7 @@ MultiYieldSurfaceClay::setUpSurfaces(double * gredu)
 			            / (refShearModulus * peakShearStrain - peakShear);
 		  residualPress = 0.;
 		}
-	
+
 	  double stressInc = peakShear / numOfSurfaces;
 
 	  for (int ii=1; ii<=numOfSurfaces; ii++){

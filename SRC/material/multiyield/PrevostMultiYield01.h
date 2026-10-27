@@ -18,51 +18,43 @@ class MultiYieldSurface;
 class PrevostMultiYield01 : public NDMaterial
 {
 public:
-    // Always three-dimensional; nd is retained for source compatibility.
-    // Initialization constructor
-    PrevostMultiYield01 (int tag, 
-                            int nd,
-                            double rho,
-                            double refShearModul,
-                            double refBulkModul,
-                            double frictionAng,
-                            double peakShearStra,
-                            double refPress,
-                            double pressDependCoe,
-                            double phaseTransformAngle, 
-                            double contractionParam1,
-                            double dilationParam1,
-                            double dilationParam2,
-                            double liquefactionParam1,
-                            double liquefactionParam2,
-                            double liquefactionParam4,
-                            int   numberOfYieldSurf = 20,
-                            double * gredu = 0,
-                            double e = 0.6,
-                            double volLimit1 = 0.9,
-                            double volLimit2 = 0.02,
-                            double volLimit3 = 0.7,
-                            double atm = 101.,
-                            double cohesi = 0.1,
-                            double hv = 0.0,
-                            double pv = 1.);
+    PrevostMultiYield01(int tag, 
+                        int nd,
+                        double rho,
+                        double Gref,
+                        double Kref,
+                        double frictionAng,
+                        double peakShearStra,
+                        double p_ref,
+                        double pressDependCoe,
+                        double phaseTransformAngle, 
+                        double contractionParam1,
+                        double dilationParam1,
+                        double dilationParam2,
+                        double liquefactionParam1,
+                        double liquefactionParam2,
+                        double liquefactionParam4,
+                        int   numberOfYieldSurf = 20,
+                        double * gredu = nullptr,
+                        double e = 0.6,
+                        double volLimit1 = 0.9,
+                        double volLimit2 = 0.02,
+                        double volLimit3 = 0.7,
+                        double atm = 101.,
+                        double cohesi = 0.1,
+                        double hv = 0.0,
+                        double pv = 1.0);
 
     // Default constructor
     PrevostMultiYield01();
-
-    // Copy constructor
     PrevostMultiYield01(const PrevostMultiYield01 &);
-
-    // Destructor: clean up memory storage space.
     virtual ~PrevostMultiYield01();
 
     const char *getClassType() const {return "PrevostMultiYield01";}  
     double getRho() {return m_data.density;}
 
     // Sets the values of the trial strain tensor.
-    int setTrialStrain (const Vector &strain);
-
-    // Sets the values of the trial strain and strain rate tensors.
+    int setTrialStrain(const Vector &v);
     int setTrialStrain(const Vector &v, const Vector &r);
 
     int setTrialStrainIncr(const Vector &v);
@@ -70,16 +62,17 @@ public:
 
     // Calculates current tangent stiffness.
     const Matrix &getTangent();
-    const Matrix &getInitialTangent ();
+    const Matrix &getInitialTangent();
 
 
     // Calculates the corresponding stress increment (rate), for a given strain increment. 
     const Vector &getStress();
     const Vector &getStrain();
+private:
     const Vector &getCommittedStress() const;
     const Vector &getStressToRecord(int numOutput) const; // Added by Alborz Ghofrani - UW
     const Vector &getCommittedStrain() const;
-
+public:
     // Accepts the current trial strain values as being on the solution path, and updates 
     // all model parameters related to stress/strain states. Return 0 on success.
     int commitState();
@@ -88,12 +81,8 @@ public:
 
     // Return an exact copy of itself.
     NDMaterial *getCopy();
-
     NDMaterial *getCopy(const char *code);
-
     const char *getType() const ;
-
-    // Return the number of strain components (6).
     int getOrder() const ;
 
     Response *setResponse (const char **argv, int argc, OPS_Stream &s);
@@ -119,7 +108,7 @@ private:
         double refPressure;
         double cohesion;
         double pressDependCoeff;
-        int numOfSurfaces;
+        int    numOfSurfaces;
         double phaseTransfAngle;
         double contractParam1;
         double dilateParam1;
@@ -142,8 +131,8 @@ private:
     static Matrix theTangent;
 
     int e2p;
-    MultiYieldSurface * theSurfaces; // NOTE: surfaces[0] is not used  
-    MultiYieldSurface * committedSurfaces;  
+    MultiYieldSurface* theSurfaces; // NOTE: surfaces[0] is not used  
+    MultiYieldSurface* committedSurfaces;  
     int    activeSurfaceNum;  
     int    committedActiveSurf;
     double modulusFactor;
@@ -188,15 +177,12 @@ private:
     void elast2Plast();
     // Called by constructor
     void setUpSurfaces(double *);  
-    double yieldFunc(const T2Vector & stress, const MultiYieldSurface * surfaces, 
-                    int surface_num) const;
-    void deviatorScaling(T2Vector & stress, const MultiYieldSurface * surfaces, 
-                        int surfaceNum) const;
+    double yieldFunc(const T2Vector& stress, const MultiYieldSurface* surfaces, int isurf) const;
+    void deviatorScaling(T2Vector& stress, const MultiYieldSurface* surfaces, int isurf) const;
     void initSurfaceUpdate();
     void initStrainUpdate();
 
-    // Return num_strain_subincre
-    int setSubStrainRate(void) const;
+    int setSubStrainRate() const;
     int isLoadReversal(const T2Vector &) const;
     int isCriticalState(const T2Vector & stress) const;
     void getContactStress(T2Vector &contactStress) const;
@@ -209,7 +195,7 @@ private:
     void setTrialStress(T2Vector & stress); 
     double getLoadingFunc(const T2Vector & contact, const T2Vector & surfaceNormal,
                         double plasticPotential,int crossedSurface) const;
-    //return 1 if stress locked; o/w return 0.
+    // Return 1 if stress locked; o/w return 0.
     int stressCorrection(int crossedSurface);
     void updateActiveSurface();
     void updateInnerSurface();

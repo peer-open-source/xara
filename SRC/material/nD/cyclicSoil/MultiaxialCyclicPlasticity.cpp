@@ -1093,7 +1093,8 @@ LABEL6:
       if (fabs(aa*dd-cc*bb)>=ZERO){
         X[1] += -1.0 /(aa*dd - cc*bb)*( dd*g1 - bb*g2);
         X[2] += -1.0 /(aa*dd - cc*bb)*(-cc*g1 + aa*g2);
-      } else {
+      }
+      else {
         opserr<<"MCP:: Fatal error: infinite Jacobian"  <<endln;
         // remarks: arrive here maybe simply X[2] < 0, s.t. pow() gives NaN -1.#IND
         // so we must exit the loop once X[2]<0 is found
@@ -1403,18 +1404,16 @@ LABEL10:
     double theta1 = 1.0 - 2.0 *shear *gamma/normchi;
     double theta2 = 1.0/(1.0+Ho/3.0/shear) - (1.0-theta1);
 
-    double NbunN;
-
     for (int ii = 0; ii < 6; ii++ ) {
       for (int jj = 0; jj < 6; jj++ )  {
 
         index_map( ii, i, j ) ;
         index_map( jj, k, l ) ;
 
-        NbunN  = chitri(i,j)*chitri(k,l)/(normchi*normchi) ; 
+        double NbunN  = chitri(i,j)*chitri(k,l)/(normchi*normchi) ; 
 
         // elasto-plastic term  (1-alp) * C_ep
-          // ****** Elasto-plastic consistent modulus, from Simo & Hughes Box 3.2
+        // ****** Elasto-plastic consistent modulus, from Simo & Hughes Box 3.2
         // ---------------------------------------------------------------------
         //    C_ep = K IbunI + 2 shear ( theta1* IIdev - theta2 * NbunN)
         // _____________________________________________________________________

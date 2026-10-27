@@ -34,9 +34,13 @@ T2Vector PrevostMultiYield01::workT2V;
 const	double pi = 3.14159265358979;
 
 
-PrevostMultiYield01::PrevostMultiYield01 (int tag, int /*nd*/,
-						    double r, double refShearModul,
-						    double refBulkModul, double frictionAng,
+PrevostMultiYield01::PrevostMultiYield01 (
+                int tag,
+                int /*nd*/,
+						    double r, 
+                double refShearModul,
+						    double refBulkModul,
+                double frictionAng,
 						    double peakShearStra, double refPress,
 						    double pressDependCoe,
 						    double phaseTransformAng,
@@ -61,23 +65,23 @@ PrevostMultiYield01::PrevostMultiYield01 (int tag, int /*nd*/,
 {
   if (refShearModul <= 0) {
     opserr << "FATAL:PrevostMultiYield01:: refShearModulus <= 0" << endln;
-   exit(-1);
+    exit(-1);
   }
   if (refBulkModul <= 0) {
     opserr << "FATAL:PrevostMultiYield01:: refBulkModulus <= 0" << endln;
-   exit(-1);
+    exit(-1);
   }
   if (frictionAng <= 0.) {
     opserr << "FATAL:PrevostMultiYield01:: frictionAngle <= 0" << endln;
-   exit(-1);
+    exit(-1);
   }
   if (frictionAng >= 90.) {
     opserr << "FATAL:PrevostMultiYield01:: frictionAngle >= 90" << endln;
-   exit(-1);
+    exit(-1);
   }
   if (phaseTransformAng <= 0.) {
     opserr << "FATAL:PrevostMultiYield01:: phaseTransformAng <= 0" << endln;
-   exit(-1);
+    exit(-1);
   }
   if (phaseTransformAng > frictionAng) {
     opserr << "WARNING:PrevostMultiYield01:: phaseTransformAng > frictionAng" << endln;
@@ -91,11 +95,11 @@ PrevostMultiYield01::PrevostMultiYield01 (int tag, int /*nd*/,
   }
   if (peakShearStra <= 0) {
     opserr << "FATAL:PrevostMultiYield01:: peakShearStra <= 0" << endln;
-   exit(-1);
+    exit(-1);
   }
   if (refPress <= 0) {
     opserr << "FATAL:PrevostMultiYield01:: refPress <= 0" << endln;
-   exit(-1);
+    exit(-1);
   }
   if (pressDependCoe < 0) {
     opserr << "WARNING:PrevostMultiYield01:: pressDependCoe < 0" << endln;
@@ -119,19 +123,19 @@ PrevostMultiYield01::PrevostMultiYield01 (int tag, int /*nd*/,
   }
   if (r < 0) {
     opserr << "FATAL:PrevostMultiYield01:: rho <= 0" << endln;
-   exit(-1);
+    exit(-1);
   }
   if (ei < 0) {
     opserr << "FATAL:PrevostMultiYield01:: e <= 0" << endln;
-   exit(-1);
+    exit(-1);
   }
 
-  m_data.loadStage = 0;   //default
+  m_data.loadStage = 1;   // default
   m_data.refShearModulus = refShearModul;
   m_data.refBulkModulus = refBulkModul;
   m_data.frictionAngle = frictionAng;
   m_data.peakShearStrain = peakShearStra;
-  m_data.refPressure = -refPress;  //compression is negative
+  m_data.refPressure = -refPress;  // compression is negative
   m_data.cohesion = cohesi;
   m_data.pressDependCoeff = pressDependCoe;
   m_data.numOfSurfaces = numberOfYieldSurf;
@@ -166,7 +170,7 @@ PrevostMultiYield01::PrevostMultiYield01 (int tag, int /*nd*/,
   oppoPrePPZStrainOctaCommitted = oppoPrePPZStrainOcta = 0.;
   maxPress = 0.;
 
-  theSurfaces = new MultiYieldSurface[numOfSurfaces+1]; //first surface not used
+  theSurfaces = new MultiYieldSurface[numOfSurfaces+1]; // first surface not used
   committedSurfaces = new MultiYieldSurface[numOfSurfaces+1];
 
   setUpSurfaces(gredu);  // residualPress and stressRatioPT are calculated inside.
@@ -326,9 +330,11 @@ PrevostMultiYield01::getTangent()
   if (loadStage==2 && initPress==refPressure)
 	  initPress = currentStress.volume();
 
-  if (loadStage==0 || loadStage==2) {  //linear elastic
+  if (loadStage==0 || loadStage==2) {
+    // linear elastic
     double factor;
-    if (loadStage==0) factor = 1.0;
+    if (loadStage==0)
+      factor = 1.0;
     else {
       factor = (initPress-residualPress)/(refPressure-residualPress);
       if (factor <= 1.e-10) factor = 1.e-10;
@@ -374,7 +380,6 @@ PrevostMultiYield01::getTangent()
       coeff2 = 4.*shearModulus*shearModulus/(Ho+plastModul);
 			coeff3 = 6.*shearModulus*pp/(Ho+plastModul);
 			coeff4 = 6.*shearModulus*qq/(Ho+plastModul);*/
-
 	  }
     else {
       coeff1 = coeff2 = coeff3 = coeff4 = 0.;
@@ -387,9 +392,9 @@ PrevostMultiYield01::getTangent()
         if (i==j) theTangent(i,j) += shearModulus;
         if (i<3 && j<3 && i==j) theTangent(i,j) += shearModulus;
 	      if (i<3 && j<3) theTangent(i,j) += (bulkModulus - 2.*shearModulus/3. - coeff1);
-/* non-symmetric stiffness
-				if (i<3) theTangent(i,j) -= coeff3 * workV6[j];
-				if (j<3) theTangent(i,j) -= coeff4 * workV6[i];*/
+        // non-symmetric stiffness
+				// if (i<3) theTangent(i,j) -= coeff3 * workV6[j];
+				// if (j<3) theTangent(i,j) -= coeff4 * workV6[i];
       }
   }
 
@@ -814,7 +819,8 @@ PrevostMultiYield01::setUpSurfaces(double * gredu)
   double stress1, stress2, strain1, strain2, size, elasto_plast_modul, plast_modul;
   double ratio1, ratio2;
 
-	if (gredu==0) {
+	if (gredu == nullptr) {
+    // auto generated surfaces
 	  double sinPhi = std::sin(frictionAngle * pi/180.);
     double Mnys = 6.*sinPhi/(3.-sinPhi);
     double sinPhiPT = std::sin(phaseTransfAngle * pi/180.);
@@ -849,6 +855,7 @@ PrevostMultiYield01::setUpSurfaces(double * gredu)
       else
         plast_modul = (2.*refShearModulus * elasto_plast_modul)/
 	                    (2.*refShearModulus - elasto_plast_modul);
+
       if (plast_modul < 0) plast_modul = 0;
       if (plast_modul > UP_LIMIT) plast_modul = UP_LIMIT;
       if (ii==numOfSurfaces)
@@ -906,7 +913,7 @@ PrevostMultiYield01::setUpSurfaces(double * gredu)
                         (2.*refShearModulus - elasto_plast_modul);
       if (plast_modul <= 0) {
 				opserr << "\nNDMaterial " <<this->getTag()<<": Surface " << i
-					   << " has plastic modulus < 0.\n Please modify G/Gmax curve.\n"<<endln;
+					     << " has plastic modulus < 0.\n Please modify G/Gmax curve.\n"<<endln;
         exit(-1);
       }
       if (plast_modul > UP_LIMIT) plast_modul = UP_LIMIT;
@@ -945,6 +952,7 @@ PrevostMultiYield01::yieldFunc(const T2Vector & stress,
 
   return 3./2.*(workV6 && workV6) - sz * sz;
 }
+
 
 void
 PrevostMultiYield01::deviatorScaling(T2Vector & stress,
@@ -1065,9 +1073,9 @@ PrevostMultiYield01::initStrainUpdate()
 double
 PrevostMultiYield01::getModulusFactor(const T2Vector & stress) const
 {
-    double residualPress = m_data.residualPress;
-    double refPressure = m_data.refPressure;
-    double pressDependCoeff =m_data.pressDependCoeff;
+  double residualPress = m_data.residualPress;
+  double refPressure = m_data.refPressure;
+  double pressDependCoeff =m_data.pressDependCoeff;
 
   double conHeig = stress.volume() - residualPress;
   double scale = conHeig / (refPressure-residualPress);
@@ -1075,6 +1083,7 @@ PrevostMultiYield01::getModulusFactor(const T2Vector & stress) const
 
   return (1.e-10>scale) ? 1.e-10 : scale;
 }
+
 
 void
 PrevostMultiYield01::setTrialStress(T2Vector & stress)
