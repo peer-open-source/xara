@@ -3,7 +3,7 @@
 //
 #include <math.h>
 
-int cmx_inv4(double *a, double *ainv, int *ok_flag__)
+int cmx_inv4(double *a, double *ainv, int *ok_flag)
 {
 /* **************************************************************************************** 
  *  m44inv  -  compute the inverse of a 4x4 matrix. 
@@ -45,9 +45,10 @@ int cmx_inv4(double *a, double *ainv, int *ok_flag__)
                             + a22*(a33*a41 - a31*a43)
                             + a23*(a31*a42 - a32*a41));
 
-    if (fabs(det) <= eps) {
-       *ok_flag__ = -1;
-    }
+    *ok_flag = 0;
+    if (fabs(det) <= eps)
+       *ok_flag = -1;
+
     double cofactor[16];
     cofactor[ 0] = a22*(a33*a44 - a34*a43)
                  + a23*(a34*a42 - a32*a44)
@@ -98,11 +99,10 @@ int cmx_inv4(double *a, double *ainv, int *ok_flag__)
                  + a12*(a23*a31 - a21*a33)
                  + a13*(a21*a32 - a22*a31);
 
-    for (int i__ = 1; i__ <= 4; ++i__)
+    for (int i = 1; i <= 4; ++i)
         for (int j = 1; j <= 4; ++j)
-            ainv[j + (i__ << 2) - 5] = cofactor[i__ + (j << 2) - 5] / det;
+            ainv[j + (i << 2) - 5] = cofactor[i + (j << 2) - 5] / det;
 
-    *ok_flag__ = 0;
     return 0;
 }
 
