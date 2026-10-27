@@ -17,22 +17,15 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
-// $Revision: 1.1 $
-// $Date: 2010-09-11 00:45:21 $
-// $Source: /usr/local/cvs/OpenSees/SRC/material/uniaxial/InitStrainMaterial.h,v $
-                                                      
+//                        
 // Written: fmk
 // Created: Sep 2010
 //
 // Description: This file contains the class definition for 
 // InitStrainMaterial.  InitStrainMaterial wraps a UniaxialMaterial
 // and imposes an initial strain
-
-
-#ifndef InitStrainMaterial_h
-#define InitStrainMaterial_h
-
+//
+#pragma once
 #include <UniaxialMaterial.h>
 
 class InitStrainMaterial : public UniaxialMaterial
@@ -42,30 +35,29 @@ class InitStrainMaterial : public UniaxialMaterial
     InitStrainMaterial();
     ~InitStrainMaterial();
     
-    const char *getClassType(void) const {return "InitStrainMaterial";};
+    const char *getClassType() const {return "InitStrainMaterial";}
 
     int setTrialStrain(double strain, double strainRate = 0.0); 
-    double getStrain(void);          
-    double getStrainRate(void);
-    double getStress(void);
-    double getTangent(void);
-    double getDampTangent(void);
-    double getInitialTangent(void) {return theMaterial->getInitialTangent();}
+    double getStrain();          
+    double getStrainRate();
+    double getStress();
+    double getTangent();
+    double getDampTangent();
+    double getInitialTangent() {return theMaterial->getInitialTangent();}
 
-    int commitState(void);
-    int revertToLastCommit(void);    
-    int revertToStart(void);        
+    int commitState();
+    int revertToLastCommit();
+    int revertToStart();
 
-    UniaxialMaterial *getCopy(void);
+    UniaxialMaterial *getCopy();
     
-    int sendSelf(int commitTag, Channel &theChannel);  
-    int recvSelf(int commitTag, Channel &theChannel, 
-		 FEM_ObjectBroker &theBroker);    
+    int sendSelf(int commitTag, Channel &);  
+    int recvSelf(int commitTag, Channel &, FEM_ObjectBroker &);    
     
     void Print(OPS_Stream &, int flag) final;
     
-    int setParameter(const char **argv, int argc, Parameter &param);
-    int updateParameter(int parameterID, Information &info);
+    int setParameter(const char **argv, int argc, Parameter &);
+    int updateParameter(int parameterID, Information &);
 
     // AddingSensitivity:BEGIN //////////////////////////////////////////
     double getStressSensitivity(int gradIndex, bool conditional);
@@ -78,7 +70,4 @@ class InitStrainMaterial : public UniaxialMaterial
     double epsInit;
     double localStrain;
 };
-
-
-#endif
 
