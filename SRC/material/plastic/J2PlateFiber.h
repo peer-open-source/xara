@@ -12,14 +12,7 @@
 ** redistribution,  and for a DISCLAIMER OF ALL WARRANTIES.           **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
-// $Revision: 1.7 $
-// $Date: 2008-10-20 22:23:03 $
-// $Source: /usr/local/cvs/OpenSees/SRC/material/nD/J2PlateFiber.h,v $
-
-#ifndef J2PlateFiber_h
-#define J2PlateFiber_h
-
+//
 // Written: Ed "C++" Love
 //
 // J2PlateFiber isotropic hardening material class
@@ -51,7 +44,7 @@
 // 
 //  set eta := 0 for rate independent case
 //
-
+#pragma once
 #include <stdlib.h> 
 
 #include <Vector.h>
@@ -99,13 +92,10 @@ class J2PlateFiber : public J2Plasticity {
   const Matrix& getInitialTangent();
 
   // swapping history variables
-  int commitState( ) ; 
-  int revertToLastCommit( ) ;
-  int revertToStart( ) ;
+  int commitState(); 
+  int revertToLastCommit();
+  int revertToStart();
 
-  //sending and receiving
-  int sendSelf(int commitTag, Channel &) ;  
-  int recvSelf(int commitTag, Channel &, FEM_ObjectBroker & ) ;
 
 protected:
   //index mapping special for plane stress because of 
@@ -121,7 +111,4 @@ private :
 
   double commitEps22;
 
-} ; //end of J2PlateFiber declarations
-
-
-#endif
+};
