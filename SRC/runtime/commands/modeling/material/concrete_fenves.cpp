@@ -66,7 +66,7 @@ TclCommand_newLeeFenvesMaterial(ClientData clientData,
     // double fc0, ft0;
     // double Gc,  Gt;
     // double Lc,  Lt;
-    double fb0_fc0 = 1.2;
+    double alpha = 1.2;
     double YFtol = 1e-12;
     double RWtol = 1e-16;
     int    MaxIter = 10;
@@ -225,14 +225,29 @@ TclCommand_newLeeFenvesMaterial(ClientData clientData,
       }
       tracker.consume(Position::Lt);
     }
-    else if (strcmp(argv[i], "-fb0_fc0") == 0) {
+    else if (strcmp(argv[i], "-alpha") == 0) {
       if (++i >= argc) {
         opserr << OpenSees::PromptValueError
                << "Missing value for option " << argv[i-1] 
                << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &MatData.fb0_fc0) != TCL_OK) {
+      if (Tcl_GetDouble(interp, argv[i], &MatData.alpha) != TCL_OK) {
+        opserr << OpenSees::PromptValueError
+               << "Invalid value for option " << argv[i-1] 
+               << OpenSees::SignalMessageEnd;
+        return TCL_ERROR;
+      }
+    }
+    else if (strcmp(argv[i], "-alphap") == 0) {
+      // dilatancy parameter
+      if (++i >= argc) {
+        opserr << OpenSees::PromptValueError
+               << "Missing value for option " << argv[i-1] 
+               << OpenSees::SignalMessageEnd;
+        return TCL_ERROR;
+      }
+      if (Tcl_GetDouble(interp, argv[i], &MatData.alphap) != TCL_OK) {
         opserr << OpenSees::PromptValueError
                << "Invalid value for option " << argv[i-1] 
                << OpenSees::SignalMessageEnd;
@@ -252,6 +267,25 @@ TclCommand_newLeeFenvesMaterial(ClientData clientData,
         MatData.Ftype = LeeFenvesConcrete::YieldType::BarcaOne;
       else if (strcmp(argv[i], "BarcaJL") == 0)
         MatData.Ftype = LeeFenvesConcrete::YieldType::BarcaJL;
+      else {
+        opserr << OpenSees::PromptValueError
+               << "Invalid value for option " << argv[i-1] 
+               << ": " << argv[i]
+               << OpenSees::SignalMessageEnd;
+        return TCL_ERROR;
+      }
+    }
+    else if (strcmp(argv[i], "-potential") == 0) {
+      if (++i >= argc) {
+        opserr << OpenSees::PromptValueError
+               << "Missing value for option " << argv[i-1] 
+               << OpenSees::SignalMessageEnd;
+        return TCL_ERROR;
+      }
+      if ((strcmp(argv[i], "DP") == 0) || strcmp(argv[i], "DruckerPrager") == 0)
+        MatData.potential = LeeFenvesConcrete::PotentialType::DruckerPrager;
+      else if ((strcmp(argv[i], "HDP") == 0) || strcmp(argv[i], "Hyperbolic") == 0)
+        MatData.potential = LeeFenvesConcrete::PotentialType::HyperbolicDruckerPrager;
       else {
         opserr << OpenSees::PromptValueError
                << "Invalid value for option " << argv[i-1] 
@@ -358,7 +392,7 @@ TclCommand_newLeeFenvesMaterial(ClientData clientData,
                                                   Fc, Ft, 
                                                   Gc, Gt,
                                                   Lc, Lt,
-                                                  MatData.fb0_fc0,
+                                                  MatData.alpha,
                                                   MatData.YFtol,
                                                   MatData.RWtol,
                                                   MatData.MaxIter,
@@ -379,5 +413,4 @@ TclCommand_newLeeFenvesMaterial(ClientData clientData,
     return TCL_ERROR;
   }
   return TCL_OK;
-
 }
