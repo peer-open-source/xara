@@ -60,11 +60,13 @@ enum Action : int {
   Bubnov      = 1u << 6, // for conservative loads in force formulation
   Adjoint     = 1u << 7,
   Tangent     = 1u << 8,
+  NodeRotation = 1u << 9,
   Total  = (1u<<0) // Logarithm
          | (1u<<1) // 
          | (1u<<2) | (1u<<3) | (1u<<4) | (1u<<5) 
          | (1u<<6)| (1u<<7)
          | (1u<<8)
+         | (1u<<9)
 };
 }
 
