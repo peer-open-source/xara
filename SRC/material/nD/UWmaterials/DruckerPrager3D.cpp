@@ -41,10 +41,10 @@ DruckerPrager3D::DruckerPrager3D(int tag, double bulk, double shear, double s_y,
 DruckerPrager(tag, ND_TAG_DruckerPrager3D, bulk, shear, s_y, r, r_bar, Kinfinity,
 	                                       Kinit, d1, d2, H, t, mDen, atm)
 {
+
 }
 
-   
-//destructor
+
 DruckerPrager3D::~DruckerPrager3D() 
 {
 
@@ -65,12 +65,12 @@ DruckerPrager3D::getCopy()
 const char* 
 DruckerPrager3D::getType( ) const 
 {
-  return "ThreeDimensional" ;
+  return "ThreeDimensional";
 }
 
 
 int
-DruckerPrager3D::getOrder( ) const 
+DruckerPrager3D::getOrder() const 
 { 
   return 6 ; 
 } 
@@ -94,18 +94,19 @@ int DruckerPrager3D::setTrialStrain (const Vector &v, const Vector &r)
 }
 
 
-const Vector& DruckerPrager3D::getStrain( ) 
+const Vector& DruckerPrager3D::getStrain() 
 {
   return mEpsilon ;
 } 
 
 
-const Vector& DruckerPrager3D::getStress( ) 
+const Vector& DruckerPrager3D::getStress() 
 {
   return mSigma ;
 }
 
-const Matrix& DruckerPrager3D::getTangent( ) 
+const Matrix& 
+DruckerPrager3D::getTangent() 
 {
   return mCep ;
 } 
