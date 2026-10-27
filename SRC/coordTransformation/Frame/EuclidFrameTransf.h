@@ -47,8 +47,10 @@ public:
 
   EuclidFrameTransf(int tag, 
                     const Vector3D &vecxz,
-                    const std::array<Vector3D, nn> *offset=nullptr,
-                    int offset_flags=0);
+                    const std::array<Vector3D, nn> *offset, //=nullptr,
+                    int offset_flags=0,
+                    Rotations::Parameters element_rotation_type = Rotations::Parameters::Init
+  );
 
   ~EuclidFrameTransf();
 
@@ -114,7 +116,7 @@ private:
 
   void 
   pull(VectorND<nn*ndf>& du, const Matrix3D& R, int op);
-
+#if 1
   inline MatrixND<nn*ndf,nn*ndf> 
   getProjection() {
 
@@ -134,6 +136,8 @@ private:
 
     return A;
   }
+#else
+#endif
 
 
   template<const Vector& (Node::*Getter)()>
@@ -155,8 +159,7 @@ private:
     }
 
     // 2) Constant Rotation
-    Matrix3D R = basis.getRotation();
-    return R^v;
+    return basis.getRotation()^v;
   }
 
   std::array<Vector3D, nn> getCurrentOffsets() const {
