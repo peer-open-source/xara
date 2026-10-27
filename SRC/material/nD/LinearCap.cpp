@@ -121,9 +121,7 @@ LinearCap::LinearCap( int    pTag,
 
 // -- theMode 
     theMode =-10;
-
-
-};
+}
 
 
  
@@ -152,8 +150,7 @@ LinearCap::LinearCap( const LinearCap & a)
 
     SHVs =0;
     parameterID =0;
-
-};
+}
 
 LinearCap::~LinearCap() 
 {
@@ -352,7 +349,8 @@ LinearCap::getResponse (int responseID, Information &matInfo)
 
 
 void
-LinearCap::Print(OPS_Stream &s, int flag)  {
+LinearCap::Print(OPS_Stream &s, int flag)
+{
     if (flag == OPS_PRINT_PRINTMODEL_JSON) {
         s << TaggedObject::JsonPropertyIndent ;
         s << "{\"name\": " << this->getTag() << ", ";
@@ -363,11 +361,7 @@ LinearCap::Print(OPS_Stream &s, int flag)  {
         return;
     }
     return;
-};
-
-
-// ------------------------------------------
-  
+}
 
 // --------------
 double 

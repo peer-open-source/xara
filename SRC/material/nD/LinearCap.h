@@ -2,11 +2,7 @@
 // Created: 2015/01/25 
 
 //------------------------------------------
-
-
-#ifndef LinearCap_h
-#define LinearCap_h
-
+#pragma once
 #include <stdlib.h>
 #include <math.h>
 
@@ -79,8 +75,6 @@ private:
 
 private:
 
-
-  //int    tag;
   double shearModulus;
   double bulkModulus;
   double rho;
@@ -97,12 +91,12 @@ private:
 
 
   int theMode; // mode =1-6:  
-  /* (1) the tension curoff mode: f3
-     (2) the tension corner
-	 (3) the cap mode:  f2
-	 (4) the compressive corner mode
-	 (5) the failure mode:   f1
-	 (6) the elastic region
+  /*  (1) the tension curoff mode: f3
+      (2) the tension corner
+      (3) the cap mode:  f2
+      (4) the compressive corner mode
+      (5) the failure mode:   f1
+      (6) the elastic region
   */
 
   int ndm; 
@@ -143,10 +137,8 @@ public:
 	const Vector & getStressSensitivity     (int gradNumber, bool conditional);
 	int            commitSensitivity        (const Vector & strainGradient, int gradNumber, int numGrads);
 
-private:	
- 
+private:
 	Matrix *SHVs;
 	int parameterID;
 
 };
-#endif
