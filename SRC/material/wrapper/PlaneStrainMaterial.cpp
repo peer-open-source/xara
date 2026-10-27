@@ -247,7 +247,7 @@ PlaneStrainMaterial::setResponse(const char** argv, int argc, OPS_Stream& s)
       std::strcmp(argv[0], "stresses") == 0 ||
       std::strcmp(argv[0], "strain") == 0 ||
       std::strcmp(argv[0], "strains") == 0) {
-      return NDMaterial::setResponse(argv, argc, s);
+    return NDMaterial::setResponse(argv, argc, s);
   }
   // otherwise, for other custom results, forward the call to the adaptee
   return theMaterial->setResponse(argv, argc, s);
