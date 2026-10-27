@@ -22,7 +22,7 @@
 // Created: 02/19
 // Revision: A
 
-//refs
+// References
 //  Structural Engineeringand Mechanics   Volume 48, Number 6, December25 2013, pages 849 - 878
 //  DOI: https://doi.org/10.12989/sem.2013.48.6.849        
 //  
