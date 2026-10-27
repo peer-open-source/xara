@@ -186,11 +186,10 @@ XaraCmd_nDMaterial(ClientData clientData, Tcl_Interp *interp,
 
   // ----- Cap plasticity model ------    // Quan Gu & ZhiJian Qiu  2013
 
-  // format nDmaterial CapPlasticity $tag $ndm $rho $G $K $X $D $W $R $lambda
+  // nDmaterial CapPlasticity $tag $ndm $rho $G $K $X $D $W $R $lambda
   // $theta $beta $alpha $T $tol
   else if (strcmp(argv[1], "CapPlasticity") == 0) {
 
-    int tag;
     int ndm = 3;
     double rho = 0.0;
     double G = 1.0e10;
@@ -206,6 +205,7 @@ XaraCmd_nDMaterial(ClientData clientData, Tcl_Interp *interp,
     double T = -2.0684e6;
     double tol = 1.0e-10;
 
+    int tag;
     if (Tcl_GetInt(interp, argv[2], &tag) != TCL_OK) {
       opserr << "WARNING invalid CapPlasticity tag" << "\n";
       return TCL_ERROR;
