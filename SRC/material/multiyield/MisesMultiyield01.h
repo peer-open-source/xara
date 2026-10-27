@@ -57,9 +57,6 @@ public:
     // Calculates the corresponding stress increment (rate), for a given strain increment. 
     const Vector &getStress();
     const Vector &getStrain();
-    const Vector &getCommittedStress () const;
-    const Vector &getStressToRecord (int numOutput) const; // Added by Alborz Ghofrani - UW
-    const Vector &getCommittedStrain() const;
 
     // Accepts the current trial strain values as being on the solution path, and updates 
     // all model parameters related to stress/strain states. Return 0 on success.
@@ -69,12 +66,8 @@ public:
 
     // Return an exact copy of itself.
     NDMaterial *getCopy();
-
     NDMaterial *getCopy(const char *code);
-
     const char *getType() const;
-
-    // Return the number of strain components (6).
     int getOrder() const ;  
 
     Response *setResponse (const char **argv, int argc, OPS_Stream &s);
@@ -99,7 +92,7 @@ private:
 		double refPressure;
 		double cohesion;
 		double pressDependCoeff;
-		int numOfSurfaces;
+		int    numOfSurfaces;
 		double residualPress;
 	} m_data;
 
@@ -124,6 +117,9 @@ private:
 	static T2Vector subStrainRate;
     double * mGredu;
 
+    const Vector &getCommittedStress () const;
+    const Vector &getStressToRecord (int numOutput) const; // Added by Alborz Ghofrani - UW
+    const Vector &getCommittedStrain() const;
 	void elast2Plast();
 	// Called by constructor
 	void setUpSurfaces(double *, double cohesion);
