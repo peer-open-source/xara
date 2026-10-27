@@ -50,7 +50,6 @@ extern OPS_Routine OPS_CableMaterial;
 extern OPS_Routine OPS_Cast;
 extern OPS_Routine OPS_CreepMaterial;
 // Concrete
-extern OPS_Routine OPS_Concrete02;
 extern OPS_Routine OPS_Concrete02IS;
 extern OPS_Routine OPS_Concrete02Thermal;
 extern OPS_Routine OPS_ConcreteCM;
@@ -118,7 +117,6 @@ extern OPS_Routine OPS_SteelMPF;
 extern OPS_Routine OPS_SteelZ01Material;
 extern OPS_Routine OPS_Steel02Fatigue;
 extern OPS_Routine OPS_Steel4;
-extern OPS_Routine OPS_Steel02M;
 
 extern OPS_Routine OPS_TDConcrete;       // ntosic
 extern OPS_Routine OPS_TDConcreteEXP;    // ntosic
@@ -290,6 +288,7 @@ UniaxialLibrary {
 /* 
     {"HoehlerStanton",         dispatch<OPS_HoehlerStanton>            },
 */
+    {"SteelMPF",               dispatch<OPS_SteelMPF>                  },
 
     {"Dodd_Restrepo",          dispatch<OPS_Dodd_Restrepo>             },
     {"DoddRestrepo" ,          dispatch<OPS_Dodd_Restrepo>             },
@@ -316,8 +315,6 @@ UniaxialLibrary {
 
     {"ConcreteZ01Material",    dispatch<OPS_ConcreteZ01Material>       },
     {"ConcreteZ01",            dispatch<OPS_ConcreteZ01Material>       },
-
-
 #if 0
     { "ConcretewBeta",       dispatch<OPS_ConcretewBeta>    }
 #endif
@@ -365,6 +362,8 @@ UniaxialLibrary {
     {"Parallel",               dispatch<TclCommand_newParallelMaterial>},
     {"Ratchet",                dispatch<OPS_Ratchet>                   },
     {"Fatigue",                dispatch<TclCommand_newFatigueMaterial> },
+    {"UniaxialDamage",       dispatch<TclCommand_newFedeasUniaxialDamage>},
+    {"FedeasUniaxialDamage", dispatch<TclCommand_newFedeasUniaxialDamage>},
   
 // Other
     {"GNG",                  dispatch<OPS_GNGMaterial>                 },
@@ -375,8 +374,6 @@ UniaxialLibrary {
     {"APDVFD",               dispatch<OPS_APDVFD> },
     {"Penalty",              dispatch<OPS_PenaltyMaterial>             },
 
-    {"UniaxialDamage",       dispatch<TclCommand_newFedeasUniaxialDamage>  },
-    {"FedeasUniaxialDamage", dispatch<TclCommand_newFedeasUniaxialDamage>  },
     {"KikuchiAikenHDR",      dispatch<TclCommand_KikuchiAikenHDR>       },
     {"KikuchiAikenLRB",      dispatch<TclCommand_KikuchiAikenLRB>       },
 
@@ -435,14 +432,12 @@ UniaxialLibrary {
     {"ElasticThermal",         dispatch<OPS_ElasticMaterialThermal>    },
 
     {"ConcreteECThermal",      dispatch<OPS_ConcreteECThermal>         },
-
     {"Concrete02Thermal",      dispatch<OPS_Concrete02Thermal>         },
 //
     {"ConcreteD",              dispatch<OPS_ConcreteD>                 },
 
     {"ConcreteSakaiKawashima", dispatch<OPS_ConcreteSakaiKawashima>    },
 
-    {"SteelMPF",               dispatch<OPS_SteelMPF>                  },
 
     {"ResilienceLow",          dispatch<OPS_ResilienceLow>             },
 
