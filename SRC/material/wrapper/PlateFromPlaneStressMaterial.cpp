@@ -160,9 +160,7 @@ PlateFromPlaneStressMaterial::revertToLastCommit()
 int
 PlateFromPlaneStressMaterial::revertToStart()
 {
-
   strain.Zero();
-
   return theMat->revertToStart();
 }
 
