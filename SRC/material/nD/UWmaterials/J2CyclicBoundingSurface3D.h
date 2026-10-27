@@ -30,9 +30,7 @@
 
 class J2CyclicBoundingSurface3D : public J2CyclicBoundingSurface
 {
-  public : 
-
-  //full constructor
+public:
   J2CyclicBoundingSurface3D(int tag, double G, double K, 
                             double su, 
                             double rho,
@@ -50,14 +48,16 @@ class J2CyclicBoundingSurface3D : public J2CyclicBoundingSurface
 
   // Unused trialStrain functions
   int setTrialStrain(const Vector &v, const Vector &r);
-    
+
   const Vector& getStrain();
   const Vector& getStress();
-  const Vector& getStressToRecord();
+  // const Vector& getStressToRecord();
 
   const Matrix& getTangent();
   const Matrix& getInitialTangent();
 
-  private :
-  static Matrix tangent;
+  Response *setResponse (const char **argv, int argc, OPS_Stream &);
+  int getResponse (int responseID, Information &);
+
+private:
 };

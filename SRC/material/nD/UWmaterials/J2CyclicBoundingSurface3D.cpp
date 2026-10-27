@@ -28,7 +28,7 @@
 #include <stdio.h> 
 #include <stdlib.h> 
 #include <math.h>
-
+#include <MaterialResponse.h>
 
 #include <elementAPI.h>
 void * OPS_ADD_RUNTIME_VPV(OPS_J2CyclicBoundingSurfaceMaterial)
@@ -43,7 +43,6 @@ void * OPS_ADD_RUNTIME_VPV(OPS_J2CyclicBoundingSurfaceMaterial)
     }
 
     int tag;
-
     numdata = 1;
     if (OPS_GetIntInput(&numdata, &tag) < 0) {
         opserr << "WARNING invalid tag\n";
@@ -63,9 +62,6 @@ void * OPS_ADD_RUNTIME_VPV(OPS_J2CyclicBoundingSurfaceMaterial)
 
     return new J2CyclicBoundingSurface3D(tag, data[0], data[1], data[2], data[3], data[4], data[5], data[6], data[7], data[8]);
 }
-
-
-Matrix J2CyclicBoundingSurface3D::tangent(3, 3);
 
 
 // full constructor
@@ -110,9 +106,7 @@ J2CyclicBoundingSurface3D::setTrialStrain(const Vector &strain_from_element)
     for (int i = 0; i < 6; ++i)
         m_strain_np1(i) = strain_from_element(i);
     // m_strain_np1 = strain_from_element;
-    this->integrate();
-
-    return 0;
+    return this->integrate();
 }
 
 // unused trial strain functions
@@ -121,12 +115,10 @@ J2CyclicBoundingSurface3D::setTrialStrain(const Vector &v, const Vector &r)
 {
     m_strainRate_n1 = r;
     m_strain_np1 = v;
-    this->integrate();
-
-    return 0;
+    return this->integrate();
 }
 
-// send back the strain
+
 const Vector& 
 J2CyclicBoundingSurface3D::getStrain()
 {
@@ -144,16 +136,38 @@ J2CyclicBoundingSurface3D::getStress()
     return return_vector;
 }
 
-// send back the tangent 
+
 const Matrix& 
 J2CyclicBoundingSurface3D::getTangent()
 {
-    return calcTangent();
+  return calcTangent();
 } 
 
-// send back the tangent 
+
 const Matrix& 
 J2CyclicBoundingSurface3D::getInitialTangent()
 {
-    return m_Ce;
+  return m_Ce;
+}
+
+
+Response*
+J2CyclicBoundingSurface3D::setResponse(const char **argv, int argc, OPS_Stream &theOutput)
+{
+  if (strcmp(argv[0],"voigt_stress") == 0)
+    return new MaterialResponse(this, 40, this->getStress());
+
+  else
+    return this->NDMaterial::setResponse(argv, argc, theOutput);
+}
+
+int
+J2CyclicBoundingSurface3D::getResponse(int responseID, Information &info)
+{
+  switch (responseID) {
+  case 40:
+    return info.setVector(this->getStress());
+  default:
+    return this->NDMaterial::getResponse(responseID, info);
+  }
 }
