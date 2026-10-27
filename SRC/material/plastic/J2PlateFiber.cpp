@@ -230,15 +230,14 @@ J2PlateFiber::getTangent()
   //   2           0 1  ( or 1 0 )
   //   3           1 2  ( or 2 1 )
   //   4           2 0  ( or 0 2 ) 
-    
-  int ii, jj ;
-  int i, j, k, l ;
+
 
   for (int ii = 0; ii < 5; ii++ ) {
     for (int jj = 0; jj < 5; jj++ ) {
 
-      index_map( ii, i, j ) ;
-      index_map( jj, k, l ) ;
+      int i, j, k, l;
+      index_map( ii, i, j );
+      index_map( jj, k, l );
 
       tangent_matrix(ii,jj) = tangent[i][j][k][l];
     }
@@ -259,7 +258,6 @@ J2PlateFiber::getInitialTangent()
   //   2           0 1  ( or 1 0 )
   //   3           1 2  ( or 2 1 )
   //   4           2 0  ( or 0 2 ) 
-
 
   this->doInitialTangent();
 
