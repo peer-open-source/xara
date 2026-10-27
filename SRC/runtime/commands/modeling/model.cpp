@@ -149,7 +149,9 @@ XaraCmd_model(ClientData clientData, Tcl_Interp *interp, int argc, TCL_Char *arg
         argPos++;
         posArg++;
       }
-      else if (strcmp(argv[argPos], "-rotation") == 0) {
+
+      else if ((strcmp(argv[argPos], "-rotation") == 0) ||
+               (strcmp(argv[argPos], "-rotations") == 0)) {
         argPos++;
         if (argPos >= argc) {
           opserr << OpenSees::PromptValueError 
@@ -170,7 +172,9 @@ XaraCmd_model(ClientData clientData, Tcl_Interp *interp, int argc, TCL_Char *arg
           rotationType = Rotations::Parameters::Init;
         }
         else {
-          opserr << OpenSees::PromptValueError << "invalid rotation type '" << argv[argPos] << "'\n";
+          opserr << OpenSees::PromptValueError 
+                 << "invalid rotation type '" << argv[argPos] << "'"
+                 << OpenSees::SignalMessageEnd;
           return TCL_ERROR;
         }
       } 
