@@ -146,8 +146,13 @@ template <int nn>
 class AlignedIsometry : public Isometry<nn>
 {
 public:
+  enum class Stretch {
+    Linear,
+    Green,
+    Difference
+  };
 
-  AlignedIsometry(const Vector3D& vecxz)
+  AlignedIsometry(const Vector3D& vecxz, Stretch stretch = Stretch::Difference)
   : vz(vecxz), Xc{}, c{}, R{}
   {
   }
@@ -227,12 +232,13 @@ public:
       const Vector& uJ = nodes[nn-1]->getTrialDisp();
       for (int k = 0; k < 3; k++)
         dx[k] += uJ(k) - uI(k);
-
+    }
+    {
       if (offsets != nullptr) [[unlikely]] {
-        dx.addVector(1.0, (*offsets)[   0],  1.0);
-        dx.addVector(1.0, RI*((*offsets)[0]), -1.0);
-        dx.addVector(1.0, (*offsets)[nn-1], -1.0);
-        dx.addVector(1.0, RJ*((*offsets)[nn-1]), 1.0);
+        dx.addVector(1.0,     (*offsets)[   0],   1.0);
+        dx.addVector(1.0, RI*((*offsets)[   0]), -1.0);
+        dx.addVector(1.0,     (*offsets)[nn-1],  -1.0);
+        dx.addVector(1.0, RJ*((*offsets)[nn-1]),  1.0);
       }
     }
 
@@ -294,13 +300,17 @@ public:
   //     Gv(1,1) = 1.0;
   //     Gv(2,2) = 1.0;
   //   }
-
   //   return Gv;
   // }
 
   double
   getLength() const override {
     return Ln;
+  }
+
+  double 
+  getInitialLength() const {
+    return this->L;
   }
 
   const Matrix3D&
