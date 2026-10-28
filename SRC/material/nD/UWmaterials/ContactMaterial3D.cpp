@@ -435,25 +435,20 @@ int ContactMaterial3D::revertToStart(void)
   return 0;
 }
 
-NDMaterial * ContactMaterial3D::getCopy (void)
+NDMaterial *
+ContactMaterial3D::getCopy (void)
 {
-#ifdef DEBUG
-  opserr << "ContactMaterial3D::getCopy (void)" << endln;
-#endif
   ContactMaterial3D * copy = new ContactMaterial3D(*this);
   return copy;
 }
 
-NDMaterial * ContactMaterial3D::getCopy (const char *code)
+NDMaterial *
+ContactMaterial3D::getCopy (const char *code)
 {
-#ifdef DEBUG
-  opserr << "ContactMaterial3D::getCopy (const char *code)" << endln;
-#endif
   if (strcmp(code,"ContactMaterial3D")==0) {
     ContactMaterial3D * copy = new ContactMaterial3D(*this);
     return copy;
   }
-
   return 0;
 }
 
@@ -461,7 +456,6 @@ const char *
 ContactMaterial3D::getType() const
 {
   return "ThreeDimensional";
-
 }
 
 int
