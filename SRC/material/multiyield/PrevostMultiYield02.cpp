@@ -6,6 +6,7 @@
 
 #include <cmath>
 #include <stdlib.h>
+#include "Prevost.h"
 #include "PrevostMultiYield02.h"
 #include <Information.h>
 #include <ID.h>
@@ -126,7 +127,7 @@ PrevostMultiYield02::PrevostMultiYield02(int tag,
     exit(-1);
   }
 
-  m_data.loadStage = 0;   //default
+  m_data.loadStage = Prevost::LoadStage::Plastic;
   m_data.refShearModulus = refShearModul;
   m_data.refBulkModulus = refBulkModul;
   m_data.frictionAngle = frictionAng;

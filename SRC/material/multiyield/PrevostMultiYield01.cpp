@@ -12,7 +12,7 @@
 
 #include <cmath>
 #include <stdlib.h>
-
+#include "Prevost.h"
 #include "PrevostMultiYield01.h"
 #include <MultiYieldSurface.h>
 #include <Information.h>
@@ -130,10 +130,10 @@ PrevostMultiYield01::PrevostMultiYield01 (
     exit(-1);
   }
 
-  m_data.loadStage = 1;   // default
+  m_data.loadStage = Prevost::LoadStage::Plastic;
   m_data.refShearModulus = refShearModul;
-  m_data.refBulkModulus = refBulkModul;
-  m_data.frictionAngle = frictionAng;
+  m_data.refBulkModulus  = refBulkModul;
+  m_data.frictionAngle   = frictionAng;
   m_data.peakShearStrain = peakShearStra;
   m_data.refPressure = -refPress;  // compression is negative
   m_data.cohesion = cohesi;
