@@ -95,9 +95,6 @@ ContactMaterial3D::ContactMaterial3D (int tag, double mu, double Gmod, double c,
    stress_vec(4),
    tangent_matrix(4,4)
 {
-#ifdef DEBUG
-  opserr << "ContactMaterial3D::ContactMaterial3D(...)" << endln;
-#endif
 
   frictionCoeff   = mu;
   mMu             = mu;
@@ -460,24 +457,20 @@ NDMaterial * ContactMaterial3D::getCopy (const char *code)
   return 0;
 }
 
-const char * ContactMaterial3D::getType (void) const
+const char *
+ContactMaterial3D::getType() const
 {
-#ifdef DEBUG
-  opserr << "ContactMaterial3D::getType (void) const" << endln;
-#endif
   return "ThreeDimensional";
 
 }
 
-int ContactMaterial3D::getOrder (void) const
+int
+ContactMaterial3D::getOrder() const
 {
-#ifdef DEBUG
-  opserr << "ContactMaterial3D::getOrder (void) const" << endln;
-#endif
   return 6;
 }
 
-int ContactMaterial3D::UpdateFrictionalState(void)
+int ContactMaterial3D::UpdateFrictionalState()
 {
 	if (mFrictFlag == 1 && mFlag == 1) {
 		frictionCoeff = mMu;
@@ -603,15 +596,18 @@ int ContactMaterial3D::recvSelf(int commitTag, Channel &theChannel,FEM_ObjectBro
 }
 
 
-void ContactMaterial3D::Print(OPS_Stream &s, int flag )
+void
+ContactMaterial3D::Print(OPS_Stream &s, int flag )
 {
-#ifdef DEBUG
-  opserr << "ContactMaterial3D::Print(OPS_Stream &s, int flag )" << endln;
-#endif
-  s << "ContactMaterial3D: " << endln;
+  if (flag == OPS_PRINT_PRINTMODEL_JSON) {
+    this->NDMaterial::Print(s, flag);
+  }
+  else
+    s << "ContactMaterial3D: " << "\n";
 }
 
-int ContactMaterial3D::updateParameter(int responseID, Information &info)
+int
+ContactMaterial3D::updateParameter(int responseID, Information &info)
 {
   if (responseID == 1) {
     mFrictFlag = info.theDouble;
@@ -620,22 +616,23 @@ int ContactMaterial3D::updateParameter(int responseID, Information &info)
   return 0;
 }
 
-double ContactMaterial3D::getcohesion(void)
+double
+ContactMaterial3D::getcohesion()
 {
-    return cohesion;
+  return cohesion;
 }
 
 void ContactMaterial3D::ScaleCohesion(const double len) 
 {
-    cohesion *= len;
+  cohesion *= len;
 }
 
 double ContactMaterial3D::getTensileStrength(void)
 {
-    return tensileStrength;
+  return tensileStrength;
 }
 
 void ContactMaterial3D::ScaleTensileStrength(const double len)
 {
-    tensileStrength *= len;
+  tensileStrength *= len;
 }
