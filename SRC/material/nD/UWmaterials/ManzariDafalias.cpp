@@ -4391,7 +4391,7 @@ ManzariDafalias::GetCompliance(const double& K, const double& G)
 }
 
 
-Matrix
+const Matrix&
 ManzariDafalias::GetElastoPlasticTangent(const Vector& NextStress, const double& NextDGamma, 
                     const Vector& CurStrain, const Vector& NextStrain,
                     const double& G, const double& K, const double& B, 
@@ -4404,7 +4404,10 @@ ManzariDafalias::GetElastoPlasticTangent(const Vector& NextStress, const double&
 	Vector r = GetDevPart(NextStress); r /= p;
     double Kp = two3 * p * h * DoubleDot2_2_Contr(b, n);
     
-    Matrix aC(6,6), aCep(6,6);
+    static Matrix aCep(6,6);
+    aCep.Zero();
+
+    Matrix aC(6,6);
     Vector temp0(6), temp1(6), temp2(6), R(6);
     double temp3;
 
@@ -4422,7 +4425,10 @@ ManzariDafalias::GetElastoPlasticTangent(const Vector& NextStress, const double&
 	temp0 = ToCovariant(temp0);
 	temp2 = DoubleDot2_4(temp0, aC);
     temp3 = DoubleDot2_2_Contr(temp2, R) + Kp;
-    if (fabs(temp3) < small) return aC;
+    if (fabs(temp3) < small) {
+      aCep = aC;
+      return aCep;
+    }
     
     // aCep = (aC - (MacauleyIndex(NextDGamma) / temp3 * (Dyadic2_2(temp1, temp2))));
 	aCep = Dyadic2_2(temp1, temp2);
