@@ -22,9 +22,7 @@
 //			May 2013, University of Washington
                                                                       
 // Description: This file contains the implementation for the ManzariDafalias class.
-
-#ifndef ManzariDafalias_h
-#define ManzariDafalias_h
+#pragma once
 
 #include <cassert>
 #include <stdlib.h>
@@ -302,9 +300,9 @@ protected:
 				, double &cos3Theta, double &h, double &psi, double &alphaBtheta
 				, double &alphaDtheta, double &b0, double& A, double& D, double& B
 				, double& C, Vector& R);
-	Matrix	GetElastoPlasticTangent(const Vector& NextStress, const double& NextDGamma, const Vector& CurStrain, const Vector& NextStrain,
+	const Matrix& GetElastoPlasticTangent(const Vector& NextStress, const double& NextDGamma, const Vector& CurStrain, const Vector& NextStrain,
 				const double& G, const double& K, const double& B, const double& C,const double& D, const double& h, 
-				const Vector& n, const Vector& d, const Vector& b) ;
+				const Vector& n, const Vector& d, const Vector& b);
 	Vector	GetNormalToYield(const Vector &stress, const Vector &alpha);
 	int	Check(const Vector& TrialStress, const Vector& stress, const Vector& CurAlpha, const Vector& NextAlpha);
         int     Elastic2Plastic();
@@ -333,5 +331,3 @@ protected:
 	Matrix ToCovariant(const Matrix& m1);
 
 };
-
-#endif
