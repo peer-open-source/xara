@@ -3749,29 +3749,26 @@ const Vector TwentySevenNodeBrick::FormEquiBodyForce(void)
 
 
 //=============================================================================
-const Vector &TwentySevenNodeBrick::getResistingForce ()
+const Vector &
+TwentySevenNodeBrick::getResistingForce()
 {
-    int force_dim[] = {27,3};
-    tensor nodalforces(2,force_dim,0.0);
+  int force_dim[] = {27,3};
+  tensor nodalforces(2,force_dim,0.0);
 
-    nodalforces = nodal_forces();
+  nodalforces = nodal_forces();
 
-    //converting nodalforce tensor to vector
-    for (int i = 0; i< nodes_in_brick; i++)
-      for (int j = 0; j < 3; j++)
+  //converting nodalforce tensor to vector
+  for (int i = 0; i< nodes_in_brick; i++)
+    for (int j = 0; j < 3; j++)
   P(i *3 + j) = nodalforces.cval(i+1, j+1);
 
-    //opserr << "P" << P;
-    //opserr << "Q" << Q;
-
-    P = P - Q;
-
-    //opserr << "P-Q" << P;
-    return P;
+  P = P - Q;
+  return P;
 }
 
 //=============================================================================
-const Vector &TwentySevenNodeBrick::getResistingForceIncInertia ()
+const Vector &
+TwentySevenNodeBrick::getResistingForceIncInertia ()
 {
 
   this->getResistingForce();
