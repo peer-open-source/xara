@@ -38,7 +38,7 @@
 #include <damage/LeeFenvesConcrete.h>
 
 int
-TclCommand_newLeeFenvesMaterial(ClientData clientData, 
+XaraMatCmd_LeeFenves(ClientData clientData, 
                                Tcl_Interp *interp,
                                ArgSize argc, 
                                TCL_Char ** const argv)
