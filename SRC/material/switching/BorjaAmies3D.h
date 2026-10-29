@@ -27,12 +27,15 @@
 class BorjaAmies3D : public BorjaAmies
 {
 public:
-  BorjaAmies3D(int tag, double G, double K, 
-                double su, 
-                double rho,
-                double h,
-                double m, double h0, double chi, 
-                double beta);
+  BorjaAmies3D(int tag,
+              double G, 
+              double K, 
+              double su, 
+              double rho,
+              double h,
+              double m,
+              double chi, 
+              double beta);
 
   ~BorjaAmies3D();
 
