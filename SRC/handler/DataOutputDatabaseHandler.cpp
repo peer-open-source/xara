@@ -17,11 +17,7 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
-// $Revision: 1.2 $
-// $Date: 2004-11-24 22:40:16 $
-// $Source: /usr/local/cvs/OpenSees/SRC/handler/DataOutputDatabaseHandler.cpp,v $
-                                                                        
+//
 // Written: fmk 
 // Date: 10/04
 //
@@ -42,7 +38,6 @@ DataOutputDatabaseHandler::DataOutputDatabaseHandler(FE_Datastore *database, con
   //
   // create memory to store the dataDescription and make a copy of it
   //
-
   if (tName != 0) {
     tableName = new char [strlen(tName)+1];
     strcpy(tableName, tName);
@@ -161,12 +156,11 @@ DataOutputDatabaseHandler::setDatabase(FE_Datastore &database, const char *tName
 int 
 DataOutputDatabaseHandler::sendSelf(int commitTag, Channel &theChannel)
 {
-  opserr << "DataOutputDatabaseHandler::sendSelf() - not yet implemented\n";
   return -1;
 }
+
 int 
 DataOutputDatabaseHandler::recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker)
 {
-  opserr << "DataOutputDatabaseHandler::sendSelf() - not yet implemented\n";
   return -1;
 }

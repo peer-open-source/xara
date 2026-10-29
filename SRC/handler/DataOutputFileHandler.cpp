@@ -113,10 +113,10 @@ DataOutputFileHandler::open(char **dataDescription, int numData)
       xmlFile << "\t\t<NumberDataColumns> " << numData << "</NumberDataColumns>\n";
       xmlFile << "\t</DataFile>\n";
       for (int i=0; i<numData; i++) {
-	xmlFile << "\t<DataColumnDescription>\n";
-	xmlFile << "\t\t<ColumnLocation> " << i+1 << "</ColumnLocation>\n";      
-	xmlFile << "\t\t<Description> " << dataDescription[i] << "</Description>\n";
-	xmlFile << "\t</DataColumnDescription>\n";
+        xmlFile << "\t<DataColumnDescription>\n";
+        xmlFile << "\t\t<ColumnLocation> " << i+1 << "</ColumnLocation>\n";      
+        xmlFile << "\t\t<Description> " << dataDescription[i] << "</Description>\n";
+        xmlFile << "\t</DataColumnDescription>\n";
       }
       xmlFile << "</NumericalFileDataDescription>\n";
       xmlFile.close();
@@ -229,8 +229,8 @@ DataOutputFileHandler::recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBr
 
     if (fileName != 0 && outputFile.setFile(fileName, theOpenMode) < 0) {
       if (fileName != 0) {
-	delete [] fileName;
-	fileName = 0;
+        delete [] fileName;
+        fileName = 0;
       }
     }
   }
