@@ -4,6 +4,7 @@
 //
 //===----------------------------------------------------------------------===//
 //
+#pragma once
 #include <array>
 #include <ID.h> 
 #include <Vector.h>
@@ -12,6 +13,7 @@
 #include <Node.h>
 #include <NDMaterial.h>
 #include <quadrature/Plane/LegendreFixedQuadrilateral.h>
+
 
 namespace OpenSees {template<int n, int m, typename T> struct MatrixND;};
 
@@ -31,17 +33,17 @@ class EnhancedQuad : public Element,
 
     void setDomain( Domain *theDomain );
 
-    int getNumExternalNodes( ) const ;
-    const ID &getExternalNodes( ) ;
+    int getNumExternalNodes() const ;
+    const ID &getExternalNodes() ;
     Node **getNodePtrs();
 
-    int getNumDOF( ) ;
+    int getNumDOF();
 
     // methods dealing with state updates
-    int commitState( ) ;
-    int revertToLastCommit( ) ;
-    int revertToStart( ) ;
-    int update();
+    int commitState() override;
+    int revertToLastCommit() override;
+    int revertToStart() override;
+    int update() override;
 
     // return stiffness matrix 
     const Matrix &getTangentStiff();
@@ -98,13 +100,13 @@ class EnhancedQuad : public Element,
     //    static double xl[2][4] ; 
     static double xl[][4] ; 
 
-    //compute local coordinates and basis
-    void computeBasis( ) ;
+    // compute local coordinates and basis
+    void computeBasis();
         
     //
-    int formResidAndTangent( int tang_flag ) ;
+    int formResidAndTangent(int tang_flag );
 
-    void formInertiaTerms( int tangFlag ) ;
+    void formInertiaTerms(int tangFlag );
 
     void computeB(int node, const double shp[3][4], 
                           OpenSees::MatrixND<3,2,double> &B);
@@ -118,5 +120,3 @@ class EnhancedQuad : public Element,
     Vector *load;
     Matrix *Ki;
 } ; 
-
-

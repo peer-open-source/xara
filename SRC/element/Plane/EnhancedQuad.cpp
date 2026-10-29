@@ -93,7 +93,6 @@ EnhancedQuad::computeB(int node, const double shp[3][4] , MatrixND<3,2> & B)
 //
 // -------------------------------------------------------------------
 
-// static Matrix B(3,2) ;
   B.zero();
 
   B(0,0) = shp[0][node];
@@ -122,10 +121,10 @@ computeBenhanced(int node,
 
 
   // compute JinvTran
-  JinvTran[0][0] = Jinv(0,0) ;
-  JinvTran[1][1] = Jinv(1,1) ;
-  JinvTran[0][1] = Jinv(1,0) ;
-  JinvTran[1][0] = Jinv(0,1) ;
+  JinvTran[0][0] = Jinv(0,0);
+  JinvTran[1][1] = Jinv(1,1);
+  JinvTran[0][1] = Jinv(1,0);
+  JinvTran[1][0] = Jinv(0,1);
 
   double parameter ;
   if ( node == 0 ) {
@@ -177,7 +176,7 @@ EnhancedQuad::EnhancedQuad(int tag,
 
 
   for (int i = 0 ;  i < nip; i++ )
-    materialPointers[i] = theMaterial.getCopy() ;
+    materialPointers[i] = theMaterial.getCopy();
 
   // zero enhanced parameters
   alpha.Zero();
@@ -207,7 +206,7 @@ EnhancedQuad::getNumExternalNodes() const
 
 
 const ID&
-EnhancedQuad::getExternalNodes( ) 
+EnhancedQuad::getExternalNodes() 
 {
   return connectedExternalNodes ;
 } 
@@ -228,7 +227,7 @@ EnhancedQuad::getNumDOF()
 
 
 void
-EnhancedQuad::setDomain( Domain *theDomain ) 
+EnhancedQuad::setDomain(Domain *theDomain) 
 {
   if (theDomain == nullptr) {
     for (int i=0; i<NEN; i++)
@@ -954,12 +953,10 @@ EnhancedQuad::getResponse(int responseID, Information &eleInfo)
   }
 
   else if (responseID == 4) {
-
     // Loop over the integration points
     static Vector stresses(12);
     int cnt = 0;
     for (int i = 0; i < 4; i++) {
-
       // Get material stress response
       const Vector &sigma = materialPointers[i]->getStrain();
       stresses(cnt) = sigma(0);
@@ -968,7 +965,6 @@ EnhancedQuad::getResponse(int responseID, Information &eleInfo)
       cnt += 3;
     }
     return eleInfo.setVector(stresses);
-        
   }
   else
     return -1;

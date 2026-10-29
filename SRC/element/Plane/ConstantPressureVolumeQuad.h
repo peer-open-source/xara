@@ -9,6 +9,7 @@
 //
 // Ed "C++" Love
 //
+#pragma once
 #include <ID.h> 
 #include <Vector.h>
 #include <Matrix.h>
@@ -19,52 +20,50 @@
 class ConstantPressureVolumeQuad : public Element 
 {
 
-  public :
-    
-    ConstantPressureVolumeQuad( ) ;
-    ConstantPressureVolumeQuad(int tag, 
-              std::array<int,4>& nodes,
-			        NDMaterial &theMaterial,
-              double thickness
-            );
-    virtual ~ConstantPressureVolumeQuad();
+public:
 
-    const char *getClassType() const {return "ConstantPressureVolumeQuad";}
+  ConstantPressureVolumeQuad();
+  ConstantPressureVolumeQuad(int tag, 
+            std::array<int,4>& nodes,
+            NDMaterial &theMaterial,
+            double thickness
+          );
+  virtual ~ConstantPressureVolumeQuad();
 
-    int getNumExternalNodes( ) const ;
-    const ID &getExternalNodes( ) ;
-    Node **getNodePtrs();   
+  const char *getClassType() const {return "ConstantPressureVolumeQuad";}
 
-    int getNumDOF( ) ;
-    void setDomain( Domain *theDomain ) ;
+  int getNumExternalNodes( ) const ;
+  const ID &getExternalNodes( ) ;
+  Node **getNodePtrs();   
 
-    // public methods to set the state of the element    
-    int commitState( );
-    int revertToLastCommit( ) ;
-    int revertToStart( ) ;
-    int update();   
+  int getNumDOF( ) ;
+  void setDomain( Domain *theDomain ) ;
 
-    // public methods to obtain stiffness, mass, damping and residual information    
-    const Matrix &getTangentStiff();
-    const Matrix &getInitialStiff();
-    const Matrix &getMass();
+  // public methods to set the state of the element    
+  int commitState( );
+  int revertToLastCommit( ) ;
+  int revertToStart( ) ;
+  int update();   
 
-    // public methods for updating ele load information
-    void zeroLoad( ) ;
-    int addLoad(ElementalLoad *theLoad, double loadFactor);
-    int addInertiaLoadToUnbalance(const Vector &accel);
+  // public methods to obtain stiffness, mass, damping and residual information    
+  const Matrix &getTangentStiff();
+  const Matrix &getInitialStiff();
+  const Matrix &getMass();
 
-    const Vector &getResistingForce();
-    const Vector &getResistingForceIncInertia();
+  // public methods for updating ele load information
+  void zeroLoad( ) ;
+  int addLoad(ElementalLoad *theLoad, double loadFactor);
+  int addInertiaLoadToUnbalance(const Vector &accel);
 
-    // public methods for element output
-    Response *setResponse(const char **argv, int argc, OPS_Stream &s);
+  const Vector &getResistingForce();
+  const Vector &getResistingForceIncInertia();
 
-    int getResponse(int responseID, Information &eleInformation);
-    int sendSelf (int tag, Channel &);
-    int recvSelf (int tag, Channel &, FEM_ObjectBroker &);
+  // public methods for element output
+  Response *setResponse(const char **argv, int argc, OPS_Stream &s);
 
-    void Print( OPS_Stream &s, int flag ) ;
+  int getResponse(int responseID, Information &);
+
+  void Print( OPS_Stream &s, int flag ) ;
 
 
   private : 
