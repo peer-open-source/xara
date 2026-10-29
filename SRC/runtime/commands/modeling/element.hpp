@@ -338,6 +338,7 @@ ElementLibrary = {
   {"SSPquadUP",                 TclCommand_SSPquadUP},
   {"9_4_QuadUP",                TclBasicBuilder_addNineFourNodeQuadUP},
   {"bbarQuadUP",                TclBasicBuilder_addBBarFourNodeQuadUP},
+  {"SSPbrickUP",                TclCommand_SSP_Element},
 //
 // Brick
 //
