@@ -12,41 +12,9 @@
 ** redistribution,  and for a DISCLAIMER OF ALL WARRANTIES.           **
 **                                                                    **
 ** ****************************************************************** */
-
-// $Revision: 1.7 $
-// $Date: 2008-10-20 22:23:03 $
-// $Source: /usr/local/cvs/OpenSees/SRC/material/nD/VonPapaDamage.cpp,v $
-
-// Written: Ed "C++" Love
 //
-// VonPapaDamage isotropic hardening material class
+// Model is likely due to Van Paepegem.
 //
-//  Elastic Model
-//  sigma = K*trace(epsilion_elastic) + (2*G)*dev(epsilon_elastic)
-//
-//  Yield Function
-//  phi(sigma,q) = || dev(sigma) ||  - sqrt(2/3)*q(xi)
-//
-//  Saturation Isotropic Hardening with linear term
-//  q(xi) = simga_infty + (sigma_0 - sigma_infty)*exp(-delta*xi) + H*xi
-//
-//  Flow Rules
-//  \dot{epsilon_p} =  gamma * d_phi/d_sigma
-//  \dot{xi}        = -gamma * d_phi/d_q
-//
-//  Linear Viscosity
-//  gamma = phi / eta  ( if phi > 0 )
-//
-//  Backward Euler Integration Routine
-//  Yield condition enforced at time n+1
-//
-//  Send strains in following format :
-//
-//     strain_vec = {   eps_00
-//                      eps_11
-//                    2 eps_01   }   <--- note the 2
-//
-//  set eta := 0 for rate independent case
 //
 
 #include <stdlib.h>
@@ -417,7 +385,6 @@ const Matrix& VonPapaDamage :: getInitialTangent( )
 int
 VonPapaDamage::commitState( )
 {
-  // opserr << "VonPapaDamage::commitState called!" << endln;
   //Calcular los stresses nuevos y guardar los max min...
 
   // Getting actual strains
@@ -617,8 +584,6 @@ VonPapaDamage::revertToStart( ) {
 int
 VonPapaDamage::sendSelf(int commitTag, Channel &theChannel)
 {
-
-
   return -1;
 }
 
@@ -699,23 +664,9 @@ VonPapaDamage :: index_map( int matrix_index, int &i, int &j )
   return ;
 }
 
-void VonPapaDamage :: calculateDerDamage(double max_incr_dam_var)
+void VonPapaDamage::calculateDerDamage(double max_incr_dam_var)
 {
   // Calcular dD11_dN dD22_dN dD12_dN;
-
-  // opserr << "bigSigma1t = " << bigSigma1t << endln;
-  // opserr << "bigSigma1c = " << bigSigma1c << endln;
-  // opserr << "bigSigma2t = " << bigSigma2t << endln;
-  // opserr << "bigSigma2c = " << bigSigma2c << endln;
-  // opserr << "bigSigma12t = " << bigSigma12t << endln;
-  // opserr << "bigSigm12c = " << bigSigma12c << endln << endln;
-
-  // opserr << "deltaSigma1_t = "<< deltaSigma1_t << endln;
-  // opserr << "deltaSigma1_c = "<< deltaSigma1_c << endln;
-  // opserr << "deltaSigma2_t = "<< deltaSigma2_t << endln;
-  // opserr << "deltaSigma2_c = "<< deltaSigma2_c << endln;
-  // opserr << "deltaSigma12_t = "<< deltaSigma12_t << endln;
-  // opserr << "deltaSigma12_c = "<< deltaSigma12_c << endln << endln;
 
   ddft = ddfc = ddmt = ddmc = ddst = ddsc = 0.0;
 
@@ -775,8 +726,6 @@ void VonPapaDamage :: calculateDerDamage(double max_incr_dam_var)
     } else {
       Njump_dfc = NJUMP_threshold;
     }
-    // opserr << "tmp ddfc = " << tmp << endln;
-
   }
 
   // dD22/dN in case of positive Sigma22 stress
@@ -902,7 +851,7 @@ ID VonPapaDamage::getNJUMP(double max_incr_dam_var)
 }
 
 
-void VonPapaDamage :: advanceDamageState(int Ncycles)
+void VonPapaDamage::advanceDamageState(int Ncycles)
 {
 
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~!
