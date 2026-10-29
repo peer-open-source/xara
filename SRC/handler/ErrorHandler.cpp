@@ -17,12 +17,7 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
-// $Revision: 1.5 $
-// $Date: 2008-01-16 00:19:01 $
-// $Source: /usr/local/cvs/OpenSees/SRC/handler/ErrorHandler.cpp,v $
-                                                                        
-                                                                        
+//                                                                        
 // Written: fmk 
 // Created: 11/99
 // Revision: A
@@ -33,6 +28,7 @@
 // What: "@(#) ErrorHandler.C, revA"
 
 #include "ErrorHandler.h"
+using std::ostream;
 
 ErrorHandler::ErrorHandler()
 {
@@ -41,7 +37,7 @@ ErrorHandler::ErrorHandler()
 
 ErrorHandler::~ErrorHandler()
 {
-    // does nothing
+  // does nothing
 }
  
 void

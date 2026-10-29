@@ -22,9 +22,7 @@
 // $Date: 2009-04-30 23:23:04 $
 // $Source: /usr/local/cvs/OpenSees/SRC/handler/OPS_Stream.h,v $
 
-#ifndef _OPS_Stream
-#define _OPS_Stream
-
+#pragma once
 #include <string>
 #include <MovableObject.h>
 enum class openMode  {OVERWRITE, APPEND};
@@ -86,9 +84,8 @@ class OPS_Stream:  public MovableObject
   // parallel stuff
   virtual void setAddCommon(int);
   virtual int setOrder(const ID &order);
-  virtual int sendSelf(int commitTag, Channel &theChannel) =0;  
-  virtual int recvSelf(int commitTag, Channel &theChannel, 
-		       FEM_ObjectBroker &theBroker) =0;
+  virtual int sendSelf(int commitTag, Channel &) =0;  
+  virtual int recvSelf(int commitTag, Channel &, FEM_ObjectBroker &) =0;
 
  protected:
   int addCommonFlag;
@@ -97,5 +94,3 @@ class OPS_Stream:  public MovableObject
   void indent();
   int numIndent;
 };
-
-#endif

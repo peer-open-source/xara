@@ -46,9 +46,6 @@ DataOutputDatabaseHandler::DataOutputDatabaseHandler(FE_Datastore *database, con
   if (tName != 0) {
     tableName = new char [strlen(tName)+1];
     strcpy(tableName, tName);
-    if (tableName == 0) {
-      opserr << "DataOutputDatabaseHandler::DataOutputDatabaseHandler - out of memory creating copy of tableName: " << tName << endln;
-    }
   }
 }
 
@@ -89,7 +86,8 @@ DataOutputDatabaseHandler::open(char **dataDescription, int numData)
   if (numData < 0) {
     opserr << "DataOutputDatabaseHandler::open() - numColumns (" << numData << ") < 0\n";
     return -1;
-  } else
+  }
+  else
     numColumns = numData;
 
   //
@@ -154,10 +152,6 @@ DataOutputDatabaseHandler::setDatabase(FE_Datastore &database, const char *tName
   
   tableName = new char [strlen(tName)+1];
   strcpy(tableName, tName);
-  if (tableName == 0) {
-    opserr << "DataOutputDatabaseHandler::DataOutputDatabaseHandler - out of memory creating copy of tableName: " << tName << endln;
-    return -1;
-  }
 
   theDatabase = &database;
   return 0;

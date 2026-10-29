@@ -17,14 +17,8 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
-// $Revision: 1.5 $
-// $Date: 2009-04-30 23:23:04 $
-// $Source: /usr/local/cvs/OpenSees/SRC/handler/XmlFileStream.h,v $
 
-#ifndef _XmlFileStream
-#define _XmlFileStream
-
+#pragma once
 #include <OPS_Stream.h>
 
 #include <fstream>
@@ -98,7 +92,7 @@ class XmlFileStream : public OPS_Stream
   char *fileName;
   int filePrecision;
 
-  void indent(void);
+  void indent();
   int indentSize;
   int numIndent;
   char *indentString;
@@ -126,5 +120,3 @@ class XmlFileStream : public OPS_Stream
   int numXMLTags;
   ID *xmlColumns;
 };
-
-#endif

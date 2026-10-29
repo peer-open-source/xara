@@ -150,10 +150,6 @@ XmlFileStream::setFile(const char *name, openMode mode, bool echo)
 
   if (fileName == 0) {
     fileName = new char[strlen(name)+5];
-    if (fileName == 0) {
-      std::cerr << "XmlFileStream::setFile() - out of memory copying name: " << name << std::endl;
-      return -1;
-    }
     
     // copy the strings
     strcpy(fileName, name);

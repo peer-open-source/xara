@@ -17,18 +17,11 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
-// $Revision: 1.5 $
-// $Date: 2007-04-25 23:47:22 $
-// $Source: /usr/local/cvs/OpenSees/SRC/handler/FileStream.h,v $
 
-#ifndef _FileStream
-#define _FileStream
-
+#pragma once
 #include <OPS_Stream.h>
 
 #include <fstream>
-using std::ofstream;
 
 class FileStream : public OPS_Stream
 {
@@ -38,15 +31,15 @@ class FileStream : public OPS_Stream
   ~FileStream();
 
   int setFile(const char *fileName, openMode mode = openMode::OVERWRITE, bool echo=false);
-  int open(void);
-  int close(void);
-  int flush(void);
+  int open();
+  int close();
+  int flush();
 
   int setPrecision(int precision);
   int setFloatField(OPS_Stream::Float);
   int precision(int precision) {return 0;};
   int width(int width) {return 0;};
-  const char *getFileName(void) {return fileName;}
+  const char *getFileName() {return fileName;}
 
   // xml stuff
   int tag(const char *);
@@ -58,7 +51,7 @@ class FileStream : public OPS_Stream
   int write(Vector &data);
 
   // regular stuff
-  OPS_Stream& write(const char *s, int n);
+  OPS_Stream& write(const char *s, int n) override;
   OPS_Stream& write(const unsigned char *s, int n);
   OPS_Stream& write(const signed char *s, int n);
   OPS_Stream& write(const void *s, int n);
@@ -79,22 +72,19 @@ class FileStream : public OPS_Stream
   OPS_Stream& operator<<(double n);
   OPS_Stream& operator<<(float n);
 
-  int sendSelf(int commitTag, Channel &theChannel);  
-  int recvSelf(int commitTag, Channel &theChannel, 
-	       FEM_ObjectBroker &theBroker);
+  int sendSelf(int commitTag, Channel &);  
+  int recvSelf(int commitTag, Channel &, FEM_ObjectBroker &);
 
- private:
-  ofstream theFile;
+private:
+  std::ofstream theFile;
   int fileOpen;
   openMode theOpenMode;
   char *fileName;
   int filePrecision;
   
-  void indent(void);
+  void indent();
   int indentSize;
   int numIndent;
   char *indentString;
   int sendSelfCount;
 };
-
-#endif

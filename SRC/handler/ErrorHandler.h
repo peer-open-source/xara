@@ -17,16 +17,7 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
-// $Revision: 1.5 $
-// $Date: 2008-04-14 21:56:16 $
-// $Source: /usr/local/cvs/OpenSees/SRC/handler/ErrorHandler.h,v $
-                                                                        
-                                                                        
-#ifndef ErrorHandler_h
-#define ErrorHandler_h
- 
-// File: ~/handler/ErrorHandler.h
+//
 //
 // Written: fmk 
 // Created: 11/99
@@ -37,11 +28,10 @@
 // ErrorHandler class is an abstract class.
 //
 // What: "@(#) ErrorHandler.h, revA"
-
+#pragma once
 #include <iostream>
-using std::ostream;
 
-//class ostream;
+// class ostream;
 #include <stdarg.h>
 
 class ErrorHandler {
@@ -53,13 +43,9 @@ class ErrorHandler {
 	virtual void warning(const char *, ...) =0;
 	virtual void fatal(const char *, ...) =0;
 
-  protected:
-	void outputMessage(ostream &theStream, const char *msg, va_list args);
-    
-  private:    
+protected:
+	void outputMessage(std::ostream &, const char *msg, va_list args);
+  
+private:
 
 };
-
-#endif
-
-

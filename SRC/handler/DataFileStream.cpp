@@ -17,12 +17,7 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
-// $Revision: 1.10 $
-// $Date: 2009-10-13 21:17:42 $
-// $Source: /usr/local/cvs/OpenSees/SRC/handler/DataFileStream.cpp,v $
-
-
+//
 #include <DataFileStream.h>
 #include <Logging.h>
 #include <Vector.h>
@@ -124,12 +119,8 @@ DataFileStream::setFile(const char *name, openMode mode, bool echo)
       delete [] fileName;
     fileName = 0;
   }
-  if (fileName == 0) {
+  if (fileName == nullptr) {
     fileName = new char[strlen(name)+5];
-    if (fileName == 0) {
-      std::cerr << "DataFileStream::setFile() - out of memory copying name: " << name << std::endl;
-      return -1;
-    }
     
     // copy the strings
     strcpy(fileName, name);
@@ -150,10 +141,10 @@ DataFileStream::setFile(const char *name, openMode mode, bool echo)
 }
 
 int 
-DataFileStream::open(void)
+DataFileStream::open()
 {
   // check setFile has been called
-  if (fileName == 0) {
+  if (fileName == nullptr) {
     std::cerr << "DataFileStream::open(void) - no file name has been set\n";
     return -1;
   }
@@ -208,6 +199,7 @@ DataFileStream::setPrecision(int prec)
 
   return 0;
 }
+
 
 int 
 DataFileStream::setFloatField(OPS_Stream::Float field)
@@ -265,6 +257,7 @@ DataFileStream::attr(const char *name, const char *value)
   return 0;
 }
 
+
 int 
 DataFileStream::write(Vector &data)
 {
@@ -307,14 +300,14 @@ DataFileStream::write(Vector &data)
     double *dataI = theData[i];
     if (i == 0) {
       for (int j=0; j<numColumns; j++) {
-	dataI[j] = data(j);
+        dataI[j] = data(j);
       }
     } else { 
       if (numColumns != 0) {
-	Vector *theV = theRemoteData[i];
-	if (theChannels[i-1]->recvVector(0, 0, *theV) < 0) {
-	  // opserr << "DataFileStream::write - failed to recv data\n";
-	}
+        Vector *theV = theRemoteData[i];
+        if (theChannels[i-1]->recvVector(0, 0, *theV) < 0) {
+          // opserr << "DataFileStream::write - failed to recv data\n";
+        }
       } 
     }
   }
@@ -742,31 +735,16 @@ DataFileStream::recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &t
     if (fileName != 0)
       delete [] fileName;
     fileName = new char[fileNameLength+10];
-    if (fileName == 0) {
-      opserr << "DataFileStream::recvSelf() - out of memory\n";
-      return -1;
-    }
+
 
     Message theMessage(fileName, fileNameLength);
     if (theChannel.recvMsg(0, commitTag, theMessage) < 0) {
-      opserr << "DataFileStream::recvSelf() - failed to recv message\n";
       return -1;
     }
 
     int tag = idData(2);
 
     sprintf(&fileName[fileNameLength],".%d",tag);
-
-    /* don't write anymore .. so don't need to open file
-
-    if (this->setFile(fileName, theOpenMode) < 0) {
-      opserr << "DataFileStream::DataFileStream() - setFile() failed\n";
-      if (fileName != 0) {
-	delete [] fileName;
-	fileName = 0;
-      }
-    }
-    */
   }
   
   return 0;
