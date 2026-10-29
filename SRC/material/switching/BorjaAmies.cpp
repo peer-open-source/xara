@@ -34,6 +34,7 @@
 #include <Parameter.h>
 #include <string.h>
 #include <assert.h> 
+#include <limits>
 #include <plastic/Voigt.hpp>
 
 using namespace OpenSees;
@@ -52,7 +53,6 @@ BorjaAmies::BorjaAmies(int  tag, int classTag,
     double rho,
     double h,
     double m,
-    double h0,
     double chi,
     double beta)
   : NDMaterial(tag, classTag),
@@ -76,9 +76,9 @@ BorjaAmies::BorjaAmies(int  tag, int classTag,
   m_R = std::sqrt(8. / 3.)*su;
   m_density = rho;
   m_kappa_inf = 1.0e10;
-  m_h_par = h;
-  m_m_par = m;
-  m_h0_par = h0;
+  m_data.curve_power.H = h;
+  m_data.curve_power.m = m;
+  m_data.curve_type = HardeningType::Exponential;
   m_beta = beta;
   m_kappa_n = m_kappa_inf;
   m_kappa_np1 = m_kappa_inf;
@@ -98,7 +98,7 @@ BorjaAmies::~BorjaAmies()
 }
 
 
-//--------------------Plasticity-------------------------------------
+//------------------- Plasticity ------------------------------------
 
 void 
 BorjaAmies::zero()
@@ -121,8 +121,8 @@ BorjaAmies::integrate()
 void
 BorjaAmies::elastic_integrator()
 {
-  VectorND<6> dStrain = m_strain_np1 - m_strain_n; // delta strain for the step
-  m_stress_np1  = m_stress_n + m_Ce*dStrain;
+  VectorND<6> deps = m_strain_np1 - m_strain_n; // delta strain for the step
+  m_stress_np1  = m_stress_n + m_Ce*deps;
   m_stress_t_n1 = m_stress_np1;
 }
 
@@ -134,7 +134,7 @@ BorjaAmies::viscoElastic_integrator()
   //m_stress_vis_n1 = m_D * (m_beta * m_strainRate_n1 + (1.0 - m_beta) * m_strainRate_n);
   //m_stress_np1 = m_stress_n + m_Ce * dStrain + m_D * ((1 - m_beta) * m_strainRate_n + m_beta * m_strainRate_n1);
 
-  //Update using strain rate approx as dStrain/dt
+  // Update using strain rate approx as dStrain/dt
   VectorND<6> dStrain = m_strain_np1 - m_strain_n; //delta strain for the step
   //m_stress_vis_n1 = m_D * (m_beta * m_strainRate_n1 + (1.0 - m_beta) * m_strainRate_n);
   double dt = 0.0;
@@ -142,7 +142,7 @@ BorjaAmies::viscoElastic_integrator()
     m_stress_vis_n1 = m_D * (dStrain) / dt;
   }
   else {
-      m_stress_vis_n1 = m_stress_vis_n;
+    m_stress_vis_n1 = m_stress_vis_n;
   }
   //m_stress_np1 = m_stress_n + m_Ce * dStrain + (m_stress_vis_n1 - m_stress_vis_n);
   //m_stress_t_n1 = m_stress_np1;
@@ -156,7 +156,6 @@ int
 BorjaAmies::plastic_integrator()
 {
   const double tol_material = 1.0e-10;
-
 
   VectorND<6> dStrain     = m_strain_np1 - m_strain_n;
   VectorND<6> dStrain_dev = Voigt::Dev(dStrain);
@@ -172,8 +171,8 @@ BorjaAmies::plastic_integrator()
   m_kappa_np1 = m_kappa_n;
   m_psi_np1 = m_psi_n;
 
-  if (m_shear <= 0.0 || m_R <= 0.0 || m_h_par <= 0.0 || m_m_par <= 0.0
-      || m_beta < 0.0 || m_beta > 1.0 || m_kappa_n < 0.0) {
+  if (m_shear <= 0.0 || m_R <= 0.0 ||
+      m_beta < 0.0 || m_beta > 1.0 || m_kappa_n < 0.0) {
     opserr << "WARNING: BorjaAmies::plastic_integrator_v2 - invalid parameters or kappa\n";
     return -1;
   }
@@ -184,7 +183,7 @@ BorjaAmies::plastic_integrator()
   double loadingCond = Voigt::Dot(m_kappa_n/(1.0 + m_kappa_n)*dev_sigma0
                                   - dev_stress_n, dStrain_dev, 3);
   if (loadingCond > 0.0) {
-    sigma0 = m_stress_n;
+    sigma0     = m_stress_n;
     dev_sigma0 = dev_stress_n;
   }
 
@@ -195,7 +194,7 @@ BorjaAmies::plastic_integrator()
 
   if (devStrainNorm >= small) {
     double radius2 = m_R*m_R;
-    double gap = radius2 - Voigt::Dot(dev_stress_n, dev_stress_n, 1);
+    double gap     = radius2 - Voigt::Dot(dev_stress_n, dev_stress_n, 1);
     if (gap < -tol_material*radius2) {
       opserr << "WARNING: BorjaAmies::plastic_integrator_v2 - committed stress outside bounding surface\n";
       return -1;
@@ -380,18 +379,60 @@ BorjaAmies::calcInitialTangent()
 
 // hardening function
 int
-BorjaAmies::hardening(double kappa, double& H, double & dH) const
+BorjaAmies::hardening(double kappa, double kappa_ref,
+                      double& H, double& dH, double& ratio) const
 {
-  if (m_hardening_type == HardeningType::Exponential) {
-    if (kappa < 0) 
-      H = 1.0e-10;
-    else
-      H = m_h_par * std::pow(kappa, m_m_par);
+  if (kappa < 0.0 || !std::isfinite(kappa) || !(kappa_ref > 0.0))
+    return -1;
 
-    dH = m_h_par * m_m_par * std::pow(kappa, m_m_par - 1.0);
-    return 0;
+  if (m_data.curve_type == HardeningType::Exponential) {
+    const auto &c_data = m_data.curve_power;
+    double h = c_data.H;
+    double m = c_data.m;
+    if (!(h > 0.0) || !std::isfinite(h) || !(m > 0.0) || !std::isfinite(m))
+      return -1;
+
+    H = h * std::pow(kappa, m);
+    dH = h * m * std::pow(kappa, m - 1.0);
+    ratio = std::pow(kappa/kappa_ref, m);
+
+    if (kappa > 0.0) {
+      // Recover representable products when an intermediate power over/underflows.
+      double logk = std::log(kappa);
+      if (H == 0.0 || !std::isfinite(H))
+        H = std::exp(std::log(h) + m*logk);
+      if (dH == 0.0 || !std::isfinite(dH))
+        dH = std::exp(std::log(h) + std::log(m) + (m - 1.0)*logk);
+      if (std::isfinite(kappa_ref) &&
+          (kappa/kappa_ref == 0.0 || !std::isfinite(kappa/kappa_ref)))
+        ratio = std::exp(m*(logk - std::log(kappa_ref)));
+    }
+    else {
+      // Avoid an overflowing h*m multiplying zero at the bounding surface.
+      if (m > 1.0)
+        dH = 0.0;
+      else if (m == 1.0)
+        dH = h;
+      else
+        dH = std::numeric_limits<double>::infinity();
+    }
   }
-  return -1;
+  else if (m_data.curve_type == HardeningType::Hyperbolic) {
+    // H = 3G*kappa^2/(1 + 2*kappa), Borja-Amies Eq. (24).
+    double t = kappa/(kappa + 0.5);
+    H = (1.5*m_shear*t)*kappa;
+    dH = 1.5*m_shear*t*(2.0 - t);
+    ratio = 0.0;
+    if (std::isfinite(kappa_ref)) {
+      double t_ref = kappa_ref/(kappa_ref + 0.5);
+      ratio = (kappa/kappa_ref)*(t/t_ref);
+    }
+  }
+  else {
+    return -1;
+  }
+
+  return !std::isnan(H) && !std::isnan(dH) && std::isfinite(ratio) ? 0 : -1;
 }
 
 
@@ -403,35 +444,56 @@ BorjaAmies::compute_psi(double kappa, bool restart, double& psi, double& dpsi) c
   if (kappa < 0.0 || !std::isfinite(kappa))
     return -1;
 
+  const double infinity = std::numeric_limits<double>::infinity();
   dpsi = 0.0;
   if (m_beta == 0.0) {
     // Explicit integration: psi depends only on the old hardening.
     psi = 2.0*m_shear;
     if (!restart) {
-      double x = m_h_par*std::pow(m_kappa_n, m_m_par)/(3.0*m_shear);
-      psi *= x/(x + 1.0);
+      double Hn, dHn, ratio;
+      if (hardening(m_kappa_n, infinity, Hn, dHn, ratio) != 0)
+        return -1;
+      if (Hn > 3.0*m_shear)
+        psi /= 1.0 + 3.0*m_shear/Hn;
+      else {
+        double x = Hn/(3.0*m_shear);
+        psi *= x/(x + 1.0);
+      }
     }
     return std::isfinite(psi) ? 0 : -1;
   }
 
   if (!restart && m_beta < 1.0 && m_kappa_n == 0.0) {
-    // Zero old hardening gives zero stiffness in the compliance average.
+    // Both supported laws have H(0) = 0. Avoid the undefined ratio 0/0.
     psi = 0.0;
     return 0;
   }
 
-  double Hk, dHk;
-  this->hardening(kappa, Hk, dHk);
-  double x = Hk/(3.0*m_shear);
-  double D = x + m_beta;
-  if (!restart && m_beta < 1.0)
-    D += (1.0 - m_beta)*std::pow(kappa/m_kappa_n, m_m_par);
+  double Hk, dHk, ratio;
+  double kappa_ref = restart || m_beta == 1.0 ? infinity : m_kappa_n;
+  if (hardening(kappa, kappa_ref, Hk, dHk, ratio) != 0 || !std::isfinite(Hk))
+    return -1;
 
-  psi = 2.0*m_shear*x/D;
-  dpsi = (2.0/3.0)*m_beta*dHk/(D*D);
-  return std::isfinite(psi) ? 0 : -1;
+  double B = m_beta + (1.0 - m_beta)*ratio;
+  if (Hk > 3.0*m_shear) {
+    // Divide D by H/(3G) before forming psi or its derivative.
+    double y = 3.0*m_shear/Hk;
+    double D = 1.0 + B*y;
+    psi = 2.0*m_shear/D;
+    dpsi = psi*(m_beta/D)*(dHk/Hk)*y;
+  }
+  else {
+    double x = Hk/(3.0*m_shear);
+    double D = x + B;
+    psi  = 2.0*m_shear*(x/D);
+    dpsi = (2.0/3.0)*(m_beta/D)*(dHk/D);
+  }
+
+  // A singular derivative at kappa = 0 is valid for power exponents below one;
+  // the bracketed solver then uses bisection. Reject other unrepresentable results.
+  return std::isfinite(psi) && !std::isnan(dpsi) &&
+         (std::isfinite(dpsi) || kappa == 0.0) ? 0 : -1;
 }
-
 
 
 NDMaterial*
@@ -439,7 +501,9 @@ BorjaAmies::getCopy(const char* type)
 {
   if (strcmp(type, "ThreeDimensional") == 0 || strcmp(type, "3D") == 0) {
     BorjaAmies3D* clone;
-    clone = new BorjaAmies3D(this->getTag(), m_shear, m_bulk, m_su, m_density, m_h_par, m_m_par, m_h0_par, m_chi, m_beta);
+    clone = new BorjaAmies3D(this->getTag(), m_shear, m_bulk, m_su, m_density, 
+                  m_data.curve_power.H, m_data.curve_power.m, m_chi, m_beta);
+    clone->copyDomain(*this);
     return clone;
   }
   else {
@@ -558,9 +622,9 @@ BorjaAmies::calcTangent()
       double a;
       bool restart = (vector_norm(Voigt::Dev(m_stress_n - m_sigma0_np1), 1) == 0.0);
       double step_psi;
-      compute_psi(kappa, restart, step_psi, a);
+      int status = compute_psi(kappa, restart, step_psi, a);
 
-      if (a != 0.0) {
+      if (status == 0 && a != 0.0) {
         const double denom = Voigt::Dot(n, ds, 1) + (1.0 + kappa) * a * Voigt::Dot(n, de, 3);
 
         const double zeta = (1.0 + kappa) * psi * a / denom;
@@ -605,9 +669,8 @@ BorjaAmies::Print(OPS_Stream & s, int flag)
     s << "\"K\": " << m_bulk << ", ";
     s << "\"Su\": "      << m_su << ", ";
     s << "\"density\": " << m_density << ", ";
-    s << "\"H\": "       << m_h_par << ", ";
-    s << "\"m\": "       << m_m_par << ", ";
-    s << "\"Ho\": "      << m_h0_par << ", ";
+    s << "\"H\": "       << m_data.curve_power.H << ", ";
+    s << "\"m\": "       << m_data.curve_power.m << ", ";
     s << "\"eta\": "     << m_chi << ", ";
     s << "\"beta\": "    << m_beta;
     s << "}";
