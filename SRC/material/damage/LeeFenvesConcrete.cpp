@@ -60,8 +60,8 @@ struct FullPotential {
 };
 
 
-// PlasticPotential in ConcPlasDmg_LeeFenves3dMat.m.
-// Calculates derivatives of the potential function.
+
+// Calculate derivatives of the potential function.
 FullPotential
 plasticPotential(const VectorND<9>& sig,
                  LeeFenvesConcrete::PotentialType Gtype,
@@ -86,7 +86,7 @@ plasticPotential(const VectorND<9>& sig,
     // This needs special attention in the apex region; it is not currently handled.
     norm_sigd = std::max(norm_sigd, std::sqrt(2.0e-16));
   }
-  else {
+  else if (Gtype == LeeFenvesConcrete::PotentialType::HyperbolicDruckerPrager) {
     // Hyperbolic form of the Drucker-Prager potential.
     norm_sigd = std::sqrt(std::pow(epsil*ft0*alphap, 2.0) + norm_sigd*norm_sigd);
   }
@@ -110,7 +110,7 @@ LeeFenvesConcrete::LeeFenvesConcrete(int tag,
                                      double Gt,
                                      double Lc,
                                      double Lt,
-                                     double fb0_fc0,
+                                     double alpha,
                                      double YFtol,
                                      double RWtol,
                                      int    MaxIter,
@@ -132,8 +132,8 @@ LeeFenvesConcrete::LeeFenvesConcrete(int tag,
             .Gt = Gt,
             .Lc = Lc,
             .Lt = Lt,
-            .fb0_fc0 = fb0_fc0,
-            .alpha = (fb0_fc0 - 1.0)/(2.0*fb0_fc0 - 1.0),
+            // .alpha = (fb0_fc0 - 1.0)/(2.0*fb0_fc0 - 1.0),
+            .alpha = alpha,
             .YFtol = YFtol,
             .RWtol = RWtol,
             .MaxIter = MaxIter,
@@ -178,12 +178,9 @@ LeeFenvesConcrete::CohesionFn(double f0,
   double fbar = f0*std::pow(const1, 1.0 - d_over_b)*sqrt_phi;
   double f = f0*((1.0 + a)*sqrt_phi - phi)/a;
   double d = 1.0 - std::pow(const1, d_over_b);
-  double dftbar_dkappa =
-      (f0*(1.0 - d_over_b)*std::pow(const1, -d_over_b)/(-2.0*a)
-       + fbar/(2.0*phi))*dphi_dkappa;
+  double dftbar_dkappa = (f0*(1.0 - d_over_b)*std::pow(const1, -d_over_b)/(-2.0*a) + fbar/(2.0*phi))*dphi_dkappa;
   double df_dkappa = f0/a*((1.0 + a)/(2.0*sqrt_phi) - 1.0)*dphi_dkappa;
-  double dD_dkappa =
-      d_over_b/(2.0*a*sqrt_phi)*std::pow(const1, d_over_b - 1.0)*dphi_dkappa;
+  double dD_dkappa = d_over_b/(2.0*a*sqrt_phi)*std::pow(const1, d_over_b - 1.0)*dphi_dkappa;
   return {fbar, f, d, dftbar_dkappa, df_dkappa, dD_dkappa};
 }
 
@@ -203,8 +200,7 @@ LeeFenvesConcrete::CohesionFunction(const VectorND<2>& kappa) const
 
   // Tensile.
   {
-    auto [ftbar, ft, dt, dftbar_dkappa, df_dkappa, dD_dkappa] =
-        CohesionFn(MatData.ft0, kappa[0], at, dt_over_bt);
+    auto [ftbar, ft, dt, dftbar_dkappa, df_dkappa, dD_dkappa] = CohesionFn(MatData.ft0, kappa[0], at, dt_over_bt);
     Cohesion.ftbar = ftbar;
     Cohesion.ft = ft;
     Cohesion.dt = dt;
@@ -220,8 +216,7 @@ LeeFenvesConcrete::CohesionFunction(const VectorND<2>& kappa) const
   // Compressive.
   // Convention: fcbar and fc, and their derivatives are negative.
   {
-    auto [fcbar, fc, dc, dftbar_dkappa, df_dkappa, dD_dkappa] =
-        CohesionFn(MatData.fc0, kappa[1], ac, dc_over_bc);
+    auto [fcbar, fc, dc, dftbar_dkappa, df_dkappa, dD_dkappa] = CohesionFn(MatData.fc0, kappa[1], ac, dc_over_bc);
     Cohesion.fcbar = fcbar;
     Cohesion.fc = fc;
     Cohesion.dc = dc;
@@ -279,8 +274,7 @@ LeeFenvesConcrete::yield(const CohesionState& Cohesion,
     if (sigI_max > 0.0)
       betaHdsig = dsigI_max_dsigI*beta;
 
-    YldFun.f = alpha*Ione + std::sqrt(3.0*J2) + beta*H_sigI_max
-               - (1.0 - alpha)*cC;
+    YldFun.f = alpha*Ione + std::sqrt(3.0*J2) + beta*H_sigI_max  - (1.0 - alpha)*cC;
     YldFun.df_dsig = alpha*dIone_dsigI + (0.5*std::sqrt(3.0*invJ2))*dJ2_dsigI
                       + betaHdsig;
     YldFun.df_dkappa[0] = 0.0;
@@ -689,8 +683,8 @@ LeeFenvesConcrete::ComputeTangent(
 
   const VectorND<3> df_dsig = YldFun.df_dsig;
   const VectorND<2> df_dkappa = YldFun.df_dkappa;
-  const MatrixND<2, 3> dH_dsig = DmgEvo.dH_dsig;
-  const MatrixND<2, 2> dH_dkappa = DmgEvo.dH_dkappa;
+  const MatrixND<2,3> dH_dsig = DmgEvo.dH_dsig;
+  const MatrixND<2,2> dH_dkappa = DmgEvo.dH_dkappa;
   const VectorND<2> H = DmgEvo.H;
 
   MatrixND<2, 2> dQ_dkappa = Dgamma*dH_dkappa;
@@ -702,19 +696,16 @@ LeeFenvesConcrete::ComputeTangent(
   if (dQ_dkappa.invert(inv_dQ_dkappa) != 0)
     return Ce*(1.0 - d);
 
-  const MatrixND<2, 3> dQinv_dQ_dsig = inv_dQ_dkappa*dQ_dsig;
+  const MatrixND<2,3> dQinv_dQ_dsig = inv_dQ_dkappa*dQ_dsig;
 
   // Calculate the necessary expressions.
-  const VectorND<3> numerator =
-      df_dsig - dQinv_dQ_dsig.transpose()*df_dkappa;
+  const VectorND<3> numerator = df_dsig - dQinv_dQ_dsig.transpose()*df_dkappa;
   double denominator = df_dkappa.dot(inv_dQ_dkappa*dQ_dDgamma);
   if (std::fabs(denominator) < StressTolerance)
     denominator = StressTolerance;
 
-  const VectorND<9> dDgamma_dsig =
-      dsigI_dsig.transpose()*numerator/denominator;
-  const MatrixND<2, 9> dkappa_dsig =
-      inv_dQ_dkappa*(dQ_dsig*dsigI_dsig + dQ_dDgamma.bun(dDgamma_dsig))*-1.0;
+  const VectorND<9> dDgamma_dsig = dsigI_dsig.transpose()*numerator/denominator;
+  const MatrixND<2,9> dkappa_dsig = inv_dQ_dkappa*(dQ_dsig*dsigI_dsig + dQ_dDgamma.bun(dDgamma_dsig))*-1.0;
 
   VectorND<2> dD_dkappa{};
   VectorND<3> dD_dsigI{};
@@ -725,12 +716,11 @@ LeeFenvesConcrete::ComputeTangent(
   const VectorND<9> sig = principalTensor(sigI, V);
   const PotentialType Gtype = MatData.potentialType;
   double ft0 = MatData.ft0;
-  double epsil = MatData.epsil;
+  double epsil  = MatData.epsil;
   double alphap = MatData.alphap;
 
   // Calculate the derivatives of the potential in full stress space.
-  const FullPotential PlPotFun =
-      plasticPotential(sig, Gtype, ft0, epsil, alphap);
+  const FullPotential PlPotFun = plasticPotential(sig, Gtype, ft0, epsil, alphap);
 
   double E = MatData.E;
   double nu = MatData.nu;
@@ -738,9 +728,9 @@ LeeFenvesConcrete::ComputeTangent(
   double K = E/(3.0*(1.0 - 2.0*nu));
   const VectorND<9> Iv9{1.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0}; // TODO
 
-  MatrixND<9, 9> I{};
+  MatrixND<9,9> I{};
   I.addDiagonal(1.0);
-  MatrixND<9, 9> C09 = I;
+  MatrixND<9,9> C09 = I;
   C09.addTensorProduct(Iv9, Iv9, -1.0/3.0);
   C09 *= 2.0*G;
   C09.addTensorProduct(Iv9, Iv9, K);
@@ -749,21 +739,21 @@ LeeFenvesConcrete::ComputeTangent(
   if (C09.solve(I, invC09) != 0)
     return Ce*(1.0 - d);
 
-  MatrixND<9, 9> J = invC09;
+  MatrixND<9,9> J = invC09;
   J += PlPotFun.dG_dsig.bun(dDgamma_dsig);
   J += PlPotFun.d2G_dsig2*Dgamma;
 
   // Calculate the tangent.
-  MatrixND<9, 9> dsig_deps{};
+  MatrixND<9,9> dsig_deps{};
   if (J.solve(I, dsig_deps) != 0)
     return Ce*(1.0 - d);
 
   MatrixND<9, 9> damageOperator = I*(1.0 - d);
   damageOperator -= sig.bun(dD_dsig);
-  const MatrixND<9, 9> Ct9 = damageOperator*dsig_deps;
+  const MatrixND<9,9> Ct9 = damageOperator*dsig_deps;
 
   // Ct6 = P' * Ct9 * P.
-  MatrixND<6, 6> Ct6{};
+  MatrixND<6,6> Ct6{};
   for (int column = 0; column < 6; ++column) {
     const VectorND<9> expanded =
         Voigt::ExpandVector(VectorND<6>::Basis(column));
@@ -832,8 +822,11 @@ LeeFenvesConcrete::getCopy()
       getTag(),
       MatData.E, MatData.nu,
       MatData.fc0, MatData.ft0, MatData.Gc,
-      MatData.Gt, MatData.Lc, MatData.Lt, MatData.fb0_fc0, MatData.YFtol,
-      MatData.RWtol, MatData.MaxIter, MatData.Ftype,
+      MatData.Gt, MatData.Lc, MatData.Lt,
+      MatData.alpha,
+      MatData.YFtol,
+      MatData.RWtol,
+      MatData.MaxIter, MatData.Ftype,
       MatData.potentialType, MatData.alphap, MatData.epsil, MatData.dTobT,
       MatData.Dt, MatData.aC, MatData.Dc, MatData.density);
 }
@@ -855,7 +848,8 @@ LeeFenvesConcrete::Print(OPS_Stream& stream, int flag)
            << ", \"Gt\": " << MatData.Gt
            << ", \"Lc\": " << MatData.Lc
            << ", \"Lt\": " << MatData.Lt
-           << ", \"fb0_fc0\": " << MatData.fb0_fc0
+           << ", \"alpha\": " << MatData.alpha
+           << ", \"alphap\": " << MatData.alphap
            << ", \"density\": " << MatData.density
            << "}";
   }
