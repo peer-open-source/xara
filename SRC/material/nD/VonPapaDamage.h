@@ -31,7 +31,7 @@ class VonPapaDamage : public NDMaterial {
 
 public:
 
-  VonPapaDamage( ) ;
+  VonPapaDamage();
 
   VonPapaDamage(int tag,
                 double E1,
