@@ -45,13 +45,15 @@ TclCommand_newLeeFenvesMaterial(ClientData clientData,
 {
 
   assert(clientData != nullptr);
+
+  // Setup argument tracker
   enum class Position {
-      E, Nu, 
+      E, Nu,
       PeakTension, PeakCompression, 
-      Gc, Gt, Lc, Lt,
+      Gc, Gt, Lc,
     EndRequired,
-      Density,
-      G, K, Lambda,
+      Lt, Density,
+      G, K, LameLambda,
     End,
   };
   ArgumentTracker<Position> tracker;
@@ -65,7 +67,7 @@ TclCommand_newLeeFenvesMaterial(ClientData clientData,
   struct {
     // double fc0, ft0;
     // double Gc,  Gt;
-    // double Lc,  Lt;
+    double Lc,  Lt;
     double alpha = 1.2;
     double YFtol = 1e-12;
     double RWtol = 1e-16;
@@ -86,7 +88,7 @@ TclCommand_newLeeFenvesMaterial(ClientData clientData,
   // Plasticity
   double Fc, Ft=0;
   // Damage
-  double Gc, Gt, Lc, Lt;
+  double Gc, Gt;
   
   if (Tcl_GetInt(interp, argv[2], &tag) != TCL_OK) {
     opserr << OpenSees::PromptValueError
@@ -107,7 +109,7 @@ TclCommand_newLeeFenvesMaterial(ClientData clientData,
     tracker.consume(Position::G);
     tracker.consume(Position::Nu);
     tracker.consume(Position::K);
-    tracker.consume(Position::Lambda);
+    tracker.consume(Position::LameLambda);
   }
 
   // Other arguments
@@ -202,11 +204,14 @@ TclCommand_newLeeFenvesMaterial(ClientData clientData,
                << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &Lc) != TCL_OK) {
+      if (Tcl_GetDouble(interp, argv[i], &MatData.Lc) != TCL_OK) {
         opserr << OpenSees::PromptValueError
                 << "Invalid value for option " << argv[i-1] 
                 << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
+      }
+      if (!tracker.received(Position::Lt)) {
+        MatData.Lt = MatData.Lc;
       }
       tracker.consume(Position::Lc);
     }
@@ -217,7 +222,7 @@ TclCommand_newLeeFenvesMaterial(ClientData clientData,
                << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &Lt) != TCL_OK) {
+      if (Tcl_GetDouble(interp, argv[i], &MatData.Lt) != TCL_OK) {
         opserr << OpenSees::PromptValueError
                 << "Invalid value for option " << argv[i-1] 
                 << OpenSees::SignalMessageEnd;
@@ -239,7 +244,7 @@ TclCommand_newLeeFenvesMaterial(ClientData clientData,
         return TCL_ERROR;
       }
     }
-    else if (strcmp(argv[i], "-alphap") == 0) {
+    else if ((strcmp(argv[i], "-alphap") == 0) || (strcmp(argv[i], "-dilatancy") == 0)) {
       // dilatancy parameter
       if (++i >= argc) {
         opserr << OpenSees::PromptValueError
@@ -254,6 +259,22 @@ TclCommand_newLeeFenvesMaterial(ClientData clientData,
         return TCL_ERROR;
       }
     }
+    else if (strcmp(argv[i], "-Dc") == 0) {
+      // compression damage parameter
+      if (++i >= argc) {
+        opserr << OpenSees::PromptValueError
+               << "Missing value for option " << argv[i-1] 
+               << OpenSees::SignalMessageEnd;
+        return TCL_ERROR;
+      }
+      if (Tcl_GetDouble(interp, argv[i], &MatData.Dc) != TCL_OK) {
+        opserr << OpenSees::PromptValueError
+               << "Invalid value for option " << argv[i-1] 
+               << OpenSees::SignalMessageEnd;
+        return TCL_ERROR;
+      }
+    }
+
     else if (strcmp(argv[i], "-Ftype") == 0) {
       if (++i >= argc) {
         opserr << OpenSees::PromptValueError
@@ -294,6 +315,7 @@ TclCommand_newLeeFenvesMaterial(ClientData clientData,
         return TCL_ERROR;
       }
     }
+
     else if (strcmp(argv[i], "-aC") == 0) {
       if (++i >= argc) {
         opserr << OpenSees::PromptValueError
@@ -334,9 +356,6 @@ TclCommand_newLeeFenvesMaterial(ClientData clientData,
         case Position::Nu:
           opserr << "nu ";
           break;
-        case Position::Lambda:
-          opserr << "lambda ";
-          break;
         // Yielding
         case Position::PeakCompression:
           opserr << "Fc ";
@@ -353,10 +372,9 @@ TclCommand_newLeeFenvesMaterial(ClientData clientData,
         case Position::Lc:
           opserr << "Lc ";
           break;
-        case Position::Lt:
-          opserr << "Lt ";
-          break;
 
+        case Position::Lt:
+        case Position::LameLambda:
         case Position::EndRequired:
         case Position::End:
         default:
@@ -391,7 +409,8 @@ TclCommand_newLeeFenvesMaterial(ClientData clientData,
                                                   consts.nu, 
                                                   Fc, Ft, 
                                                   Gc, Gt,
-                                                  Lc, Lt,
+                                                  MatData.Lc,
+                                                  MatData.Lt,
                                                   MatData.alpha,
                                                   MatData.YFtol,
                                                   MatData.RWtol,
