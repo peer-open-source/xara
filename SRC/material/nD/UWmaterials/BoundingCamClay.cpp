@@ -119,7 +119,7 @@ BoundingCamClay::BoundingCamClay(int tag, int classTag, double mDen, double C, d
 
    
 // null constructor
-BoundingCamClay ::BoundingCamClay() 
+BoundingCamClay::BoundingCamClay() 
     : NDMaterial(),
 	mEpsilon(6), 
     mEpsilon_P(6),
