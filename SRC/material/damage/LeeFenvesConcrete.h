@@ -11,7 +11,7 @@
 //===----------------------------------------------------------------------===//
 //
 //
-// Plastic–damage concrete (Lee–Fenves 1998) – 3D implementation for OpenSees
+// Plastic–damage concrete (Lee–Fenves 1998)
 //
 //  the function describes the triaxial stress-strain relation of the concrete
 //  material model with damage plasticity by Lee/Fenves [1] and Lee [2] 
@@ -48,7 +48,7 @@
 //  - RWtol  = tolerance for the relative work increment during return mapping       (1e-16)
 //  - MaxIter= maximum number of iterations for the return map algorithm                (10)
 //  - Ftype  = yield function option                                             ('BarcaJL')
-//    -----    'DP' - Drucker-Prager  
+//    -----    'DP'       - Drucker-Prager  
 //    -----    'BarcaOne' - as described in [3]
 //    -----    'BarcaJL'  - as described in [1],[2]
 //    alpha  = yield function pressure coefficient               ((fb0_fc0-1)/(2*fb0_fc0-1))
@@ -117,6 +117,7 @@ public:
   };
 
   enum class PotentialType {
+    Associated,
     DruckerPrager,
     HyperbolicDruckerPrager,
   };
@@ -183,12 +184,14 @@ private:
     double fc0, ft0;
     double Gc,  Gt;
     double Lc,  Lt;
-    double fb0_fc0, alpha;          // alpha = (fb0_fc0-1)/(2*fb0_fc0-1)
+    // double fb0_fc0;
+    double alpha;          // alpha = (fb0_fc0-1)/(2*fb0_fc0-1)
     double YFtol, RWtol;
     int    MaxIter;
     YieldType Ftype;
     PotentialType potentialType;
-    double alphap, epsil;
+    double alphap;
+    double epsil;
     double dTobT, Dt, aC, Dc;
     double density;
   } MatData;
@@ -237,6 +240,7 @@ private:
                               double kappa,
                               double a,
                               double d_over_b) const;
+
   CohesionState  CohesionFunction(const VectorND<2>& kappa) const;
   // Yield surface
   struct YieldState {
