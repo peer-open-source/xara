@@ -152,14 +152,14 @@ ManzariDafalias3D::getInitialTangent()
 //send back the state parameters
 const Vector 
 ManzariDafalias3D::getState()
- {
-	 Vector result(26);
-	 result.Assemble(mEpsilonE,0,1.0);
-	 result.Assemble(mAlpha,6,1.0);
-	 result.Assemble(mFabric,12,1.0);
-	 result.Assemble(mAlpha_in,18,1.0);
-	 result(24) = mVoidRatio;
-	 result(25) = mDGamma;
+{
+	Vector result(26);
+	result.Assemble(mEpsilonE,0,1.0);
+	result.Assemble(mAlpha,6,1.0);
+	result.Assemble(mFabric,12,1.0);
+	result.Assemble(mAlpha_in,18,1.0);
+	result(24) = mVoidRatio;
+	result(25) = mDGamma;
 
-	 return result;
- }
+	return result;
+}
