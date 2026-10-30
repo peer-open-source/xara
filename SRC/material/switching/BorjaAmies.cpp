@@ -87,8 +87,8 @@ BorjaAmies::BorjaAmies(int  tag, int classTag,
   m_data.curve_power.H = h;
   m_data.curve_power.m = m;
   m_data.curve_type = HardeningType::Exponential;
+  m_data.beta = beta;
 
-  m_beta = beta;
   m_kappa_n = m_kappa_inf;
   m_kappa_np1 = m_kappa_inf;
   m_psi_n = 2.*m_shear;
@@ -167,6 +167,8 @@ int
 BorjaAmies::plastic_integrator()
 {
   const double tol_material = 1.0e-10;
+
+  const double m_beta = m_data.beta;
 
   VectorND<6> dStrain     = m_strain_np1 - m_strain_n;
   VectorND<6> dStrain_dev = Voigt::Dev(dStrain);
@@ -453,9 +455,10 @@ BorjaAmies::compute_psi(double kappa, bool restart, double& psi, double& dpsi) c
   if (kappa < 0.0 || !std::isfinite(kappa))
     return -1;
 
+  const double beta = m_data.beta;
   const double infinity = std::numeric_limits<double>::infinity();
   dpsi = 0.0;
-  if (m_beta == 0.0) {
+  if (beta == 0.0) {
     // Explicit integration: psi depends only on the old hardening.
     psi = 2.0*m_shear;
     if (!restart) {
@@ -472,30 +475,30 @@ BorjaAmies::compute_psi(double kappa, bool restart, double& psi, double& dpsi) c
     return std::isfinite(psi) ? 0 : -1;
   }
 
-  if (!restart && m_beta < 1.0 && m_kappa_n == 0.0) {
+  if (!restart && beta < 1.0 && m_kappa_n == 0.0) {
     // Both supported laws have H(0) = 0. Avoid the undefined ratio 0/0.
     psi = 0.0;
     return 0;
   }
 
   double Hk, dHk, ratio;
-  double kappa_ref = restart || m_beta == 1.0 ? infinity : m_kappa_n;
+  double kappa_ref = restart || beta == 1.0 ? infinity : m_kappa_n;
   if (hardening(kappa, kappa_ref, Hk, dHk, ratio) != 0 || !std::isfinite(Hk))
     return -1;
 
-  double B = m_beta + (1.0 - m_beta)*ratio;
+  double B = beta + (1.0 - beta)*ratio;
   if (Hk > 3.0*m_shear) {
     // Divide D by H/(3G) before forming psi or its derivative.
     double y = 3.0*m_shear/Hk;
     double D = 1.0 + B*y;
     psi = 2.0*m_shear/D;
-    dpsi = psi*(m_beta/D)*(dHk/Hk)*y;
+    dpsi = psi*(beta/D)*(dHk/Hk)*y;
   }
   else {
     double x = Hk/(3.0*m_shear);
     double D = x + B;
     psi  = 2.0*m_shear*(x/D);
-    dpsi = (2.0/3.0)*(m_beta/D)*(dHk/D);
+    dpsi = (2.0/3.0)*(beta/D)*(dHk/D);
   }
 
   // A singular derivative at kappa = 0 is valid for power exponents below one;
@@ -512,7 +515,9 @@ BorjaAmies::getCopy(const char* type)
     BorjaAmies3D* clone = new BorjaAmies3D(
                   this->getTag(), m_shear, m_bulk, m_su, 
                   m_data.density, 
-                  m_data.curve_power.H, m_data.curve_power.m, m_chi, m_beta);
+                  m_data.curve_power.H, m_data.curve_power.m, 
+                  m_chi,
+                  m_data.beta);
     clone->setDomain(*this);
     return clone;
   }
@@ -684,7 +689,7 @@ BorjaAmies::Print(OPS_Stream & s, int flag)
     s << "\"H\": "       << m_data.curve_power.H << ", ";
     s << "\"m\": "       << m_data.curve_power.m << ", ";
     s << "\"eta\": "     << m_chi << ", ";
-    s << "\"beta\": "    << m_beta;
+    s << "\"beta\": "    << m_data.beta;
     s << "}";
   }
 }
