@@ -30,67 +30,38 @@
 #define ND_TAG_BorjaAmies3D 1000000
 
 
-#include <elementAPI.h>
-void * OPS_ADD_RUNTIME_VPV(OPS_BorjaAmiesMaterial)
-{
-  // nDmaterial BorjaAmies $tag $G $K $Su $Den $h $m $h0 $chi $beta
-  int numdata = OPS_GetNumRemainingInputArgs();
-
-  if (numdata < 10) {
-      opserr << "WARNING: Insufficient arguements\n";
-      opserr << "Want: nDMaterial BorjaAmies tag? G? K? su? rho? h? m? k_in?  chi? beta?\n";
-      return 0;
-  }
-
-  int tag;
-  numdata = 1;
-  if (OPS_GetIntInput(&numdata, &tag) < 0) {
-    opserr << "WARNING invalid tag\n";
-    return 0;
-  }
-
-  double data[9] = { 0,0,0,0,0,0,0,0,0 };
-  numdata = OPS_GetNumRemainingInputArgs();
-  if (numdata != 9) {
-    opserr << "WARNING error in BorjaAmies number of arg incorrect\n";
-    return 0;
-  }
-  if (OPS_GetDoubleInput(&numdata, data)) {
-    opserr << "WARNING invalid BorjaAmies double inputs\n";
-    return 0;
-  }
-
-  return new BorjaAmies3D(tag, data[0], data[1], data[2], data[3], data[4], data[5], data[6], data[7], data[8]);
-}
-
-
-
-
-// full constructor
-BorjaAmies3D::BorjaAmies3D( int tag, double G, double K, double su, double rho, double h, double m, double h0, double chi, double beta)
-: BorjaAmies(tag, ND_TAG_BorjaAmies3D, G, K, su, rho, h, m, h0, chi, beta)
+BorjaAmies3D::BorjaAmies3D(
+  int tag, 
+  double G, 
+  double K, 
+  double su,
+  double rho,
+  double h,
+  double m,
+  double chi,
+  double beta)
+: BorjaAmies(tag, ND_TAG_BorjaAmies3D, G, K, su, rho, h, m, chi, beta)
 {
 
 }
 
 
-// destructor
 BorjaAmies3D::~BorjaAmies3D()
-{ 
+{
+
 } 
 
-// make a clone of this material
+// make a copy of this material
 NDMaterial* 
 BorjaAmies3D::getCopy()
 {
   return new BorjaAmies3D(this->getTag(), 
                           m_shear, m_bulk, 
                           m_su, 
-                          m_density, 
-                          m_h_par, 
-                          m_m_par, 
-                          m_h0_par, 
-                          m_chi, 
+                          m_data.density, 
+                          m_data.curve_power.H, 
+                          m_data.curve_power.m,
+                          m_chi,
                           m_beta);
 }
 

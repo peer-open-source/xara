@@ -27,9 +27,6 @@
 //
 #pragma once
 
-#include <stdlib.h> 
-#include <math.h> 
-
 #include <Vector.h>
 #include <Matrix.h>
 #include <VectorND.h>
@@ -67,7 +64,7 @@ public:
     int revertToLastCommit() override;
     int revertToStart() override;
 
-    double getRho() final {return m_density;}
+    double getRho() final {return m_data.density;}
 
 
     virtual int setParameter(const char **argv, int argc, Parameter &);
@@ -100,8 +97,8 @@ protected:
         double K;           // bulk modulus
         double G;           // shear modulus
         double density;     // material density
-        double Su;          // undrained shear strength
-        double R;           // radius of the bounding surface
+        // double Su;          // undrained shear strength
+        // double R;           // radius of the bounding surface
 
         struct {
             double H;       // exponential hardening parameter
@@ -115,7 +112,6 @@ protected:
     // material parameters
     double m_bulk;        // bulk modulus
     double m_shear;       // shear modulus
-    double m_density;     // material density
     double m_su;          // undrained shear strength
     double m_R;           // radius of the bounding surface
     double m_beta;        // Integration scheme parameter beta = 0, explicit. beta = 1, implicit. beta = 0.5 mid point rule

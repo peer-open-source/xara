@@ -68,12 +68,10 @@ XaraMatCmd_LeeFenves(ClientData clientData,
     // double fc0, ft0;
     // double Gc,  Gt;
     double Lc,  Lt;
-    double alpha = 1.2;
+    double alpha = 0.1;
     double YFtol = 1e-12;
     double RWtol = 1e-16;
     int    MaxIter = 10;
-    LeeFenvesConcrete::YieldType Ftype = LeeFenvesConcrete::YieldType::BarcaJL;
-    LeeFenvesConcrete::PotentialType potential = LeeFenvesConcrete::PotentialType::DruckerPrager;
     double alphap = 0.2;
     double epsil  = 0.0;
     double dTobT = 1.05;
@@ -81,6 +79,9 @@ XaraMatCmd_LeeFenves(ClientData clientData,
     double aC = 7.87;
     double Dc = 0.4;
     double density = 0.0;
+
+    LeeFenvesConcrete::YieldType Ftype = LeeFenvesConcrete::YieldType::BarcaJL;
+    LeeFenvesConcrete::PotentialType potential = LeeFenvesConcrete::PotentialType::DruckerPrager;
   } MatData;
 
   // Isotropy

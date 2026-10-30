@@ -39,7 +39,7 @@ PrevostMultiYield02::PrevostMultiYield02(int tag,
                             double contractionParam3,
                             double dilationParam1,
                             double dilationParam3,
-                            int   numberOfYieldSurf,
+                            int    numberOfYieldSurf,
                             double * gredu,
                             double contractionParam2,
                             double dilationParam2,
@@ -181,9 +181,9 @@ PrevostMultiYield02::PrevostMultiYield02(int tag,
 }
 
 
-PrevostMultiYield02::PrevostMultiYield02 ()
+PrevostMultiYield02::PrevostMultiYield02()
  : NDMaterial(0,ND_TAG_PrevostMultiYield02), m_data{},
-   currentStress(), trialStress(), currentStrain(),
+  currentStress(), trialStress(), currentStrain(),
   strainRate(), PPZPivot(), PPZCenter(), PivotStrainRate(6), PivotStrainRateCommitted(6),
   PPZPivotCommitted(), PPZCenterCommitted(), theSurfaces(0), committedSurfaces(0)
 {
@@ -191,7 +191,7 @@ PrevostMultiYield02::PrevostMultiYield02 ()
 }
 
 
-PrevostMultiYield02::PrevostMultiYield02 (const PrevostMultiYield02 & a)
+PrevostMultiYield02::PrevostMultiYield02(const PrevostMultiYield02 & a)
  : NDMaterial(a.getTag(),ND_TAG_PrevostMultiYield02), m_data(a.m_data),
    currentStress(a.currentStress), trialStress(a.trialStress),
   currentStrain(a.currentStrain), strainRate(a.strainRate), check(0),
@@ -248,8 +248,8 @@ PrevostMultiYield02::elast2Plast()
   int loadStage = m_data.loadStage;
   int numOfSurfaces = m_data.numOfSurfaces;
 
-  if (loadStage != 1 || e2p == 1) 
-        return;
+  if (loadStage != Prevost::LoadStage::Plastic || e2p == 1) 
+    return;
 
   e2p = 1;
 

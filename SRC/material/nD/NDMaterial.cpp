@@ -66,42 +66,45 @@ NDMaterial::~NDMaterial()
 NDMaterial*
 NDMaterial::getCopy(const char *type)
 {
+  NDMaterial* clone = nullptr;
   if (strcmp(type,"PlaneStress") == 0 ||
       strcmp(type,"PlaneStress2D") == 0) {
     NDMaterial *copy = this->getCopy("ThreeDimensional");
-    PlaneStressMaterial *clone = new PlaneStressMaterial(this->getTag(),*copy);
+    clone = new PlaneStressMaterial(this->getTag(),*copy);
     delete copy;
-    return clone;
   }
   else if (strcmp(type,"BeamFiber") == 0 ||
 	         strcmp(type,"TimoshenkoFiber") == 0) {
     NDMaterial *copy = this->getCopy("ThreeDimensional");
-    BeamFiberMaterial *clone = new BeamFiberMaterial(this->getTag(),*copy);
+    clone = new BeamFiberMaterial(this->getTag(),*copy);
     delete copy;
-    return clone;
   }
   else if (strcmp(type,"BeamFiber2d") == 0 ||
 	   strcmp(type,"TimoshenkoFiber2d") == 0) {
     NDMaterial *copy = this->getCopy("ThreeDimensional");
-    BeamFiberMaterial2d *clone = new BeamFiberMaterial2d(this->getTag(),*copy);
+    clone = new BeamFiberMaterial2d(this->getTag(),*copy);
     delete copy;
     return clone;
   }
   else if (strcmp(type,"BeamFiber2dPS") == 0 ||
            strcmp(type,"TimoshenkoFiber2dPS") == 0) {
     NDMaterial *copy = this->getCopy("PlaneStress");
-    BeamFiberMaterial2dPS *clone = new BeamFiberMaterial2dPS(this->getTag(),*copy);
+    clone = new BeamFiberMaterial2dPS(this->getTag(),*copy);
     delete copy;
-    return clone;
   } 
   else if (strcmp(type,"PlateFiber") == 0) {
     NDMaterial *copy = this->getCopy("ThreeDimensional");
-    PlateFiberMaterial *clone = new PlateFiberMaterial(this->getTag(),*copy);
+    clone = new PlateFiberMaterial(this->getTag(),*copy);
     delete copy;
-    return clone;
   }
   else
-    return 0;
+    return nullptr;
+
+
+  if (clone != nullptr)
+    clone->setDomain(this->m_domain);
+
+  return clone;
 }
 
 
@@ -191,8 +194,23 @@ NDMaterial::setResponse(const char **argv, int argc, OPS_Stream &output)
       output.tag("ResponseType","UnknownStress");
     }
     theResponse =  new MaterialResponse(this, 1, this->getStress());
+  }
+  else if (strcmp(argv[0],"voigt_stress") == 0 && strcmp(matType,"ThreeDimensional") == 0) {
+    const Vector &res = this->getStress();
+    int size = res.Size();
+    if (size != 6)
+      return nullptr;
 
-  } else if (strcmp(argv[0],"strain") == 0 || strcmp(argv[0],"strains") == 0) {
+    output.tag("ResponseType","sigma11");
+    output.tag("ResponseType","sigma22");
+    output.tag("ResponseType","sigma33");
+    output.tag("ResponseType","sigma12");
+    output.tag("ResponseType","sigma23");
+    output.tag("ResponseType","sigma13");
+    theResponse =  new MaterialResponse(this, 1, this->getStress());
+  }
+
+  else if (strcmp(argv[0],"strain") == 0 || strcmp(argv[0],"strains") == 0) {
     const Vector &res = this->getStrain();
     int size = res.Size();
     if ((strcmp(matType,"PlaneStress") == 0 && size == 3) ||

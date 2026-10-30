@@ -320,23 +320,27 @@ MultiaxialCyclicPlasticity::getCopy(const char *type)
     MultiaxialCyclicPlasticityPlaneStrain  *clone ;
     clone = new MultiaxialCyclicPlasticityPlaneStrain(this->getTag(), density, bulk, shear, sqrt(3.0/8.0)*R,
                 Ho, h, m, beta, K0, eta) ; 
-    return clone ;  
+    clone->setDomain(*this);
+    return clone;  
   }
   else if (strcmp(type,"AxiSymmetric2D") == 0 || strcmp(type,"AxiSymmetric") == 0)
   {
     MultiaxialCyclicPlasticityAxiSymm  *clone ;
     clone = new MultiaxialCyclicPlasticityAxiSymm(this->getTag(), density, bulk, shear, sqrt(3.0/8.0)*R,
                 Ho, h, m, beta, K0, eta) ; 
-    return clone ;
+    clone->setDomain(*this);
+    return clone;
   }
   else if ((strcmp(type,"ThreeDimensional") == 0) || (strcmp(type,"3D") == 0))
   {
-    MultiaxialCyclicPlasticity3D  *clone ;
-    clone = new MultiaxialCyclicPlasticity3D(this->getTag(), density, bulk, shear, sqrt(3.0/8.0)*R,
-              Ho, h, m, beta, K0, eta) ; 
-    return clone ;  
+    MultiaxialCyclicPlasticity3D  *clone = new MultiaxialCyclicPlasticity3D(
+          this->getTag(), density, bulk, shear, sqrt(3.0/8.0)*R,
+          Ho, h, m, beta, K0, eta) ;
+    clone->setDomain(*this);
+    return clone;  
   }
-  return this->NDMaterial::getCopy(type);
+  else
+    return this->NDMaterial::getCopy(type);
 }
 
 

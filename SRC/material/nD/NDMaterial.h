@@ -23,9 +23,6 @@
 // $Date: 2010-09-13 21:29:28 $
 // $Source: /usr/local/cvs/OpenSees/SRC/material/nD/NDMaterial.h,v $
 
-
-#ifndef NDMaterial_h
-#define NDMaterial_h
 //
 // Description: This file contains the class definition for NDMaterial.
 // NDMaterial is an abstract base class and thus no objects of it's type
@@ -37,6 +34,7 @@
 // Created: Feb 2000
 // Revision: A
 //
+#pragma once
 #include <cassert>
 #include <Domain.h>
 #include <TaggedObject.h>
@@ -58,7 +56,6 @@ class NDMaterial : public MaterialBuilder, public MovableObject
     NDMaterial();
     virtual ~NDMaterial();
 
-    int setDomain(Domain *domain) {m_domain = domain; return 0;}
 
     virtual NDMaterial *getCopy() = 0;
     virtual NDMaterial *getCopy(const char *type) override;
@@ -105,10 +102,18 @@ class NDMaterial : public MaterialBuilder, public MovableObject
     virtual double         getRhoSensitivity            (int gradIndex);
     virtual int            commitSensitivity            (const Vector & strainGradient, int gradIndex, int numGrads);
 
-  
+  public:
+    int setDomain(Domain *domain) {m_domain = domain; return 0;}
 
   protected:
-    int getCharacteristicLength(double& l) const { l = c_length; return c_length_set ? 0 : -1;}
+    void setDomain(const NDMaterial &other) {
+      this->m_domain = other.m_domain;
+    }
+
+    int getCharacteristicLength(double& l) const {
+      l = c_length; 
+      return c_length_set ? 0 : -1;
+    }
     int getTimeStep(double& dt) const { 
       if (m_domain) {
         dt = m_domain->getDT();
@@ -126,5 +131,3 @@ class NDMaterial : public MaterialBuilder, public MovableObject
 
     Domain *m_domain = nullptr; // pointer to the domain in which the material is used
 };
-
-#endif

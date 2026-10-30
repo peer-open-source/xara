@@ -32,6 +32,7 @@
 #include "BorjaAmies3D.h"
 #include <Information.h>
 #include <Parameter.h>
+#include <cmath>
 #include <string.h>
 #include <assert.h> 
 #include <limits>
@@ -55,13 +56,19 @@ BorjaAmies::BorjaAmies(int  tag, int classTag,
     double m,
     double chi,
     double beta)
-  : NDMaterial(tag, classTag),
-    m_sigma0_n{}, m_sigma0_np1{}, m_stress_n{}, m_stress_np1{}, 
-    m_strain_np1{}, m_strain_n{}, m_strainRate_n{}, m_strainRate_n1{}, 
-    m_Cep(6, 6), m_Ce(6, 6), 
-    m_D(6, 6),
-    m_stress_vis_n{}, m_stress_vis_n1{}, m_stress_t_n1{}
+: NDMaterial(tag, classTag)
+, m_data{
+    .K = K,
+    .G = G,
+    .density = rho
+  }
+, m_sigma0_n{}, m_sigma0_np1{}, m_stress_n{}, m_stress_np1{}, 
+  m_strain_np1{}, m_strain_n{}, m_strainRate_n{}, m_strainRate_n1{}, 
+  m_Cep(6, 6), m_Ce(6, 6), 
+  m_D(6, 6),
+  m_stress_vis_n{}, m_stress_vis_n1{}, m_stress_t_n1{}
 {
+
   double m_poiss = (3.*K - 2.*G) / 2. / (3. * K + G);
 
   if (m_poiss > 0.5) {
@@ -73,18 +80,21 @@ BorjaAmies::BorjaAmies(int  tag, int classTag,
   m_su = su;
   m_bulk  = K;  // E / 3 / (1-2*nu)
   m_shear = G;  // E / 2 / (1 + nu);
-  m_R = std::sqrt(8. / 3.)*su;
-  m_density = rho;
+
+  m_R = std::sqrt(8./3.)*su;
   m_kappa_inf = 1.0e10;
+
   m_data.curve_power.H = h;
   m_data.curve_power.m = m;
   m_data.curve_type = HardeningType::Exponential;
+
   m_beta = beta;
   m_kappa_n = m_kappa_inf;
   m_kappa_np1 = m_kappa_inf;
   m_psi_n = 2.*m_shear;
   m_chi = chi;
 
+  //
   m_isElast2Plast = false;
 
   calcInitialTangent();
@@ -103,6 +113,7 @@ BorjaAmies::~BorjaAmies()
 void 
 BorjaAmies::zero()
 {
+
 }
 
 int
@@ -171,8 +182,7 @@ BorjaAmies::plastic_integrator()
   m_kappa_np1 = m_kappa_n;
   m_psi_np1 = m_psi_n;
 
-  if (m_shear <= 0.0 || m_R <= 0.0 ||
-      m_beta < 0.0 || m_beta > 1.0 || m_kappa_n < 0.0) {
+  if (m_R <= 0.0 || m_beta < 0.0 || m_beta > 1.0 || m_kappa_n < 0.0) {
     opserr << "WARNING: BorjaAmies::plastic_integrator_v2 - invalid parameters or kappa\n";
     return -1;
   }
@@ -230,7 +240,7 @@ BorjaAmies::plastic_integrator()
 
       double dres;
       if (restart) {
-        res = 2.0*((1.0 + kappa)*psi - lambda)*devStrainNorm/m_R;
+        res  = 2.0*((1.0 + kappa)*psi - lambda)*devStrainNorm/m_R;
         dres = 2.0*(psi + (1.0 + kappa)*dpsi)*devStrainNorm/m_R;
       }
       else {
@@ -307,8 +317,6 @@ BorjaAmies::plastic_integrator()
 }
 
 
-
-
 // Inner product
 double 
 BorjaAmies::inner_product(const VectorND<6> &x, const VectorND<6> &y, int type)
@@ -331,7 +339,7 @@ BorjaAmies::inner_product(const VectorND<6> &x, const VectorND<6> &y, int type)
   }
 
   for (int i = 0; i < x.size(); i++)
-    inner += x(i) * y(i) + (i > 2) * (modifier - 1.0) * x(i) * y(i);
+    inner += x(i)*y(i) + (i > 2) * (modifier - 1.0) * x(i) * y(i);
 
   return inner;
 }
@@ -340,7 +348,7 @@ BorjaAmies::inner_product(const VectorND<6> &x, const VectorND<6> &y, int type)
 double
 BorjaAmies::vector_norm(const VectorND<6>& x, int type)
 {
-  return sqrt(inner_product(x, x, type));
+  return std::sqrt(inner_product(x, x, type));
 }
 
 VectorND<6>
@@ -371,7 +379,7 @@ BorjaAmies::calcInitialTangent()
     for (int j = 0; j < 6; j++)
       m_Ce(i, j) = mn_Cep(i, j);
 
-  m_D  = m_chi * m_Ce;
+  m_D  = m_chi*m_Ce;
 
   return;
 }
@@ -392,7 +400,7 @@ BorjaAmies::hardening(double kappa, double kappa_ref,
     if (!(h > 0.0) || !std::isfinite(h) || !(m > 0.0) || !std::isfinite(m))
       return -1;
 
-    H = h * std::pow(kappa, m);
+    H  = h * std::pow(kappa, m);
     dH = h * m * std::pow(kappa, m - 1.0);
     ratio = std::pow(kappa/kappa_ref, m);
 
@@ -419,9 +427,10 @@ BorjaAmies::hardening(double kappa, double kappa_ref,
   }
   else if (m_data.curve_type == HardeningType::Hyperbolic) {
     // H = 3G*kappa^2/(1 + 2*kappa), Borja-Amies Eq. (24).
+    const double G = m_shear;
     double t = kappa/(kappa + 0.5);
-    H = (1.5*m_shear*t)*kappa;
-    dH = 1.5*m_shear*t*(2.0 - t);
+    H  = (1.5*G*t)*kappa;
+    dH =  1.5*G*t*(2.0 - t);
     ratio = 0.0;
     if (std::isfinite(kappa_ref)) {
       double t_ref = kappa_ref/(kappa_ref + 0.5);
@@ -500,10 +509,11 @@ NDMaterial*
 BorjaAmies::getCopy(const char* type)
 {
   if (strcmp(type, "ThreeDimensional") == 0 || strcmp(type, "3D") == 0) {
-    BorjaAmies3D* clone;
-    clone = new BorjaAmies3D(this->getTag(), m_shear, m_bulk, m_su, m_density, 
+    BorjaAmies3D* clone = new BorjaAmies3D(
+                  this->getTag(), m_shear, m_bulk, m_su, 
+                  m_data.density, 
                   m_data.curve_power.H, m_data.curve_power.m, m_chi, m_beta);
-    clone->copyDomain(*this);
+    clone->setDomain(*this);
     return clone;
   }
   else {
@@ -556,11 +566,13 @@ BorjaAmies::setParameter(const char **argv, int argc, Parameter &param)
   theMaterialTag = atoi(argv[1]);
 
   if (theMaterialTag == this->getTag()) {
-    if (strcmp(argv[0], "updateMaterialStage") == 0) {     // enforce elastic/elastoplastic response
-        return param.addObject(1, this);
+    if (strcmp(argv[0], "updateMaterialStage") == 0) {
+      // enforce elastic/elastoplastic response
+      return param.addObject(1, this);
     }
-    else if (strcmp(argv[0], "materialState") == 0) {     // enforce elastic/elastoplastic response
-        return param.addObject(2, this);
+    else if (strcmp(argv[0], "materialState") == 0) {
+      // enforce elastic/elastoplastic response
+      return param.addObject(2, this);
     }
   }
   return -1;
@@ -625,7 +637,7 @@ BorjaAmies::calcTangent()
       int status = compute_psi(kappa, restart, step_psi, a);
 
       if (status == 0 && a != 0.0) {
-        const double denom = Voigt::Dot(n, ds, 1) + (1.0 + kappa) * a * Voigt::Dot(n, de, 3);
+        const double denom = Voigt::Dot(n, ds, 1) + (1.0 + kappa)*a*Voigt::Dot(n, de, 3);
 
         const double zeta = (1.0 + kappa) * psi * a / denom;
 
@@ -668,7 +680,7 @@ BorjaAmies::Print(OPS_Stream & s, int flag)
     s << "\"G\": " << m_shear << ", ";
     s << "\"K\": " << m_bulk << ", ";
     s << "\"Su\": "      << m_su << ", ";
-    s << "\"density\": " << m_density << ", ";
+    s << "\"density\": " << m_data.density << ", ";
     s << "\"H\": "       << m_data.curve_power.H << ", ";
     s << "\"m\": "       << m_data.curve_power.m << ", ";
     s << "\"eta\": "     << m_chi << ", ";

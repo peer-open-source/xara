@@ -818,7 +818,7 @@ LeeFenvesConcrete::getCopy(const char* type)
 NDMaterial*
 LeeFenvesConcrete::getCopy()
 {
-  return new LeeFenvesConcrete(
+  auto* copy = new LeeFenvesConcrete(
       getTag(),
       MatData.E, MatData.nu,
       MatData.fc0, MatData.ft0, MatData.Gc,
@@ -829,6 +829,8 @@ LeeFenvesConcrete::getCopy()
       MatData.MaxIter, MatData.Ftype,
       MatData.potentialType, MatData.alphap, MatData.epsil, MatData.dTobT,
       MatData.Dt, MatData.aC, MatData.Dc, MatData.density);
+  copy->setDomain(*this);
+  return copy;
 }
 
 

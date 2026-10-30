@@ -31,8 +31,6 @@
 #include <Voigt.hpp>
 #include <MatrixND.h>
 #include <Logging.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <cmath>
 #include <limits>
 #include <cstring>
@@ -67,6 +65,7 @@ NonlinearJ2::NonlinearJ2(int tag,
     Ck_.push_back((2.0/3.0)*Ck[i]);
     gammak_.push_back(gammak[i]);
   }
+
   this->revertToStart();
   this->commitState();
 }
@@ -122,8 +121,10 @@ NonlinearJ2::updateState(const VectorND<6> &eps)
 
     // Elastic tangent
     C.zero();
-    C.addMatrix(Voigt::IoI,          K);
-    C.addMatrix(Voigt::IIdevCon, 2.0*G);
+    Voigt::AddVol(C,     K);
+    Voigt::AddDev(C, 2.0*G);
+    // C.addMatrix(Voigt::IoI,          K);
+    // C.addMatrix(Voigt::IIdevCon, 2.0*G);
 
     // Currently not computing energy
     if (false) {
@@ -207,14 +208,16 @@ NonlinearJ2::updateState(const VectorND<6> &eps)
 
   C.zero();
   // 1. bulk term
-  C.addMatrix(Voigt::IoI,      K);
+  Voigt::AddVol(C, K);
   // 2. scale contravariant deviatoric identity
-  C.addMatrix(Voigt::IIdevCon,  2.0*G*(1.0 - 2.0*G*theta_phi));
+  Voigt::AddDev(C, 2.0*G*(1.0 - 2.0*G*theta_phi));
+  // C.addMatrix(Voigt::IIdevCon,  2.0*G*(1.0 - 2.0*G*theta_phi));
 
+  // 3. term with lamda coupling
   const double theta_lam = -2.0*G/(flow_rate*Dg);
   C.addTensorProduct(n6, n6,  -2.0*G*(theta_lam - 2.0*G*theta_phi*phi_nnmm));
 
-  // term with back-stress coupling
+  // 4. term with back-stress coupling
   Kinematic::addTangent(*this, past, d_mises_strain, m, -2.0*G*theta_phi*theta_lam, C);
 
 
@@ -272,20 +275,17 @@ NonlinearJ2::scale_tolerance(double sig_nrm, double& gtol, double& ftol) const n
 {
   const double yieldRadius = Isotropic::Y(*this, past, 0.0) * phi_n * mises_scale;
 
-  const double yieldScale =
-      std::max(
-          1.0,
-          std::max(sig_nrm, std::abs(yieldRadius))
-      );
+  const double yieldScale = std::max(
+      1.0,
+      std::max(sig_nrm, std::abs(yieldRadius))
+  );
 
-  double round_tol = 256.0
-          * std::numeric_limits<double>::epsilon()
-          * yieldScale;
+  double round_tol = 256.0 * std::numeric_limits<double>::epsilon() * yieldScale;
 
   gtol = std::max(
-          newton_tolerance,
-          round_tol
-      );
+      newton_tolerance,
+      round_tol
+  );
   ftol = std::max(1e-10*yieldScale, round_tol);
 }
 
@@ -347,8 +347,10 @@ NonlinearJ2::revertToStart()
   const double G  = E/2./(1. +    nu);     // Shear modulus
   const double K  = E/3./(1. - 2.*nu);     // Bulk  modulus
   Ce.zero();
-  Ce.addMatrix(Voigt::IoI,          K);
-  Ce.addMatrix(Voigt::IIdevCon, 2.0*G);
+  Voigt::AddVol(Ce, K);
+  // Ce.addMatrix(Voigt::IoI,          K);
+  Voigt::AddDev(Ce, 2.0*G);
+  // Ce.addMatrix(Voigt::IIdevCon, 2.0*G);
   C = Ce;
 
   return 0;
@@ -385,11 +387,11 @@ NDMaterial *
 NonlinearJ2::getCopy()
 {
   auto *m = new NonlinearJ2(this->getTag(),
-                          E, nu, 
-                          Fy, density_, 
-                          Hiso_, b_[0], Q_[0], b_[1], Q_[1],
-                          Ck_, gammak_, 
-                          newton_tolerance, MaxIter_);
+                            E, nu, 
+                            Fy, density_, 
+                            Hiso_, b_[0], Q_[0], b_[1], Q_[1],
+                            Ck_, gammak_, 
+                            newton_tolerance, MaxIter_);
   // constructor assumed Ck without 2/3 and rescales. 
   // We have to undo that here to avoid double rescaling
   for (size_t i=0;i<Ck_.size();i++)
