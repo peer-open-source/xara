@@ -19,11 +19,14 @@ target_sources(OPS_Material
     UVCplanestress.cpp
     SimplifiedJ2.cpp
     NonlinearJ2.cpp
+    DruckerPlasticity01.cpp
+    DruckerPlasticity02.cpp
   PUBLIC
     J2Plasticity.h
     SimplifiedJ2.h
     J2BeamFiber2d.h
     J2BeamFiber3d.h
+    DruckerPlasticity01.h
 )
 
 target_include_directories(OPS_Material PUBLIC ${CMAKE_CURRENT_LIST_DIR})
