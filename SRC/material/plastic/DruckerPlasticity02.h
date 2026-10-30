@@ -106,7 +106,7 @@ public:
 
   // Sensitivity
 public:
-  int setParameter(const char **argv, int argc, Information &);
+  int setParameter(const char **argv, int argc, Parameter &);
   int updateParameter(int parameterID, Information &);
   int activateParameter(int parameterID);
 
@@ -156,7 +156,7 @@ private:
   double alpha;
   double tol_k;
   bool restrict_kappa = false;
-  static constexpr bool ApplyCorrections = false;
+  static constexpr bool ApplyCorrections = true;
 
   double deltPlastStrainI1 = 0.0;
 
