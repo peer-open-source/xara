@@ -15,10 +15,8 @@ public:
     // UniaxialMaterial
     int revertToStart();
     int revertToLastCommit();
-    virtual int setTrialStrain(double tstrain);
-    virtual int setTrialStrain(double tstrain, double) {
-        return setTrialStrain(tstrain);
-    }
+    int setTrialStrain(double tstrain, double rate) override;
+
     int commitState();
     double getStress();
     double getStrain();
