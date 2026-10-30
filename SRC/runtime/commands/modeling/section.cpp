@@ -105,14 +105,14 @@ findSectionBuilder(ModelRegistry* builder, Tcl_Interp *interp, int argc, const c
 
 static int
 TclCommand_addTrussSection(ClientData clientData, Tcl_Interp *interp,
-                              int argc, TCL_Char ** const argv)
+                           ArgSize argc, TCL_Char ** const argv)
 {
 
   enum class Positions {
     Tag, MaterialTag, Area,
     EndRequired, End
   };
-  
+
   ArgumentTracker<Positions> tracker;
   std::set<int> positional;
   int tag;
@@ -212,8 +212,13 @@ TclCommand_addTrussSection(ClientData clientData, Tcl_Interp *interp,
   if (material == nullptr) {
     return TCL_ERROR;
   }
+
+  Frame::Shape shape(1,1);
+  shape.A = 1.0;
+  shape.E = 1.0;
+  shape.G = 1.0;
   auto fiber_section = new FrameFiberSection3d(tag, 1,
-                                               Frame::Shape(1,1),
+                                               shape,
                                                0.0,
                                                false);
   fiber_section->addFiber(*material, area, 0.0, 0.0);

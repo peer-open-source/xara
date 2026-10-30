@@ -18,9 +18,7 @@
 // Written: cmp
 // Created: 2024
 //
-#ifndef FrameFiberSection3d_h
-#define FrameFiberSection3d_h
-
+#pragma once
 #define SEC_TAG_FrameFiberSection3d 0
 
 #include <FrameSection.h>
@@ -89,8 +87,6 @@ class FrameFiberSection3d : public FrameSection
     const ID &getType();
     int getOrder () const; // {return 4;};
  
-    int sendSelf(int cTag, Channel &) override;
-    int recvSelf(int cTag, Channel &, FEM_ObjectBroker &) override;
     void Print(OPS_Stream &s, int flag) override;
 	    
     Response *setResponse(const char **argv, int argc, OPS_Stream &) override;
@@ -224,4 +220,4 @@ class FrameFiberSection3d : public FrameSection
 };
 
 } // namespace OpenSees
-#endif
+

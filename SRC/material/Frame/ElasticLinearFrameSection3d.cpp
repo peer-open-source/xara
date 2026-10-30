@@ -70,17 +70,17 @@ enum class Parameters : int {
   None = 0
 };
 
-void
+int
 SetupTangent(MatrixND<12,12>& Ks, const Frame::Shape& cons)
 {
   double E = *cons.E;
-  double G = *cons.G;
+  double G = cons.G? *cons.G : 0.0;
   // n-n
   double A   =  cons.A;
   // m-m
-  double Iy  = *cons.Iy;    //   \int z^2
-  double Iz  = *cons.Iz;    //   \int y^2
-  double Iyz =  cons.Iyz;   //
+  double Iy  = cons.Iy? *cons.Iy : 0.0;    //   \int z^2
+  double Iz  = cons.Iz? *cons.Iz : 0.0;    //   \int y^2
+  double Iyz = cons.Iyz;   //
   // w-w 
   double Cw = cons.Cw;     // 
 
@@ -119,9 +119,10 @@ SetupTangent(MatrixND<12,12>& Ks, const Frame::Shape& cons)
         GJ  = G*I0;
         break;
       case Frame::Shape::MixedType::UT:
+      case Frame::Shape::MixedType::U02:
         GAy = G*A;
         GAz = G*A;
-        GJ = G*(*cons.J);
+        GJ  = G*(*cons.J);
         break;
       case Frame::Shape::MixedType::Energetic:
       case Frame::Shape::MixedType::Constant:
@@ -159,6 +160,8 @@ SetupTangent(MatrixND<12,12>& Ks, const Frame::Shape& cons)
   };
     //                        |                        |                  |
     //    0       1       2   |    3       4       5   |     6     7   8  |  9      10      11
+  
+  return 0;
 }
 }
 

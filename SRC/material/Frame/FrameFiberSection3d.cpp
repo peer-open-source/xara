@@ -20,13 +20,11 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <Channel.h>
 #include <Vector.h>
 #include <Matrix.h>
 #include <classTags.h>
 #include <FrameFiberSection3d.h>
 #include <ID.h>
-#include <FEM_ObjectBroker.h>
 #include <Information.h>
 #include <Parameter.h>
 #include <SensitiveResponse.h>
@@ -340,17 +338,6 @@ FrameFiberSection3d::getIntegral(Field field, State state, double& value) const
   return -1;
 }
 
-int
-FrameFiberSection3d::sendSelf(int commitTag, Channel &)
-{
-  return -1;
-}
-
-int
-FrameFiberSection3d::recvSelf(int commitTag, Channel &, FEM_ObjectBroker &theBroker)
-{
-  return -1;
-}
 
 
 Response*
