@@ -13,16 +13,15 @@
 //
 // Adapted from CapPlasticity.cpp.
 //
-// NOTE(style): The rough convention here is to surround +/- with space, and
-// no space around * and /, e.g. 1.0 + 2.0/3.0
 //
 // stress and strain all defined as: elongation is negative; compression is positive (+)
 //
 // TODO(dont do these just yet):
 // - remove lambdas
+// - fix scaling in getStrain/Stress
+// 
 // - rename:
 //   - theta -> m_data.M
-//   -
 
 #include <cmath>
 #include <cstring>
@@ -32,6 +31,7 @@
 #include <Matrix.h>
 #include <DruckerPlasticity02.h>
 #include <Information.h>
+#include <Parameter.h>
 
 #include "Voigt.hpp"
 #include <MaterialResponse.h>
@@ -49,13 +49,14 @@ DruckerPlasticity02::DruckerPlasticity02(
   bool restrict_kappa,
   CapType cap_type,
   double pTol_k)
-: NDMaterial(pTag, ND_TAG_DruckerPlasticity02), m_data{
+: NDMaterial(pTag, ND_TAG_DruckerPlasticity02)
+, m_data {
       .G  = pG,
       .K  = pK,
       .density = pRho,
       .Po = -1.0*std::fabs(pT),
-      .Xo = pX,
       .cap_type = cap_type,
+      .Xo = pX,
   }
 , retTangent(theTangent), retInitialTangent(elastic3D)
 , retStress(outputStress), retStrain(outputStrain)
@@ -304,9 +305,18 @@ DruckerPlasticity02::getResponse(int responseID, Information &matInfo)
 double
 DruckerPlasticity02::CapBoundL(double k) const
 {
-  if (k > 0)
+  if (ApplyCorrections) {
+    // TODO
+    // Experimental continuation for the sand data: X(0) = 0.25 ksi,
+    // whereas Table 2 specifies X(k0) = 0.175 ksi. Using the actual
+    // center keeps X(k) equal to the hydrostatic cap intercept for k < 0.
     return k;
-  return 0.0;
+  }
+  else {
+    if (k > 0)
+      return k;
+    return 0.0;
+  }
 }
 
 double
@@ -315,6 +325,7 @@ DruckerPlasticity02::CapBoundX(double k) const
   // function of X
   return k + R*EvaluateFe(k);
 }
+
 
 double
 DruckerPlasticity02::EvaluateFe(double I) const
@@ -422,22 +433,33 @@ DruckerPlasticity02::Newton_k(double tol, int mode, double &solution) const
 
   } // mode = 1,2,5-2
 
-  if (restrict_kappa) {
+  if (ApplyCorrections) {
     if (mode == 1 || mode == 2 || mode == 5) {
-      // Section 3.2.6: contraction stops at zero or at the returned
-      // stress on the failure envelope, whichever is greater.
-      solution = std::max(solution, std::max(0.0, stressI1));
-    } else if (solution < 0.0) {
-      solution = CHardening_k;
-      return -1;
+      // Experimental extension of Section 3.2.6: lower its zero floor
+      // only when the initial center is negative. Prevent overtaking
+      // the returned stress on the failure envelope.
+      double initial_k = 0.0;
+      Newton_k(tol, 0, initial_k);
+      const double contractionFloor = std::min(0.0, initial_k);
+      solution = std::max(solution, std::max(contractionFloor, stressI1));
     }
-  }
-  else {
-    if (solution < 0) {
-      opserr << "Warning: DruckerPlasticity02:: Newton_k, solution <0! mode is " << mode
-             << "! k should be adjusted to CHardening_k! " << "\n";
-      solution = CHardening_k; // change to stress I1 according to the definition of I1_p, 2013-6-14
-      return -1;
+  } else {
+    if (restrict_kappa) {
+      if (mode == 1 || mode == 2 || mode == 5) {
+        // Section 3.2.6: contraction stops at zero or at the returned
+        // stress on the failure envelope, whichever is greater.
+        solution = std::max(solution, std::max(0.0, stressI1));
+      } else if (solution < 0.0) {
+        solution = CHardening_k;
+        return -1;
+      }
+    } else {
+      if (solution < 0) {
+        opserr << "Warning: DruckerPlasticity02:: Newton_k, solution <0! mode is " << mode
+               << "! k should be adjusted to CHardening_k! " << "\n";
+        solution = CHardening_k; // change to stress I1 according to the definition of I1_p, 2013-6-14
+        return -1;
+      }
     }
   }
 
@@ -703,7 +725,7 @@ DruckerPlasticity02::getStress()
   }
   //
   else if (mode == 3) {
-
+    // Cap
     const double junctionTolerance = std::max(tol_k, 16.0*std::numeric_limits<double>::epsilon()*
                             std::max(std::fabs(TStressI1), std::fabs(CHardening_k)));
     if (std::fabs(TStressI1 - CHardening_k) <= junctionTolerance) {
@@ -733,6 +755,7 @@ DruckerPlasticity02::getStress()
   }
   // 
   else if (mode == 4) {
+    // Compressive corner
     deltGammar1 = (CHardening_k - TStressI1)/(9.0*Ke*failureEnvelopDeriv(CHardening_k));
     deltGammar2 = (normTS - EvaluateFe(CHardening_k))/(2.0*Ge) - deltGammar1;
     this->stressI1 = CHardening_k;
@@ -745,6 +768,7 @@ DruckerPlasticity02::getStress()
   }
   //
   else if (mode == 6) {
+    // Elastic
     normS = normTS;
     stressDev = TStressDev;
     stressI1 = TStressI1;
@@ -754,16 +778,27 @@ DruckerPlasticity02::getStress()
   }
   //
   else if (mode == 5) {
-
+    // Drucker?
     double tol_I1 = tol_k;
     stressI1 = Newton_I1(tol_I1, mode, normTS, TStressI1);
 
-    double deltGammar1 = (normTS - EvaluateFe(stressI1))/(2.0*Ge);
-    normS = normTS - 2.0*Ge*deltGammar1;
+    const double failureMultiplier = (normTS - EvaluateFe(stressI1))/(2.0*Ge);
+    if (ApplyCorrections) {
+      deltGammar1 = failureMultiplier;
+    } else {
+      // Preserve the legacy shadowed multiplier passed to formTangent.
+      deltGammar1 = 0.0;
+    }
+    normS = normTS - 2.0*Ge*failureMultiplier;
     stressDev.addVector(0.0, TStressDev, normS/normTS);
-    Deps_dev.addVector(0.0, stressDev, deltGammar1/normS);
-    deltPlastStrainI1 = -3.0*deltGammar1*failureEnvelopDeriv(stressI1);
+    Deps_dev.addVector(0.0, stressDev, failureMultiplier/normS);
 
+    deltPlastStrainI1 = -3.0*failureMultiplier*failureEnvelopDeriv(stressI1);
+    
+    static constexpr double alpha_D = 0;
+    if (m_data.flow_type == FlowType::NonAssociative) {
+      // deltPlastStrainI1 += 3.0*alpha_D*deltGammar1;
+    }
     Newton_k(tol_k, mode, hardening_k);
   }
 
@@ -897,11 +932,8 @@ DruckerPlasticity02::dHdk(double hardening_k) const
 double
 DruckerPlasticity02::dFdIdk() const
 {
-
-  double result = 0;
-
-  if (hardening_k >= 0) {
-
+  // TODO: WTF is this for?
+  const auto derivative = [&]() {
     const VectorND<6> s_dev = Voigt::Dev(stress);
     const double I1 = Voigt::Trace(stress);
 
@@ -909,11 +941,15 @@ DruckerPlasticity02::dFdIdk() const
 
     const double Fc = EvaluateFc(normS, I1, hardening_k);
     const double distance = I1 - CapBoundL(hardening_k);
-    result = -R*R*Fc*Fc + distance*distance;
+    double result = -R*R*Fc*Fc + distance*distance;
     result /= std::pow(R, 4)*std::pow(Fc, 3);
+    return result;
+  };
+  if (ApplyCorrections) {
+    return derivative();
+  } else {
+    return hardening_k >= 0 ? derivative() : 0.0;
   }
-
-  return result;
 }
 
 
@@ -1169,70 +1205,60 @@ DruckerPlasticity02::formTangent(double deltaGammar1, double deltaGammar2, doubl
 // Sensitivity methods
 //
 int
-DruckerPlasticity02::setParameter(const char **argv, int argc, Information &info)
+DruckerPlasticity02::setParameter(const char **argv, int argc, Parameter &p)
 {
   if (argc < 1)
     return -1;
 
   if (strcmp(argv[0], "G") == 0) {
-    info.theType = DoubleType;
-    return 1;
+    return p.addObject(1, this);
   }
 
   if (strcmp(argv[0], "K") == 0) {
-    info.theType = DoubleType;
-    return 2;
+    return p.addObject(2, this);
   }
 
   if (strcmp(argv[0], "rho") == 0) {
-    info.theType = DoubleType;
-    return 3;
+    return p.addObject(3, this);
   }
 
   if (strcmp(argv[0], "X") == 0) {
-    info.theType = DoubleType;
-    return 4;
+    return p.addObject(4, this);
   }
 
   if (strcmp(argv[0], "D") == 0) {
-    info.theType = DoubleType;
-    return 5;
+    return p.addObject(5, this);
   }
 
   if (strcmp(argv[0], "W") == 0) {
-    info.theType = DoubleType;
-    return 6;
+    return p.addObject(6, this);
   }
 
   if (strcmp(argv[0], "R") == 0) {
-    info.theType = DoubleType;
-    return 7;
+    return p.addObject(7, this);
   }
 
-  if (strcmp(argv[0], "lambda") == 0) {
-    info.theType = DoubleType;
-    return 8;
+  if (strcmp(argv[0], "gamma") == 0) {
+    return p.addObject(8, this);
   }
+
   if (strcmp(argv[0], "theta") == 0) {
-    info.theType = DoubleType;
-    return 9;
+    return p.addObject(9, this);
   }
 
   if (strcmp(argv[0], "beta") == 0) {
-    info.theType = DoubleType;
-    return 10;
+    return p.addObject(10, this);
   }
 
   if (strcmp(argv[0], "alpha") == 0) {
-    info.theType = DoubleType;
-    return 11;
+    return p.addObject(11, this);
   }
 
   if (strcmp(argv[0], "T") == 0) {
-    info.theType = DoubleType;
-    return 12;
-  } else
-    opserr << "WARNING: Could not set parameter in DruckerPlasticity02. " << endln;
+    return p.addObject(12, this);
+  }
+  else
+    opserr << "WARNING: Could not set parameter in DruckerPlasticity02. " << "\n";
 
   return -1;
 }
