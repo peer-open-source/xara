@@ -616,19 +616,23 @@ int ZeroLengthContactASDimplex::recvSelf(int commitTag, Channel& theChannel, FEM
 }
 
 
-void ZeroLengthContactASDimplex::Print(OPS_Stream& strm, int flag) {
+void
+ZeroLengthContactASDimplex::Print(OPS_Stream& strm, int flag) {
 
     if (flag == 0) {
         strm << "Element: " << this->getTag();
         strm << " type: ZeroLengthContactASDimplex  iNode: " << connectedExternalNodes(0);
-        strm << " jNode: " << connectedExternalNodes(1) << endln;
+        strm << " jNode: " << connectedExternalNodes(1) << "\n";
     }
     else if (flag == 1) {
-        strm << this->getTag() << endln;
+        strm << this->getTag() << "\n";
     }
+    else
+      this->Element::Print(strm, flag);
 }
 
-Response* ZeroLengthContactASDimplex::setResponse(const char** argv, int argc, OPS_Stream& output)
+Response*
+ZeroLengthContactASDimplex::setResponse(const char** argv, int argc, OPS_Stream& output)
 {
     Response* theResponse = nullptr;
 
@@ -843,7 +847,8 @@ int ZeroLengthContactASDimplex::getResponse(int responseID, Information& eleInfo
     }
 }
 
-int ZeroLengthContactASDimplex::updateParameter(int parameterID, double value)
+int
+ZeroLengthContactASDimplex::updateParameter(int parameterID, Information& info)
 {
     if (parameterID == 1) {
         // set user defined current time increment
@@ -852,7 +857,7 @@ int ZeroLengthContactASDimplex::updateParameter(int parameterID, double value)
         // is actually the load factor.
         // if when this variable is first set or when it is set before the first commit
         // we set the committed variable to the same value
-        sv.dtime_n = value;
+        sv.dtime_n = info.theDouble;
         if (!sv.dtime_first_set) {
             sv.dtime_n_commit = sv.dtime_n;
             sv.dtime_first_set = true;
@@ -863,7 +868,8 @@ int ZeroLengthContactASDimplex::updateParameter(int parameterID, double value)
     return 0;
 }
 
-const Matrix& ZeroLengthContactASDimplex::getRotationMatrix33()
+const Matrix& 
+ZeroLengthContactASDimplex::getRotationMatrix33()
 {
     static Matrix T(3, 3);
 
