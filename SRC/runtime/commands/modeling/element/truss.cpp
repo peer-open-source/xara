@@ -359,6 +359,8 @@ CreateTruss(ClientData clientData,
     const double smass = 0.0;
     const bool use_mass = false;
     Frame::Shape shape(1,1);
+    shape.A = 1.0;
+    shape.E = 1.0;
     auto fiber_section = new FrameFiberSection3d(stag, 
                                                  numFibers, 
                                                  shape,
@@ -379,6 +381,7 @@ CreateTruss(ClientData clientData,
     }
   }
   else if (strstr(argv[1], "Corot") != nullptr && strstr(argv[1], "2") == nullptr) {
+
 
     if (builder->getDomain()->addElement(new CorotTrussSection(tag, ndm, nodes[0], nodes[1], *section, rho, cMass, doRayleigh))) {
       status = TCL_OK;
