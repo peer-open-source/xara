@@ -18,6 +18,9 @@
 // [1] Borja R.I, Amies, A.P. "Multiaxial Cyclic Plasticity Model for Clays",
 //     ASCE J.Geotech.Eng.Vol 120, No 6, 1051 - 1070
 //            
+// See Also:
+// - https://github.com/SeismoVLAB/SVL/blob/master/02-Run_Process/02-Materials/02-NonLinear/Plastic3DBA.cpp
+//
 //
 // Written: Diego Turello(*), Alborz Ghofrani and Pedro Arduino
 //            Sep 2017, University of Washington
@@ -114,7 +117,6 @@ protected:
     double m_shear;       // shear modulus
     double m_su;          // undrained shear strength
     double m_R;           // radius of the bounding surface
-    double m_beta;        // Integration scheme parameter beta = 0, explicit. beta = 1, implicit. beta = 0.5 mid point rule
 
 
     // internal variables
