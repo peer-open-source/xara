@@ -45,7 +45,8 @@ class ConcentratedPlasticityBeamIntegration : public BeamIntegration
   void getSectionLocations(int numSections, double L, double *xi) const;
   void getSectionWeights(int numSections, double L, double *wt) const;
 
-  BeamIntegration *getCopy(void);
+  BeamIntegration *getCopy();
+  const char *getClassType() const override {return "ConcentratedPlasticity";}
 
   int sendSelf(int cTag, Channel &theChannel);
   int recvSelf(int cTag, Channel &theChannel, FEM_ObjectBroker &theBroker);

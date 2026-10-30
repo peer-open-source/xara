@@ -49,6 +49,8 @@ public:
   Mehanny();  
   ~Mehanny();
   
+  const char *getClassType() const override {return "Mehanny";}
+
   int setTrial (const Vector &trialVector );
   int setTrial () { return -1; } 
   

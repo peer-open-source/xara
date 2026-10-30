@@ -50,7 +50,7 @@ public:
   DamageResponse(DamageModel *dmg, int id, const Matrix &val);
   ~DamageResponse();
   
-  int getResponse(void);
+  int getResponse();
   
  private:
   DamageModel *theDamage;

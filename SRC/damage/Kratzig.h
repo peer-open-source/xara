@@ -17,16 +17,7 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-  
-
-                                                                        
-// $Revision: 1.3 $
-// $Date: 2008-04-14 22:38:26 $
-// $Source: /usr/local/cvs/OpenSees/SRC/damage/Kratzig.h,v $
-                                                                        
-#ifndef Kratzig_h
-#define Kratzig_h         
-                                                               
+//                                               
 // Written: AA,GGD
 // Created: 08/02
 // Revision: AA
@@ -36,7 +27,7 @@
 // thus no objects of it's type can be instantiated. It has pure virtual 
 // functions which must be implemented in it's derived classes. 
 
-
+#pragma once
 #include <ErrorHandler.h>
 #include <DamageModel.h>
 
@@ -45,21 +36,22 @@ class Element;
 
 class Kratzig : public DamageModel
 {
-  public:
-    Kratzig(int tag, double ultimatePosVal ,  double ultimateNegVal);
+public:
+  Kratzig(int tag, double ultimatePosVal ,  double ultimateNegVal);
 
 	Kratzig();  
     
 	~Kratzig();
+  const char *getClassType() const override {return "Kratzig";}
 
 	int setTrial (const Vector &trialVector );
 	int setTrial () { return -1; } 
 
 	int setInputResponse ( Element *elem , const char **argv , int argc, int ndof );
 
-    double getDamage(void);
-	double getPosDamage (void);
-	double getNegDamage (void);
+  double getDamage(void);
+  double getPosDamage (void);
+  double getNegDamage (void);
     
     int commitState(void);
     int revertToLastCommit (void);

@@ -21,10 +21,7 @@
 // $Revision: 1.2 $
 // $Date: 2003-06-10 00:36:09 $
 // $Source: /usr/local/cvs/OpenSees/SRC/element/forceBeamColumn/LobattoBeamIntegration.h,v $
-
-#ifndef LobattoBeamIntegration_h
-#define LobattoBeamIntegration_h
-
+#pragma once
 #include "BeamIntegration.h"
 
 class Matrix;
@@ -42,6 +39,7 @@ class LobattoBeamIntegration : public BeamIntegration
   void getSectionWeights(int nIP, double L, double *wt) const;
 
   BeamIntegration *getCopy();
+  const char *getClassType() const override {return "Lobatto";}
 
   // These two methods do nothing
   int sendSelf(int cTag, Channel &) {return 0;}
@@ -49,5 +47,3 @@ class LobattoBeamIntegration : public BeamIntegration
 
   void Print(OPS_Stream &s, int flag = 0);  
 };
-
-#endif

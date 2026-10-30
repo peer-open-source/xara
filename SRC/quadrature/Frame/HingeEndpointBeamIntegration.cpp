@@ -144,47 +144,11 @@ HingeEndpointBeamIntegration::getSectionWeights(int numSections, double L,
 }
 
 BeamIntegration*
-HingeEndpointBeamIntegration::getCopy(void)
+HingeEndpointBeamIntegration::getCopy()
 {
   return new HingeEndpointBeamIntegration(lpI, lpJ);
 }
 
-int
-HingeEndpointBeamIntegration::sendSelf(int cTag, Channel &theChannel)
-{
-  static Vector data(2);
-
-  data(0) = lpI;
-  data(1) = lpJ;
-
-  int dbTag = this->getDbTag();
-
-  if (theChannel.sendVector(dbTag, cTag, data) < 0) {
-    opserr << "HingeEndpointBeamIntegration::sendSelf() - failed to send Vector data\n";
-    return -1;
-  }    
-
-  return 0;
-}
-
-int
-HingeEndpointBeamIntegration::recvSelf(int cTag, Channel &theChannel,
-				       FEM_ObjectBroker &theBroker)
-{
-  static Vector data(2);
-
-  int dbTag = this->getDbTag();
-
-  if (theChannel.recvVector(dbTag, cTag, data) < 0)  {
-    opserr << "HingeEndpointBeamIntegration::recvSelf() - failed to receive Vector data\n";
-    return -1;
-  }
-  
-  lpI = data(0);
-  lpJ = data(1);
-
-  return 0;
-}
 
 int
 HingeEndpointBeamIntegration::setParameter(const char **argv, int argc, Parameter &param)
