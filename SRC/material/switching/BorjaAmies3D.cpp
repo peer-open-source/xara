@@ -55,14 +55,16 @@ BorjaAmies3D::~BorjaAmies3D()
 NDMaterial* 
 BorjaAmies3D::getCopy()
 {
-  return new BorjaAmies3D(this->getTag(), 
+  auto* m = new BorjaAmies3D(this->getTag(), 
                           m_shear, m_bulk, 
                           m_su, 
                           m_data.density, 
                           m_data.curve_power.H, 
                           m_data.curve_power.m,
                           m_chi,
-                          m_beta);
+                          m_data.beta);
+  m->setDomain(*this);
+  return m;
 }
 
 
