@@ -75,7 +75,7 @@ BoucWenMG::getTangent()
 
 
 int 
-BoucWenMG::setTrialStrain(double tstrain)
+BoucWenMG::setTrialStrain(double tstrain, double rate)
 {
     // (1) Model Parameters
     double kTrue = params.k0;
