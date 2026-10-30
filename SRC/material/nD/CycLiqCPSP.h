@@ -12,14 +12,10 @@
 ** redistribution,  and for a DISCLAIMER OF ALL WARRANTIES.           **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
-// $Revision: 1 $
-// $Date: 2013-08-31 $
-// $Source: /usr/local/cvs/OpenSees/SRC/material/nD/soil/CycLiqCPSP.h,v $
-
+//
 // Written: Rui Wang, Tsinghua University, August, 2013
 //
-// Cyclic constitutive model for post-liquefaction shear deformationof sand 
+// Cyclic constitutive model for post-liquefaction shear deformation of sand 
 // 
 //
 //
@@ -47,7 +43,7 @@ class CycLiqCPSP : public NDMaterial {
             double G01,
             double kappa1,
             double h1,
-            double Mfc1,       //critical state
+            double Mfc1,       // critical state
             double dre11,
             double dre21,
             double rdr1,
@@ -58,7 +54,7 @@ class CycLiqCPSP : public NDMaterial {
             double e01,
             double nb1,
             double nd1,
-            double ein1,      //initial void ratio
+            double ein1,      // initial void ratio
             double rho1=0.0);
 
   ~CycLiqCPSP();
@@ -68,12 +64,10 @@ class CycLiqCPSP : public NDMaterial {
   //make a clone of this material
   virtual NDMaterial *getCopy(const char *type);
   virtual NDMaterial* getCopy();
-
- //send back type of material
   virtual const char* getType() const ;
 
-  //send back order of strain in vector form
-  virtual int getOrder( void ) const ;
+  // send back order of strain in vector form
+  virtual int getOrder() const ;
 
   //swap history variables
   int commitState( ) ;
@@ -83,17 +77,16 @@ class CycLiqCPSP : public NDMaterial {
   }
 
   //revert to last saved state
-  int revertToLastCommit( ) ;
-
+  int revertToLastCommit();
   //revert to start
-  int revertToStart( ) ;
+  int revertToStart();
 
   //sending and receiving
   int sendSelf(int commitTag, Channel &) ;  
   int recvSelf(int commitTag, Channel &, FEM_ObjectBroker & ) ;
 
   //print out material data
-  void Print(OPS_Stream &s, int flag = 0) ;
+  void Print(OPS_Stream &s, int flag);
 
   
   int setParameter(const char **argv, int argc, Parameter &param);
@@ -101,11 +94,7 @@ class CycLiqCPSP : public NDMaterial {
 
   double getRho() {return rho;}
 
-
-
-  protected :
-
-
+protected:
   //material parameters
 	double G0;
 	double kappa;
@@ -131,38 +120,38 @@ class CycLiqCPSP : public NDMaterial {
 
 	static const double pat;
 
-		double G;
-		double K;
-		double en; //void ratio at step n
-		double enplus1;
-	  double D;
-	  double lambda;
-	  double dlambda;
-	  double N;
+  double G;
+  double K;
+  double en; //void ratio at step n
+  double enplus1;
+  double D;
+  double lambda;
+  double dlambda;
+  double N;
 
-  //commit variables
+//commit variables
 
-	  double epsvir_n;
-	  double epsvir_nplus1;
-	  double epsvre_n;
-	  double epsvre_nplus1;
-	  double epsvirpr;
-	  double epsvc_n;
-	  double epsvc_nplus1;
-	  double gammarem;
-	  double etam;
-	  double etamplus1;
-	  double epsvc0;
+  double epsvir_n;
+  double epsvir_nplus1;
+  double epsvre_n;
+  double epsvre_nplus1;
+  double epsvirpr;
+  double epsvc_n;
+  double epsvc_nplus1;
+  double gammarem;
+  double etam;
+  double etamplus1;
+  double epsvc0;
 
-	  Matrix alpha_n;            // back stress tensor time n
-	  Matrix alpha_nplus1;            // back stress tensor time n+1
-	  Matrix strain_n;           // strain time n (previous step)
-	  Matrix strain_nplus1;           // strain time n (previous step)
-	  Matrix stress_n ;                //stress tensor at n
-	  Matrix stress_nplus1;            //stress tensor at n+1
-	  double epsvc_ns0,epsvc_ns01;
+  Matrix alpha_n;            // back stress tensor time n
+  Matrix alpha_nplus1;            // back stress tensor time n+1
+  Matrix strain_n;           // strain time n (previous step)
+  Matrix strain_nplus1;           // strain time n (previous step)
+  Matrix stress_n ;                //stress tensor at n
+  Matrix stress_nplus1;            //stress tensor at n+1
+  double epsvc_ns0,epsvc_ns01;
 
-  //internal variables
+  // internal variables
   Matrix R ;       // n+1/3*D*I
   Matrix L ;  // n-1/3*n:r*I
   Matrix r;                 // dev_stress/p_n
@@ -224,7 +213,7 @@ class CycLiqCPSP : public NDMaterial {
   void index_map( int matrix_index, int &i, int &j ) ;
 
 
-  private:
+private:
 
   //static vectors and matrices sent back in get functions
   static Vector strain_vec ;     //strain in vector notation
