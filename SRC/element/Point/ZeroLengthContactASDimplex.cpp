@@ -47,6 +47,9 @@
 #include <ElementResponse.h>
 #include <elementAPI.h>
 #include <map>
+#include <VectorND.h>
+#include <MatrixND.h>
+using namespace OpenSees;
 
 namespace
 {
@@ -80,13 +83,6 @@ namespace
     {
         static std::map<int, GlobalStorage> gsmap;
         return gsmap[N].resize(N);
-    }
-
-    inline void cross(const Vector& A, const Vector& B, Vector& C) {
-
-        C(0) = A(1) * B(2) - A(2) * B(1);
-        C(1) = A(2) * B(0) - A(0) * B(2);
-        C(2) = A(0) * B(1) - A(1) * B(0);
     }
 }
 
@@ -874,33 +870,27 @@ ZeroLengthContactASDimplex::getRotationMatrix33()
     static Matrix T(3, 3);
 
     // initialize orthogonal vectors to Xorient
-    static Vector rY(3);
-    static Vector rZ(3);
+    static VectorND<3> rY{};
+    static VectorND<3> rZ{};
 
     // create global Y and Z axes
-    // static and initialized only once
-    auto make3DVector = [](double x, double y, double z) {
-        Vector v(3);
-        v(0) = x;
-        v(1) = y;
-        v(2) = z;
-        return v;
-    };
-    static Vector gY = make3DVector(0.0, 1.0, 0.0);   // global Y axis
-    static Vector gZ = make3DVector(0.0, 0.0, 1.0);   // global Z axis
+    static VectorND<3> gY {0.0, 1.0, 0.0};   // global Y axis
+    static VectorND<3> gZ {0.0, 0.0, 1.0};   // global Z axis
+
+    const VectorND<3> ex {Xorient(0), Xorient(1), Xorient(2)};
 
     // compute two orthonal vectors to Xorient
-    if (fabs(Xorient ^ gY) < 0.99) { // assume X is not parallel to global Y
-        cross(Xorient, gY, rZ);
-        rZ.Normalize();
-        cross(rZ, Xorient, rY);
-        rY.Normalize();
+    if (fabs(ex.dot(gY)) < 0.99) { // assume X is not parallel to global Y
+        rZ = ex.cross(gY);
+        rZ.normalize();
+        rY = rZ.cross(ex);
+        rY.normalize();
     }
     else { // if not, assume X is not parallel to global Z
-        cross(Xorient, gZ, rY);
-        rY.Normalize();
-        cross(rY, Xorient, rZ);
-        rZ.Normalize();
+        rY = ex.cross(gZ);
+        rY.normalize();
+        rZ = rY.cross(ex);
+        rZ.normalize();
     }
 
     // fill the local 3x3 orientation matrix (transpoed of rotation matrix)
@@ -913,7 +903,8 @@ ZeroLengthContactASDimplex::getRotationMatrix33()
     return T;
 }
 
-const Matrix& ZeroLengthContactASDimplex::getRotationMatrix66()
+const Matrix&
+ZeroLengthContactASDimplex::getRotationMatrix66()
 {
     static Matrix T2(6, 6);
     T2.Zero();
