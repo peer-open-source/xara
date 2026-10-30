@@ -29,47 +29,46 @@
 #include <GenericResponse.h>
 #include <Information.h>
 #include <Parameter.h>
-#include <VectorND.h>
+#include "Voigt.hpp"
 
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <cmath>
 #include <string.h>
 
 using namespace OpenSees;
 
-const double DruckerPlasticity01::one3 = 1.0 / 3.0;
-const double DruckerPlasticity01::two3 = 2.0 / 3.0;
-const double DruckerPlasticity01::root23 = std::sqrt(2.0 / 3.0);
+
+const double DruckerPlasticity01::root23 = std::sqrt(2.0/3.0);
 
 DruckerPlasticity01::DruckerPlasticity01(int tag, double bulk, double shear,
                                          double s_y, double r, double r_bar,
                                          double Kinfinity, double Kinit,
                                          double d1, double d2, double H,
                                          double t, double mDen, double atm)
-    : NDMaterial(tag, 0), mEpsilon(6), mEpsilon_n_p(6), mEpsilon_n1_p(6),
-      mSigma(6), mBeta_n(6), mBeta_n1(6), mCe(6, 6), mCep(6, 6), mI1(6),
-      mIIvol(6, 6), mIIdev(6, 6), mState(5)
+  : NDMaterial(tag, 0), retInitialTangent(mCe), retTangent(mCep),
+    retStress(mSigma), retStrain(mEpsilon), retState(mState)
 {
-  massDen = mDen;
+  m_data.density = mDen;
+  m_data.alpha = r;
+  m_data.alpha_p = r_bar;
+
   mKref = bulk;
   mGref = shear;
   mPatm = atm;
   mK = bulk;
   mG = shear;
   msigma_y = s_y;
-  mrho = r;
-  mrho_bar = r_bar;
   mKinf = Kinfinity;
   mKo = Kinit;
   mdelta1 = d1;
   mdelta2 = d2;
   mHard = H;
   mtheta = t;
-  if (mrho == 0.0) {
+
+  // TODO: how sensible is this? should we accept mTo as a parameter?
+  if (m_data.alpha == 0.0) {
     mTo = 1e10;
   } else {
-    mTo = root23 * msigma_y / mrho;
+    mTo = root23 * msigma_y / m_data.alpha;
   }
   // set the elastic flag
   //  0 = elastic+no param update;
@@ -84,48 +83,25 @@ DruckerPlasticity01::DruckerPlasticity01(int tag, double bulk, double shear,
   this->initialize();
 }
 
-// null constructor
-DruckerPlasticity01::DruckerPlasticity01()
-    : NDMaterial(0, 0), mEpsilon(6), mEpsilon_n_p(6), mEpsilon_n1_p(6),
-      mSigma(6), mBeta_n(6), mBeta_n1(6), mCe(6, 6), mCep(6, 6), mI1(6),
-      mIIvol(6, 6), mIIdev(6, 6), mState(5)
-{
-  massDen = 0.0;
-  mKref = 0.0;
-  mGref = 0.0;
-  mPatm = 101.0;
-  mK = 0.0;
-  mG = 0.0;
-  msigma_y = 1e+10;
-  mrho = 0.0;
-  mrho_bar = 0.0;
-  mKinf = 0.0;
-  mKo = 0.0;
-  mdelta1 = 0.0;
-  mdelta2 = 0.0;
-  mHard = 0.0;
-  mtheta = 0.0;
-  mTo = 0.0;
 
-  mElastFlag = 2;
-
-  this->initialize();
-}
 
 // destructor
-DruckerPlasticity01::~DruckerPlasticity01() {}
+DruckerPlasticity01::~DruckerPlasticity01() 
+{
+  //
+}
 
 // zero internal variables
 void
 DruckerPlasticity01::initialize()
 {
-  mEpsilon.Zero();
-  mEpsilon_n_p.Zero();
-  mEpsilon_n1_p.Zero();
+  mEpsilon.zero();
+  mEpsilon_n_p.zero();
+  mEpsilon_n1_p.zero();
 
-  mSigma.Zero();
-  mBeta_n.Zero();
-  mBeta_n1.Zero();
+  mSigma.zero();
+  mBeta_n.zero();
+  mBeta_n1.zero();
 
   mAlpha1_n = 0.0;
   mAlpha1_n1 = 0.0;
@@ -133,71 +109,46 @@ DruckerPlasticity01::initialize()
   mAlpha2_n1 = 0.0;
   mFlag = 1;
 
-  mHprime = (1 - mtheta) * mHard;
+  mHprime = (1.0 - mtheta) * mHard;
 
-  // 2nd order Identity Tensor
-  mI1.Zero();
-  mI1(0) = 1;
-  mI1(1) = 1;
-  mI1(2) = 1;
-
-  // 4th order Volumetric Tensor
-  // IIvol = I1 tensor I1
-  mIIvol.Zero();
-  mIIvol(0, 0) = 1;
-  mIIvol(0, 1) = 1;
-  mIIvol(0, 2) = 1;
-  mIIvol(1, 0) = 1;
-  mIIvol(1, 1) = 1;
-  mIIvol(1, 2) = 1;
-  mIIvol(2, 0) = 1;
-  mIIvol(2, 1) = 1;
-  mIIvol(2, 2) = 1;
-
-  // 4th order Deviatoric Tensor
-  // Note:  this is the contravariant form!
-  //        usable for s^a = 2G * IIdev^ab * epsilon_b
-  // (Need a different form for s^a = IIdev ^a_b * sigma^a)
-  mIIdev.Zero();
-  mIIdev(0, 0) = two3;
-  mIIdev(0, 1) = -one3;
-  mIIdev(0, 2) = -one3;
-  mIIdev(1, 0) = -one3;
-  mIIdev(1, 1) = two3;
-  mIIdev(1, 2) = -one3;
-  mIIdev(2, 0) = -one3;
-  mIIdev(2, 1) = -one3;
-  mIIdev(2, 2) = two3;
-  mIIdev(3, 3) = 0.5;
-  mIIdev(4, 4) = 0.5;
-  mIIdev(5, 5) = 0.5;
-
-  mCe = mK * mIIvol + 2 * mG * mIIdev;
+  mCe = 2.0 * mG * Voigt::IIdev;
+  Voigt::AddVol(mCe, mK);
   mCep = mCe;
-  mState.Zero();
+  mState.zero();
 }
 
 NDMaterial *
 DruckerPlasticity01::getCopy()
 {
-  DruckerPlasticity01 *clone = new DruckerPlasticity01();
-  *clone = *this;
-  return clone;
+  return new DruckerPlasticity01(
+    this->getTag(), 
+    mKref, mGref, 
+    msigma_y, 
+    m_data.alpha, m_data.alpha_p,
+    mKinf, mKo, mdelta1, mdelta2, mHard,
+    mtheta,
+    m_data.density,
+    mPatm
+  );
 }
+
 
 NDMaterial *
 DruckerPlasticity01::getCopy(const char *type)
 {
-  if (type &&
-      (strcmp(type, "ThreeDimensional") == 0 || strcmp(type, "3D") == 0))
+  if (strcmp(type, "ThreeDimensional") == 0 || strcmp(type, "3D") == 0)
     return this->getCopy();
 
   return NDMaterial::getCopy(type);
 }
 
+
 int
 DruckerPlasticity01::setTrialStrain(const Vector &strain)
 {
+  if (strain.Size() != 6)
+    return -1;
+
   mEpsilon = strain;
   return this->plastic_integrator();
 }
@@ -211,25 +162,25 @@ DruckerPlasticity01::setTrialStrain(const Vector &strain, const Vector &rate)
 const Vector &
 DruckerPlasticity01::getStrain()
 {
-  return mEpsilon;
+  return retStrain;
 }
 
 const Vector &
 DruckerPlasticity01::getStress()
 {
-  return mSigma;
+  return retStress;
 }
 
 const Matrix &
 DruckerPlasticity01::getTangent()
 {
-  return mCep;
+  return retTangent;
 }
 
 const Matrix &
 DruckerPlasticity01::getInitialTangent()
 {
-  return mCe;
+  return retInitialTangent;
 }
 
 int
@@ -242,6 +193,7 @@ DruckerPlasticity01::commitState()
 
   return 0;
 }
+
 
 int
 DruckerPlasticity01::revertToLastCommit()
@@ -269,6 +221,9 @@ DruckerPlasticity01::plastic_integrator()
 {
   constexpr double fTOL = 0.0;
   constexpr double gTOL = -1.0e-10;
+  // extract material parameters
+  const double mrho     = m_data.alpha;
+  const double mrho_bar = m_data.alpha_p;
 
   // set trial state:
 
@@ -284,28 +239,26 @@ DruckerPlasticity01::plastic_integrator()
   mBeta_n1 = mBeta_n;
 
   // epsilon_elastic = epsilon_n+1 - epsilon_n_p
-  Vector epsilon_e = mEpsilon - mEpsilon_n1_p;
+  const VectorND<6> epsilon_e = mEpsilon - mEpsilon_n1_p;
 
   // trial stress
   mSigma = mCe * epsilon_e;
 
   // deviator stress tensor: s = 2G * IIdev * epsilon_e
   // I1_trial
-  double Invariant_1 = (mSigma(0) + mSigma(1) + mSigma(2));
+  double Invariant_1 = Voigt::Trace(mSigma);
 
   // s_n+1_trial
-  Vector s = mSigma - (Invariant_1 / 3.0) * mI1;
+  VectorND<6> s = Voigt::Dev(mSigma);
 
   // eta_trial = s_n+1_trial - beta_n;
-  Vector eta = s - mBeta_n;
+  VectorND<6> eta = s - mBeta_n;
 
   // compute yield function value (contravariant norm)
-  double norm_eta =
-    std::sqrt(eta(0) * eta(0) + eta(1) * eta(1) + eta(2) * eta(2) +
-              2 * (eta(3) * eta(3) + eta(4) * eta(4) + eta(5) * eta(5)));
+  const double norm_eta_trial = std::sqrt(Voigt::Dot(eta, eta));
 
   // f1_n+1_trial
-  double f1 = norm_eta + mrho * Invariant_1 - root23 * Kiso(mAlpha1_n1);
+  double f1 = norm_eta_trial + mrho * Invariant_1 - root23 * Kiso(mAlpha1_n1);
 
   // f2_n+1_trial
   double f2 = Invariant_1 - T(mAlpha2_n1);
@@ -319,25 +272,13 @@ DruckerPlasticity01::plastic_integrator()
     mCep = mCe;
 
     // set state variables for recorders
-    double Invariant_ep =
-      mEpsilon_n1_p(0) + mEpsilon_n1_p(1) + mEpsilon_n1_p(2);
-
-    double norm_ep = std::sqrt(mEpsilon_n1_p(0) * mEpsilon_n1_p(0) +
-                               mEpsilon_n1_p(1) * mEpsilon_n1_p(1) +
-                               mEpsilon_n1_p(2) * mEpsilon_n1_p(2) +
-                               0.5 * (mEpsilon_n1_p(3) * mEpsilon_n1_p(3) +
-                                      mEpsilon_n1_p(4) * mEpsilon_n1_p(4) +
-                                      mEpsilon_n1_p(5) * mEpsilon_n1_p(5)));
-
-    Vector dev_ep = mEpsilon_n1_p - one3 * Invariant_ep * mI1;
-
-    double norm_dev_ep = std::sqrt(
-      dev_ep(0) * dev_ep(0) + dev_ep(1) * dev_ep(1) + dev_ep(2) * dev_ep(2) +
-      0.5 * (dev_ep(3) * dev_ep(3) + dev_ep(4) * dev_ep(4) +
-             dev_ep(5) * dev_ep(5)));
+    const double Invariant_ep = Voigt::Trace(mEpsilon_n1_p);
+    const double norm_ep = std::sqrt(Voigt::Dot(mEpsilon_n1_p, mEpsilon_n1_p, 2));
+    const VectorND<6> dev_ep = Voigt::Dev(mEpsilon_n1_p);
+    const double norm_dev_ep = std::sqrt(Voigt::Dot(dev_ep, dev_ep, 2));
 
     mState(0) = Invariant_1;
-    mState(1) = norm_eta;
+    mState(1) = norm_eta_trial;
     mState(2) = Invariant_ep;
     mState(3) = norm_dev_ep;
     mState(4) = norm_ep;
@@ -366,29 +307,28 @@ DruckerPlasticity01::plastic_integrator()
 
   double alpha1 = mAlpha1_n; // hardening parameter for DP surface
   double alpha2 = mAlpha2_n; // hardening parameter for tension cut-off
-  Vector n(6);               // normal to the yield surface in strain space
-  Vector gamma(2);           // vector of consistency parameters
-  Matrix g_contra(2, 2);     // inverse of jacobian of the corner region
+  VectorND<6> n{};           // normal to the yield surface in strain space
+  VectorND<2> gamma{};       // vector of consistency parameters
+  MatrixND<2, 2> g_contra{}; // inverse of jacobian of the corner region
 
   //-------------------------------------
   // MultiSurface Placity Return Map
   //-------------------------------------
   while (!okay) {
-    Vector R(2);    // residual vector
-    Matrix g(2, 2); // jacobian of the corner region (return map)
+    VectorND<2> R{};    // residual vector
+    MatrixND<2,2> g{};  // jacobian of the corner region (return map)
 
     alpha1 = mAlpha1_n;
     alpha2 = mAlpha2_n;
 
-    //  n = eta / norm_eta;  (contravaraint)
-    if (norm_eta < 1.0e-13) {
-      n.Zero();
-    } else {
-      n = eta / norm_eta;
-    }
+    // n is the contravariant direction of the trial relative stress.
+    if (norm_eta_trial < 1.0e-13)
+      n.zero();
+    else
+      n = eta / norm_eta_trial;
 
-    // Reset consistency parameters; R is zero-initialized by its constructor.
-    gamma.Zero();
+    // Reset consistency parameters; R is value-initialized above.
+    gamma.zero();
     // initialize g such that det(g) = 1
     g(0, 0) = 1;
     g(1, 1) = 1;
@@ -397,72 +337,69 @@ DruckerPlasticity01::plastic_integrator()
 
     // Newton procedure to compute nonlinear gamma1 and gamma2
     // initialize terms
-    for (int i = 0; i < 2; i++) {
-      if (Jact(i) == 1) {
-        R(0) = norm_eta - (2 * mG + two3 * mHprime) * gamma(0) +
-               mrho * Invariant_1 - 9 * mK * mrho * mrho_bar * gamma(0) -
-               9.0 * mK * mrho * gamma(1) - root23 * Kiso(alpha1);
-        g(0, 0) = -2 * mG - two3 * (mHprime + Kisoprime(alpha1)) -
-                  9.0 * mK * mrho * mrho_bar;
-      } else if (Jact(i) == 2) {
-        R(1) = Invariant_1 - 9 * mK * mrho_bar * gamma(0) - 9 * mK * gamma(1) -
-               T(alpha2);
-        g(1, 1) = -9 * mK + mdelta2 * T(alpha2);
-      }
+    if (Jact(0) == 1) {
+      R(0) = norm_eta_trial - (2*mG + two3*mHprime) * gamma(0)
+           + mrho * Invariant_1 
+           - 9.0*mK*mrho * mrho_bar * gamma(0)
+           - 9.0*mK * mrho * gamma(1) - root23 * Kiso(alpha1);
+      g(0, 0) = -2*mG - two3 * (mHprime + Kisoprime(alpha1)) -
+                9.0 * mK * mrho * mrho_bar;
+    }
+    if (Jact(1) == 1) {
+      R(1) = Invariant_1 - 9 * mK * mrho_bar * gamma(0) - 9*mK*gamma(1) - T(alpha2);
+      g(1, 1) = -9 * mK + mdelta2 * T(alpha2);
     }
     if (Jact(0) == 1 && Jact(1) == 1) {
       g(0, 1) = -9 * mK * mrho;
       g(1, 0) = mrho_bar * (-9 * mK + mdelta2 * T(alpha2));
     }
-    g.Invert(g_contra);
+    g.invert(g_contra);
 
     // iteration counter
     int m = 0;
 
     // iterate
-    while ((std::fabs(R.Norm()) > 1e-10) && (m < 10)) {
+    while ((std::fabs(R.norm()) > 1e-10) && (m < 10)) {
 
-      Vector dgamma = -1 * g_contra * R;
+      const VectorND<2> dgamma = -1 * g_contra * R;
       gamma += dgamma;
 
       // update alpha1 and alpha2
-      alpha1 = mAlpha1_n + root23 * gamma(0);
-      alpha2 = mAlpha2_n + mrho_bar * gamma(0) + gamma(1);
+      alpha1 = mAlpha1_n + root23*gamma(0);
+      alpha2 = mAlpha2_n + mrho_bar*gamma(0) + gamma(1);
 
       // reset g & R matrices
       g(0, 0) = 1;
       g(1, 1) = 1;
       g(1, 0) = 0;
       g(0, 1) = 0;
-      R.Zero();
-      for (int i = 0; i < 2; i++) {
-        if (Jact(i) == 1) {
-          R(0) = norm_eta - (2 * mG + two3 * mHprime) * gamma(0) +
-                 mrho * Invariant_1 - 9 * mK * mrho * mrho_bar * gamma(0) -
-                 9 * mK * mrho * gamma(1) - root23 * Kiso(alpha1);
-          g(0, 0) = -2 * mG - two3 * (mHprime + Kisoprime(alpha1)) -
-                    9 * mK * mrho * mrho_bar;
-        } else if (Jact(i) == 2) {
-          R(1) = Invariant_1 - 9 * mK * mrho_bar * gamma(0) -
-                 9 * mK * gamma(1) - T(alpha2);
-          g(1, 1) = -9 * mK + mdelta2 * T(alpha2);
-        }
+      R.zero();
+      if (Jact(0) == 1) {
+        R(0) = norm_eta_trial - (2 * mG + two3 * mHprime) * gamma(0) +
+               mrho * Invariant_1 - 9 * mK * mrho * mrho_bar * gamma(0) -
+               9 * mK * mrho * gamma(1) - root23 * Kiso(alpha1);
+        g(0, 0) = -2 * mG - two3 * (mHprime + Kisoprime(alpha1)) -
+                  9 * mK * mrho * mrho_bar;
+      }
+      if (Jact(1) == 1) {
+        R(1) = Invariant_1 - 9 * mK * mrho_bar * gamma(0) -
+               9 * mK * gamma(1) - T(alpha2);
+        g(1, 1) = -9 * mK + mdelta2 * T(alpha2);
       }
       if (Jact(0) == 1 && Jact(1) == 1) {
         g(0, 1) = -9 * mK * mrho;
         g(1, 0) = mrho_bar * (-9 * mK + mdelta2 * T(alpha2));
       }
-      g.Invert(g_contra);
+      g.invert(g_contra);
 
       m++;
     }
 
     // check maintain Kuhn-Tucker conditions
-    f1 = norm_eta - (2 * mG + two3 * mHprime) * gamma(0) + mrho * Invariant_1 -
-         9 * mK * mrho * mrho_bar * gamma(0) - 9 * mK * mrho * gamma(1) -
-         root23 * Kiso(alpha1);
-    f2 = Invariant_1 - 9 * mK * mrho_bar * gamma(0) - 9 * mK * gamma(1) -
-         T(alpha2);
+    f1 = norm_eta_trial - (2 * mG + two3 * mHprime) * gamma(0) +
+         mrho * Invariant_1 - 9 * mK * mrho * mrho_bar * gamma(0) -
+         9 * mK * mrho * gamma(1) - root23 * Kiso(alpha1);
+    f2 = Invariant_1 - 9 * mK * mrho_bar * gamma(0) - 9 * mK * gamma(1) - T(alpha2);
 
     if (count > 100) {
       okay = true;
@@ -480,10 +417,14 @@ DruckerPlasticity01::plastic_integrator()
       } else {
         okay = true;
       }
-    } else if ((Jact(0) == 0) && (Jact(1) == 1)) {
+    }
+    //
+    else if ((Jact(0) == 0) && (Jact(1) == 1)) {
       // f1 will always be less than f1_tr
       okay = true;
-    } else if ((Jact(0) == 1) && (Jact(1) == 1)) {
+    }
+    //
+    else if ((Jact(0) == 1) && (Jact(1) == 1)) {
       if ((gamma(0) <= gTOL) && (gamma(1) > gTOL)) {
         // okay = false;
         Jact(0) = 0;
@@ -506,7 +447,7 @@ DruckerPlasticity01::plastic_integrator()
     }
 
     if (count > 3) {
-      opserr << "Jact = " << Vector(Jact);
+      opserr << "Jact = " << Jact(0) << " " << Jact(1) << "\n";
       opserr << "count = " << count << "\n";
     }
 
@@ -521,76 +462,61 @@ DruckerPlasticity01::plastic_integrator()
   // update epsilon_n1_p
   // first calculate n_covar
   // n_a = G_ab * n^b = covariant
-  Vector n_covar(6);
-  n_covar(0) = n(0);
-  n_covar(1) = n(1);
-  n_covar(2) = n(2);
-  n_covar(3) = 2 * n(3);
-  n_covar(4) = 2 * n(4);
-  n_covar(5) = 2 * n(5);
+  const VectorND<6> n_covar = Voigt::IIco * n;
 
   mEpsilon_n1_p =
-    mEpsilon_n_p + (mrho_bar * gamma(0) + gamma(1)) * mI1 + gamma(0) * n_covar;
+    mEpsilon_n_p + (mrho_bar * gamma(0) + gamma(1)) * Voigt::ivol + gamma(0) * n_covar;
 
-  double Invariant_ep = mEpsilon_n1_p(0) + mEpsilon_n1_p(1) + mEpsilon_n1_p(2);
-
-  double norm_ep = std::sqrt(mEpsilon_n1_p(0) * mEpsilon_n1_p(0) +
-                             mEpsilon_n1_p(1) * mEpsilon_n1_p(1) +
-                             mEpsilon_n1_p(2) * mEpsilon_n1_p(2) +
-                             0.5 * (mEpsilon_n1_p(3) * mEpsilon_n1_p(3) +
-                                    mEpsilon_n1_p(4) * mEpsilon_n1_p(4) +
-                                    mEpsilon_n1_p(5) * mEpsilon_n1_p(5)));
-
-  Vector dev_ep = mEpsilon_n1_p - one3 * Invariant_ep * mI1;
-
-  double norm_dev_ep = std::sqrt(
-    dev_ep(0) * dev_ep(0) + dev_ep(1) * dev_ep(1) + dev_ep(2) * dev_ep(2) +
-    0.5 *
-      (dev_ep(3) * dev_ep(3) + dev_ep(4) * dev_ep(4) + dev_ep(5) * dev_ep(5)));
+  const double Invariant_ep = Voigt::Trace(mEpsilon_n1_p);
+  const double norm_ep = std::sqrt(Voigt::Dot(mEpsilon_n1_p, mEpsilon_n1_p, 2));
+  const VectorND<6> dev_ep = Voigt::Dev(mEpsilon_n1_p);
+  const double norm_dev_ep = std::sqrt(Voigt::Dot(dev_ep, dev_ep, 2));
 
   // update sigma
-  mSigma -= (3 * mK * mrho_bar * gamma(0) + 3 * mK * gamma(1)) * mI1 +
+  mSigma -= (3 * mK * mrho_bar * gamma(0) + 3 * mK * gamma(1)) * Voigt::ivol +
             2 * mG * gamma(0) * n;
 
   s -= 2 * mG * gamma(0) * n;
   Invariant_1 -= 9 * mK * mrho_bar * gamma(0) + 9 * mK * gamma(1);
-  // mSigma        = s + Invariant_1/3.0 * mI1;
+  // mSigma        = s + Invariant_1/3.0 * Voigt::ivol;
 
   // update beta_n1
-  mBeta_n1 = mBeta_n - (two3 * mHprime * gamma(0)) * n;
+  mBeta_n1 = mBeta_n + (two3 * mHprime * gamma(0)) * n;
 
   // eta_n+1 = s_n+1 - beta_n+1;
   eta = s - mBeta_n1;
-  norm_eta =
-    std::sqrt(eta(0) * eta(0) + eta(1) * eta(1) + eta(2) * eta(2) +
-              2 * (eta(3) * eta(3) + eta(4) * eta(4) + eta(5) * eta(5)));
+  const double norm_eta = std::sqrt(Voigt::Dot(eta, eta));
 
   // update Cep
   // note: Cep is contravariant
-  Vector b1(6);
-  Vector b2(6);
-  Vector temp1(6);
-  Vector temp2(6);
+  VectorND<6> b1{};
+  VectorND<6> b2{};
   if ((Jact(0) == 1) && (Jact(1) == 0)) {
-    b1 = 2 * mG * n + 3 * mK * mrho * mI1;
-    b2.Zero();
+    b1 = 2 * mG * n;
+    Voigt::AddVol(b1, 3 * mK * mrho);
+    b2.zero();
   } else if ((Jact(0) == 0) && (Jact(1) == 1)) {
-    b1.Zero();
-    b2 = 3 * mK * mI1;
+    b1.zero();
+    b2 = 3 * mK * Voigt::ivol;
   } else if ((Jact(0) == 1) && (Jact(1) == 1)) {
-    b1 = 2 * mG * n + 3 * mK * mrho * mI1;
-    b2 = 3 * mK * mI1;
+    b1 = 2 * mG * n;
+    Voigt::AddVol(b1, 3 * mK * mrho);
+    b2 = 3 * mK * Voigt::ivol;
   }
 
-  temp1 = g_contra(0, 0) * b1 + g_contra(0, 1) * b2;
-  temp2 = mrho_bar * temp1 + g_contra(1, 0) * b1 + g_contra(1, 1) * b2;
+  const VectorND<6> temp1 = g_contra(0, 0) * b1 + g_contra(0, 1) * b2;
+  const VectorND<6> temp2 = mrho_bar*temp1 + g_contra(1, 0)*b1 + g_contra(1, 1)*b2;
 
+  // The derivative of the trial direction uses the trial norm. There is no
+  // direction correction for a pure cutoff return, even at zero trial norm.
+  const double directionCorrection = gamma(0) == 0.0 ? 0.0 : 4 * mG * mG * gamma(0) / norm_eta_trial;
   double NormCep = 0.0;
   for (int i = 0; i < 6; i++) {
     for (int j = 0; j < 6; j++) {
-      mCep(i, j) =
-        mCe(i, j) + 3 * mK * mI1(i) * temp2(j) + 2 * mG * n(i) * temp1(j) -
-        4 * mG * mG / norm_eta * gamma(0) * (mIIdev(i, j) - n(i) * n(j));
+      mCep(i, j) = mCe(i, j)
+                 + 3.0*mK * Voigt::ivol(i) * temp2(j)
+                 + 2.0*mG*n(i) * temp1(j)
+                 - directionCorrection * (Voigt::IIdev(i, j) - n(i)*n(j));
       NormCep += mCep(i, j) * mCep(i, j);
     }
   }
@@ -609,19 +535,22 @@ DruckerPlasticity01::plastic_integrator()
   return 0;
 }
 
+
 int
 DruckerPlasticity01::updateElasticParam()
 {
   if (mElastFlag == 1 && mFlag == 1) {
-    double Sigma_mean = -one3 * (mSigma(0) + mSigma(1) + mSigma(2));
+    double Sigma_mean = (-1.0/3.0) * Voigt::Trace(mSigma);
+    // prevent modulus update for cases where tension exists
     if (Sigma_mean < 0.0)
-      Sigma_mean =
-        0.0; // prevents modulus update for cases where tension exists
+      Sigma_mean = 0.0;
     mK = mKref * std::pow(1 + (Sigma_mean / mPatm), 0.5);
     mG = mGref * std::pow(1 + (Sigma_mean / mPatm), 0.5);
-    mCe = mK * mIIvol + 2 * mG * mIIdev;
+    mCe = 2 * mG * Voigt::IIdev;
+    Voigt::AddVol(mCe, mK);
     mFlag = 0;
-  } else if (mElastFlag != 1) {
+  }
+  else if (mElastFlag != 1) {
     mFlag = 1;
   }
 
@@ -638,7 +567,7 @@ DruckerPlasticity01::Kiso(double alpha1) const
 double
 DruckerPlasticity01::Kisoprime(double alpha1) const
 {
-  return mtheta * mHard + (mKinf - mKo) * mdelta1 * std::exp(-mdelta1 * alpha1);
+  return mtheta * mHard + (mKinf - mKo)*mdelta1*std::exp(-mdelta1 * alpha1);
 }
 
 double
@@ -653,10 +582,11 @@ DruckerPlasticity01::deltaH(double dGamma) const
   return mHprime * root23 * dGamma;
 }
 
-Vector
+
+const Vector &
 DruckerPlasticity01::getState() const
 {
-  return mState;
+  return retState;
 }
 
 Response *
@@ -673,12 +603,12 @@ DruckerPlasticity01::setResponse(const char **argv, int argc,
     return new GenericResponse(this, 2, this->getStrain());
   else if (strcmp(argv[0], "state") == 0)
     return new GenericResponse(this, 3, this->getState());
-  else if (strcmp(argv[0], "voigt_stress") == 0 &&
-           strcmp(this->getType(), "ThreeDimensional") == 0)
+  else if (strcmp(argv[0], "voigt_stress") == 0)
     return new GenericResponse(this, 40, this->getStress());
   else
     return NDMaterial::setResponse(argv, argc, output);
 }
+
 
 int
 DruckerPlasticity01::getResponse(int responseID, Information &matInfo)
@@ -728,7 +658,7 @@ DruckerPlasticity01::setParameter(const char **argv, int argc, Parameter &param)
     // invalid parameter type
     opserr << "WARNING: invalid parameter command for DruckerPlasticity01 "
               "nDMaterial with tag: "
-           << this->getTag() << endln;
+           << this->getTag() << "\n";
     return -1;
   }
 
@@ -741,33 +671,40 @@ DruckerPlasticity01::updateParameter(int responseID, Information &info)
   if (responseID == 5) {
     // materialState called - update mElasticFlag
     mElastFlag = (int)info.theDouble;
-  } else if (responseID == 7) {
+  }
+  else if (responseID == 7) {
     // frictionalStrength called - update rho and tension cutoff
-    mrho = info.theDouble;
-    if (mrho == 0.0) {
+    m_data.alpha = info.theDouble;
+    if (m_data.alpha == 0.0) {
       mTo = 1e10;
     } else {
-      mTo = root23 * msigma_y / mrho;
+      mTo = root23 * msigma_y / m_data.alpha;
     }
-  } else if (responseID == 8) {
+  }
+  else if (responseID == 8) {
     // nonassociativeTerm called - update rho_bar
-    mrho_bar = info.theDouble;
-  } else if (responseID == 9) {
+    m_data.alpha_p = info.theDouble;
+  }
+  else if (responseID == 9) {
     // cohesiveIntercept called - update sigma_y and tension cutoff
     msigma_y = info.theDouble;
-    if (mrho == 0.0) {
+    if (m_data.alpha == 0.0) {
       mTo = 1e10;
     } else {
-      mTo = root23 * msigma_y / mrho;
+      mTo = root23 * msigma_y / m_data.alpha;
     }
-  } else if (responseID == 10) {
+  }
+  else if (responseID == 10) {
     // shearModulus called - update G and Ce
     mG = info.theDouble;
-    mCe = mK * mIIvol + 2 * mG * mIIdev;
-  } else if (responseID == 11) {
+    mCe = 2 * mG * Voigt::IIdev;
+    Voigt::AddVol(mCe, mK);
+  }
+  else if (responseID == 11) {
     // bulkModulus called - update K and Ce
     mK = info.theDouble;
-    mCe = mK * mIIvol + 2 * mG * mIIdev;
+    mCe = 2 * mG * Voigt::IIdev;
+    Voigt::AddVol(mCe, mK);
   }
 
   return 0;
@@ -791,10 +728,14 @@ DruckerPlasticity01::Print(OPS_Stream &s, int flag)
     s << "\"Hiso\": " << mtheta * mHard << ", ";
     s << "\"Hkin\": " << (1 - mtheta) * mHard << ", ";
     s << "\"Hsat\": " << mdelta1 << ", ";
-    //
-    s << "\"density\": " << massDen;
+    // Dilatancy
+    s << "\"alpha\": "   << m_data.alpha << ", ";
+    s << "\"alpha_p\": " << m_data.alpha_p << ", ";
+    // 
+    s << "\"density\": " << m_data.density;
     s << "}";
     return;
-  } else
+  }
+  else
     s << "DruckerPlasticity01\n";
 }
