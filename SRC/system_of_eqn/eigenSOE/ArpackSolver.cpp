@@ -126,7 +126,10 @@
 //
 #include <cmath>
 #include <vector>
+#define RANDOM_START
+#ifdef RANDOM_START
 #include <random>
+#endif
 #include <algorithm>
 #include <cstring> // memcpy
 #include <limits>
@@ -360,12 +363,13 @@ struct ArpackWorkspace {
   void
   initialize(ArpackSOE& theArpackSOE, int seed=1234567) 
   {
-
+#ifdef RANDOM_START
     std::vector<double> ones(size, 1.0), mdiag(size);
     theArpackSOE.opM(size, ones.data(), mdiag.data());  // mdiag[i] == M_ii
 
     double mmax = 0.0;
-    for (double mi : mdiag) mmax = std::max(mmax, std::abs(mi));
+    for (double mi : mdiag)
+      mmax = std::max(mmax, std::abs(mi));
     const double tau = (mmax > 0 ? 1e-12 * mmax : 0.0);
 
     std::vector<int> keep; keep.reserve(size);
@@ -389,6 +393,7 @@ struct ArpackWorkspace {
         r[i] = 0.0;
 
     std::memcpy(resid, r.data(), size*sizeof(double));
+#endif
   }
 
   void print(OPS_Stream &s) const {
