@@ -36,6 +36,7 @@ class OPS_Stream:  public MovableObject
   virtual ~OPS_Stream();
 
   enum class Float { Fixed, Scientific };
+  const char *getClassType() const override {return "OPS_Stream";}
 
   // output format
   virtual int setFile([[maybe_unused]] const char *fileName, 

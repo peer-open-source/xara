@@ -66,7 +66,7 @@ public:
     int recvSelf(int commitTag, Channel &theChannel, 
 		 FEM_ObjectBroker &theBroker);
 
-    void Print(OPS_Stream &s, int flag =0);    
+    void Print(OPS_Stream &s, int flag);
 
     // method for this damage model to update itself according to its new parameters
     void update(void) {return;}
@@ -81,6 +81,3 @@ public:
 	double LastCommitInfo[10];
 	
 };
-
-
-#endif

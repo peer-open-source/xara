@@ -46,6 +46,7 @@ class HystereticEnergy : public DamageModel
     HystereticEnergy(int tag, double Etot , double Cpow);
     HystereticEnergy();  
     ~HystereticEnergy();
+    const char *getClassType() const override {return "HystereticEnergy";}
     
     int setTrial (const Vector &trialVector );
     int setTrial (); 
@@ -71,7 +72,7 @@ class HystereticEnergy : public DamageModel
     void Print(OPS_Stream &s, int flag =0);    
     
     // method for this damage model to update itself according to its new parameters
-    void update(void) {return;}
+    void update() {return;}
     
  private:
     

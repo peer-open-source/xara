@@ -68,6 +68,7 @@ class ConvergenceTest : public MovableObject
 
     ConvergenceTest(int classTag);
     virtual ~ConvergenceTest();
+    const char *getClassType() const override {return "ConvergenceTest";}
 
     virtual ConvergenceTest *getCopy( int iterations ) = 0;
 

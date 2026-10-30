@@ -41,14 +41,15 @@ class ParkAng : public DamageModel
     ParkAng(int tag, double deltaU , double beta , double sigmaY );
     ParkAng();  
     ~ParkAng();
+    const char *getClassType() const override {return "ParkAng";}
 
     int setTrial (double scalar, double scalarRate = 0.0 );
     int setTrial (const Vector &trialVector );
-    int setTrial (); 
+    int setTrial(); 
     
     int setInputResponse ( Element *elem , const char **argv , int argc, int ndof );
     
-    double getDamage(void);
+    double getDamage();
     double getPosDamage (void);
     double getNegDamage (void);
     

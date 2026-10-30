@@ -49,23 +49,24 @@ class NormalizedPeak : public DamageModel
   NormalizedPeak(int tag, double maxVal, double minVal , const char *argv);
   NormalizedPeak();  
   ~NormalizedPeak();
+  const char *getClassType() const override {return "NormalizedPeak";}
   
   int setTrial (const Vector &trialVector);
   int setTrial () { return -1; }
   
-  double getDamage(void);
-  double getPosDamage (void);
-  double getNegDamage (void);
+  double getDamage();
+  double getPosDamage();
+  double getNegDamage();
+
+  int commitState();
+  int revertToLastCommit();
+  int revertToStart();
   
-  int commitState(void);
-  int revertToLastCommit (void);
-  int revertToStart (void);
+  DamageModel *getCopy();
   
-  DamageModel *getCopy (void);
-  
-  int sendSelf(int commitTag, Channel &theChannel);  
-  int recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker);
-  void Print(OPS_Stream &s, int flag =0);
+  int sendSelf(int commitTag, Channel &);  
+  int recvSelf(int commitTag, Channel &, FEM_ObjectBroker &theBroker);
+  void Print(OPS_Stream &s, int flag);
   
  private:
   char damagename[80];
