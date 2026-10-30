@@ -37,7 +37,6 @@ public:
 
   CycLiqCP();
 
-  //full constructor
   CycLiqCP(int tag,
 	   int classTag,
 	   double G01,
@@ -51,14 +50,14 @@ public:
 	   double eta1,
 	   double dir1,
 	   double ein1,      //initial void ratio
-	   double rho1=0.0) ;
+	   double rho1=0.0);
   
 
   ~CycLiqCP();
   
   virtual const char *getClassType() const {return "CycLiqCP";}
   
-  //make a clone of this material
+  // make a clone of this material
   virtual NDMaterial *getCopy(const char *type);
   virtual NDMaterial* getCopy();
 
@@ -80,7 +79,7 @@ public:
 	       FEM_ObjectBroker &theBroker ) ;
   
   //print out material data
-  void Print(OPS_Stream &s, int flag = 0) ;
+  void Print(OPS_Stream &s, int flag);
   
   
   int setParameter(const char **argv, int argc, Parameter &param);
