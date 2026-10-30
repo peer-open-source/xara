@@ -50,7 +50,6 @@ public:
 
   const Vector& getStrain() override;
   const Vector& getStress() override;
-  // const Vector& getStressToRecord();
 
   const Matrix& getTangent();
   const Matrix& getInitialTangent();
