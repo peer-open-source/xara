@@ -122,13 +122,13 @@ SetupTangent(MatrixND<12,12>& Ks, const Frame::Shape& cons)
       case Frame::Shape::MixedType::U02:
         GAy = G*A;
         GAz = G*A;
-        GJ  = G*(*cons.J);
+        GJ  = cons.J? G*(*cons.J) : 0.0;
         break;
       case Frame::Shape::MixedType::Energetic:
       case Frame::Shape::MixedType::Constant:
         GAy = G*Ay;
         GAz = G*Az;
-        GJ  = G*(*cons.J);
+        GJ  = cons.J? G*(*cons.J) : 0.0;
         break;
     }
   }

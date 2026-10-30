@@ -217,6 +217,7 @@ TclCommand_addTrussSection(ClientData clientData, Tcl_Interp *interp,
   shape.A = 1.0;
   shape.E = 1.0;
   shape.G = 1.0;
+  shape.mixed_form = Frame::Shape::MixedType::None;
   auto fiber_section = new FrameFiberSection3d(tag, 1,
                                                shape,
                                                0.0,
