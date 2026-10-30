@@ -139,7 +139,6 @@ NewtonRaphson::solveCurrentStep()
     timer.stop<Steps::Residual>();
     if (status < 0)
       return SolutionAlgorithm::BadFormResidual;
-    // opserr << "R[" << numIterations << "] = " << theSOE->getB();
 
     //
     // 2.4 Test on updated residual
