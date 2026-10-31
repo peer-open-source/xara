@@ -212,12 +212,12 @@ namespace {
         int iL = _n1 * 3 + _dof;
         int iG = m_dof_map(iL);
         K(iG, iG) += p;
-    };
+    }
     inline void cfix(int _n1, int _dof, Vector& R, const Vector& U, double p, const ID& m_dof_map) {
         int iL = _n1 * 3 + _dof;
         int iG = m_dof_map(iL);
         R(iG) += p * U(iG);
-    };
+    }
     inline void cedof(int _n1, int _n2, int _dof, Matrix& K, double p, const ID& m_dof_map) {
         int iL = _n1 * 3 + _dof;
         int jL = _n2 * 3 + _dof;
@@ -227,7 +227,7 @@ namespace {
         K(jG, jG) += p;
         K(iG, jG) -= p;
         K(jG, iG) -= p;
-    };
+    }
     inline void cedof(int _n1, int _n2, int _dof, Vector& R, const Vector& U, double p, const ID& m_dof_map, bool print=false) {
         int iL = _n1 * 3 + _dof;
         int jL = _n2 * 3 + _dof;

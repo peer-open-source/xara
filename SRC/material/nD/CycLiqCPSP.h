@@ -70,15 +70,13 @@ class CycLiqCPSP : public NDMaterial {
   virtual int getOrder() const ;
 
   //swap history variables
-  int commitState( ) ;
+  int commitState();
   int setTrialStrain(const Vector &v) {
     assert(false);
     return -1;
   }
 
-  //revert to last saved state
   int revertToLastCommit();
-  //revert to start
   int revertToStart();
 
   //sending and receiving
@@ -214,10 +212,8 @@ protected:
 
 
 private:
-
-  //static vectors and matrices sent back in get functions
+  // static vectors and matrices sent back in get functions
   static Vector strain_vec ;     //strain in vector notation
   static Vector stress_vec ;     //stress in vector notation
   static Matrix tangent_matrix ; //material tangent in matrix notation
-
 };

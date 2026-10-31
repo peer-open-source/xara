@@ -198,21 +198,27 @@ CurvedPipe::CurvedPipe(int tag, int nd1, int nd2, PipeMaterial &mat,
     }
 }
 
-CurvedPipe::~CurvedPipe() {
+CurvedPipe::~CurvedPipe()
+{
     if (pipeEle != 0) {
         delete pipeEle;
     }
 }
 
-const char *CurvedPipe::getClassType(void) const {
+const char *
+CurvedPipe::getClassType() const
+{
     return "CurvedPipe";
-};
+}
 
-int CurvedPipe::getNumExternalNodes() const {
+int CurvedPipe::getNumExternalNodes() const 
+{
     return pipeEle->getNumExternalNodes();
 }
 
-const ID &CurvedPipe::getExternalNodes() {
+const ID &
+CurvedPipe::getExternalNodes() 
+{
     return pipeEle->getExternalNodes();
 }
 

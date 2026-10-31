@@ -16,16 +16,9 @@
 // From the abstract of [1]:
 //
 //   An application of the return mapping algorithm for the inviscid two
-//   invariant cap model, originally proposed by DiMaggio and Sandler, is presented.
-//   This cap model serves as an example for nonsmooth multisurface plasticity.
-//   Precise conditions for discrete loading in all possible modes are derived from
-//   the discrete Kuhn-Tucker conditions and new unconditionally stable
-//   closest point projection algorithms are presented.
-//   These are characterized by reducing local iterations on the constitutive equations
-//   to the solution of one nonlinear scalar equation for each of the different modes of the cap model.
-//   It is shown that the original cap model does not obey the principle
-//   of maximum plastic dissipation, because the hardening law for the cap
-//   is nonassociative, which leads to the undesirable feature of unsymmetric consistent tangent moduli. To overcome this drawback an associative hardening law is proposed for a restricted class of problems.
+//   invariant cap model, originally proposed by DiMaggio and Sandler.
+//   This cap model serves as an example for nonsmooth multisurface plasticity. 
+//   An associative hardening law is proposed for a restricted class of problems.
 //
 // Developed by:
 //   Quan Gu (quangu@xmu.edu.cn)
@@ -68,6 +61,7 @@ public:
       double alpha,
       double T,
       bool restrict_kappa,
+      HardeningType hard_type,
       CapType cap_type,
       double pTol_k);
 
@@ -139,6 +133,8 @@ private:
     double K;
     double density;
     //
+    double alphaF;
+    //
     double Po; // was this->T
     CapType cap_type;
     //
@@ -171,14 +167,14 @@ private:
 
   int flag; // show whether Newton is converged in mode =3
 
-  // ---- history variables ---
+  // history variables
 
   OpenSees::VectorND<6> CStrain{};
   OpenSees::VectorND<6> CPlastStrain{};
   OpenSees::VectorND<6> CStress{};
   double CHardening_k = 0.0; // hardening parameter
 
-  // --- trial variables ---
+  // trial variables
 
   OpenSees::VectorND<6> strain{};
   OpenSees::VectorND<6> plastStrain{};
@@ -202,7 +198,6 @@ private:
   Matrix retInitialTangent;
   Vector retStress;
   Vector retStrain;
-
 
 private:
   int parameterID;

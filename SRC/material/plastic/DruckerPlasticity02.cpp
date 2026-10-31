@@ -42,21 +42,23 @@ using namespace OpenSees;
 
 DruckerPlasticity02::DruckerPlasticity02(
   int pTag,
-  double pG, double pK,
-  double pRho, // density
+  double G, double K,
+  double density,
   double pX, double pD, double pW, double pR, double pLambda,
   double pTheta, double pBeta, double pAlpha, double pT,
   bool restrict_kappa,
+  HardeningType hard_type,
   CapType cap_type,
   double pTol_k)
 : NDMaterial(pTag, ND_TAG_DruckerPlasticity02)
 , m_data {
-      .G  = pG,
-      .K  = pK,
-      .density = pRho,
+      .G  = G,
+      .K  = K,
+      .density = density,
       .Po = -1.0*std::fabs(pT),
       .cap_type = cap_type,
       .Xo = pX,
+      .hard_type = hard_type,
   }
 , retTangent(theTangent), retInitialTangent(elastic3D)
 , retStress(outputStress), retStrain(outputStrain)
@@ -211,6 +213,7 @@ NDMaterial *
 DruckerPlasticity02::getCopy()
 {
   DruckerPlasticity02 *copy = new DruckerPlasticity02(*this);
+  copy->setDomain(*this);
   return copy;
 }
 
@@ -536,9 +539,6 @@ DruckerPlasticity02::Newton_I1(double tol, int mode, double normS, double I1_tri
     double temp4;
     double temp5;
     double dfdk;
-
-    ///////////////////////////////////////
-
     double relative_tol = tol*EvaluateFe(CHardening_k);
 
     while ((i <= maxIter) && (flag == 1) && (std::fabs(f) > tol)) {
@@ -1338,6 +1338,11 @@ DruckerPlasticity02::activateParameter(int passedParameterID)
 void
 DruckerPlasticity02::Print(OPS_Stream &s, int flag)
 {
+  const double G = this->m_data.G;
+  const double K = this->m_data.K;
+  const double E = 9.0*K*G/(3.0*K + G);
+  const double nu = (3.0*K - 2.0*G)/(2.0*(3.0*K + G));
+
   if (flag == OPS_PRINT_PRINTMODEL_JSON) {
     s << OPS_PRINT_JSON_MATE_INDENT << "{";
     s << "\"name\": " << this->getTag() << ", ";

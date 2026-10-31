@@ -88,8 +88,6 @@
 
 class Vector;
 class Matrix;
-class Channel;
-class FEM_ObjectBroker;
 class OPS_Stream;
 //
 namespace OpenSees {
@@ -119,7 +117,7 @@ public:
   NDMaterial *getCopy(const char *type) override;
 
   int getOrder() const override { return 6; }
-  double getRho() override { return density_; }
+  double getRho() override { return m_data.density; }
 
   // State setting
   int setTrialStrain (const Vector &v) override;
@@ -137,14 +135,22 @@ public:
   int revertToLastCommit() override;
   int revertToStart() override;
 
+  // int getConstant(const char *var, Information &info) const;
+
   // TaggedObject interface
   void Print(OPS_Stream &s, int flag) override;
 
 private:
   // Parameters
-  double E, nu, Fy, G;
+  struct {
+    double E;
+    double nu;
+    // double G;
   // Mass density
-  double density_;
+    double density;
+    // double Fy;
+  } m_data;
+  double Fy;
   // Isotropic hardening
   double Q_[2], b_[2], Hiso_;
   // Kinematic hardening
@@ -225,7 +231,6 @@ private:
   //
   // Hardening Models (TODO: these need refactoring and organizing)
   //
-
 
   // Nonlinear Chaboche kinematic hardening
   struct Kinematic {
@@ -367,7 +372,6 @@ private:
             break;
         }
         //
-        // VectorND<6> Px = P * past.sig_b[i];
         const VectorND<6> Px = Voigt::ReduceVector(past.sig_b[i]);
         
         static constexpr double cc = -mises_rate;

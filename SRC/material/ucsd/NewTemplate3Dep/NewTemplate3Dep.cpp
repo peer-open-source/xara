@@ -119,8 +119,7 @@ NewTemplate3Dep::NewTemplate3Dep( int tag,
     else
       pointer_tensor_evolution = NULL;
 
-    int err;
-    err = this->revertToStart();
+    this->revertToStart();
 }
 
 // Constructor
@@ -174,8 +173,7 @@ NewTemplate3Dep::NewTemplate3Dep( int tag,
     else
       pointer_tensor_evolution = NULL;
 
-    int err;
-    err = this->revertToStart();
+    this->revertToStart();
 }
 
 // Constructor
@@ -190,8 +188,7 @@ NewTemplate3Dep::NewTemplate3Dep()
   pointer_tensor_evolution(NULL), 
   caseIndex(0)
 {
-    int err; 
-    err = this->revertToStart();
+    this->revertToStart();
 }
 
 // Destructor
@@ -429,7 +426,8 @@ const straintensor& NewTemplate3Dep::getPlasticStrainTensor(void)
 
 
 //================================================================================
-int NewTemplate3Dep::commitState(void)
+int
+NewTemplate3Dep::commitState()
 {
     int err = 0;
         
@@ -444,7 +442,8 @@ int NewTemplate3Dep::commitState(void)
 }
 
 //================================================================================
-int NewTemplate3Dep::revertToLastCommit(void)
+int
+NewTemplate3Dep::revertToLastCommit()
 {
     int err = 0;
     
@@ -457,7 +456,8 @@ int NewTemplate3Dep::revertToLastCommit(void)
 }
 
 //================================================================================
-int NewTemplate3Dep::revertToStart(void)
+int
+NewTemplate3Dep::revertToStart()
 {
     int err = 0;
     

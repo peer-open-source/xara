@@ -179,7 +179,7 @@ private:
     int compute_psi(double kappa, bool restart, double& psi, double& dpsi) const;
 
     double YieldRadius(double kappa) const {
-      return std::sqrt(8. / 3.)*m_su;
+      return std::sqrt(8./3.)*m_su;
     }
 
     constexpr static double small = 1.0e-10;

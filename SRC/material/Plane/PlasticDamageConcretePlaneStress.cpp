@@ -18,21 +18,20 @@
  **                                                                    **
  ** ****************************************************************** */
 
- // Written in Matlab: Thanh Do
- // Created: 07/16
+// Written in Matlab: Thanh Do
+// Created: 07/16
 
- #include <PlasticDamageConcretePlaneStress.h>           
- #include <Channel.h>
- #include <cmath>
- #include <elementAPI.h>
+#include <PlasticDamageConcretePlaneStress.h>           
+#include <Channel.h>
+#include <cmath>
+#include <elementAPI.h>
 
-//#define _DEBUG_PDC_PlaneStress 1
 
- static Vector Iv6(6); 
- static Matrix Ivp(6,6); 
- static Matrix Idp(6,6); 
- static Matrix I(6,6);
- static Matrix Id(6,6); 
+static Vector Iv6(6);
+static Matrix Ivp(6,6);
+static Matrix Idp(6,6);
+static Matrix I(6,6);
+static Matrix Id(6,6);
 
 static const signed char b_A[3] = { -1, 1, 0 };
 static const signed char c_a[9] = { 1, 0, 0, 0, 1, 0, 0, 0, 1 };
