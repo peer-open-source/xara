@@ -92,17 +92,15 @@ class PlasticDamageConcretePlaneStress : public NDMaterial
   const Vector &getStress ();
   const Vector &getStrain ();
   
-  int commitState ();
-  int revertToLastCommit ();
-  int revertToStart ();
+  int commitState();
+  int revertToLastCommit();
+  int revertToStart();
   
   NDMaterial*getCopy(const char *type);
   NDMaterial *getCopy();
   const char *getType() const;
   int getOrder() const;
-  
-  int sendSelf(int commitTag, Channel &);  
-  int recvSelf(int commitTag, Channel &, FEM_ObjectBroker &);    
+
   void Print(OPS_Stream &, int flag) final;       
   
  private:

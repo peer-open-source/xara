@@ -21,8 +21,7 @@
 // Written in Matlab: Thanh Do
 // Created: 07/16
 
-#include <PlasticDamageConcretePlaneStress.h>           
-#include <Channel.h>
+#include <PlasticDamageConcretePlaneStress.h>
 #include <cmath>
 #include <elementAPI.h>
 
@@ -1122,35 +1121,6 @@ PlasticDamageConcretePlaneStress::getOrder (void) const
   return 6;
 }
 
-
-int 
-PlasticDamageConcretePlaneStress::sendSelf(int commitTag, Channel &theChannel)
-{
-  static Vector data(10);
-
-  int res = theChannel.sendVector(this->getDbTag(), commitTag, data);
-  if (res < 0) {
-    opserr << "PlasticDamageConcretePlaneStress::sendSelf -- could not send Vector\n";
-    return res;
-  }
-  
-  return res;
-}
-
-int 
-PlasticDamageConcretePlaneStress::recvSelf(int commitTag, Channel &theChannel, 
-					FEM_ObjectBroker &theBroker)
-{
-  static Vector data(10);
-  
-  int res = theChannel.recvVector(this->getDbTag(), commitTag, data);
-  if (res < 0) {
-    opserr << "PlasticDamageConcretePlaneStress::sendSelf -- could not send Vector\n";
-    return res;
-  }
-
-  return res;
-}
 
 void 
 PlasticDamageConcretePlaneStress::Print(OPS_Stream &s, int flag) {
