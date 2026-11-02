@@ -13,16 +13,27 @@
 //
 // Adapted from CapPlasticity.cpp.
 //
+// To represent the two cap models of [1] and [2], represent the surfaces
+// as:
+//
+// f1 = Feq - Fe
+// f2 = Fcq - Fcc
+// f3 = T   - I1
+// 
+// where
+// Fcq = sqrt(q^2 + (I1 - L(k))^2/R^2)             ... Modified [1]
+//     = q                                         ... Original [2]
+//
+// Fcc = Fe(k)                                     ... Modified [1]
+//     = sqrt((X - L(k))^2 - (J1 - L(k))^2)/ R     ... Original [2]
+//
 //
 // stress and strain all defined as: elongation is negative; compression is positive (+)
 //
 // TODO(dont do these just yet):
 // - remove lambdas
 // - fix scaling in getStrain/Stress
-// 
-// - rename:
-//   - theta -> m_data.M
-
+//
 #include <cmath>
 #include <cstring>
 #include <algorithm>
@@ -206,7 +217,7 @@ DruckerPlasticity02::revertToStart()
   strain.zero();
   plastStrain.zero();
   stress.zero();
-  return Newton_k(tol_k, 0, CHardening_k);
+  return solve_k(tol_k, 0, 0.0, CHardening_k);
 }
 
 NDMaterial *
@@ -337,7 +348,7 @@ DruckerPlasticity02::EvaluateFe(double I) const
 }
 
 double
-DruckerPlasticity02::EvaluateFc(double normS, double I, double k) const
+DruckerPlasticity02::EvaluateFcq(double normS, double I, double k) const
 {
   if (m_data.cap_type == CapType::Original)
     return normS;
@@ -345,6 +356,7 @@ DruckerPlasticity02::EvaluateFc(double normS, double I, double k) const
   const double distance = I - CapBoundL(k);
   return std::hypot(normS, distance/R);
 }
+
 
 double
 DruckerPlasticity02::failureEnvelopDeriv(double I) const
@@ -355,15 +367,53 @@ DruckerPlasticity02::failureEnvelopDeriv(double I) const
 double
 DruckerPlasticity02::hardeningParameter_H(double k2, double k1) const
 {
-  // Equation (35), evaluated without subtracting nearly equal
-  // exponentials when the cap increment is small.
+  // Equation (35)
+  //
+  // Avoid subtracting nearly equal exponentials when the cap increment is small.
   const double dk = k2 - k1;
   const double dX = (1.0 + R*theta)*dk - R*lambda*std::exp(-beta*k1)*std::expm1(-beta*dk);
   return -W*std::exp(-D*CapBoundX(k1))*std::expm1(-D*dX);
 }
 
+
+double
+DruckerPlasticity02::evaluateSurface(int m, double q, double p, double k) const noexcept
+{
+  const double I1 = -3.0*p;
+  
+  const double G = m_data.G;
+  const double K = m_data.K;
+  const double T = m_data.Po;
+
+  switch (m) {
+    case TensionCutoff:
+      return m_data.Po - I1;
+    case Cap:
+      return EvaluateFcq(q, I1, k) - EvaluateFcc(I1,k);
+    case Drucker:
+      return q - EvaluateFe(I1);
+
+    default:
+      return 0.0;
+  }
+}
+
+double
+DruckerPlasticity02::EvaluateFcc(double I1, double k) const
+{
+  if (m_data.cap_type == CapType::Original)  {
+    double X = CapBoundX(k);
+    return std::sqrt(std::pow(X  - CapBoundL(k), 2)
+                   - std::pow(I1 - CapBoundL(k), 2))/R;
+  }
+  else {
+    return this->EvaluateFe(k);
+  }
+}
+
 int
-DruckerPlasticity02::findMode(double normS, double I1, double k) const
+DruckerPlasticity02::findMode(double normS, double I1, double k) 
+  const noexcept
 {
   const double G = m_data.G;
   const double K = m_data.K;
@@ -372,29 +422,31 @@ DruckerPlasticity02::findMode(double normS, double I1, double k) const
   int mode = -1;
 
   if ((I1 <= T) && (normS <= EvaluateFe(T)))
-    mode = 1;
+    // the tension curoff mode: f3
+    mode = TensionCutoff;
   else if ((I1 <= T) && (normS >= EvaluateFe(T)) &&
            (normS <= EvaluateFe(T) + 2.0*G/(9.0*K)*(T - I1)/failureEnvelopDeriv(T)))
-    mode = 2;
-  else if ((I1 >= k) && (EvaluateFe(k) <= EvaluateFc(normS, I1, k)))
-    mode = 3;
+    mode = TensionCorner;
+  else if ((I1 >= k) && (EvaluateFe(k) <= EvaluateFcq(normS, I1, k)))
+    mode = Cap;
   else if ((I1 <= k) &&
            (normS >= EvaluateFe(k) + 2.0*G/(9.0*K)*(k - I1)/failureEnvelopDeriv(k)))
-    mode = 4;
+    mode = CompressiveCorner;
   else if (((normS <= EvaluateFe(I1)) && (I1 >= T) && (I1 < k)) ||
-           ((I1 >= k) && (EvaluateFe(k) >= EvaluateFc(normS, I1, k))))
-    mode = 6;
+           ((I1 >= k) && (EvaluateFe(k) >= EvaluateFcq(normS, I1, k))))
+    mode = Elastic;
   else if ((normS <= EvaluateFe(k) + 2.0*G/(9.0*K)*(k - I1)/failureEnvelopDeriv(k)) &&
            (normS >= EvaluateFe(T) + 2.0*G/(9.0*K)*(T - I1)/failureEnvelopDeriv(T)))
-    mode = 5;
+    mode = Drucker;
   return mode;
 }
 
 int
-DruckerPlasticity02::Newton_k(double tol, int mode, double &solution) const
+DruckerPlasticity02::solve_k(double tol, int mode, double dep_vol, double &solution)
+  const noexcept
 {
 
-  int maxIter = 200;
+  const int maxIter = 200;
 
   if (mode == 0) {
     // called from revertToStart
@@ -412,6 +464,7 @@ DruckerPlasticity02::Newton_k(double tol, int mode, double &solution) const
 
     if (std::fabs(f) > tol) {
       opserr << "Failed to converge in DruckerPlasticity02, mode = 0.\n";
+      return -1;
       // return 0;
     }
     solution = k;
@@ -420,12 +473,12 @@ DruckerPlasticity02::Newton_k(double tol, int mode, double &solution) const
   else if (mode == 1 || mode == 2 || mode == 5) {
 
     double k = CHardening_k;
-    double f = deltPlastStrainI1 - hardeningParameter_H(k, CHardening_k);
+    double f = dep_vol - hardeningParameter_H(k, CHardening_k);
     int i = 1;
     while ((i <= maxIter) && (std::fabs(f) > tol)) {
       double dfdk = -W*D*(1.0 + R*failureEnvelopDeriv(k))*std::exp(-D*CapBoundX(k));
       k = k - f/dfdk;
-      f = deltPlastStrainI1 - hardeningParameter_H(k, CHardening_k);
+      f = dep_vol - hardeningParameter_H(k, CHardening_k);
       i++;
     }
 
@@ -442,7 +495,7 @@ DruckerPlasticity02::Newton_k(double tol, int mode, double &solution) const
       // only when the initial center is negative. Prevent overtaking
       // the returned stress on the failure envelope.
       double initial_k = 0.0;
-      Newton_k(tol, 0, initial_k);
+      solve_k(tol, 0, dep_vol, initial_k);
       const double contractionFloor = std::min(0.0, initial_k);
       solution = std::max(solution, std::max(contractionFloor, stressI1));
     }
@@ -458,7 +511,7 @@ DruckerPlasticity02::Newton_k(double tol, int mode, double &solution) const
       }
     } else {
       if (solution < 0) {
-        opserr << "Warning: DruckerPlasticity02:: Newton_k, solution <0! mode is " << mode
+        opserr << "Warning: DruckerPlasticity02:: solve_k, solution <0! mode is " << mode
                << "! k should be adjusted to CHardening_k! " << "\n";
         solution = CHardening_k; // change to stress I1 according to the definition of I1_p, 2013-6-14
         return -1;
@@ -469,8 +522,9 @@ DruckerPlasticity02::Newton_k(double tol, int mode, double &solution) const
   return 0;
 }
 
+
 double
-DruckerPlasticity02::Newton_I1(double tol, int mode, double normS, double I1_trial)
+DruckerPlasticity02::solve_p(double tol, int mode, double normS, double I1_trial)
 {
   const double G = m_data.G;
   const double K = m_data.K;
@@ -502,7 +556,7 @@ DruckerPlasticity02::Newton_I1(double tol, int mode, double normS, double I1_tri
     }
 
     if (std::fabs(f) > relative_tol) {
-      opserr << "mode =5. Newton algorithm does not converge, in DruckerPlasticity02, Newton_I1 "
+      opserr << "mode =5. Newton algorithm does not converge, in DruckerPlasticity02, solve_p "
                 "mode =5! ";
       //exit(-1);
     }
@@ -542,12 +596,12 @@ DruckerPlasticity02::Newton_I1(double tol, int mode, double normS, double I1_tri
     double relative_tol = tol*EvaluateFe(CHardening_k);
 
     while ((i <= maxIter) && (flag == 1) && (std::fabs(f) > tol)) {
-      dHdk = W*D*(1 + R*failureEnvelopDeriv(k))*std::exp(-D*CapBoundX(k));
-      dIdk = -3.0*K*dHdk;
-      temp1 = (dHdk*EvaluateFe(k) + failureEnvelopDeriv(k)*hardeningParameter_H(k, CHardening_k))*
-              (I1 - k);
-
       double Fe = EvaluateFe(k);
+
+      dHdk = W*D*(1.0 + R*failureEnvelopDeriv(k))*std::exp(-D*CapBoundX(k));
+      dIdk = -3.0*K*dHdk;
+      temp1 = (dHdk*Fe + failureEnvelopDeriv(k)*hardeningParameter_H(k, CHardening_k))*(I1 - k);
+
       if (std::fabs(k - I1) < relative_tol_2)
         ddeltGammardk = 0.0;
       else
@@ -594,7 +648,7 @@ DruckerPlasticity02::Newton_I1(double tol, int mode, double normS, double I1_tri
 }
 
 double
-DruckerPlasticity02::Bisection(double tol, double normS, double I1_trial)
+DruckerPlasticity02::Bisection(double tol, double normS, double I1_trial, int& flag) const
 {
   const double G = m_data.G;
   const double K = m_data.K;
@@ -620,7 +674,7 @@ DruckerPlasticity02::Bisection(double tol, double normS, double I1_trial)
 
   flag = 0;
   const double f_low = residual(x_low);
-  const double f_up = residual(x_up);
+  const double f_up  = residual(x_up);
   if (std::isfinite(f_low) && std::fabs(f_low) <= residualTolerance) {
     flag = 1;
     return x_low;
@@ -681,47 +735,81 @@ DruckerPlasticity02::getInitialTangent()
 const Vector &
 DruckerPlasticity02::getStress()
 {
+  this->plastic_integrator();
+  return retStress;
+}
+
+
+int 
+DruckerPlasticity02::plastic_integrator()
+{
+
   const double Ge = m_data.G;
   const double Ke = m_data.K;
   const double T  = m_data.Po;
 
-  const double CPlastStrainI1 = Voigt::Trace(CPlastStrain);
-  const VectorND<6> CPlastStrainDev = Voigt::Dev(CPlastStrain);
   const double strainI1 = Voigt::Trace(strain);
   const VectorND<6> eps_dev = Voigt::Dev(strain);
-  VectorND<6> Deps_dev{};
+  const double CPlastStrainI1 = Voigt::Trace(CPlastStrain);
+  const VectorND<6> CPlastStrainDev = Voigt::Dev(CPlastStrain);
+  ///
+  // (ii) Elastic predictor
+  //
   const VectorND<6> TStressDev = 2.0*Ge*(eps_dev - CPlastStrainDev);
   const double TStressI1 = 3.0*Ke*(strainI1 - CPlastStrainI1);
+
   // Both internal stress and strain store tensor shear components.
   const double normTS = std::sqrt(Voigt::Dot(TStressDev, TStressDev));
+
+  // (iii) Check modes
+  const int mode = findMode(normTS, TStressI1, CHardening_k);
+
+  //
+  // (iv) Plastic corrector
+  //
+
+  // Initialize
+  int status = 0;
+  VectorND<6> Deps_dev{};
+  double dL_1 = 0.0;
+  double dL_2 = 0.0;
+  double dL_3 = 0.0;
   double normS = 0.0;
+  double deltPlastStrainI1 = 0.0;
 
-  int mode = findMode(normTS, TStressI1, CHardening_k);
-
-  double deltGammar1 = 0.0;
-  double deltGammar2 = 0.0;
-  double deltGammar3 = 0.0;
-
-  if (mode == 1) {
-    deltGammar3 = (T - TStressI1)/(9.0*Ke);
+  if (mode == Mode::Elastic) {
+    // Elastic
+    normS = normTS;
+    stressDev = TStressDev;
+    stressI1 = TStressI1;
+    Deps_dev.zero();
+    deltPlastStrainI1 = 0.0;
+    hardening_k = CHardening_k;
+    status = 0;
+  }
+  //
+  else if (mode == Mode::TensionCutoff) {
+    // tension curoff mode: f3
+    dL_3 = (T - TStressI1)/(9.0*Ke);
     this->stressI1 = T;
     stressDev = TStressDev;
     Deps_dev.zero();
-    deltPlastStrainI1 = -3.0*deltGammar3;
+    deltPlastStrainI1 = -3.0*dL_3;
 
-    int status = Newton_k(tol_k, mode, hardening_k);
+    status = solve_k(tol_k, mode, deltPlastStrainI1, hardening_k);
   }
   //
-  else if (mode == 2) {
-    deltGammar1 = (normTS - EvaluateFe(T))/(2.0*Ge);
-    deltGammar3 = (T - TStressI1)/(9.0*Ke) - deltGammar1*failureEnvelopDeriv(T);
+  else if (mode == Mode::TensionCorner) {
+    dL_1 = (normTS - EvaluateFe(T))/(2.0*Ge);
+    dL_3 = (T - TStressI1)/(9.0*Ke) - dL_1*failureEnvelopDeriv(T);
     this->stressI1 = T;
     normS = EvaluateFe(T);
 
     stressDev.addVector(0.0, TStressDev, normS/normTS);
-    Deps_dev.addVector(0.0, TStressDev, deltGammar1/normTS);
-    deltPlastStrainI1 = -3.0*(deltGammar1*failureEnvelopDeriv(T) + deltGammar3);
-    int status = Newton_k(tol_k, mode, hardening_k);
+    Deps_dev.addVector(0.0, TStressDev, dL_1/normTS);
+    deltPlastStrainI1 = -3.0*(dL_1*failureEnvelopDeriv(T) + dL_3);
+
+    status = solve_k(tol_k, mode, deltPlastStrainI1, hardening_k);
   }
   //
   else if (mode == 3) {
@@ -733,94 +821,88 @@ DruckerPlasticity02::getStress()
       // overwriting it with the indeterminate expression in (38).
       hardening_k = CHardening_k;
       stressI1 = CHardening_k;
-      deltGammar2 = (normTS - EvaluateFe(CHardening_k))/(2.0*Ge);
+      dL_2 = (normTS - EvaluateFe(CHardening_k))/(2.0*Ge);
     }
     else {
       flag = 1;
-      hardening_k = Newton_I1(tol_k, mode, normTS, TStressI1);
-      if (flag == 0) // ?? if Newton_I1 is setting this then it should return it
-        hardening_k = Bisection(tol_k, normTS, TStressI1);
-      stressI1 = TStressI1 - 3.0*Ke*hardeningParameter_H(hardening_k, CHardening_k);
-      deltGammar2 = R*R*hardeningParameter_H(hardening_k, CHardening_k)*EvaluateFe(hardening_k)/
-                    (3.0*(stressI1 - hardening_k));
+      hardening_k = solve_p(tol_k, mode, normTS, TStressI1);
+
+      if (flag == 0) // ?? if solve_p is setting this then it should return it
+        hardening_k = Bisection(tol_k, normTS, TStressI1, flag);
+      
+      const double Kp = hardeningParameter_H(hardening_k, CHardening_k);
+      stressI1 = TStressI1 - 3.0*Ke*Kp;
+      dL_2 = R*R*Kp*EvaluateFe(hardening_k)/(3.0*(stressI1 - hardening_k));
     }
   
-    normS = normTS/(1.0 + 2.0*Ge*deltGammar2/EvaluateFe(hardening_k));
+    normS = normTS/(1.0 + 2.0*Ge*dL_2/EvaluateFe(hardening_k));
     stressDev.addVector(0.0, TStressDev, normTS ? normS/normTS : 0.0);
     this->stressI1 = hardening_k + (TStressI1 - hardening_k)/
-                                       (1.0 + 9.0*Ke*deltGammar2/(R*R*EvaluateFe(hardening_k)));
-    Deps_dev.addVector(0.0, stressDev, deltGammar2/EvaluateFc(normS, stressI1, hardening_k));
-    deltPlastStrainI1 =
-        3.0*deltGammar2*(stressI1 - hardening_k)/(R*R*EvaluateFc(normS, stressI1, hardening_k));
+                                       (1.0 + 9.0*Ke*dL_2/(R*R*EvaluateFe(hardening_k)));
+
+    const double Fqc = EvaluateFcq(normS, stressI1, hardening_k);
+    Deps_dev.addVector(0.0, stressDev, dL_2/Fqc);
+    deltPlastStrainI1 = 3.0*dL_2*(stressI1 - hardening_k)/(R*R*Fqc);
   }
-  // 
+  //
   else if (mode == 4) {
     // Compressive corner
-    deltGammar1 = (CHardening_k - TStressI1)/(9.0*Ke*failureEnvelopDeriv(CHardening_k));
-    deltGammar2 = (normTS - EvaluateFe(CHardening_k))/(2.0*Ge) - deltGammar1;
+    dL_1 = (CHardening_k - TStressI1)/(9.0*Ke*failureEnvelopDeriv(CHardening_k));
+    dL_2 = (normTS - EvaluateFe(CHardening_k))/(2.0*Ge) - dL_1;
     this->stressI1 = CHardening_k;
     normS = EvaluateFe(CHardening_k);
     stressDev.addVector(0.0, TStressDev, normS/normTS);
-    Deps_dev.addVector(0.0, stressDev, (deltGammar1 + deltGammar2)/normS);
-    deltPlastStrainI1 = -3.0*deltGammar1*failureEnvelopDeriv(CHardening_k);
+    Deps_dev.addVector(0.0, stressDev, (dL_1 + dL_2)/normS);
+    deltPlastStrainI1 = -3.0*dL_1*failureEnvelopDeriv(CHardening_k);
     hardening_k = CHardening_k;
-
-  }
-  //
-  else if (mode == 6) {
-    // Elastic
-    normS = normTS;
-    stressDev = TStressDev;
-    stressI1 = TStressI1;
-    Deps_dev.zero();
-    deltPlastStrainI1 = 0.0;
-    hardening_k = CHardening_k;
+    status = 0;
   }
   //
   else if (mode == 5) {
     // Drucker?
     double tol_I1 = tol_k;
-    stressI1 = Newton_I1(tol_I1, mode, normTS, TStressI1);
+    stressI1 = solve_p(tol_I1,mode,normTS,TStressI1);
 
     const double failureMultiplier = (normTS - EvaluateFe(stressI1))/(2.0*Ge);
     if (ApplyCorrections) {
-      deltGammar1 = failureMultiplier;
+      dL_1 = failureMultiplier;
     } else {
       // Preserve the legacy shadowed multiplier passed to formTangent.
-      deltGammar1 = 0.0;
+      dL_1 = 0.0;
     }
     normS = normTS - 2.0*Ge*failureMultiplier;
     stressDev.addVector(0.0, TStressDev, normS/normTS);
     Deps_dev.addVector(0.0, stressDev, failureMultiplier/normS);
 
     deltPlastStrainI1 = -3.0*failureMultiplier*failureEnvelopDeriv(stressI1);
-    
+
     static constexpr double alpha_D = 0;
     if (m_data.flow_type == FlowType::NonAssociative) {
-      // deltPlastStrainI1 += 3.0*alpha_D*deltGammar1;
+      // deltPlastStrainI1 += 3.0*alpha_D*dL_1;
     }
-    Newton_k(tol_k, mode, hardening_k);
+    status = solve_k(tol_k, mode, deltPlastStrainI1, hardening_k);
   }
 
   //
   // compute strain and stress
   //
-  double I1_eps_p = CPlastStrainI1 + deltPlastStrainI1;
+  double ep_vol = CPlastStrainI1 + deltPlastStrainI1;
   VectorND<6> plastStrainDev = CPlastStrainDev + Deps_dev;
 
   plastStrain.addVector(0.0, plastStrainDev, 1.0);
-  Voigt::AddVol(plastStrain,  I1_eps_p/3.0);
+  Voigt::AddVol(plastStrain,  ep_vol/3.0);
 
   stress.addVector(0.0, stressDev, 1.0);
   Voigt::AddVol(stress, stressI1/3.0);
 
-  formTangent(deltGammar1, deltGammar2, deltGammar3, mode);
+  formTangent(dL_1,dL_2,dL_3,  mode);
 
   theMode = mode;
 
   outputStress = -1.0*stress;
-  return retStress;
+  return status;
 }
+
 
 //  for consistent tangent modulus
 MatrixND<6, 6>
@@ -828,9 +910,9 @@ DruckerPlasticity02::dF2dSigma(int mode) const
 {
   MatrixND<6, 6> result{};
   if (mode == 5) {
-    const VectorND<6> dev = Voigt::Dev(stress);
-    const double normS = std::sqrt(Voigt::Dot(dev, dev));
-    const VectorND<6> N = dev/normS;
+    const VectorND<6> s_dev = Voigt::Dev(stress);
+    const double normS  = std::sqrt(Voigt::Dot(s_dev, s_dev));
+    const VectorND<6> N = s_dev/normS;
     Voigt::AddDev(result, 1.0/normS);
     result.addTensorProduct(N, N, -1.0/normS);
     Voigt::AddVol(result, lambda*beta*beta*std::exp(-beta*Voigt::Trace(stress)));
@@ -870,9 +952,9 @@ DruckerPlasticity02::dFdSigma(int mode) const
     Voigt::AddVol(tempVector, -1.0*failureEnvelopDeriv(I1));
   }
   else if (mode == 3) {
-    double Fc = EvaluateFc(normS, I1, hardening_k);
-    tempVector.addVector(0.0, stressDev, 1.0/Fc);
-    Voigt::AddVol(tempVector, (I1 - CapBoundL(hardening_k))/Fc/R/R);
+    double Fcq = this->EvaluateFcq(normS, I1, hardening_k);
+    tempVector.addVector(0.0, stressDev, 1.0/Fcq);
+    Voigt::AddVol(tempVector, (I1 - CapBoundL(hardening_k))/Fcq/R/R);
   }
   else if (mode == 1) {
     Voigt::AddVol(tempVector, -1.0);
@@ -887,12 +969,13 @@ DruckerPlasticity02::dFdSigma(int mode) const
 double
 DruckerPlasticity02::dFdk(int OrderOfDerivative) const
 {
-  const VectorND<6> dev = Voigt::Dev(stress);
-  const double normSquared = Voigt::Dot(dev, dev);
+  const VectorND<6> s_dev = Voigt::Dev(stress);
+
+  const double normSquared = Voigt::Dot(s_dev, s_dev);
   if (OrderOfDerivative == 1) {
     const double I1 = Voigt::Trace(stress);
-    return -(I1 - CapBoundL(hardening_k))/R/R/EvaluateFc(std::sqrt(normSquared), I1, hardening_k) -
-           failureEnvelopDeriv(hardening_k);
+    const double Fcq = this->EvaluateFcq(std::sqrt(normSquared), I1, hardening_k);
+    return -(I1 - CapBoundL(hardening_k))/R/R/Fcq - failureEnvelopDeriv(hardening_k);
   }
   else if (OrderOfDerivative == 2) {
     return normSquared/R/R/EvaluateFe(hardening_k) + lambda*beta*beta*std::exp(-beta*hardening_k);
@@ -923,9 +1006,9 @@ DruckerPlasticity02::dF2dSigmadk() const
 
 
 double
-DruckerPlasticity02::dHdk(double hardening_k) const
+DruckerPlasticity02::dHdk(double k) const
 {
-  return D*W*std::exp(-D*CapBoundX(hardening_k))*(1.0 + R*failureEnvelopDeriv(hardening_k));
+  return D*W*std::exp(-D*CapBoundX(k))*(1.0 + R*failureEnvelopDeriv(k));
 }
 
 
@@ -939,12 +1022,13 @@ DruckerPlasticity02::dFdIdk() const
 
     const double normS = std::sqrt(Voigt::Dot(s_dev, s_dev));
 
-    const double Fc = EvaluateFc(normS, I1, hardening_k);
+    const double Fcq = this->EvaluateFcq(normS, I1, hardening_k);
     const double distance = I1 - CapBoundL(hardening_k);
-    double result = -R*R*Fc*Fc + distance*distance;
-    result /= std::pow(R, 4)*std::pow(Fc, 3);
+    double result = -R*R*Fcq*Fcq + distance*distance;
+    result /= std::pow(R, 4)*std::pow(Fcq, 3);
     return result;
   };
+
   if (ApplyCorrections) {
     return derivative();
   } else {
@@ -954,14 +1038,14 @@ DruckerPlasticity02::dFdIdk() const
 
 
 int
-DruckerPlasticity02::formTangent(double deltaGammar1, double deltaGammar2, double deltaGammar3,
-                                              int mode)
+DruckerPlasticity02::formTangent(double dL_1, double dL_2, double dL_3, int mode)
 {
   const double Ge = m_data.G;
   const double Ke = m_data.K;
   MatrixND<6, 6> elasticTangent{};
   Voigt::AddVol(elasticTangent, Ke);
   Voigt::AddDev(elasticTangent, 2.0*Ge);
+
   // Convert from engineering to tensor shear components for the internal map.
   for (int i = 3; i < 6; ++i)
     elasticTangent(i, i) *= 2.0;
@@ -969,24 +1053,24 @@ DruckerPlasticity02::formTangent(double deltaGammar1, double deltaGammar2, doubl
   elasticTangent.invert(invElastMatrix);
 
   // ---------------------------------
-  if ((mode == 6) || ((deltaGammar1 == 0) && (deltaGammar2 == 0) && (deltaGammar3 == 0))) {
+  if ((mode == 6) || ((dL_1 == 0) && (dL_2 == 0) && (dL_3 == 0))) {
     theTangent = elasticTangent;
   }
 
   else if (mode == 3) {
     MatrixND<6, 6> Zig = invElastMatrix;
-    Zig.addMatrix(dF2dSigma(3), deltaGammar2);
+    Zig.addMatrix(dF2dSigma(3), dL_2);
     Zig.invert(Zig);
 
-    MatrixND<2, 2> a{};
 
     const VectorND<6> dFds = this->dFdSigma(mode);
 
+    MatrixND<2, 2> a{};
     a(0, 0) = Voigt::Dot(dFds, Zig*dFds);
 
     const VectorND<6> ddFdsdk = dF2dSigmadk();
 
-    a(0, 1) = Voigt::Dot(dFds, Zig*ddFdsdk) - 1.0/deltaGammar2*dFdk(1);
+    a(0, 1) = Voigt::Dot(dFds, Zig*ddFdsdk) - 1.0/dL_2*dFdk(1);
 
     // ---
     const VectorND<6> s_dev = Voigt::Dev(stress);
@@ -994,14 +1078,14 @@ DruckerPlasticity02::formTangent(double deltaGammar1, double deltaGammar2, doubl
 
     const double normS = std::sqrt(Voigt::Dot(s_dev, s_dev));
 
-    double Fc = EvaluateFc(normS, I1, hardening_k);
-    double dFdI1 = (I1 - CapBoundL(hardening_k))/Fc/R/R;
+    double Fcq = this->EvaluateFcq(normS, I1, hardening_k);
+    double dFdI1 = (I1 - CapBoundL(hardening_k))/Fcq/R/R;
 
-    a(1, 0) = Voigt::Dot(ddFdsdk, Zig*dFds) + 1.0/deltaGammar2*dFdI1;
+    a(1, 0) = Voigt::Dot(ddFdsdk, Zig*dFds) + 1.0/dL_2*dFdI1;
 
     a(1, 1) = Voigt::Dot(ddFdsdk, Zig*ddFdsdk)
-            + 1.0/deltaGammar2*dFdIdk()
-            - 1.0/3.0/deltaGammar2/deltaGammar2*dHdk(hardening_k);
+            + 1.0/dL_2*dFdIdk()
+            - 1.0/3.0/dL_2/dL_2*dHdk(hardening_k);
 
     MatrixND<2, 2> invA{};
     a.invert(invA);
@@ -1064,7 +1148,7 @@ DruckerPlasticity02::formTangent(double deltaGammar1, double deltaGammar2, doubl
   else if (mode == 5) {
 
     MatrixND<6,6> Zig = invElastMatrix;
-    Zig.addMatrix(this->dF2dSigma(mode), deltaGammar1);
+    Zig.addMatrix(this->dF2dSigma(mode), dL_1);
     Zig.invert(Zig);
 
     const VectorND<6> thedFdSigma = dFdSigma(mode);
@@ -1089,9 +1173,9 @@ DruckerPlasticity02::formTangent(double deltaGammar1, double deltaGammar2, doubl
     const VectorND<6> thedFdSigma3 = dFdSigma(1); // dF3/dSigma  --- mode 1
 
     MatrixND<6, 6> Zig = invElastMatrix;
-    Zig.addMatrix(this->dF2dSigma(5), deltaGammar1);
+    Zig.addMatrix(this->dF2dSigma(5), dL_1);
 
-    Zig.addMatrix(this->dF2dSigma(1), deltaGammar3);
+    Zig.addMatrix(this->dF2dSigma(1), dL_3);
 
     Zig.invert(Zig);
 
@@ -1145,9 +1229,9 @@ DruckerPlasticity02::formTangent(double deltaGammar1, double deltaGammar2, doubl
     const VectorND<6> thedFdSigma2 = dFdSigma(3); // dF2/dSigma  --- mode 3
 
     MatrixND<6, 6> Zig = invElastMatrix;
-    Zig.addMatrix(this->dF2dSigma(5), deltaGammar1);
+    Zig.addMatrix(this->dF2dSigma(5), dL_1);
 
-    Zig.addMatrix(this->dF2dSigma(3), deltaGammar2);
+    Zig.addMatrix(this->dF2dSigma(3), dL_2);
     Zig.invert(Zig);
 
 

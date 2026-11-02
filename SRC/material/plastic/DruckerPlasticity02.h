@@ -67,7 +67,7 @@ public:
 
   DruckerPlasticity02(const DruckerPlasticity02 &a);
   // Equal-sized API views copy values into their existing backing arrays.
-  DruckerPlasticity02 &operator=(const DruckerPlasticity02 &other) = default;
+  DruckerPlasticity02 &operator=(const DruckerPlasticity02 &other) = delete;
 
   ~DruckerPlasticity02();
 
@@ -105,17 +105,22 @@ public:
   int activateParameter(int parameterID);
 
 private:
+  int plastic_integrator();
   double CapBoundL(double k) const;
   double CapBoundX(double k) const;
   double EvaluateFe(double I1) const;                     // Fe
-  double EvaluateFc(double normS, double I1, double k) const; // Fc
+  double EvaluateFcq(double normS, double I1, double k) const; // Fc
+  double EvaluateFcc(double I1, double k) const;
   double failureEnvelopDeriv(double I) const;
   double hardeningParameter_H(double k1, double k2) const;
-  int    Newton_k(double tol, int mode, double &solution) const; // mode = 1,or 2, or 5-2)
-  double Newton_I1(double tol, int mode, double normTS, double I1_trial); // mode =5-1, or 3
-  double Bisection(double tol, double normTS, double I1_trial);           // mode = 3
 
-  int findMode(double normS, double I1, double k) const;
+  int    solve_k(double tol, int mode, double dep_vol, double &solution) const noexcept; // mode = 1,or 2, or 5-2)
+  double solve_p(double tol, int mode, double normTS, double I1_trial); // mode =5-1, or 3
+  double Bisection(double tol, double normTS, double I1_trial, int& flag) const;           // mode = 3
+
+  int findMode(double normS, double I1, double k) const noexcept;
+
+  double evaluateSurface(int m, double q, double p, double k) const noexcept;
 
   // For tangent
   OpenSees::MatrixND<6,6> dF2dSigma(int mode) const;
@@ -154,8 +159,15 @@ private:
   bool restrict_kappa = false;
   static constexpr bool ApplyCorrections = true;
 
-  double deltPlastStrainI1 = 0.0;
-
+  // double deltPlastStrainI1 = 0.0;
+  enum Mode {
+    TensionCutoff = 1,
+    TensionCorner = 2,
+    Cap = 3,
+    CompressiveCorner = 4,
+    Drucker = 5,
+    Elastic = 6
+  };
   int theMode = -10; // mode =1-6:
   /* (1) the tension curoff mode: f3
      (2) the tension corner
@@ -172,7 +184,9 @@ private:
   OpenSees::VectorND<6> CStrain{};
   OpenSees::VectorND<6> CPlastStrain{};
   OpenSees::VectorND<6> CStress{};
+
   double CHardening_k = 0.0; // hardening parameter
+  double hardening_k = 0.0;
 
   // trial variables
 
@@ -184,7 +198,6 @@ private:
   OpenSees::VectorND<6> stressDev{}; // stress at n+1 step
   OpenSees::MatrixND<6, 6> theTangent{};
 
-  double hardening_k = 0.0;
 
   // API return storage
 

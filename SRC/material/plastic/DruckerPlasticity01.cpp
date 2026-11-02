@@ -290,7 +290,7 @@ DruckerPlasticity01::plastic_integrator()
   bool okay = false;
 
   VectorND<2> Jact{};
-  // determine number of active surfaces.  size & fill Jact
+  // determine number of active surfaces. 
   if ((f1 > fTOL) && (f2 <= fTOL)) {
     // f1 surface only
     Jact(0) = 1;
