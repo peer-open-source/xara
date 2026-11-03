@@ -28,11 +28,12 @@ Matrix MisesMultiyield01::theTangent(6,6);
 T2Vector MisesMultiyield01::subStrainRate;
 
 
-MisesMultiyield01::MisesMultiyield01 (int tag, int /*nd*/,
+MisesMultiyield01::MisesMultiyield01(int tag, int /*nd*/,
                 double r,
                 double Gref,
                 double Kref,
-                double cohesi, double peakShearStra,
+                double cohesi,
+                double peakShearStra,
                 double frictionAng, double refPress, double pressDependCoe,
                 int numberOfYieldSurf, 
                 double * gredu
@@ -53,6 +54,8 @@ MisesMultiyield01::MisesMultiyield01 (int tag, int /*nd*/,
   m_state.refShearModulus = Gref;
   m_state.refBulkModulus  = Kref;
 
+  // record whether the material has already switched
+  // from the elastic gravity stage to the plastic multi-yield stage.
   e2p = 0;
 
   m_pres.surfaces = new MultiYieldSurface[numberOfYieldSurf+1]; // first surface not used
@@ -609,7 +612,7 @@ MisesMultiyield01::getStressToRecord(int numOutput) const
     return temp7;
   }
   else {
-    opserr << "Wrong number of stress components to record!" << endln;
+    opserr << "Wrong number of stress components to record!" << "\n";
     return temp7;
   }
 }
@@ -712,6 +715,7 @@ MisesMultiyield01::setUpSurfaces(double * gredu, double cohesion)
         frictionAngle = std::asin(sinPhi)*180/pi;
       }
     }
+
     else if (frictionAngle == 0.) {   // ignore user defined cohesion
       int ii = 2*(numOfSurfaces-1);
       double tmax = Gref*gredu[ii]*gredu[ii+1];
@@ -1142,5 +1146,5 @@ MisesMultiyield01::Print(OPS_Stream &s, int flag )
       << "}";
     return;
   }
-  s << "MisesMultiyield01 - loadStage: " <<  m_data.loadStage << endln;
+  s << "MisesMultiyield01 - loadStage: " <<  m_data.loadStage << "\n";
 }

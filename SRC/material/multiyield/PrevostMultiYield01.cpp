@@ -24,6 +24,7 @@
 #define ND_TAG_PrevostMultiYield01 -1
 
 using namespace OpenSees;
+using namespace Prevost;
 
 Matrix PrevostMultiYield01::theTangent(6,6);
 T2Vector PrevostMultiYield01::trialStrain;
@@ -130,7 +131,7 @@ PrevostMultiYield01::PrevostMultiYield01 (
     exit(-1);
   }
 
-  m_data.loadStage = Prevost::LoadStage::Plastic;
+  m_data.loadStage = LoadStage::Plastic;
   m_data.refShearModulus = refShearModul;
   m_data.refBulkModulus  = refBulkModul;
   m_data.frictionAngle   = frictionAng;
@@ -326,14 +327,16 @@ PrevostMultiYield01::getTangent()
   double refPressure = m_data.refPressure;
   double residualPress = m_data.residualPress;
 
-  if (loadStage == 1 && e2p == 0) elast2Plast();
+  if (loadStage == LoadStage::Plastic && e2p == 0)
+    elast2Plast();
+
   if (loadStage==2 && initPress==refPressure)
 	  initPress = currentStress.volume();
 
-  if (loadStage==0 || loadStage==2) {
+  if (loadStage==LoadStage::Elastic || loadStage==2) {
     // linear elastic
     double factor;
-    if (loadStage==0)
+    if (loadStage == LoadStage::Elastic)
       factor = 1.0;
     else {
       factor = (initPress-residualPress)/(refPressure-residualPress);
@@ -341,16 +344,16 @@ PrevostMultiYield01::getTangent()
       else factor = std::pow(factor, pressDependCoeff);
       factor = (1.e-10>factor) ? 1.e-10 : factor;
     }
-    for (int i=0;i<6;i++)
+    for (int i=0;i<6;i++) {
       for (int j=0;j<6;j++) {
         theTangent(i,j) = 0.;
         if (i==j) theTangent(i,j) += refShearModulus*factor;
         if (i<3 && j<3 && i==j) theTangent(i,j) += refShearModulus*factor;
         if (i<3 && j<3) theTangent(i,j) += (refBulkModulus - 2.*refShearModulus/3.)*factor;
       }
+    }
   }
   else {
-    double coeff1, coeff2, coeff3, coeff4;
     double factor = getModulusFactor(currentStress);
     double shearModulus = factor*refShearModulus;
     double bulkModulus = factor*refBulkModulus;
@@ -358,10 +361,11 @@ PrevostMultiYield01::getTangent()
     // volumetric plasticity
     if (m_data.Hv != 0. && trialStress.volume()<=maxPress && strainRate.volume()<0.) {
       double tp = std::fabs(trialStress.volume() - residualPress);
-        bulkModulus = (bulkModulus*m_data.Hv*std::pow(tp,m_data.Pv))/(bulkModulus+m_data.Hv*std::pow(tp,m_data.Pv));
+      bulkModulus = (bulkModulus*m_data.Hv*std::pow(tp,m_data.Pv))/(bulkModulus+m_data.Hv*std::pow(tp,m_data.Pv));
     }
 
-    if (loadStage!=0 && committedActiveSurf > 0) {
+    double coeff1, coeff2, coeff3, coeff4;
+    if (loadStage != LoadStage::Elastic && committedActiveSurf > 0) {
       getSurfaceNormal(currentStress, workT2V);
       workV6 = workT2V.deviator();
       double volume = workT2V.volume();
@@ -509,7 +513,6 @@ PrevostMultiYield01::getStress()
         if (activeSurfaceNum==0) activeSurfaceNum++;
         int lock = stressCorrection(0);
         if(lock==0) updateActiveSurface();
-        //opserr<<i<<" "<<activeSurfaceNum<<" "<<is<<" "<<subStrainRate.t2Vector()[3]<<endln;
       }
     }
   }
@@ -598,7 +601,9 @@ PrevostMultiYield01::getOrder() const
   return 6;
 }
 
-int PrevostMultiYield01::setParameter(const char **argv, int argc, Parameter &param)
+
+int
+PrevostMultiYield01::setParameter(const char **argv, int argc, Parameter &param)
 {
 
   if (argc < 2)
@@ -623,17 +628,14 @@ int
 PrevostMultiYield01::updateParameter(int responseID, Information &info)
 {
   if (responseID == 1) {
-    //    opserr << "PrevostMultiYield01::updateParameter() - materialStage " << info.theInt << endln;
     m_data.loadStage = info.theInt;
   }
 
   else if (responseID==10) {
-    //    opserr << "PrevostMultiYield01::updateParameter() - shearModulus " << info.theDouble << endln;
     m_data.refShearModulus=info.theDouble;
   }
 
   else if (responseID==11) {
-    //    opserr << "PrevostMultiYield01::updateParameter() - bulkModulus " << info.theDouble << endln;
     m_data.refBulkModulus=info.theDouble;
   }
 
