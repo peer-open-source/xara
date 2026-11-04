@@ -35,6 +35,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           path: .workflow-source
+          sparse-checkout: .github/scripts
           persist-credentials: false
       - uses: actions/setup-python@v6
         with:
@@ -62,6 +63,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           path: .workflow-source
+          sparse-checkout: .github/scripts
           persist-credentials: false
       - uses: actions/setup-python@v6
         with:
