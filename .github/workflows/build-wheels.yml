@@ -72,7 +72,7 @@ jobs:
               summary.write(f"Package: **{project['name']} {project['version']}**\n\n")
               summary.write(f"Source commit: `{sha}` — reuse this as `source_ref` when rebuilding.\n\n")
               summary.write(f"Build run ID: `{os.environ['GITHUB_RUN_ID']}`\n\n")
-              summary.write(f"Selected targets: {len(matrix)}. Each successful target uploads independently.\n")
+              summary.write(f"Selected targets: {len(matrix)}.\n")
 
   build-wheels:
     name: Wheel (${{ matrix.platform }})
@@ -90,23 +90,18 @@ jobs:
       CIBW_ARCHS: ${{ matrix.arch }}
       CIBW_BUILD_FRONTEND: build
       CIBW_CONFIG_SETTINGS: '--build-option=build_ext --build-option=--parallel=3'
-      # Several bundled CMake projects still require pre-4.0 compatibility.
       CIBW_BEFORE_BUILD: 'python -m pip install "cmake>=3.24,<4"'
       XARA_BUILD: local
       CMAKE_GENERATOR: Ninja
-      # Keep wheel tags consistent with the minimum set in CMakeLists.txt.
       MACOSX_DEPLOYMENT_TARGET: "15.0"
       CIBW_ENVIRONMENT_LINUX: 'XARA_BUILD=local CMAKE_GENERATOR=Ninja'
       CIBW_BEFORE_BUILD_LINUX: 'python -m pip install "cmake>=3.24,<4" ninja && ninja --version'
       CIBW_CONFIG_SETTINGS_LINUX: >-
         --build-option=build_ext --build-option=--parallel=3
         --build-option=-DTCL_INCLUDE_DIRS=/usr/include
-      # Keep the project's manylinux2014 baseline. Provision inside Docker,
-      # where the compilers and libraries used to build the wheel actually live.
       CIBW_BEFORE_ALL_LINUX: >-
         yum install -y epel-release &&
         yum install -y tcl-devel mysql-devel openblas-devel openblas-static
-      # Analyze all native dependencies, including the Tcl-loaded runtime.
       CIBW_REPAIR_WHEEL_COMMAND_LINUX: 'auditwheel repair -w {dest_dir} {wheel}'
       CIBW_BEFORE_BUILD_WINDOWS: 'python -m pip install "cmake>=3.24,<4"'
       # CIBW_REPAIR_WHEEL_COMMAND_WINDOWS: >-
@@ -168,7 +163,7 @@ jobs:
           miniforge-version: latest
           activate-environment: ifx
           python-version: "3.12"
-          auto-activate-base: false
+          # auto-activate-base: false
 
       - name: Install Intel Fortran, MKL, and Tcl
         if: runner.os == 'Windows'
@@ -187,7 +182,7 @@ jobs:
           echo %CONDA_PREFIX%\Library\bin>> "%GITHUB_PATH%"
           echo %CONDA_PREFIX%\opt\compiler\bin>> "%GITHUB_PATH%"
 
-      - name: Configure Windows CMake arguments
+      - name: Configure Windows CMake
         if: runner.os == 'Windows'
         shell: python
         run: |
@@ -212,7 +207,7 @@ jobs:
         with:
           output-dir: wheelhouse
 
-      - name: Retag the repaired wheel for supported CPython versions
+      - name: Retag the wheel for supported CPython versions
         shell: python
         run: |
           import subprocess

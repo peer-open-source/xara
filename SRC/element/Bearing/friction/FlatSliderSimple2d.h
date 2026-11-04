@@ -17,10 +17,7 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-
-#ifndef FlatSliderSimple2d_h
-#define FlatSliderSimple2d_h
-
+//
 // Written: Andreas Schellenberg (andreas.schellenberg@gmail.com)
 // Created: 02/06
 // Revision: A
@@ -29,11 +26,11 @@
 // FlatSliderSimple2d is a friction slider element defined by two nodes. This
 // simplified version uses small angle approximations and accounts for the
 // rotation of the sliding surface by shifting the shear force.
-
+//
+#pragma once
 #include <Element.h>
 #include <Matrix.h>
 
-class Channel;
 class FrictionModel;
 class UniaxialMaterial;
 class Response;
@@ -55,7 +52,7 @@ public:
     ~FlatSliderSimple2d();
     
     // method to get class type
-    const char *getClassType() const {return "FlatSliderSimple2d";};
+    const char *getClassType() const {return "FlatSliderSimple2d";}
     
     // public methods to obtain information about dof & connectivity
     int getNumExternalNodes() const;
@@ -82,10 +79,6 @@ public:
     
     const Vector &getResistingForce();
     const Vector &getResistingForceIncInertia();
-    
-    // public methods for element output
-    int sendSelf(int commitTag, Channel &theChannel);
-    int recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker);
 
     void Print(OPS_Stream &s, int flag = 0);
     
@@ -95,7 +88,7 @@ public:
 private:
     // private methods
     void setUp();
-    double sgn(double x);
+    static double sgn(double x);
     
     // private attributes
     ID connectedExternalNodes;          // contains the tags of the end nodes
@@ -134,5 +127,3 @@ private:
     static Vector theVector;  // a class wide Vector
     Vector theLoad;
 };
-
-#endif

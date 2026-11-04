@@ -24,7 +24,7 @@ permissions:
 
 jobs:
   prepare:
-    name: Select candidate wheels
+    name: Select wheels
     runs-on: ubuntu-24.04
     outputs:
       matrix: ${{ steps.select.outputs.matrix }}
@@ -109,7 +109,7 @@ jobs:
         with:
           python-version: "3.13"
 
-      - name: Test the same wheel on all supported Python versions
+      - name: Test wheel on all supported Python versions
         env:
           PIP_ONLY_BINARY: "numba,llvmlite"
           TEST_PY310: ${{ steps.py310.outputs.python-path }}

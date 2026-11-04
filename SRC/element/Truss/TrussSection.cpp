@@ -1177,7 +1177,7 @@ TrussSection::getResistingForceSensitivity(int gradIndex)
 
   // Initial declarations
 
-  double stressSensitivity, temp1, temp2;
+  double stressSensitivity;
 
   // Make sure the material is up to date
   double strain = this->computeCurrentStrain();
@@ -1212,6 +1212,7 @@ TrussSection::getResistingForceSensitivity(int gradIndex)
     //double dz = L*cosX[2];
 
     // Compute derivative of transformation matrix (assume 4 dofs)
+    double temp1, temp2;
     if (nodeParameterID0 == 1) { // here x1 is random
       temp1 = (-L + dx * dx / L) / (L * L);
       temp2 = dx * dy / (L * L * L);
@@ -1287,7 +1288,7 @@ TrussSection::getResistingForceSensitivity(int gradIndex)
       strainSensitivity = (dLengthDerivative * L - strain * dy) / (L * L);
     }
     //stressSensitivity += materialTangent * strainSensitivity;
-    stressSensitivity += EA * strainSensitivity;
+    dNdh += EA * strainSensitivity;
   }
 
 
@@ -1300,13 +1301,12 @@ TrussSection::getResistingForceSensitivity(int gradIndex)
   }
 
   int numDOF2 = numDOF / 2;
-  double temp;
   if (parameterID == 1) { 
     // Cross-sectional area
-
-  } else { // Density, material parameter or nodal coordinate
+  }
+  else { // Density, material parameter or nodal coordinate
     for (int i = 0; i < dimension; i++) {
-      temp                      = dNdh * cosX[i] + N * dcosXdh[i];
+      double temp               = dNdh * cosX[i] + N * dcosXdh[i];
       (*theVector)(i)           = -temp;
       (*theVector)(i + numDOF2) = temp;
     }

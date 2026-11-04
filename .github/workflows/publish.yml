@@ -214,6 +214,5 @@ jobs:
           name: release-wheels
           path: dist
 
-      # No skip-existing: an existing version/file should fail visibly.
       - name: Upload to PyPI using Trusted Publishing
         uses: pypa/gh-action-pypi-publish@release/v1

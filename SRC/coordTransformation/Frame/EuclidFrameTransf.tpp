@@ -28,6 +28,11 @@
 #include "EuclidFrameTransf.h"
 #include <utility/Unroll.h>
 
+#if defined(_MSC_VER)
+// silence warning for getenv
+# define _CRT_SECURE_NO_WARNINGS
+#endif
+
 namespace OpenSees {
 
 template <int nn, int ndf, typename IsoT>
