@@ -48,7 +48,7 @@ class Cholesky {
         double sum_sq = 0;
         for (std::size_t k = 0; k < j; ++k)
           sum_sq += L[j*N + k] * L[j*N + k];
-        double diag = A(j, j) - sum_sq;
+        double diag = A(j,j) - sum_sq;
         if (diag <= 0.0) {
           ok = false;
           return;

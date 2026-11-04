@@ -48,6 +48,10 @@
 #include <ElasticMaterial.h>
 #include <FiberSectionBuilder.h>
 
+#if defined(_MSC_VER)
+// silence warning for getenv
+# define _CRT_SECURE_NO_WARNINGS
+#endif
 
 #include <threads/thread_pool.hpp>
 
