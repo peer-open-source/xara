@@ -7,8 +7,8 @@ env:
   XARA_BUILD: local
 
 on:
-  push:
-    branches: [stable]
+  # push:
+  #   branches: [stable]
 
   pull_request:
     branches: [stable]

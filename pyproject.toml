@@ -1,6 +1,6 @@
 [project]
 name = "opensees"
-version = "0.1.32"
+version = "0.1.33"
 
 readme = "about/README.pypi.md"
 
