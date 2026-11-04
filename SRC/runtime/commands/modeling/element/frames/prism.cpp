@@ -291,35 +291,6 @@ Parse_ElasticBeam(ClientData clientData, Tcl_Interp *interp, int argc,
       argi += 1;
       tracker.consume(Position::Transform);
     }
-#if 0
-    else if (strcmp(argv[argi], "-vertical") == 0) {
-      //
-      // -vertical {$x $y $z}
-      //
-      if (argc < argi + 2) {
-        opserr << OpenSees::PromptValueError
-               << "not enough arguments, expected -vertical $vertical?\n";
-        return TCL_ERROR;
-      }
-      int yargc;
-      TCL_Char ** yargv;
-      if (Tcl_SplitList(interp, argv[argi+1], &yargc, &yargv) != TCL_OK) {
-        opserr << OpenSees::PromptValueError << "could not split list\n";
-        return TCL_ERROR;
-      }
-      Vector3D vertical;
-      for (int j=0; j<3; j++)
-        if (Tcl_GetDouble(interp, yargv[j], &vertical[j]) != TCL_OK) {
-          opserr << OpenSees::PromptValueError << "could not read vector\n";
-          return TCL_ERROR;
-        }
-      theTrans3d = new BasicFrameTransf3d(new LinearFrameTransf<2,6>(0, vertical));
-      builder->addTaggedObject<CrdTransf>(*theTrans3d);
-      Tcl_Free((char *)yargv);
-      argi += 1;
-      tracker.consume(Position::Transform);
-    }
-#endif 
 
     // Mass density
     else if (strcmp(argv[argi], "-mass") == 0) {
