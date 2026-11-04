@@ -111,6 +111,7 @@ jobs:
 
       - name: Test the same wheel on all supported Python versions
         env:
+          PIP_ONLY_BINARY: "numba,llvmlite"
           TEST_PY310: ${{ steps.py310.outputs.python-path }}
           TEST_PY311: ${{ steps.py311.outputs.python-path }}
           TEST_PY312: ${{ steps.py312.outputs.python-path }}
