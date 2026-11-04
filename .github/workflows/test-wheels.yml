@@ -1,0 +1,285 @@
+name: Test wheels
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_ids:
+        description: "Build wheels run IDs, comma-separated; later runs override earlier targets"
+        type: string
+        required: true
+      platform:
+        description: "Platform to test (all tests every available candidate)"
+        type: choice
+        default: all
+        options:
+          - all
+          - linux-x86_64
+          - macos-arm64
+          - macos-x86_64
+          - windows-x86_64
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  prepare:
+    name: Select candidate wheels
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.select.outputs.matrix }}
+    steps:
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Select artifacts from build runs
+        id: select
+        shell: python
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_RUN_IDS: ${{ inputs.run_ids }}
+          SELECTED_PLATFORM: ${{ inputs.platform }}
+        run: |
+          import json
+          import os
+          import re
+          import subprocess
+
+          def api(path):
+              return json.loads(subprocess.check_output(["gh", "api", path]))
+          repo = os.environ["GITHUB_REPOSITORY"]
+          ids = re.split(r"[,\s]+", os.environ["BUILD_RUN_IDS"].strip())
+          if not all(re.fullmatch(r"[1-9][0-9]*", rid) for rid in ids) or len(ids) != len(set(ids)):
+              raise ValueError("Provide unique numeric build run IDs separated by commas or whitespace")
+          platforms = {
+              "linux-x86_64": "ubuntu-24.04",
+              "macos-arm64": "macos-15",
+              "macos-x86_64": "macos-15-intel",
+              "windows-x86_64": "windows-2022",
+          }
+          chosen = os.environ["SELECTED_PLATFORM"]
+          if chosen != "all" and chosen not in platforms:
+              raise ValueError(f"Unknown platform {chosen}")
+          pattern = re.compile(r"wheels-(linux-x86_64|macos-arm64|macos-x86_64|windows-x86_64)-attempt-([1-9][0-9]*)")
+          selected = {}
+          for rid in ids:
+              run = api(f"repos/{repo}/actions/runs/{rid}")
+              if run["path"].split("@", 1)[0] != ".github/workflows/build-wheels.yml" or run["event"] != "workflow_dispatch" or run["status"] != "completed":
+                  raise ValueError(f"Run {rid} must be a completed manual build-wheels.yml run")
+              candidates = {}
+              page = 1
+              while True:
+                  artifacts = api(f"repos/{repo}/actions/runs/{rid}/artifacts?per_page=100&page={page}")["artifacts"]
+                  for artifact in artifacts:
+                      match = pattern.fullmatch(artifact["name"])
+                      if not match:
+                          continue
+                      platform, attempt = match.groups()
+                      record = (int(attempt), artifact["id"], artifact)
+                      if platform not in candidates or record[:2] > candidates[platform][:2]:
+                          candidates[platform] = record
+                  if len(artifacts) < 100:
+                      break
+                  page += 1
+              if not candidates:
+                  raise ValueError(f"Build run {rid} has no candidate wheel artifacts")
+              for platform, (attempt, artifact_id, artifact) in candidates.items():
+                  selected[platform] = {"platform": platform, "os": platforms[platform],
+                                        "artifact_id": artifact_id, "build_run_id": int(rid),
+                                        "build_run_attempt": attempt, "build_workflow_sha": run["head_sha"],
+                                        "expired": artifact["expired"]}
+          matrix = [value for key, value in selected.items() if chosen in ("all", key)]
+          if not matrix:
+              raise ValueError(f"No candidate artifact found for {chosen}")
+          if any(row["expired"] for row in matrix):
+              raise ValueError("A selected candidate artifact expired; rebuild that platform")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write("matrix=" + json.dumps({"include": matrix}) + "\n")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+              summary.write(f"Testing {len(matrix)} candidate wheel(s) from build runs {', '.join(ids)}.\n")
+
+  test:
+    name: Test wheel (${{ matrix.platform }})
+    needs: prepare
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+    steps:
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Download selected candidate
+        uses: actions/download-artifact@v7
+        with:
+          artifact-ids: ${{ matrix.artifact_id }}
+          run-id: ${{ matrix.build_run_id }}
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: wheelhouse
+      - name: Validate candidate identity and digest
+        shell: python
+        env:
+          WHEEL_PLATFORM: ${{ matrix.platform }}
+          BUILD_RUN_ID: ${{ matrix.build_run_id }}
+          BUILD_RUN_ATTEMPT: ${{ matrix.build_run_attempt }}
+          BUILD_WORKFLOW_SHA: ${{ matrix.build_workflow_sha }}
+        run: |
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+
+          directory = Path("wheelhouse")
+          manifest = json.loads((directory / "manifest.json").read_text())
+          wheels = list(directory.glob("*.whl"))
+          assert len(wheels) == 1 and wheels[0].name == manifest["filename"], "Invalid wheel artifact"
+          # Schema 2 is the earlier one-wheel-per-platform build format; it
+          # can be retested here even though it previously contained test data.
+          assert manifest["schema"] in (2, 3) and manifest["repository"] == os.environ["GITHUB_REPOSITORY"]
+          assert manifest["platform"] == os.environ["WHEEL_PLATFORM"]
+          assert manifest["run_id"] == int(os.environ["BUILD_RUN_ID"])
+          assert manifest["run_attempt"] == int(os.environ["BUILD_RUN_ATTEMPT"])
+          assert manifest["workflow_sha"] == os.environ["BUILD_WORKFLOW_SHA"]
+          assert hashlib.sha256(wheels[0].read_bytes()).hexdigest() == manifest["sha256"], "Wheel checksum mismatch"
+
+      - name: Checkout benchmarks
+        uses: actions/checkout@v6
+        with:
+          repository: simpsoba/benchmarks
+          ref: master
+          path: benchmarks
+          persist-credentials: false
+
+      - uses: actions/setup-python@v6
+        id: py310
+        with:
+          python-version: "3.10"
+      - uses: actions/setup-python@v6
+        id: py311
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-python@v6
+        id: py312
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-python@v6
+        id: py313
+        with:
+          python-version: "3.13"
+
+      - name: Test the same wheel on all supported Python versions
+        shell: python
+        env:
+          TEST_PY310: ${{ steps.py310.outputs.python-path }}
+          TEST_PY311: ${{ steps.py311.outputs.python-path }}
+          TEST_PY312: ${{ steps.py312.outputs.python-path }}
+          TEST_PY313: ${{ steps.py313.outputs.python-path }}
+          WHEEL_PLATFORM: ${{ matrix.platform }}
+        run: |
+          import os
+          import subprocess
+          import tempfile
+          from pathlib import Path
+
+          root = Path.cwd()
+          wheels = list((root / "wheelhouse").glob("*.whl"))
+          assert len(wheels) == 1, f"Expected one retagged wheel: {wheels}"
+          wheel = wheels[0]
+          test_env = os.environ.copy()
+          # Always test the runtime included in this wheel.
+          test_env.pop("XARA_RT", None)
+          test_env.pop("OPENSEESRT_LIB", None)
+          # Do not let the Windows compiler environment hide missing DLLs.
+          if os.name == "nt" and test_env.get("CONDA_PREFIX"):
+              prefix = os.path.normcase(os.path.abspath(test_env.pop("CONDA_PREFIX")))
+              paths = test_env.get("PATH", "").split(os.pathsep)
+              test_env["PATH"] = os.pathsep.join(
+                  p for p in paths if p and not os.path.normcase(os.path.abspath(p)).startswith(prefix + os.sep)
+              )
+          smoke = ("from opensees.tcl import _create_interp; t = _create_interp(); "
+                   "t.eval('model BasicBuilder -ndm 1 -ndf 1'); t.eval('node 1 0.0'); "
+                   "assert t.eval('getNodeTags').split() == ['1']")
+          with tempfile.TemporaryDirectory(prefix="opensees-wheel-tests-") as temp:
+              for tag in ("310", "311", "312", "313"):
+                  print(f"Testing {wheel.name} on Python {tag}", flush=True)
+                  envdir = Path(temp) / tag
+                  subprocess.run([os.environ["TEST_PY" + tag], "-m", "venv", str(envdir)], check=True, env=test_env)
+                  python = envdir / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+                  subprocess.run([str(python), "-m", "pip", "install", str(wheel)], check=True, cwd=temp, env=test_env)
+                  subprocess.run([str(python), "-c", smoke], check=True, cwd=temp, env=test_env)
+                  if tag == "312":
+                      linux = os.environ["WHEEL_PLATFORM"] == "linux-x86_64"
+                      dependencies = ["pytest", "xara", "xara_prism"]
+                      if linux:
+                          dependencies.append("jax")
+                      subprocess.run([str(python), "-m", "pip", "install", *dependencies], check=True, env=test_env)
+                      subprocess.run([str(python), "-m", "pip", "check"], check=True, env=test_env)
+                      library = subprocess.check_output([
+                          str(python), "-c", "from opensees.tcl import resolve_library; print(resolve_library()[1])"
+                      ], cwd=temp, text=True, env=test_env).strip()
+                      assert Path(library).is_file(), f"Missing native runtime: {library}"
+                      env = {**test_env, "OPENSEESRT_LIB": library, "XARA_RT": library}
+                      pytest_args = ["-s", "-vvv", "-x", "-k", "not test_solve_1001 and not test_frame_1010"]
+                      if not linux:
+                          # Ignore before collection: these modules import JAX at module scope.
+                          pytest_args += ["--ignore=frame-0302/test_frame_0302.py",
+                                          "--ignore=frame-0303/test_fiber_0303.py",
+                                          "--ignore=frame-1301/test_frame_1301.py"]
+                      subprocess.run([str(python), "-X", "faulthandler", "-m", "pytest", *pytest_args],
+                                     cwd=root / "benchmarks/benchmarks", env=env, check=True)
+
+      - name: Record successful tests
+        shell: python
+        env:
+          WHEEL_PLATFORM: ${{ matrix.platform }}
+        run: |
+          import hashlib
+          import json
+          import os
+          import subprocess
+          from pathlib import Path
+
+          directory = Path("wheelhouse")
+          manifest = json.loads((directory / "manifest.json").read_text())
+          wheel = directory / manifest["filename"]
+          digest = hashlib.sha256(wheel.read_bytes()).hexdigest()
+          assert digest == manifest["sha256"], "Wheel changed during tests"
+          benchmark_sha = subprocess.check_output(
+              ["git", "-C", "benchmarks", "rev-parse", "HEAD"], text=True
+          ).strip()
+          result = {
+              "schema": 3,
+              "repository": os.environ["GITHUB_REPOSITORY"],
+              "platform": manifest["platform"],
+              "source_sha": manifest["source_sha"],
+              "wheel_sha256": digest,
+              "build_run_id": manifest["run_id"],
+              "build_run_attempt": manifest["run_attempt"],
+              "python_tags": ["cp310", "cp311", "cp312", "cp313"],
+              "smoke_test": "passed",
+              "benchmarks": "passed",
+              "benchmark_python": "3.12",
+              "benchmark_ignored_files": [] if os.environ["WHEEL_PLATFORM"] == "linux-x86_64" else [
+                  "frame-0302/test_frame_0302.py",
+                  "frame-0303/test_fiber_0303.py",
+                  "frame-1301/test_frame_1301.py",
+              ],
+              "benchmark_sha": benchmark_sha,
+              "test_run_id": int(os.environ["GITHUB_RUN_ID"]),
+              "test_run_attempt": int(os.environ["GITHUB_RUN_ATTEMPT"]),
+              "test_workflow_sha": os.environ["GITHUB_SHA"],
+          }
+          (directory / "test.json").write_text(json.dumps(result, indent=2) + "\n")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+              summary.write(f"Tested `{wheel.name}` from build run `{manifest['run_id']}`.\n\n")
+              summary.write(f"Use test run ID `{result['test_run_id']}` in Publish wheels.\n")
+
+      - name: Upload tested wheel and records
+        uses: actions/upload-artifact@v7
+        with:
+          name: tested-wheels-${{ matrix.platform }}-attempt-${{ github.run_attempt }}
+          path: wheelhouse/
+          if-no-files-found: error
+          retention-days: 90

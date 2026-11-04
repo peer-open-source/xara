@@ -1,11 +1,11 @@
 name: Publish wheels
 
-# Failed overall build runs are valid: only successfully tested targets upload.
+# Failed overall test runs are valid: only successfully tested targets upload.
 on:
   workflow_dispatch:
     inputs:
       run_ids:
-        description: "Build wheels run IDs, comma-separated; later IDs override earlier targets"
+        description: "Test wheels run IDs, comma-separated; later IDs override earlier targets"
         type: string
         required: true
 
@@ -33,11 +33,11 @@ jobs:
         run: python -m pip install packaging
 
       # No source checkout or execution of code from the downloaded artifacts.
-      - name: Select tested wheels from build runs
+      - name: Select tested wheels from test runs
         shell: python
         env:
           GH_TOKEN: ${{ github.token }}
-          BUILD_RUN_IDS: ${{ inputs.run_ids }}
+          TEST_RUN_IDS: ${{ inputs.run_ids }}
         run: |
           import hashlib
           import io
@@ -60,22 +60,22 @@ jobs:
               return data if binary else json.loads(data)
 
           repo = os.environ["GITHUB_REPOSITORY"]
-          run_ids = re.split(r"[,\s]+", os.environ["BUILD_RUN_IDS"].strip())
+          run_ids = re.split(r"[,\s]+", os.environ["TEST_RUN_IDS"].strip())
           require(all(re.fullmatch(r"[1-9][0-9]*", rid) for rid in run_ids),
-                  "Supply numeric build run IDs separated by commas or whitespace")
+                  "Supply numeric test run IDs separated by commas or whitespace")
           require(len(run_ids) == len(set(run_ids)), "Each run ID should appear only once")
           platforms = ["linux-x86_64", "macos-arm64", "macos-x86_64", "windows-x86_64"]
           pythons = ["cp310", "cp311", "cp312", "cp313"]
-          expected = {(platform, python) for platform in platforms for python in pythons}
+          expected = set(platforms)
           pattern = re.compile(
-              r"wheels-(linux-x86_64|macos-arm64|macos-x86_64|windows-x86_64)"
-              r"-(cp310|cp311|cp312|cp313)-attempt-([1-9][0-9]*)"
+              r"tested-wheels-(linux-x86_64|macos-arm64|macos-x86_64|windows-x86_64)"
+              r"-attempt-([1-9][0-9]*)"
           )
           selected = {}
           for rid in run_ids:
               run = api(f"repos/{repo}/actions/runs/{rid}")
-              require(run["path"].split("@", 1)[0] == ".github/workflows/build-wheels.yml",
-                      f"Run {rid} is not from build-wheels.yml")
+              require(run["path"].split("@", 1)[0] == ".github/workflows/test-wheels.yml",
+                      f"Run {rid} is not from test-wheels.yml")
               require(run["event"] == "workflow_dispatch", f"Run {rid} was not manually triggered")
               require(run["status"] == "completed", f"Wait for run {rid} to finish before publishing")
               # Do not require overall success: another target may have failed.
@@ -87,8 +87,7 @@ jobs:
                       match = pattern.fullmatch(artifact["name"])
                       if not match:
                           continue
-                      platform, python, attempt = match.groups()
-                      target = (platform, python)
+                      target, attempt = match.groups()
                       record = (int(attempt), artifact["id"], artifact, run)
                       if target not in candidates or record[:2] > candidates[target][:2]:
                           candidates[target] = record
@@ -112,27 +111,45 @@ jobs:
               archive = api(f"repos/{repo}/actions/artifacts/{artifact_id}/zip", binary=True)
               with zipfile.ZipFile(io.BytesIO(archive)) as bundle:
                   names = [info.filename for info in bundle.infolist() if not info.is_dir()]
-                  require(len(names) == 2 and "manifest.json" in names,
-                          f"Artifact {artifact_id} must contain exactly a wheel and manifest.json")
+                  require(len(names) == 3 and "manifest.json" in names and "test.json" in names,
+                          f"Artifact {artifact_id} must contain exactly a wheel, manifest.json and test.json")
                   manifest = json.loads(bundle.read("manifest.json"))
+                  result = json.loads(bundle.read("test.json"))
                   filename = manifest["filename"]
                   require(filename.endswith(".whl") and "/" not in filename and "\\" not in filename,
                           f"Invalid wheel filename in artifact {artifact_id}")
                   require(filename in names, f"Missing wheel {filename}")
                   data = bundle.read(filename)
 
-              require(manifest["schema"] == 1, f"Unsupported manifest in {artifact_id}")
+              require(manifest["schema"] in (2, 3), f"Unsupported manifest in {artifact_id}")
               require(manifest["repository"] == repo, f"Repository mismatch in {artifact_id}")
-              require(manifest["run_id"] == rid and manifest["run_attempt"] == attempt,
-                      f"Run identity mismatch in {artifact_id}")
-              require(manifest["workflow_sha"] == run["head_sha"], f"Workflow commit mismatch in {artifact_id}")
-              require((manifest["platform"], manifest["python_tag"]) == target,
-                      f"Target mismatch in {artifact_id}")
-              require(manifest["smoke_test"] == "passed", f"Smoke test did not pass for {target}")
-              if target == ("linux-x86_64", "cp312"):
-                  require(manifest["ubuntu_benchmarks"] == "passed"
-                          and re.fullmatch(r"[0-9a-f]{40}", manifest["benchmark_sha"] or ""),
-                          "The selected Linux/3.12 wheel must have passed the Ubuntu benchmark suite")
+              require(result["schema"] == 3 and result["repository"] == repo,
+                      f"Invalid test record in {artifact_id}")
+              require(result["test_run_id"] == rid and result["test_run_attempt"] == attempt,
+                      f"Test run identity mismatch in {artifact_id}")
+              require(result["test_workflow_sha"] == run["head_sha"], f"Test workflow commit mismatch in {artifact_id}")
+              require(result["build_run_id"] == manifest["run_id"] and result["build_run_attempt"] == manifest["run_attempt"]
+                      and result["source_sha"] == manifest["source_sha"] and result["platform"] == target,
+                      f"Build identity mismatch in {artifact_id}")
+              build_run = api(f"repos/{repo}/actions/runs/{manifest['run_id']}")
+              require(build_run["path"].split("@", 1)[0] == ".github/workflows/build-wheels.yml"
+                      and build_run["event"] == "workflow_dispatch" and build_run["status"] == "completed"
+                      and build_run["head_sha"] == manifest["workflow_sha"],
+                      f"Invalid originating build run in {artifact_id}")
+              require(manifest["platform"] == target and set(manifest["python_tags"]) == set(pythons)
+                      and set(result["python_tags"]) == set(pythons),
+                      f"Target or tested Python versions mismatch in {artifact_id}")
+              require(result["smoke_test"] == "passed", f"Smoke test did not pass for {target}")
+              require(result["benchmarks"] == "passed" and result["benchmark_python"] == "3.12"
+                      and re.fullmatch(r"[0-9a-f]{40}", result["benchmark_sha"] or ""),
+                      f"The selected {target} wheel must have passed the Python 3.12 benchmark suite")
+              ignored = [] if target == "linux-x86_64" else [
+                  "frame-0302/test_frame_0302.py",
+                  "frame-0303/test_fiber_0303.py",
+                  "frame-1301/test_frame_1301.py",
+              ]
+              require(result["benchmark_ignored_files"] == ignored,
+                      f"Unexpected benchmark exclusions for {target}")
               require(re.fullmatch(r"[0-9a-f]{40}", manifest["source_sha"]), "Invalid source commit")
               identity = (canonicalize_name(manifest["project"]),
                           str(Version(manifest["version"])), manifest["source_sha"])
@@ -140,19 +157,19 @@ jobs:
               if release is None:
                   release = identity
               require(identity == release, f"Mixed package versions or source commits: {identity} != {release}")
-              require(hashlib.sha256(data).hexdigest() == manifest["sha256"], f"Checksum mismatch: {filename}")
+              require(hashlib.sha256(data).hexdigest() == manifest["sha256"] == result["wheel_sha256"], f"Checksum mismatch: {filename}")
 
               name, version, build, tags = parse_wheel_filename(filename)
               require((name, str(version)) == release[:2], f"Wheel metadata mismatch: {filename}")
-              platform, python = target
+              platform = target
               def platform_matches(tag):
                   if platform == "linux-x86_64":
                       return tag.startswith("manylinux") and tag.endswith("_x86_64")
                   if platform.startswith("macos-"):
                       return tag.startswith("macosx_") and tag.endswith("_" + platform.removeprefix("macos-"))
                   return tag == "win_amd64"
-              require(all(tag.interpreter == python and tag.abi == python
-                          and platform_matches(tag.platform) for tag in tags),
+              require({tag.interpreter for tag in tags} == set(pythons)
+                      and all(tag.abi == "none" and platform_matches(tag.platform) for tag in tags),
                       f"Wheel tags do not match {target}: {filename}")
               with zipfile.ZipFile(io.BytesIO(data)) as wheel:
                   metadata = [n for n in wheel.namelist() if n.endswith(".dist-info/METADATA")]
@@ -162,12 +179,12 @@ jobs:
                           f"Internal wheel metadata mismatch: {filename}")
               require(not (destination / filename).exists(), f"Duplicate wheel: {filename}")
               (destination / filename).write_bytes(data)
-              rows.append(f"| {platform} | {python} | {rid} | {attempt} | `{filename}` |")
+              rows.append(f"| {platform} | {manifest['run_id']} | {rid} | {attempt} | `{filename}` |")
 
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
               summary.write(f"Validated **{release[0]} {release[1]}**, source `{release[2]}`.\n\n")
-              summary.write("All 16 targets passed smoke tests; Linux/3.12 passed the benchmark suite.\n\n")
-              summary.write("| Platform | Python | Build run | Attempt | Wheel |\n")
+              summary.write("All four wheels passed smoke tests on Python 3.10–3.13 and the Python 3.12 benchmarks; non-Ubuntu runs exclude three JAX-dependent files.\n\n")
+              summary.write("| Platform | Build run | Test run | Test attempt | Wheel |\n")
               summary.write("| --- | --- | --- | --- | --- |\n" + "\n".join(rows) + "\n")
 
       - name: Save validated release for publication

@@ -19,16 +19,6 @@ on:
           - macos-arm64
           - macos-x86_64
           - windows-x86_64
-      python_version:
-        description: "Python version to build"
-        type: choice
-        default: all
-        options:
-          - all
-          - "3.10"
-          - "3.11"
-          - "3.12"
-          - "3.13"
 
 permissions:
   contents: read
@@ -53,7 +43,6 @@ jobs:
         shell: python
         env:
           SELECTED_PLATFORM: ${{ inputs.platform }}
-          SELECTED_PYTHON: ${{ inputs.python_version }}
         run: |
           import json
           import os
@@ -67,17 +56,12 @@ jobs:
               "macos-x86_64": ("macos-15-intel", "x86_64"),
               "windows-x86_64": ("windows-2022", "AMD64"),
           }
-          versions = ["3.10", "3.11", "3.12", "3.13"]
           platform = os.environ["SELECTED_PLATFORM"]
-          python = os.environ["SELECTED_PYTHON"]
           assert platform == "all" or platform in platforms, platform
-          assert python == "all" or python in versions, python
           matrix = [
-              {"platform": target, "os": runner, "arch": arch,
-               "python_version": version, "python_tag": "cp" + version.replace(".", "")}
+              {"platform": target, "os": runner, "arch": arch}
               for target, (runner, arch) in platforms.items()
-              for version in versions
-              if platform in ("all", target) and python in ("all", version)
+              if platform in ("all", target)
           ]
           sha = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
           project = tomllib.loads(Path("pyproject.toml").read_text())["project"]
@@ -91,7 +75,7 @@ jobs:
               summary.write(f"Selected targets: {len(matrix)}. Each successful target uploads independently.\n")
 
   build-wheels:
-    name: Wheel (${{ matrix.platform }}, ${{ matrix.python_tag }})
+    name: Wheel (${{ matrix.platform }})
     needs: prepare
     runs-on: ${{ matrix.os }}
     timeout-minutes: 180
@@ -99,18 +83,15 @@ jobs:
       fail-fast: false
       matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
     env:
-      # One wheel per job, so a failed target never discards other builds.
-      CIBW_BUILD: "${{ matrix.python_tag }}-*"
+      # Build once per platform using Python 3.12.
+      CIBW_BUILD: "cp312-*"
       CIBW_SKIP: "*-musllinux*"
+      CIBW_TEST_SKIP: "*"
       CIBW_ARCHS: ${{ matrix.arch }}
       CIBW_BUILD_FRONTEND: build
       CIBW_CONFIG_SETTINGS: '--build-option=build_ext --build-option=--parallel=3'
       # Several bundled CMake projects still require pre-4.0 compatibility.
       CIBW_BEFORE_BUILD: 'python -m pip install "cmake>=3.24,<4"'
-      CIBW_TEST_COMMAND: >-
-        python -c "from opensees.tcl import _create_interp;
-        t = _create_interp(); t.eval('model BasicBuilder -ndm 1 -ndf 1');
-        t.eval('node 1 0.0'); assert t.eval('getNodeTags').split() == ['1']"
       XARA_BUILD: local
       CMAKE_GENERATOR: Ninja
       # Keep wheel tags consistent with the minimum set in CMakeLists.txt.
@@ -227,56 +208,41 @@ jobs:
               env.write('CIBW_CONFIG_SETTINGS_WINDOWS=--build-option=build_ext '
                         f'--build-option=--parallel=3 --build-option="-D{defines}"\n')
 
-      - name: Build, repair, and smoke-test wheels
+      - name: Build and repair wheels
         uses: pypa/cibuildwheel@v3.3.0
         with:
           output-dir: wheelhouse
 
-      - name: Checkout benchmarks
-        if: matrix.platform == 'linux-x86_64' && matrix.python_tag == 'cp312'
-        uses: actions/checkout@v6
-        with:
-          repository: simpsoba/benchmarks
-          ref: master
-          path: benchmarks
-          persist-credentials: false
-
-      - name: Install the Linux 3.12 wheel and benchmark dependencies
-        if: matrix.platform == 'linux-x86_64' && matrix.python_tag == 'cp312'
-        shell: bash
+      - name: Retag the repaired wheel for supported CPython versions
+        shell: python
         run: |
-          python -m pip install --upgrade pip
-          python -m pip install wheelhouse/*-cp312-cp312-*.whl pytest jax xara xara_prism
-          python -m pip check
-          python - <<'PY'
-          import os
+          import subprocess
+          import sys
+          import zipfile
           from pathlib import Path
-          import opensees
 
-          library = Path(opensees.__file__).parent / "libOpenSeesRT.so"
-          assert library.is_file(), f"Wheel is missing {library}"
-          with open(os.environ["GITHUB_ENV"], "a") as env:
-              env.write(f"OPENSEESRT_LIB={library}\n")
-              env.write(f"XARA_RT={library}\n")
-          PY
+          wheels = list(Path("wheelhouse").glob("*.whl"))
+          assert len(wheels) == 1, f"Expected one repaired wheel: {wheels}"
+          with zipfile.ZipFile(wheels[0]) as archive:
+              # Explicit extension filenames indicate a Python ABI-dependent wheel.
+              extensions = [n for n in archive.namelist()
+                            if n.endswith(".pyd") or ".cpython-" in n or ".abi3." in n]
+              if extensions:
+                  raise RuntimeError(f"Cannot use ABI-independent tags: {extensions}")
+          subprocess.run([sys.executable, "-m", "pip", "install", "wheel"], check=True)
+          subprocess.run([sys.executable, "-m", "wheel", "tags", "--remove",
+                          "--python-tag=cp310.cp311.cp312.cp313", "--abi-tag=none",
+                          str(wheels[0])], check=True)
 
-      - name: Run Ubuntu benchmark suite
-        if: matrix.platform == 'linux-x86_64' && matrix.python_tag == 'cp312'
-        working-directory: benchmarks/benchmarks
-        # Preserve the two exclusions in build_cmake.yml.
-        run: python -X faulthandler -m pytest -s -vvv -x -k 'not test_solve_1001 and not test_frame_1010'
-
-      - name: Record wheel provenance and passing tests
+      - name: Record wheel provenance
         shell: python
         env:
           WHEEL_PLATFORM: ${{ matrix.platform }}
-          WHEEL_PYTHON_TAG: ${{ matrix.python_tag }}
           SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
         run: |
           import hashlib
           import json
           import os
-          import subprocess
           import tomllib
           from pathlib import Path
 
@@ -284,38 +250,30 @@ jobs:
           assert len(wheels) == 1, f"Expected one wheel, found {wheels}"
           wheel = wheels[0]
           project = tomllib.loads(Path("pyproject.toml").read_text())["project"]
-          benchmarked = (os.environ["WHEEL_PLATFORM"], os.environ["WHEEL_PYTHON_TAG"]) == ("linux-x86_64", "cp312")
-          benchmark_sha = subprocess.check_output(
-              ["git", "-C", "benchmarks", "rev-parse", "HEAD"], text=True
-          ).strip() if benchmarked else None
           manifest = {
-              "schema": 1,
+              "schema": 3,
               "repository": os.environ["GITHUB_REPOSITORY"],
               "source_sha": os.environ["SOURCE_SHA"],
               "project": project["name"],
               "version": project["version"],
               "platform": os.environ["WHEEL_PLATFORM"],
-              "python_tag": os.environ["WHEEL_PYTHON_TAG"],
+              "python_tags": ["cp310", "cp311", "cp312", "cp313"],
               "filename": wheel.name,
               "sha256": hashlib.sha256(wheel.read_bytes()).hexdigest(),
-              "smoke_test": "passed",
-              "ubuntu_benchmarks": "passed" if benchmarked else "not-required",
-              "benchmark_sha": benchmark_sha,
               "run_id": int(os.environ["GITHUB_RUN_ID"]),
               "run_attempt": int(os.environ["GITHUB_RUN_ATTEMPT"]),
               "workflow_sha": os.environ["GITHUB_SHA"],
           }
           Path("wheelhouse/manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
-              summary.write(f"Tested `{wheel.name}` from `{manifest['source_sha']}`.\n\n")
-              summary.write(f"Use build run ID `{manifest['run_id']}` in Publish wheels.\n")
+              summary.write(f"Built `{wheel.name}` from `{manifest['source_sha']}`.\n\n")
+              summary.write(f"Use build run ID `{manifest['run_id']}` in Test wheels.\n")
 
-      # Upload only after smoke tests (and Linux/3.12 benchmarks) have passed.
       # Attempt-qualified names preserve previous successes on partial reruns.
-      - name: Upload tested wheel and manifest
+      - name: Upload candidate wheel and manifest
         uses: actions/upload-artifact@v7
         with:
-          name: wheels-${{ matrix.platform }}-${{ matrix.python_tag }}-attempt-${{ github.run_attempt }}
+          name: wheels-${{ matrix.platform }}-attempt-${{ github.run_attempt }}
           path: wheelhouse/
           if-no-files-found: error
           retention-days: 90
