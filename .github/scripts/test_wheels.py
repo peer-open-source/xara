@@ -13,14 +13,6 @@ test_env = os.environ.copy()
 test_env.pop("XARA_RT", None)
 test_env.pop("OPENSEESRT_LIB", None)
 
-# Do not let the Windows compiler environment hide missing DLLs.
-if os.name == "nt" and test_env.get("CONDA_PREFIX"):
-    prefix = os.path.normcase(os.path.abspath(test_env.pop("CONDA_PREFIX")))
-    paths = test_env.get("PATH", "").split(os.pathsep)
-    test_env["PATH"] = os.pathsep.join(
-        p for p in paths if p and not os.path.normcase(os.path.abspath(p)).startswith(prefix + os.sep)
-    )
-
 smoke = ("from opensees.tcl import _create_interp; t = _create_interp(); "
          "t.eval('model BasicBuilder -ndm 1 -ndf 1'); t.eval('node 1 0.0'); "
          "assert t.eval('getNodeTags').split() == ['1']")

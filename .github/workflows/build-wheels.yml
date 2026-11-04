@@ -108,10 +108,9 @@ jobs:
         yum install -y tcl-devel mysql-devel openblas-devel openblas-static
       # Analyze all native dependencies, including the Tcl-loaded runtime.
       CIBW_REPAIR_WHEEL_COMMAND_LINUX: 'auditwheel repair -w {dest_dir} {wheel}'
-      # OpenSeesRT.dll is loaded through Tcl rather than a Python .pyd import.
-      CIBW_BEFORE_BUILD_WINDOWS: 'python -m pip install "cmake>=3.24,<4" delvewheel'
-      CIBW_REPAIR_WHEEL_COMMAND_WINDOWS: >-
-        delvewheel repair --analyze-existing -w {dest_dir} {wheel}
+      CIBW_BEFORE_BUILD_WINDOWS: 'python -m pip install "cmake>=3.24,<4"'
+      # CIBW_REPAIR_WHEEL_COMMAND_WINDOWS: >-
+      #   delvewheel repair --analyze-existing -w {dest_dir} {wheel}
 
     steps:
       - uses: actions/checkout@v6
