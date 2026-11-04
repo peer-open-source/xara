@@ -27,7 +27,7 @@
 
 int
 TclCommand_addPlaneSection(ClientData clientData, Tcl_Interp *interp,
-                           int argc, TCL_Char ** const argv)
+                           ArgSize argc, TCL_Char ** const argv)
 {
   ModelRegistry *builder = static_cast<ModelRegistry*>(clientData);
   enum class Positions : int {

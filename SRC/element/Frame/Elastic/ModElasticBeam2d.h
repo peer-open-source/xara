@@ -36,7 +36,6 @@ class Channel;
 class Information;
 class CrdTransf;
 class Response;
-class Renderer;
 
 class ModElasticBeam2d : public Element
 {
@@ -50,11 +49,11 @@ class ModElasticBeam2d : public Element
 
     ~ModElasticBeam2d();
 
-    const char *getClassType(void) const {return "ModElasticBeam2d";};
+    const char *getClassType() const override {return "ModElasticBeam2d";}
 
-    int getNumExternalNodes(void) const;
-    const ID &getExternalNodes(void);
-    Node **getNodePtrs(void);
+    int getNumExternalNodes() const;
+    const ID &getExternalNodes();
+    Node **getNodePtrs();
 
     int getNumDOF(void);
     void setDomain(Domain *theDomain);

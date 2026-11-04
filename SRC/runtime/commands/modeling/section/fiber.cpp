@@ -72,7 +72,7 @@ struct FiberSectionConfig {
 
 
 static SectionBuilder* 
-findSectionBuilder(ModelRegistry* builder, Tcl_Interp *interp, int argc, const char** const argv)
+findSectionBuilder(ModelRegistry* builder, Tcl_Interp *interp, ArgSize argc, const char** const argv)
 {
   int tag;
   bool section_passed = false;

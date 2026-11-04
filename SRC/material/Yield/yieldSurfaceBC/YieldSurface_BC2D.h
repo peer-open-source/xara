@@ -51,16 +51,9 @@ public:
 	//virtual double	getElasticForce(Vector &force, Vector &elasticForce);
 
 	virtual int 	commitState(Vector &force);
-	virtual int		revertToLastCommit(void);
+	virtual int		revertToLastCommit();
 
-	virtual YieldSurface_BC *getCopy(void) = 0;
-#ifdef _GRAPHICS
-	virtual int		displaySelf(Renderer &theViewer, int displayMode, float fact);
-
-			int		displayCommitForcePoint(Renderer &theViewer, int displayMode, float fact);
-	        int 	displayForcePoint(bool toDeformed, double f_x, double f_y, int color);
-	        int		displayForcePoint(Vector &force, int color = 4);
-#endif
+	virtual YieldSurface_BC *getCopy() = 0;
 
 //protected:
 	virtual Vector&	translationTo(Vector &f_new, Vector &f_dir);

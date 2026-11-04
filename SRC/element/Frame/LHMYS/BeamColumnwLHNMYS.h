@@ -35,7 +35,6 @@ class Information;
 class CrdTransf;
 class SectionForceDeformation;
 class Response;
-class Renderer;
 
 class BeamColumnwLHNMYS : public Element
 {

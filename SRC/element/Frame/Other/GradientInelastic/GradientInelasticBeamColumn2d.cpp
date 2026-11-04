@@ -36,11 +36,8 @@
 
 #include "GradientInelasticBeamColumn2d.h"
 
-#include <elementAPI.h>
 #include <Domain.h>
 #include <Node.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <Information.h>
 #include <ElementResponse.h>
 
@@ -56,6 +53,7 @@
 #include <string.h>
 #include <float.h>
 
+#include <elementAPI.h>
 // Method to Read Command Arguments
 void * OPS_ADD_RUNTIME_VPV(OPS_GradientInelasticBeamColumn2d)
 {
@@ -1541,21 +1539,4 @@ GradientInelasticBeamColumn2d::getResponse(int responseID, Information &eleInfo)
 	default:
 		return -1;
 	}
-}
-
-
-
-// Definition of Methods Dealing with Parallel Processing
-int
-GradientInelasticBeamColumn2d::sendSelf(int commitTag, Channel &theChannel)
-{
-	opserr << "WARNING! GradientInelasticBeamColumn2d::sendSelf() - element: " << this->getTag() << " - incapable of parallel processing\n";
-	return -1;
-}
-
-int
-GradientInelasticBeamColumn2d::recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker)
-{
-	opserr << "WARNING! GradientInelasticBeamColumn2d::recvSelf() - element: " << this->getTag() << " - incapable of parallel processing\n";
-	return -1;
 }
