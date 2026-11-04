@@ -171,7 +171,7 @@ jobs:
               summary.write("| --- | --- | --- | --- | --- |\n" + "\n".join(rows) + "\n")
 
       - name: Save validated release for publication
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: release-wheels
           path: dist/*.whl
@@ -192,7 +192,7 @@ jobs:
       id-token: write
     steps:
       - name: Download validated release
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           name: release-wheels
           path: dist

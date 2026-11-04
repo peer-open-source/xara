@@ -41,7 +41,7 @@ jobs:
       source_sha: ${{ steps.plan.outputs.source_sha }}
       matrix: ${{ steps.plan.outputs.matrix }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           ref: ${{ inputs.source_ref || github.sha }}
           persist-credentials: false
@@ -133,7 +133,7 @@ jobs:
         delvewheel repair --analyze-existing -w {dest_dir} {wheel}
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           ref: ${{ needs.prepare.outputs.source_sha }}
           submodules: recursive
@@ -196,7 +196,8 @@ jobs:
         run: |
           call "%CONDA%\condabin\conda.bat" activate ifx
           if errorlevel 1 exit /b 1
-          conda install -y -c conda-forge "cmake<4" ninja tk=8.6 ifx_win-64 mkl-devel conda-forge/label/mkl_rc::blas
+          rem CALL returns from conda.bat so the environment exports below run.
+          call "%CONDA%\condabin\conda.bat" install -y -c conda-forge "cmake<4" ninja tk=8.6 ifx_win-64 mkl-devel conda-forge/label/mkl_rc::blas
           if errorlevel 1 exit /b 1
           echo CONDA_PREFIX=%CONDA_PREFIX%>> "%GITHUB_ENV%"
           echo CMAKE_TOOLCHAIN_FILE=%GITHUB_WORKSPACE%\ifx_toolchain.cmake>> "%GITHUB_ENV%"
@@ -233,7 +234,7 @@ jobs:
 
       - name: Checkout benchmarks
         if: matrix.platform == 'linux-x86_64' && matrix.python_tag == 'cp312'
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           repository: simpsoba/benchmarks
           ref: master
@@ -312,7 +313,7 @@ jobs:
       # Upload only after smoke tests (and Linux/3.12 benchmarks) have passed.
       # Attempt-qualified names preserve previous successes on partial reruns.
       - name: Upload tested wheel and manifest
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: wheels-${{ matrix.platform }}-${{ matrix.python_tag }}-attempt-${{ github.run_attempt }}
           path: wheelhouse/
