@@ -24,7 +24,15 @@ with tempfile.TemporaryDirectory(prefix="opensees-wheel-tests-") as temp:
         subprocess.run([os.environ["TEST_PY" + tag], "-m", "venv", str(envdir)], check=True, env=test_env)
         python = envdir / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
         subprocess.run([str(python), "-m", "pip", "install", str(wheel)], check=True, cwd=temp, env=test_env)
-        subprocess.run([str(python), "-c", smoke], check=True, cwd=temp, env=test_env)
+        try:
+            subprocess.run([str(python), "-c", smoke], check=True, cwd=temp, env=test_env)
+        except subprocess.CalledProcessError:
+            if os.name == "nt":
+                # Diagnose separately so probing DLLs cannot make the smoke test pass.
+                diagnostic = Path(__file__).resolve().with_name("diagnose_windows_wheel.py")
+                subprocess.run([str(python), str(diagnostic)], cwd=temp, env=test_env,
+                               check=False, timeout=60)
+            raise
         if tag == "312":
             linux = os.environ["WHEEL_PLATFORM"] == "linux-x86_64"
             dependencies = ["pytest", "xara", "xara_prism"]
