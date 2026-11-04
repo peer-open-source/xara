@@ -98,7 +98,7 @@ private:
 
   template<const Vector& (Node::*Getter)()>
   const Vector3D
-  pullPosition(int node)
+  pullPosition(int node) noexcept
   {
     const Vector &u = (nodes[node]->*Getter)();
 
