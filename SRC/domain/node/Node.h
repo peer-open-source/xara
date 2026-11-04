@@ -113,7 +113,7 @@ class Node : public TaggedObject, public MovableObject
     VIRTUAL const Vector &getDisp() noexcept;
     VIRTUAL const Vector &getIncrDisp() noexcept;
     VIRTUAL const Vector &getIncrDeltaDisp() noexcept;
-    VIRTUAL const Vector &getTrialDisp() noexcept {return *trialDisp;}
+    // VIRTUAL const Vector &getTrialDisp() noexcept {return *trialDisp;}
             const Vector &getTrialDisp() const noexcept {return *trialDisp;}
     VIRTUAL       Versor  getTrialRotation();
     VIRTUAL       Matrix3D  getRotationTangent(Rotations::Parameters);

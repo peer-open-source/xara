@@ -262,8 +262,8 @@ LinearFrameTransf<nn,ndf>::update() noexcept
 {
   constexpr Vector3D iv{1, 0, 0};
 
-  Du  = this->pullPosition<&Node::getTrialDisp>(nn-1);
-  Du -= this->pullPosition<&Node::getTrialDisp>(0);
+  Du  = this->pullPosition(nn-1);
+  Du -= this->pullPosition(0);
 
   for (int node =0 ; node < nn; node++) {
     const Vector& u = nodes[node]->getTrialDisp();
@@ -398,8 +398,8 @@ LinearFrameTransf<nn,ndf>::getNodeLocation(int node)
 
   // Reference position and relative displacement, both in local axes.
   Vector3D xn = R^dX;
-  xn += this->pullPosition<&Node::getTrialDisp>(node);
-  xn -= this->pullPosition<&Node::getTrialDisp>(0);
+  xn += this->pullPosition(node);
+  xn -= this->pullPosition(0);
 
   // Remove transverse chord displacement; retain axial extension.
   const double xi = double(node)/double(nn - 1);

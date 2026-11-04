@@ -164,11 +164,10 @@ private:
 #endif
 
 
-  template<const Vector& (Node::*Getter)()>
   const Vector3D
   pullPosition(int node) noexcept
   {
-    const Vector &u = (nodes[node]->*Getter)();
+    const Vector &u = nodes[node]->getTrialDisp();
 
     Vector3D v;
     for (int i=0; i<3; i++)

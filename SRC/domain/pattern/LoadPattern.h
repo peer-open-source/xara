@@ -109,7 +109,6 @@ public:
 
     int	   currentGeoTag;
     int    lastGeoSendTag;
-    int    dbSPs, dbNod, dbEle; // database tags for storing info about components
     
     // storage objects for the loads and constraints
     MapOfTaggedObjects  *theNodalLoads;

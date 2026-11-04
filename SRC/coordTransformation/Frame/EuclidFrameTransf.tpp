@@ -216,7 +216,7 @@ EuclidFrameTransf<nn,ndf,IsoT>::getNodeLocation(int node)
   }
   Vector3D xn = basis.getRotation()^X3;
 
-  xn += this->pullPosition<&Node::getTrialDisp>(node);
+  xn += this->pullPosition(node);
   
   return xn - basis.getLocation();
 }
@@ -226,7 +226,7 @@ template <int nn, int ndf, typename IsoT>
 Vector3D
 EuclidFrameTransf<nn,ndf,IsoT>::getNodePosition(int node)
 {
-  Vector3D u = this->pullPosition<&Node::getTrialDisp>(node);
+  Vector3D u = this->pullPosition(node);
   u -= basis.getPosition();
   const Vector& Xn = nodes[node]->getCrds();
   Vector3D X3 {Xn[0], Xn[1], Xn[2]};
