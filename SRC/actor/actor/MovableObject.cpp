@@ -65,7 +65,7 @@ MovableObject::getClassType() const
 int 
 MovableObject::getDbTag() const
 {
-    return dbTag;
+  return dbTag;
 }
 
 void
