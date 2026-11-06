@@ -949,9 +949,9 @@ MatrixND<NR,NC,T>::addSpinAtRow(const VectorND<NR>& V, size_t row_index) noexcep
   double v0 = V(i0);
   double v1 = V(i1);
   double v2 = V(i2);
-                            (*this)(i0, 1) += -v2;     (*this)(i0, 2) +=  v1;
-  (*this)(i1, 0) +=  v2;                               (*this)(i1, 2) += -v0;
-  (*this)(i2, 0) += -v1;    (*this)(i2, 1) +=  v0;                          ;
+                             (*this)(i0, 1u) += -v2;     (*this)(i0, 2u) +=  v1;
+  (*this)(i1, 0u) +=  v2;                                (*this)(i1, 2u) += -v0;
+  (*this)(i2, 0u) += -v1;    (*this)(i2, 1u) +=  v0;                           ;
 }
 
 
@@ -964,12 +964,12 @@ MatrixND<NR,NC,T>::addSpinAtRow(const TVec& V, double mult, size_t vector_index,
   size_t i1 = 1 + matrix_row_index;
   size_t i2 = 2 + matrix_row_index;
   const double v0 = mult * V(vector_index);
-  const double v1 = mult * V(vector_index + 1);
-  const double v2 = mult * V(vector_index + 2);
+  const double v1 = mult * V(vector_index + 1u);
+  const double v2 = mult * V(vector_index + 2u);
 
-                             (*this)(i0, 1) += -v2;    (*this)(i0, 2) += v1;
-  (*this)(i1, 0) +=  v2;                               (*this)(i1, 2) += -v0;
-  (*this)(i2, 0) += -v1;     (*this)(i2, 1) +=  v0;
+                             (*this)(i0, 1u) += -v2;    (*this)(i0, 2u) += v1;
+  (*this)(i1, 0u) +=  v2;                               (*this)(i1, 2u) += -v0;
+  (*this)(i2, 0u) += -v1;    (*this)(i2, 1u) +=  v0;
 }
 
 
