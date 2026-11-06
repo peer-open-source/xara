@@ -433,7 +433,7 @@ XaraMatCmd_DruckerPrager02(ClientData clientData,
     return TCL_ERROR;
   }
 
-  NDMaterial *material;
+  NDMaterial *material = nullptr;
   if (legacy)
     material = new CapPlasticity(tag, G, K, density, X, D, W, R, gamma,
                                 theta, beta, alpha, T, ndm, tol);
