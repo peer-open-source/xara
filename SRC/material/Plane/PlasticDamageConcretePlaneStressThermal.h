@@ -22,14 +22,10 @@
 // $Date: 2006-08-04 18:18:37 $
 // $Source: /usr/local/cvs/OpenSees/SRC/material/nD/ElasticIsotropicPlaneStress2D.h,v $
 
-
-#ifndef PlasticDamageConcretePlaneStressThermal_h
-#define PlasticDamageConcretePlaneStressThermal_h
-
- // Based on PlasticDamageConcretePlaneStress
+// Based on PlasticDamageConcretePlaneStress
  
 // Modified for SIF modelling by Liming Jiang [http://openseesforfire.github.io] 
-
+#pragma once
 #include <ElasticIsotropicMaterial.h>
 
 #include <Matrix.h>
@@ -65,14 +61,6 @@ typedef struct {
   double dn;
 } structCommitted;
 
-//typedef struct {
-//  double sig[3];
-//  double km[9];
-//  struct2_T Pres;
-//  double eps[3];
-//  struct3_T Past;
-//  double Deps[3];
-//} struct1_T;
 
 class PlasticDamageConcretePlaneStressThermal : public NDMaterial
 {
@@ -89,22 +77,22 @@ class PlasticDamageConcretePlaneStressThermal : public NDMaterial
   PlasticDamageConcretePlaneStressThermal();
   ~PlasticDamageConcretePlaneStressThermal();
   
-  const char *getClassType(void) const {return "PlasticDamageConcrete3d";};
+  const char *getClassType(void) const {return "PlasticDamageConcrete3d";}
   
   int setTrialStrain (const Vector &v);
   int setTrialStrain (const Vector &v, const Vector &r);
   int setTrialStrainIncr (const Vector &v);
   int setTrialStrainIncr (const Vector &v, const Vector &r);
-  const Matrix &getTangent (void);
-  const Matrix &getInitialTangent (void);
+  const Matrix &getTangent();
+  const Matrix &getInitialTangent();
   
-  const Vector &getStress (void);
-  const Vector &getStrain (void);
+  const Vector &getStress();
+  const Vector &getStrain();
   
   //Temperature
   double setThermalTangentAndElongation(double &TempT, double &, double &);//L. Jiang [SIF]
 
-  const Vector& getTempAndElong( void);  ///L. Jiang [SIF]
+  const Vector& getTempAndElong();  ///L. Jiang [SIF]
   
   int commitState (void);
   int revertToLastCommit (void);
@@ -114,10 +102,7 @@ class PlasticDamageConcretePlaneStressThermal : public NDMaterial
   NDMaterial *getCopy (void);
   const char *getType (void) const;
   int getOrder (void) const;
-  
-  int sendSelf(int commitTag, Channel &theChannel);  
-  int recvSelf(int commitTag, Channel &theChannel, 
-	       FEM_ObjectBroker &theBroker);    
+ 
   void Print(OPS_Stream &, int flag) final;       
   
  private:
@@ -167,5 +152,3 @@ class PlasticDamageConcretePlaneStressThermal : public NDMaterial
   Vector Cstrain;
   Vector TempAndElong;
 };
-
-#endif

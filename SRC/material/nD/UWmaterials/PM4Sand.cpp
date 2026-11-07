@@ -66,16 +66,18 @@ Matrix 			PM4Sand::mIIdevMix(3, 3);
 Matrix 			PM4Sand::mIIdevCo(3, 3);
 PM4Sand::initTensors PM4Sand::initTensorOps;
 
-static int numPM4SandMaterials = 0;
+
+#include <elementAPI.h>
 
 void * OPS_ADD_RUNTIME_VPV(OPS_PM4SandMaterial)
 {
+	static int numPM4SandMaterials = 0;
 	if (numPM4SandMaterials == 0) {
 		numPM4SandMaterials++;
-		opserr << "PM4Sand nDmaterial - Written: L.Chen, P.Arduino, U.Washington\n";
+		opslog << "PM4Sand nDmaterial - Written: L.Chen, P.Arduino, U.Washington\n";
 	}
 
-	NDMaterial *theMaterial = 0;
+	NDMaterial *theMaterial = nullptr;
 
 	int numArgs = OPS_GetNumRemainingInputArgs();
 
@@ -534,178 +536,12 @@ PM4Sand::getResponse(int responseID, Information &matInfo)
 	}
 }
 
-int
-PM4Sand::sendSelf(int commitTag, Channel &theChannel)
+
+void
+PM4Sand::Print(OPS_Stream &s, int flag)
 {
-
-	int res = 0;
-	static Vector data(101);
-
-	data(0) = this->getTag();
-
-	data(1) = m_Dr;
-	data(2) = m_G0;
-	data(3) = m_hpo;
-	data(4) = massDen;
-	data(5) = m_P_atm;
-	data(6) = m_h0;
-	data(7) = m_emax;
-	data(8) = m_emin;
-	data(9) = m_e_init;
-	data(10) = m_nb;
-	data(11) = m_nd;
-	data(12) = m_Ado;
-	data(13) = m_cz;
-	data(14) = m_ce;
-	data(15) = m_Mc;
-	data(16) = m_nu;
-	data(17) = m_Cgd;
-	data(18) = m_Cdr;
-	data(19) = m_Ckaf;
-	data(20) = m_Q;
-	data(21) = m_R;
-	data(22) = m_m;
-	data(23) = m_z_max;
-	data(24) = m_Fsed_min;
-	data(25) = m_p_sedo;
-	data(26) = m_FirstCall;
-	data(27) = m_PostShake;
-
-	data(28) = mTolF;
-	data(29) = mTolR;
-	data(30) = mScheme;
-	data(31) = mTangType;
-	data(32) = m_Pmin;
-	data(33) = m_Pmin2;
-	data(35) = m_pzpFlag;
-	data(36) = me2p;
-
-	data(37) = mDGamma;
-	data(38) = mDGamma_n;
-	data(39) = mK;
-	data(40) = mG;
-	data(41) = mVoidRatio;
-	data(42) = mKp;
-	data(43) = mzcum;
-	data(44) = mzpeak;
-	data(45) = mpzp;
-	data(46) = mzxp;
-	data(47) = mMb;
-	data(48) = mMd;
-	data(49) = mMcur;
-
-	data(50) = mEpsilon(0);		  data(53) = mEpsilon_n(0);	    data(56) = mSigma(0);	data(59) = mSigma_n(0);   data(62) = mSigma_b(0);
-	data(51) = mEpsilon(1);		  data(54) = mEpsilon_n(1);	    data(57) = mSigma(1);	data(60) = mSigma_n(1);	  data(63) = mSigma_b(1);
-	data(52) = mEpsilon(2);		  data(55) = mEpsilon_n(2);	    data(58) = mSigma(2);	data(61) = mSigma_n(2);	  data(64) = mSigma_b(2);
-
-	data(65) = mEpsilonE(0);	  data(68) = mEpsilonE_n(0);	data(71) = mAlpha(0);	data(74) = mAlpha_n(0);   data(77) = mAlpha_in_n(0);
-	data(66) = mEpsilonE(1);	  data(69) = mEpsilonE_n(1);	data(72) = mAlpha(1);	data(75) = mAlpha_n(1);	  data(78) = mAlpha_in_n(1);
-	data(67) = mEpsilonE(2);	  data(70) = mEpsilonE_n(2);	data(73) = mAlpha(2);	data(76) = mAlpha_n(2);	  data(79) = mAlpha_in_n(2);
-
-	data(80) = mAlpha_in_p_n(0);  data(83) = mAlpha_in_true_n(0);    data(86) = mAlpha_in_max_n(0);      data(89) = mAlpha_in_min_n(0);
-	data(81) = mAlpha_in_p_n(1);  data(84) = mAlpha_in_true_n(1);    data(87) = mAlpha_in_max_n(1);      data(90) = mAlpha_in_min_n(1);
-	data(82) = mAlpha_in_p_n(2);  data(85) = mAlpha_in_true_n(2);    data(88) = mAlpha_in_max_n(2);      data(91) = mAlpha_in_min_n(2);
-
-	data(92) = mFabric(0);		data(95) = mFabric_n(0);	 data(98) = mFabric_in_n(0);
-	data(93) = mFabric(1);		data(96) = mFabric_n(1);	 data(99) = mFabric_in_n(1);
-	data(94) = mFabric(2);		data(97) = mFabric_n(2);	 data(100) = mFabric_in_n(2);
-
-	res = theChannel.sendVector(this->getDbTag(), commitTag, data);
-	if (res < 0) {
-		opserr << "WARNING: PM4Sand::sendSelf - failed to send vector to channel" << endln;
-		return -1;
-	}
-
-	return 0;
-}
-
-int
-PM4Sand::recvSelf(int commitTag, Channel &theChannel,
-	FEM_ObjectBroker &theBroker)
-{
-	int res = 0;
-	static Vector data(101);
-
-	res = theChannel.recvVector(this->getDbTag(), commitTag, data);
-	if (res < 0) {
-		opserr << "WARNING: PM4Sand::recvSelf - failed to receive vector from channel" << endln;
-		return -1;
-	}
-	this->setTag((int)data(0));
-
-	m_Dr = data(1);
-	m_G0 = data(2);
-	m_hpo = data(3);
-	massDen = data(4);
-	m_P_atm = data(5);
-	m_h0 = data(6);
-	m_emax = data(7);
-	m_emin = data(8);
-	m_e_init = data(9);
-	m_nb = data(10);
-	m_nd = data(11);
-	m_Ado = data(12);
-	m_cz = data(13);
-	m_ce = data(14);
-	m_Mc = data(15);
-	m_nu = data(16);
-	m_Cgd = data(17);
-	m_Cdr = data(18);
-	m_Ckaf = data(19);
-	m_Q = data(20);
-	m_R = data(21);
-	m_m = data(22);
-	m_z_max = data(23);
-	m_Fsed_min = data(24);
-	m_p_sedo = data(25);
-	m_FirstCall = data(26);
-	m_PostShake = data(27);
-
-	mTolF = data(28);
-	mTolR = data(29);
-	mScheme = data(30);
-	mTangType = data(31);
-	m_Pmin = data(32);
-	m_Pmin2 = data(33);
-	m_pzpFlag = data(35);
-	me2p = data(36);
-
-	mDGamma = data(37);
-	mDGamma_n = data(38);
-	mK = data(39);
-	mG = data(40);
-	mVoidRatio = data(41);
-	mKp = data(42);
-	mzcum = data(43);
-	mzpeak = data(44);
-	mpzp = data(45);
-	mzxp = data(46);
-	mMb = data(47);
-	mMd = data(48);
-	mMcur = data(49);
-
-	mEpsilon(0) = data(50);		  mEpsilon_n(0) = data(53);	    mSigma(0) = data(56);	mSigma_n(0) = data(59);   mSigma_b(0) = data(62);
-	mEpsilon(1) = data(51);		  mEpsilon_n(1) = data(54);	    mSigma(1) = data(57);	mSigma_n(1) = data(60);	  mSigma_b(1) = data(63);
-	mEpsilon(2) = data(52);		  mEpsilon_n(2) = data(55);	    mSigma(2) = data(58);	mSigma_n(2) = data(61);	  mSigma_b(2) = data(64);
-
-	mEpsilonE(0) = data(65);	  mEpsilonE_n(0) = data(68);	mAlpha(0) = data(71);	mAlpha_n(0) = data(74);   mAlpha_in_n(0) = data(77);
-	mEpsilonE(1) = data(66);	  mEpsilonE_n(1) = data(69);	mAlpha(1) = data(72);	mAlpha_n(1) = data(75);	  mAlpha_in_n(1) = data(78);
-	mEpsilonE(2) = data(67);	  mEpsilonE_n(2) = data(70);	mAlpha(2) = data(73);	mAlpha_n(2) = data(76);	  mAlpha_in_n(2) = data(79);
-
-	mAlpha_in_p_n(0) = data(80);  mAlpha_in_true_n(0) = data(83);    mAlpha_in_max_n(0) = data(86);      mAlpha_in_min_n(0) = data(89);
-	mAlpha_in_p_n(1) = data(81);  mAlpha_in_true_n(1) = data(84);    mAlpha_in_max_n(1) = data(87);      mAlpha_in_min_n(1) = data(90);
-	mAlpha_in_p_n(2) = data(82);  mAlpha_in_true_n(2) = data(85);    mAlpha_in_max_n(2) = data(88);      mAlpha_in_min_n(2) = data(91);
-
-	mFabric(0) = data(92);		mFabric_n(0) = data(95);	 mFabric_in_n(0) = data(98);
-	mFabric(1) = data(93);		mFabric_n(1) = data(96);	 mFabric_in_n(1) = data(99);
-	mFabric(2) = data(94);		mFabric_n(2) = data(97);	 mFabric_in_n(2) = data(100);
-	return 0;
-}
-
-void PM4Sand::Print(OPS_Stream &s, int flag)
-{
-	s << "PM4Sand Material, tag: " << this->getTag() << endln;
-	s << "Type: " << this->getType() << endln;
+	s << "PM4Sand Material, tag: " << this->getTag() << "\n";
+	s << "Type: " << this->getType() << "\n";
 }
 
 int
