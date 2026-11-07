@@ -31,10 +31,7 @@
 //    by E. Spacone, G. Monti and F.C. Filippou (1994)
 //-----------------------------------------------------------------------
 
-
-#ifndef Steel2_h
-#define Steel2_h
-
+#pragma once
 #include <UniaxialMaterial.h>
 
 class Steel2 : public UniaxialMaterial
@@ -63,7 +60,7 @@ class Steel2 : public UniaxialMaterial
     int revertToLastCommit() override;    
     int revertToStart() override;        
 
-    
+
     void Print(OPS_Stream &, int flag) final;
     
  private:
@@ -134,6 +131,3 @@ class Steel2 : public UniaxialMaterial
     double e;     
     double eps;   //  = strain at current step
 };
-
-#endif
-

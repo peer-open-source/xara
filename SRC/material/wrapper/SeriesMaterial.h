@@ -17,10 +17,6 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
-// $Revision: 1.7 $
-// $Date: 2007-02-02 01:19:30 $
-// $Source: /usr/local/cvs/OpenSees/SRC/material/uniaxial/SeriesMaterial.h,v $
 //
 // Written: MHS
 // Created: Sept 2000
@@ -28,6 +24,7 @@
 // Description: This file contains the class definition for 
 // SeriesMaterial. SeriesMaterial is an aggregation
 // of UniaxialMaterial objects all considered acting in Series.
+//
 #pragma once
 #include <UniaxialMaterial.h>
 
@@ -41,29 +38,25 @@ class SeriesMaterial : public UniaxialMaterial
     SeriesMaterial();
     ~SeriesMaterial();
 
-    const char *getClassType(void) const {return "SeriesMaterial";}
+    const char *getClassType() const override {return "SeriesMaterial";}
 
     int setTrialStrain(double strain, double strainRate = 0.0); 
-    double getStrain(void);          
-    double getStress(void);
-    double getTangent(void);
-    double getInitialTangent(void);
+    double getStrain();          
+    double getStress();
+    double getTangent();
+    double getInitialTangent();
 
-    int commitState(void);
-    int revertToLastCommit(void);    
-    int revertToStart(void);        
+    int commitState();
+    int revertToLastCommit();    
+    int revertToStart();        
 
-    UniaxialMaterial *getCopy(void);
-    
-    int sendSelf(int commitTag, Channel &theChannel);  
-    int recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker);    
-    
+    UniaxialMaterial *getCopy();
+
     void Print(OPS_Stream &, int flag) final;
 
-    Response *setResponse(const char **argv, int argc, 
-			  OPS_Stream &theOutputStream);
+    Response *setResponse(const char **argv, int argc, OPS_Stream &);
 			  
-    int getResponse(int responseID, Information &matInformation);
+    int getResponse(int responseID, Information &);
     
   private:
     double Tstrain;
