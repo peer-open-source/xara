@@ -17,11 +17,7 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
-// $Revision: 1.6 $
-// $Date: 2008-10-17 23:35:01 $
-// $Source: /usr/local/cvs/OpenSees/SRC/material/uniaxial/ViscousMaterial.h,v $
-                                                                        
+//
 // Written: Mehrdad Sasani 
 // Created: June 2000
 // Revision: A
@@ -30,10 +26,8 @@
 // ViscousMaterial.  ViscousMaterial defines a force(F)-velocity(v)
 // relationship of the form F = C*pow(v,a), where C is a prescribed
 // constant and a is a real number.
-
-#ifndef ViscousMaterial_h
-#define ViscousMaterial_h
-
+//
+#pragma once
 #include <UniaxialMaterial.h>
 
 class ViscousMaterial : public UniaxialMaterial
@@ -43,7 +37,7 @@ class ViscousMaterial : public UniaxialMaterial
     ViscousMaterial(); 
     ~ViscousMaterial();
 
-    const char *getClassType(void) const {return "ViscousMaterial";}
+    const char *getClassType() const override {return "ViscousMaterial";}
 
     int setTrialStrain(double velocity, double strainRate = 0.0); 
     double getStrain(void); 
@@ -55,15 +49,13 @@ class ViscousMaterial : public UniaxialMaterial
     double getDampTangent(void);
 
 
-    int commitState(void);
-    int revertToLastCommit(void);    
-    int revertToStart(void);        
+    int commitState();
+    int revertToLastCommit();    
+    int revertToStart();        
 
-    UniaxialMaterial *getCopy(void);
+    UniaxialMaterial *getCopy();
     
-    int sendSelf(int commitTag, Channel &theChannel);  
-    int recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker);    
-    
+
     void Print(OPS_Stream &, int flag) final;
 
     int setParameter(const char **argv, int argc, Parameter &param);
@@ -78,7 +70,3 @@ class ViscousMaterial : public UniaxialMaterial
     double commitStrain;
     double commitRate;
 };
-
-
-#endif
-
