@@ -17,11 +17,6 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
-// $Revision: 1.5 $
-// $Date: 2006-08-03 23:44:38 $
-// $Source: /usr/local/cvs/OpenSees/SRC/material/uniaxial/snap/Pinching.cpp,v $
-//
 //
 // Pinching.cpp: implementation of the Pinching class from Fortran version.
 // Originally from SNAP PROGRAM by Prof H.K. Krawinkler

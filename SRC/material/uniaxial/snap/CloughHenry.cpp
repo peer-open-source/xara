@@ -214,27 +214,18 @@ double CloughHenry::getStress()
 }
 
 
-double CloughHenry::getStrain (void)
+double
+CloughHenry::getStrain()
 {
 
 	return hsTrial[0];
 }
 
 
-int CloughHenry::recvSelf(int cTag, Channel &theChannel, 
-			       FEM_ObjectBroker &theBroker)
-{
-	return 0;
-}
 
 
-int CloughHenry::sendSelf(int cTag, Channel &theChannel)
-{
-	return 0;
-}
-
-
-UniaxialMaterial *CloughHenry::getCopy(void)
+UniaxialMaterial *
+CloughHenry::getCopy()
 {
 	Vector inp(16);
 	
@@ -255,7 +246,7 @@ UniaxialMaterial *CloughHenry::getCopy(void)
 	inp[14] = 	ca;
 	inp[15] = 	cd;
 
-  
+
   CloughHenry *theCopy = new CloughHenry(this->getTag(), inp );
   
   for (int i=0; i<24; i++) {
