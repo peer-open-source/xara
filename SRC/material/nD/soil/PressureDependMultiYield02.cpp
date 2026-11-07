@@ -9,7 +9,6 @@
 // PressureDependMultiYield02.cpp
 // -------------------
 //
-
 #include <math.h>
 #include <stdlib.h>
 #include <PressureDependMultiYield02.h>

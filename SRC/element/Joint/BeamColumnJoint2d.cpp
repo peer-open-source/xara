@@ -35,8 +35,6 @@
 
 #include <Domain.h>
 #include <Node.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 
 #include <UniaxialMaterial.h>
 #include <string.h>
@@ -58,17 +56,17 @@ void * OPS_ADD_RUNTIME_VPV(OPS_BeamColumnJoint2d)
     int idata[18];
     int numdata = 18;
     if (OPS_GetIntInput(&numdata, idata) < 0) {
-	opserr<<"WARNING: invalid integer inputs\n";
-	return 0;
+		opserr<<"WARNING: invalid integer inputs\n";
+		return 0;
     }
 
     double data[2] = {1.0, 1.0};
     numdata = 2;
     if (OPS_GetNumRemainingInputArgs() > 1) {
-	if (OPS_GetDoubleInput(&numdata, data) < 0) {
-	    opserr<<"WARNING: invalid double inputs\n";
-	    return 0;
-	}
+		if (OPS_GetDoubleInput(&numdata, data) < 0) {
+			opserr<<"WARNING: invalid double inputs\n";
+			return 0;
+		}
     }
 
     UniaxialMaterial* mats[13];
@@ -828,7 +826,7 @@ void BeamColumnJoint2d::getdDef_du()
 	}
 }
 
-void BeamColumnJoint2d::matDiag(Vector k,Matrix &dfd)
+void BeamColumnJoint2d::matDiag(const Vector& k,Matrix &dfd)
 {
 	dfd.Zero();
 	// takes in a vector and converts it to a diagonal matrix (could have been placed as a method in matrix class)
@@ -838,7 +836,8 @@ void BeamColumnJoint2d::matDiag(Vector k,Matrix &dfd)
 	}
 }
 
-void BeamColumnJoint2d::formR(Vector f)
+void
+BeamColumnJoint2d::formR(const Vector& f)
 {
 	// develops the element residual force vector
 	Vector rForceTemp(16);
@@ -848,7 +847,8 @@ void BeamColumnJoint2d::formR(Vector f)
 	R.Extract(rForceTemp,0,1.0);
 }
 
-void BeamColumnJoint2d::formK(Vector k)
+void
+BeamColumnJoint2d::formK(const Vector& k)
 {
     // develops the element stiffness matrix
 	Matrix kSprDiag(13,13);
@@ -1191,22 +1191,8 @@ BeamColumnJoint2d::addInertiaLoadToUnbalance(const Vector &accel)
 const Vector &
 BeamColumnJoint2d::getResistingForceIncInertia()
 {	
-  //not applicable (residual being returned)
+  // not applicable (residual being returned)
 	return R;
-}
-
-int
-BeamColumnJoint2d::sendSelf(int commitTag, Channel &theChannel)
-{
-	// yet to do.
-	return -1;
-}
-
-int
-BeamColumnJoint2d::recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker)
-{
-	// yet to do.
-	return -1;
 }
 
 

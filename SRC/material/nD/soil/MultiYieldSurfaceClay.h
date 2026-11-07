@@ -41,51 +41,52 @@ public:
                 int   numberOfYieldSurf = 20,
                 double * gredu = 0);
 
-     // Copy constructor
-     MultiYieldSurfaceClay(const MultiYieldSurfaceClay &);
+    // Copy constructor
+    MultiYieldSurfaceClay(const MultiYieldSurfaceClay &);
 
-     // Destructor: clean up memory storage space.
-     virtual ~MultiYieldSurfaceClay();
+    // Destructor: clean up memory storage space.
+    virtual ~MultiYieldSurfaceClay();
 
-     const char *getClassType() const final {return "MultiYieldSurfaceClay";}
+    const char *getClassType() const final {return "MultiYieldSurfaceClay";}
 
-     double getRho() {return rhox[matN];}
-     // Sets the values of the trial strain tensor.
-     int setTrialStrain (const Vector &strain);
+    double getRho() {return rhox[matN];}
+    // Sets the values of the trial strain tensor.
+    int setTrialStrain (const Vector &strain);
 
-     // Sets the values of the trial strain and strain rate tensors.
-     int setTrialStrain(const Vector &v, const Vector &r);
-     int setTrialStrainIncr(const Vector &v);
-     int setTrialStrainIncr(const Vector &v, const Vector &r);
+    // Sets the values of the trial strain and strain rate tensors.
+    int setTrialStrain(const Vector &v, const Vector &r);
+    int setTrialStrainIncr(const Vector &v);
+    int setTrialStrainIncr(const Vector &v, const Vector &r);
 
-     // Calculates current tangent stiffness.
-     const Matrix &getTangent();
-     const Matrix &getInitialTangent();
+    // Calculates current tangent stiffness.
+    const Matrix &getTangent();
+    const Matrix &getInitialTangent();
 
 
-     // Calculates the corresponding stress increment (rate), for a given strain increment. 
-     const Vector &getStress();
-     const Vector &getStrain();
-     const Vector &getCommittedStress();
-     const Vector &getCommittedStrain();
+    // Calculates the corresponding stress increment (rate), for a given strain increment. 
+    const Vector &getStress();
+    const Vector &getStrain();
+    const Vector &getCommittedStress();
+    const Vector &getCommittedStrain();
 
-     // Accepts the current trial strain values as being on the solution path, and updates 
-     // all model parameters related to stress/strain states.
-     int commitState();
-     int revertToLastCommit();
-     int revertToStart();
+    // Accepts the current trial strain values as being on the solution path, and updates 
+    // all model parameters related to stress/strain states.
+    int commitState();
+    int revertToLastCommit();
+    int revertToStart();
 
-     // Return an exact copy of itself.
-     NDMaterial *getCopy();
-     NDMaterial *getCopy(const char *code) override;
-     const char *getType() const override;
-     int getOrder() const override;
+    // Return an exact copy of itself.
+    NDMaterial *getCopy();
+    NDMaterial *getCopy(const char *code) override;
+    const char *getType() const override;
+    int getOrder() const override;
 
-     Response *setResponse (const char **argv, int argc, OPS_Stream &);
-     int getResponse (int responseID, Information &);
-     void Print(OPS_Stream &s, int flag);
+    Response *setResponse (const char **argv, int argc, OPS_Stream &);
+    int getResponse (int responseID, Information &);
 
-     void getBackbone(Matrix &);
+    void Print(OPS_Stream &s, int flag);
+
+    void getBackbone(Matrix &);
 
      //void setCurrentStress(const Vector stress) { currentStress=T2Vector(stress); }
 //     int updateParameter(int responseID, Information &eleInformation,int Yang);

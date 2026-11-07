@@ -16,9 +16,9 @@
 // To represent the two cap models of [1] and [2], represent the surfaces
 // as:
 //
-// f1 = Feq - Fe
-// f2 = Fcq - Fcc
-// f3 = T   - I1
+//   f1 = Feq - Fe
+//   f2 = Fcq - Fcc
+//   f3 = T   - I1
 // 
 // where
 // Fcq = sqrt(q^2 + (I1 - L(k))^2/R^2)             ... Modified [1]
@@ -63,13 +63,13 @@ DruckerPlasticity02::DruckerPlasticity02(
   double pTol_k)
 : NDMaterial(pTag, ND_TAG_DruckerPlasticity02)
 , m_data {
-      .G  = G,
-      .K  = K,
-      .density = density,
-      .Po = -1.0*std::fabs(pT),
-      .cap_type = cap_type,
-      .Xo = pX,
-      .hard_type = hard_type,
+    .G  = G,
+    .K  = K,
+    .density = density,
+    .Po = -1.0*std::fabs(pT),
+    .cap_type = cap_type,
+    .Xo = pX,
+    .hard_type = hard_type,
   }
 , retTangent(theTangent), retInitialTangent(elastic3D)
 , retStress(outputStress), retStrain(outputStrain)

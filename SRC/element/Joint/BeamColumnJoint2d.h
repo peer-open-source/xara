@@ -33,10 +33,8 @@
 // Details about this element can be found in 
 // Mitra and Lowes, J. Struct. Eng. ASCE, Volume 133, Number 1 (January 2007), pp. 105-120
 // Updates: Several concerning Joint formulation (presently a revised formulation for joints)
-                                                                        
-#ifndef BeamColumnJoint2d_h
-#define BeamColumnJoint2d_h
-
+//
+#pragma once
 #include <Element.h>
 #include <ID.h>
 #include <Matrix.h>
@@ -94,15 +92,10 @@ class BeamColumnJoint2d : public Element
   // set domain performs check on dof and associativity with node
   void setDomain(Domain *theDomain);
   
-  //////////////////////////// public methods to set the state of the element    
+  // public methods to set the state of the element    
   
-  // commit state
   int commitState();
-  
-  // revert to last commit
-  int revertToLastCommit();        
-  
-  // revert to start
+  int revertToLastCommit();
   int revertToStart();        
   
   // determine current strain and set strain in material
@@ -116,29 +109,26 @@ class BeamColumnJoint2d : public Element
   const Matrix &getInitialStiff();   
   
   // not required for this element formulation
-  const Matrix &getDamp(void);    
-  const Matrix &getMass(void);    
+  const Matrix &getDamp();    
+  const Matrix &getMass();    
   
   // not required for this element formulation
-  void zeroLoad(void);	
+  void zeroLoad();	
   int addLoad(ElementalLoad *theLoad, double loadFactor);
   int addInertiaLoadToUnbalance(const Vector &accel);
   
   // get converged residual
-  const Vector &getResistingForce(void);
+  const Vector &getResistingForce();
   
   // get converged residual with inertia terms
-  const Vector &getResistingForceIncInertia(void);            
+  const Vector &getResistingForceIncInertia();            
   
   // public methods for element output for parallel and database processing
-  int sendSelf(int commitTag, Channel &theChannel);
-  int recvSelf(int commitTag, Channel &theChannel, 
-	       FEM_ObjectBroker &theBroker);
 
   // print out element data
   void Print(OPS_Stream &, int flag) final;    
 
-  const char *getClassType(void) const {return "BeamColumnJoint2d";}
+  const char *getClassType() const override {return "BeamColumnJoint2d";}
 
   Response *setResponse(const char **argv, int argc, OPS_Stream &s);
   int getResponse(int responseID, Information &eleInformation);
@@ -151,13 +141,13 @@ class BeamColumnJoint2d : public Element
   
   // private methods
   void getGlobalDispls(Vector&) ;
-  void getBCJoint(void);
-  void getdg_df(void);
-  void getdDef_du(void);
-  void matDiag(Vector, Matrix&);
+  void getBCJoint();
+  void getdg_df();
+  void getdDef_du();
+  void matDiag(const Vector&, Matrix&);
   void getMatResponse(Vector, Vector&, Vector&);
-  void formR(Vector);
-  void formK(Vector);
+  void formR(const Vector&);
+  void formK(const Vector&);
   double getStepSize(double,double,Vector,Vector,Vector,Vector,double);
   
   // material info
@@ -189,5 +179,3 @@ class BeamColumnJoint2d : public Element
   Matrix K;              // element stiffness matrix
   Vector R;              // element residual matrix  
 };
-
-#endif

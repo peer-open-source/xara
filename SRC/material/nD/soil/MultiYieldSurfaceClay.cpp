@@ -1,10 +1,8 @@
-// $Revision: 1.1 $
-// $Date: 2009-07-23 23:44:46 $
-// $Source: /usr/local/cvs/OpenSees/SRC/material/nD/soil/MultiYieldSurfaceClay.cpp,v $
-                                                                        
+//
 // Written: ZHY
 // Created: August 2000
 // Consistent tangent and Sensitivity: Quan Gu, Jul. 2009
+//
 // Compared with PressureIndependMultiYield, this model use:
 //   1. consistent tangent instead of continuum tangent
 //   2. only plastic state ( no elast2plast transfer)
@@ -130,22 +128,22 @@ MultiYieldSurfaceClay::MultiYieldSurfaceClay (
   }
   if (pressDependCoe < 0) {
     opserr << "WARNING:MultiYieldSurfaceClay::MultiYieldSurfaceClay: pressDependCoe < 0" << endln;
-    opserr << "Will reset pressDependCoe to zero." << endln;
+    opserr << "Will reset pressDependCoe to zero." << "\n";
     pressDependCoe = 0.;
   }
   if (numberOfYieldSurf <= 0) {
     opserr << "WARNING:MultiYieldSurfaceClay::MultiYieldSurfaceClay: numberOfSurfaces <= 0" << endln;
-    opserr << "Will use 10 yield surfaces." << endln;
+    opserr << "Will use 10 yield surfaces." << "\n";
     numberOfYieldSurf = 10;
   }
   if (numberOfYieldSurf > 100) {
     opserr << "WARNING:MultiYieldSurfaceClay::MultiYieldSurfaceClay: numberOfSurfaces > 100" << endln;
-   // opserr << "Will use 100 yield surfaces." << endln;   // Quan 
+   // opserr << "Will use 100 yield surfaces." << "\n";   // Quan 
    // numberOfYieldSurf = 100;
   }
   if (r < 0) {
     opserr << "WARNING:MultiYieldSurfaceClay::MultiYieldSurfaceClay: mass density < 0" << endln;
-    opserr << "Will use rho = 0." << endln;
+    opserr << "Will use rho = 0." << "\n";
     r = 0.;
   }
 
