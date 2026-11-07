@@ -17,11 +17,7 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-
-// $Revision: 1.0 $
-// $Date: 2012-05-26 22:03:16 $
-// $Source: /usr/local/cvs/OpenSees/SRC/material/nD/PlateRebarMaterialThermal.cpp,v $
-
+//
 //
 // Yuli Huang (yulihuang@gmail.com) & Xinzheng Lu (luxz@tsinghua.edu.cn)
 //

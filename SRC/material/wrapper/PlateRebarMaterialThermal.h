@@ -71,7 +71,7 @@ public:
   const Matrix& getInitialTangent(); // AV Not Sure if it works
   double getThermalTangentAndElongation(double& TempT, double& ET, double& Elong);
 
-  //density
+  // density
   double getRho() override;
 
   void Print(OPS_Stream& s, int flag);
