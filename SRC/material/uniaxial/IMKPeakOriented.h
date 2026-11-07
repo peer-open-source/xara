@@ -18,7 +18,7 @@
 **                                                                    **
 ** ****************************************************************** */
 
-//Modified Ibarra-Medina-Krawinkler with Peak-Oriented Hysteretic Response
+// Modified Ibarra-Medina-Krawinkler with Peak-Oriented Hysteretic Response
 
 //**********************************************************************
 // Code Developed by: Ahmed Elkady and Hammad ElJisr
@@ -39,19 +39,18 @@ public:
         double LAMBDA_S, double LAMBDA_C, double LAMBDA_A, double LAMBDA_K, double c_S, double c_C, double c_A, double c_K, double D_pos, double D_neg);
     IMKPeakOriented();
     ~IMKPeakOriented();
-    const char *getClassType(void) const { return "IMKPeakOriented"; };
+    const char *getClassType() const override { return "IMKPeakOriented"; }
     int setTrialStrain(double strain, double strainRate = 0.0);
-    double  getStrain(void);
-    double  getStress(void);
-    double  getTangent(void);
-    double  getInitialTangent(void);
-    int commitState(void);
-    int revertToLastCommit(void);
-    int revertToStart(void);
-    UniaxialMaterial *getCopy(void);
-    int sendSelf(int commitTag, Channel &theChannel);
-    int recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker);
-    void Print(OPS_Stream &s, int flag = 0);
+    double  getStrain();
+    double  getStress();
+    double  getTangent();
+    double  getInitialTangent();
+    int commitState();
+    int revertToLastCommit();
+    int revertToStart();
+    UniaxialMaterial *getCopy();
+
+    void Print(OPS_Stream &s, int flag) override;
 
 
 private:

@@ -43,15 +43,14 @@ public:
     const char *getClassType() const { return "IMKBilin"; }
     int setTrialStrain(double strain, double strainRate = 0.0);
     double  getStrain();
-    double  getStress(void);
-    double  getTangent(void);
-    double  getInitialTangent(void);
-    int commitState(void);
+    double  getStress();
+    double  getTangent();
+    double  getInitialTangent();
+    int commitState();
     int revertToLastCommit();
-    int revertToStart(void);
-    UniaxialMaterial *getCopy(void);
-    int sendSelf(int commitTag, Channel &theChannel);
-    int recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker);
+    int revertToStart();
+    UniaxialMaterial *getCopy();
+
     void Print(OPS_Stream &s, int flag);
 
 

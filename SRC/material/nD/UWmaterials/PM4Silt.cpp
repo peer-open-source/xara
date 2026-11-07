@@ -66,13 +66,14 @@ Matrix 			PM4Silt::mIIdevMix(3, 3);
 Matrix 			PM4Silt::mIIdevCo(3, 3);
 PM4Silt::initTensors PM4Silt::initTensorOps;
 
-static int numPM4SiltMaterials = 0;
 
 void * OPS_ADD_RUNTIME_VPV(OPS_PM4SiltMaterial)
 {
+
+    static int numPM4SiltMaterials = 0;
 	if (numPM4SiltMaterials == 0) {
 		numPM4SiltMaterials++;
-		opserr << "PM4Silt nDmaterial - Written: L.Chen, P.Arduino, U.Washington\n";
+		opslog << "PM4Silt nDmaterial - Written: L.Chen, P.Arduino, U.Washington\n";
 	}
 
 	NDMaterial *theMaterial = 0;
@@ -527,180 +528,6 @@ PM4Silt::getResponse(int responseID, Information &matInfo)
 	}
 }
 
-int
-PM4Silt::sendSelf(int commitTag, Channel &theChannel)
-{
-
-	int res = 0;
-	static Vector data(105);
-
-	data(0) = this->getTag();
-
-	data(1) = m_Su;
-	data(2) = m_Su_rate;
-	data(3) = m_G0;
-	data(4) = m_hpo;
-	data(5) = massDen;
-	data(6) = m_Fsu;
-	data(7) = m_P_atm;
-	data(8) = m_nG;
-	data(9) = m_h0;
-	data(10) = m_e_init;
-	data(11) = m_lambda;
-	data(12) = m_nbwet;
-	data(13) = m_nbdry;
-	data(14) = m_nd;
-	data(15) = m_Ado;
-	data(16) = m_ru_max;
-	data(17) = m_z_max;
-	data(18) = m_cz;
-	data(19) = m_ce;
-	data(20) = m_Mc;
-	data(21) = m_Cgd;
-	data(22) = m_Ckaf;
-	data(23) = m_nu;
-	data(24) = m_m;
-	data(25) = m_CG_consol;
-	data(26) = m_FirstCall;
-	data(27) = m_PostShake;
-
-	data(28) = mTolF;
-	data(29) = mTolR;
-	data(30) = mScheme;
-	data(31) = mTangType;
-	data(32) = m_Pmin;
-	data(35) = m_pzpFlag;
-	data(36) = me2p;
-
-	data(37) = mDGamma;
-	data(38) = mDGamma_n;
-	data(39) = me0;
-	data(40) = mpcs;
-	data(41) = mK;
-	data(42) = mG;
-	data(43) = mVoidRatio;
-	data(44) = mKp;
-	data(45) = mzcum;
-	data(46) = mzpeak;
-	data(47) = mpzp;
-	data(48) = mzxp;
-	data(49) = mMb;
-	data(50) = mMb_max;
-	data(51) = mC_MB;
-	data(52) = mMd;
-	data(53) = mMcur;
-
-	data(54) = mEpsilon(0);		  data(57) = mEpsilon_n(0);	    data(60) = mSigma(0);	data(63) = mSigma_n(0);   data(66) = mSigma_b(0);
-	data(55) = mEpsilon(1);		  data(58) = mEpsilon_n(1);	    data(61) = mSigma(1);	data(64) = mSigma_n(1);	  data(67) = mSigma_b(1);
-	data(56) = mEpsilon(2);		  data(59) = mEpsilon_n(2);	    data(62) = mSigma(2);	data(65) = mSigma_n(2);	  data(68) = mSigma_b(2);
-
-	data(69) = mEpsilonE(0);	  data(72) = mEpsilonE_n(0);	data(75) = mAlpha(0);	data(78) = mAlpha_n(0);   data(81) = mAlpha_in_n(0);
-	data(70) = mEpsilonE(1);	  data(73) = mEpsilonE_n(1);	data(76) = mAlpha(1);	data(79) = mAlpha_n(1);	  data(82) = mAlpha_in_n(1);
-	data(71) = mEpsilonE(2);	  data(74) = mEpsilonE_n(2);	data(77) = mAlpha(2);	data(80) = mAlpha_n(2);	  data(83) = mAlpha_in_n(2);
-
-	data(84) = mAlpha_in_p_n(0);  data(87) = mAlpha_in_true_n(0);    data(90) = mAlpha_in_max_n(0);      data(93) = mAlpha_in_min_n(0);
-	data(85) = mAlpha_in_p_n(1);  data(88) = mAlpha_in_true_n(1);    data(91) = mAlpha_in_max_n(1);      data(94) = mAlpha_in_min_n(1);
-	data(86) = mAlpha_in_p_n(2);  data(89) = mAlpha_in_true_n(2);    data(92) = mAlpha_in_max_n(2);      data(95) = mAlpha_in_min_n(2);
-
-	data(96) = mFabric(0);		data(99) = mFabric_n(0);	 data(102) = mFabric_in_n(0);
-	data(97) = mFabric(1);		data(100) = mFabric_n(1);	 data(103) = mFabric_in_n(1);
-	data(98) = mFabric(2);		data(101) = mFabric_n(2);	 data(104) = mFabric_in_n(2);
-
-	res = theChannel.sendVector(this->getDbTag(), commitTag, data);
-	if (res < 0) {
-		opserr << "WARNING: PM4Silt::sendSelf - failed to send vector to channel" << endln;
-		return -1;
-	}
-
-	return 0;
-}
-
-int
-PM4Silt::recvSelf(int commitTag, Channel &theChannel,
-	FEM_ObjectBroker &theBroker)
-{
-	int res = 0;
-	static Vector data(105);
-
-	res = theChannel.recvVector(this->getDbTag(), commitTag, data);
-	if (res < 0) {
-		opserr << "WARNING: PM4Silt::recvSelf - failed to receive vector from channel" << endln;
-		return -1;
-	}
-	this->setTag((int)data(0));
-
-	m_Su = data(1);
-	m_Su_rate = data(2);
-	m_G0 = data(3);
-	m_hpo = data(4);
-	massDen = data(5);
-	m_Fsu = data(6);
-	m_P_atm = data(7);
-	m_nG = data(8);
-	m_h0 = data(9);
-	m_e_init = data(10);
-	m_lambda = data(11);
-	m_nbwet = data(12);
-	m_nbdry = data(13);
-	m_nd = data(14);
-	m_Ado = data(15);
-	m_ru_max = data(16);
-	m_z_max = data(17);
-	m_cz = data(18);
-	m_ce = data(19);
-	m_Mc = data(20);
-	m_Cgd = data(21);
-	m_Ckaf = data(22);
-	m_nu = data(23);
-	m_m = data(24);
-	m_CG_consol = data(25);
-	m_FirstCall = data(26);
-	m_PostShake = data(27);
-
-	mTolF = data(28);
-	mTolR = data(29);
-	mScheme = data(30);
-	mTangType = data(31);
-	m_Pmin = data(32);
-	m_pzpFlag = data(35);
-	me2p = data(36);
-
-	mDGamma = data(37);
-	mDGamma_n = data(38);
-	me0 = data(39);
-	mpcs = data(40);
-	mK = data(41);
-	mG = data(42);
-	mVoidRatio = data(43);
-	mKp = data(44);
-	mzcum = data(45);
-	mzpeak = data(46);
-	mpzp = data(47);
-	mzxp = data(48);
-	mMb = data(49);
-	mMb_max = data(50);
-	mC_MB = data(51);
-	mMd = data(52);
-	mMcur = data(53);
-
-	mEpsilon(0) = data(54); 		mEpsilon_n(0) = data(57); 	    mSigma(0) = data(60); 	  mSigma_n(0) = data(63);       mSigma_b(0) = data(66);
-	mEpsilon(1) = data(55); 		mEpsilon_n(1) = data(58); 	    mSigma(1) = data(61); 	  mSigma_n(1) = data(64); 	     mSigma_b(1) = data(67);
-	mEpsilon(2) = data(56); 		mEpsilon_n(2) = data(59); 	    mSigma(2) = data(62); 	  mSigma_n(2) = data(65); 	     mSigma_b(2) = data(68);
-
-	mEpsilonE(0) = data(69); 	    mEpsilonE_n(0) = data(72); 	  mAlpha(0) = data(75); 	   mAlpha_n(0) = data(78);     mAlpha_in_n(0) = data(81);
-	mEpsilonE(1) = data(70); 	    mEpsilonE_n(1) = data(73); 	  mAlpha(1) = data(76); 	   mAlpha_n(1) = data(79);	    mAlpha_in_n(1) = data(82);
-	mEpsilonE(2) = data(71); 	    mEpsilonE_n(2) = data(74); 	  mAlpha(2) = data(77); 	   mAlpha_n(2) = data(80);	    mAlpha_in_n(2) = data(83);
-
-	mAlpha_in_p_n(0) = data(84);    mAlpha_in_true_n(0) = data(87);       mAlpha_in_max_n(0) = data(90);       mAlpha_in_min_n(0) = data(93);
-	mAlpha_in_p_n(1) = data(85);    mAlpha_in_true_n(1) = data(88);       mAlpha_in_max_n(1) = data(91);       mAlpha_in_min_n(1) = data(94);
-	mAlpha_in_p_n(2) = data(86);    mAlpha_in_true_n(2) = data(89);       mAlpha_in_max_n(2) = data(92);       mAlpha_in_min_n(2) = data(95);
-
-	mFabric(0) = data(96);		  mFabric_n(0) = data(99);  	   mFabric_in_n(0) = data(102);
-	mFabric(1) = data(97);		  mFabric_n(1) = data(100); 	   mFabric_in_n(1) = data(103);
-	mFabric(2) = data(98);		  mFabric_n(2) = data(101); 	   mFabric_in_n(2) = data(104);
-
-	return 0;
-}
 
 void PM4Silt::Print(OPS_Stream &s, int flag)
 {
