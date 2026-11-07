@@ -26,15 +26,14 @@
 
 #include <math.h>
 
-#include <elementAPI.h>
 #include "Maxwell.h"
 #include <Vector.h>
-#include <Channel.h>
 #include <string.h>
 
 #include <logging/Logging.h>
 
 
+#include <elementAPI.h>
 void * OPS_ADD_RUNTIME_VPV(OPS_Maxwell)
 {
 
@@ -46,7 +45,7 @@ void * OPS_ADD_RUNTIME_VPV(OPS_Maxwell)
 
   // Pointer to a uniaxial material that will be returned
   UniaxialMaterial *theMaterial = 0;
-  
+
   int    iData[2];
   double dData[4];
   iData[1] = 0;
@@ -151,26 +150,25 @@ Maxwell::setTrialStrain(double strain, double strainRate)
 }
 
 double 
-Maxwell::getStress(void)
+Maxwell::getStress()
 {
-  
   return  Tstress;
 }
 
 double 
-Maxwell::getTangent(void)
+Maxwell::getTangent()
 {
   return K;
 }
 
 double 
-Maxwell::getInitialTangent(void)
+Maxwell::getInitialTangent()
 {
   return K;
 }
 
 double
-Maxwell::getDampTangent(void)
+Maxwell::getDampTangent()
 {
   if (returnD == 1) {
     double DTangent = Tstress/Tstrain;
@@ -182,19 +180,20 @@ Maxwell::getDampTangent(void)
 
 
 double 
-Maxwell::getStrain(void)
+Maxwell::getStrain()
 {
   return Tstrain;
 }
 
 double 
-Maxwell::getStrainRate(void)
+Maxwell::getStrainRate()
 {
   return 0;
 }
 
+
 int 
-Maxwell::commitState(void)
+Maxwell::commitState()
 {
   //commit trial  variables
   Cstrain = Tstrain;
@@ -230,7 +229,7 @@ Maxwell::revertToStart(void)
 }
 
 UniaxialMaterial *
-Maxwell::getCopy(void)
+Maxwell::getCopy()
 {
   Maxwell *theCopy = new Maxwell(this->getTag(), K, C, Alpha, L, returnD);
   // Converged state variables
@@ -246,69 +245,6 @@ Maxwell::getCopy(void)
   return theCopy;
 }
 
-int 
-Maxwell::sendSelf(int cTag, Channel &theChannel)
-{
-  int res = 0;
-  static Vector data(9);
-  data(0) = this->getTag();
-  data(8) = returnD;
-
-  // Material properties
-  data(1) = K;
-  data(2) = C;
-  data(3) = Alpha;
-  data(4) = L;
-  
-  // State variables from last converged state
-  data(5) = Cstrain;
-  data(6) = Cstress;
-  data(7) = Ctangent;
-
-  res = theChannel.sendVector(this->getDbTag(), cTag, data);
-  if (res < 0) 
-    opserr << "Maxwell::sendSelf() - failed to send data\n";
-
-  return res;
-}
-
-int 
-Maxwell::recvSelf(int cTag, Channel &theChannel, 
-			       FEM_ObjectBroker &theBroker)
-{
-  int res = 0;
-  static Vector data(9);
-  res = theChannel.recvVector(this->getDbTag(), cTag, data);
-
-  
-  if (res < 0) {
-      opserr << "Maxwell::recvSelf() - failed to receive data\n";
-      this->setTag(0);      
-  }
-  else {
-
-    this->setTag((int)data(0));
-    returnD = (int)data(8);
-
-    // Material properties
-    K = data(1);
-    C = data(2);
-    Alpha = data(3);
-    L = data(4);
-    
-    // State variables from last converged state 
-    Cstrain = data(5);
-    Cstress = data(6);
-    Ctangent = data(7);
-    
-    //Copy converged state values into trial values
-    Tstrain = Cstrain;
-    Tstress = Cstress;
-    Ttangent = Ctangent;
-  }
-    
-  return res;
-}
 
 void 
 Maxwell::Print(OPS_Stream &s, int flag)
