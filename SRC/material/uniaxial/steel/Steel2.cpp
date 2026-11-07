@@ -37,7 +37,6 @@
 #include <Steel2.h>
 #include <Logging.h>
 #include <float.h>
-#include <Channel.h>
 
 
 Steel2::Steel2(int tag,
@@ -75,6 +74,7 @@ UniaxialMaterial(0, MAT_TAG_Steel2)
 	this->revertToStart();
 }
 
+
 Steel2::~Steel2()
 {
 	// Does nothing
@@ -88,11 +88,13 @@ Steel2::getCopy()
 	return theCopy;
 }
 
+
 double
 Steel2::getInitialTangent()
 {
 	return E0;
 }
+
 
 int
 Steel2::setTrialStrain(double trialStrain, double strainRate)
@@ -362,25 +364,25 @@ Steel2::setTrialStrain(double trialStrain, double strainRate)
 
 
 double 
-	Steel2::getStrain(void)
+Steel2::getStrain()
 {
 	return eps;
 }
 
 double 
-	Steel2::getStress(void)
+Steel2::getStress()
 {
 	return sig;
 }
 
 double 
-	Steel2::getTangent(void)
+Steel2::getTangent()
 {
 	return e;
 }
 
 int 
-	Steel2::commitState(void)
+Steel2::commitState()
 {
 	epsminP = epsmin;
 	epsmaxP = epsmax;
@@ -412,7 +414,7 @@ int
 }
 
 int 
-	Steel2::revertToLastCommit(void)
+Steel2::revertToLastCommit()
 {
 	epsmin = epsminP;
 	epsmax = epsmaxP;
@@ -444,7 +446,7 @@ int
 }
 
 int 
-	Steel2::revertToStart(void)
+Steel2::revertToStart()
 {	
 	konP = 0;
 	eP = E0;
@@ -480,111 +482,9 @@ int
 	return 0;
 }
 
-int 
-	Steel2::sendSelf(int commitTag, Channel &theChannel)
-{
-	static Vector data(34);
-	data(0) = Fy;
-	data(1) = E0;
-	data(2) = b;
-	data(3) = R0;
-	data(4) = cR1;
-	data(5) = cR2;
-	data(6) = a1;
-	data(7) = a2;
-	data(8) = a3;
-	data(9) = a4;
-	data(10) = epsminP;
-	data(11) = epsmaxP;
-
-	data(12) = epsplP;
-	data(13) = epss0P;
-	data(14) = sigs0P;
-	data(15) = epssrP;
-	data(16) = sigsrP;
-
-	data(17) = konP;  
-	data(18) = epsP;  
-	data(19) = sigP;  
-	data(20) = eP;    
-	data(21) = this->getTag();
-	data(22) = sigini;
-
-	data(23) = TepsplP;
-	data(24) = Tepss0P;
-	data(25) = Tsigs0P;
-	data(26) = TepssrP;
-	data(27) = TsigsrP;
-
-	data(28) = CepsplP;
-	data(29) = Cepss0P;
-	data(30) = Csigs0P;
-	data(31) = CepssrP;
-	data(32) = CsigsrP;
-
-	if (theChannel.sendVector(this->getDbTag(), commitTag, data) < 0) {
-		opserr << "Steel2::sendSelf() - failed to sendSelf\n";
-		return -1;
-	}
-	return 0;
-}
-
-int 
-	Steel2::recvSelf(int commitTag, Channel &theChannel, 
-	FEM_ObjectBroker &theBroker)
-{
-	static Vector data(34);
-
-	if (theChannel.recvVector(this->getDbTag(), commitTag, data) < 0) {
-		opserr << "Steel2::recvSelf() - failed to recvSelf\n";
-		return -1;
-	}
-
-	Fy = data(0);
-	E0 = data(1);
-	b = data(2); 
-	R0 = data(3);
-	cR1 = data(4);
-	cR2 = data(5);
-	a1 = data(6); 
-	a2 = data(7); 
-	a3 = data(8); 
-	a4 = data(9); 
-	epsminP = data(10);
-	epsmaxP = data(11);
-
-	epsplP = data(12); 
-	epss0P = data(13); 
-	sigs0P = data(14); 
-	epssrP = data(15); 
-	sigsrP = data(16); 
-
-	konP = data(17);   
-	epsP = data(18);   
-	sigP = data(19);   
-	eP   = data(20);   
-	this->setTag(data(21));
-	sigini = data(22);
-
-	TepsplP = data(23); 
-	Tepss0P = data(24); 
-	Tsigs0P = data(25); 
-	TepssrP = data(26); 
-	TsigsrP = data(27); 
-
-	CepsplP = data(28); 
-	Cepss0P = data(29); 
-	Csigs0P = data(30); 
-	CepssrP = data(31); 
-	CsigsrP = data(32); 
-
-	this->revertToLastCommit();
-
-	return 0;
-}
 
 void 
-	Steel2::Print(OPS_Stream &s, int flag)
+Steel2::Print(OPS_Stream &s, int flag)
 {
 	s << "Steel2:(strain, stress, tangent) " << eps << " " << sig << " " << e << endln;
 }

@@ -17,11 +17,7 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
-// $Revision: 1.3 $
-// $Date: 2006-11-03 18:40:20 $
-// $Source: /usr/local/cvs/OpenSees/SRC/material/uniaxial/Steel2.h,v $
-                                                                      
+//
 // Written: fmk
 // Created: 03/06
 //
@@ -53,23 +49,20 @@ class Steel2 : public UniaxialMaterial
     virtual ~Steel2();
     
 
-    const char *getClassType(void) const {return "Steel2";}
+    const char *getClassType() const override {return "Steel2";}
 
-    double getInitialTangent(void);
-    UniaxialMaterial *getCopy(void);
+    double getInitialTangent();
+    UniaxialMaterial *getCopy();
 
     int setTrialStrain(double strain, double strainRate = 0.0); 
-    double getStrain(void);      
-    double getStress(void);
-    double getTangent(void);
+    double getStrain();      
+    double getStress();
+    double getTangent();
     
-    int commitState(void);
-    int revertToLastCommit(void);    
-    int revertToStart(void);        
-    
-    int sendSelf(int commitTag, Channel &theChannel);  
-    int recvSelf(int commitTag, Channel &theChannel, 
-		 FEM_ObjectBroker &theBroker);    
+    int commitState();
+    int revertToLastCommit() override;    
+    int revertToStart() override;        
+
     
     void Print(OPS_Stream &, int flag) final;
     
