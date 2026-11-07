@@ -35,7 +35,7 @@
 #include <FrameSection.h>
 #include <FrameTransform.h>
 #include <ID.h>
-#include <math.h>
+
 #include <stdlib.h>
 #include <Exponential.h>
 #include <BasicFrameTransf.h>

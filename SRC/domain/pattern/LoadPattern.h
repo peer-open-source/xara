@@ -44,87 +44,87 @@ class LinearSOE;
 
 class LoadPattern : public TaggedObject, public MovableObject
 {
-  public:
-    LoadPattern(int tag, int classTag, double fact); // for subclasses
+public:
+  LoadPattern(int tag, int classTag, double fact);
 
-    virtual ~LoadPattern();
+  virtual ~LoadPattern();
 
-    // method to set the associated TimeSeries and Domain
-    virtual void setDomain(Domain *);
-
-
-    // methods to apply loads
-
-    // apply load at start of a step.
-    virtual int applyResidual(AnalysisModel&, Vector&, double) {return 0;}
-    void setLoadConstant();
-    void unsetLoadConstant();
+  // method to set the associated TimeSeries and Domain
+  virtual void setDomain(Domain *);
 
 
-    // methods to add loads
-    virtual bool addSP_Constraint(SP_Constraint *);
-    virtual SP_ConstraintIter &getSPs();
-    virtual SP_Constraint *removeSP_Constraint(int tag);
+  // methods to apply loads
 
-    virtual double getLoadFactor();
+  // apply load at start of a step.
+  virtual int applyResidual(AnalysisModel&, Vector&, double) {return 0;}
+  void setLoadConstant();
+  void unsetLoadConstant();
+
+
+  // methods to add loads
+  virtual bool addSP_Constraint(SP_Constraint *);
+  virtual SP_ConstraintIter &getSPs();
+  virtual SP_Constraint *removeSP_Constraint(int tag);
+
+  virtual double getLoadFactor();
 
 
 protected:
-    virtual Domain* getDomain() {return theDomain;}
+  virtual Domain* getDomain() {return theDomain;}
 
 public:
-    virtual void applyLoad(double pseudoTime = 0.0)=0;
-    // Sensitivity
-    virtual void applyLoadSensitivity(double pseudoTime = 0.0) {}
-    virtual int  setParameter(const char **argv, int argc, Parameter &) {return -1;};
-    virtual int  updateParameter(int parameterID, Information &) {return -1;};
-    virtual int  activateParameter(int parameterID) {return -1;};
-    virtual const Vector & getExternalForceSensitivity(int gradNumber) {
-      static Vector dummy(0);
-      return dummy;
-    }
-    virtual int saveLoadFactorSensitivity(double dlambdadh, int gradIndex, int numGrads) {return 0;}
-    virtual double getLoadFactorSensitivity(int gradIndex) {return 0.0;}
+  virtual void applyLoad(double pseudoTime = 0.0)=0;
+  // Sensitivity
+  virtual void applyLoadSensitivity(double pseudoTime = 0.0) {}
+  virtual int  setParameter(const char **argv, int argc, Parameter &) {return -1;};
+  virtual int  updateParameter(int parameterID, Information &) {return -1;};
+  virtual int  activateParameter(int parameterID) {return -1;};
+  virtual const Vector & getExternalForceSensitivity(int gradNumber) {
+    static Vector dummy(0);
+    return dummy;
+  }
+  virtual int saveLoadFactorSensitivity(double dlambdadh, int gradIndex, int numGrads) {return 0;}
+  virtual double getLoadFactorSensitivity(int gradIndex) {return 0.0;}
 
 
-    virtual void clearAll();
+  virtual void clearAll();
 
 
-    // TaggedObject
-    virtual void Print(OPS_Stream &s, int flag)=0;
+  // TaggedObject
+  virtual void Print(OPS_Stream &s, int flag)=0;
 
-    enum : int {
-      PATTERN_TAG_StaticPattern = 1000
-    };
+  enum : int {
+    PATTERN_TAG_StaticPattern = 1000
+  };
 
-  protected:
-    bool   isConstant;     // to indicate whether setConstant has been called
+protected:
+  bool   isConstant;     // to indicate whether setConstant has been called
 
 
-  private:
-    double loadFactor;     // current load factor
-    double scaleFactor;    // factor to scale load factor from time series
+private:
+  double loadFactor;     // current load factor
+  double scaleFactor;    // factor to scale load factor from time series
 
-    TimeSeries *theSeries; // pointer to associated TimeSeries
+  TimeSeries *theSeries; // pointer to associated TimeSeries
 
-    int	   currentGeoTag;
-    int    lastGeoSendTag;
-    
-    // storage objects for the loads and constraints
-    MapOfTaggedObjects  *theNodalLoads;
-    TaggedObjectStorage  *theElementalLoads;
-    TaggedObjectStorage  *theSPs;
+  int	   currentGeoTag;
+  int    lastGeoSendTag;
+  
+  // storage objects for the loads and constraints
+  MapOfTaggedObjects  *theNodalLoads;
+  TaggedObjectStorage  *theElementalLoads;
+  TaggedObjectStorage  *theSPs;
 
-    // iterator objects for the objects added to the storage objects
-    NodalLoadIter       *theNodIter;
-    ElementalLoadIter   *theEleIter;
-    SingleDomSP_Iter    *theSpIter;
+  // iterator objects for the objects added to the storage objects
+  NodalLoadIter       *theNodIter;
+  ElementalLoadIter   *theEleIter;
+  SingleDomSP_Iter    *theSpIter;
 //
-    Vector *randomLoads;
-    bool RVisRandomProcessDiscretizer;
-    Vector *dLambdadh;
+  Vector *randomLoads;
+  // bool RVisRandomProcessDiscretizer;
+  Vector *dLambdadh;
 
-  //
-    int lastChannel; 
-    Domain* theDomain;
+//
+  int lastChannel; 
+  Domain* theDomain;
 };

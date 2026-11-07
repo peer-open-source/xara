@@ -31,8 +31,6 @@
 #ifndef MultiaxialCyclicPlasticityPlaneStrain_h
 #define MultiaxialCyclicPlasticityPlaneStrain_h
 
-#include <stdio.h> 
-#include <stdlib.h> 
 #include <math.h> 
 
 #include <Vector.h>
@@ -46,7 +44,7 @@ class MultiaxialCyclicPlasticityPlaneStrain : public MultiaxialCyclicPlasticity 
 
 //-------------------Declarations-------------------------------
 
-  public : 
+public:
 
   //null constructor
   MultiaxialCyclicPlasticityPlaneStrain( ) ;
@@ -68,16 +66,16 @@ class MultiaxialCyclicPlasticityPlaneStrain : public MultiaxialCyclicPlasticity 
   // MultiaxialCyclicPlasticityPlaneStrain( int tag, double rho, double K, double G ) ;
 
   //destructor
-  ~MultiaxialCyclicPlasticityPlaneStrain( ) ;
+  ~MultiaxialCyclicPlasticityPlaneStrain();
 
-  const char *getClassType(void) const {return "MultiaxialCyclicPlasticityPlaneStrain";};
+  const char *getClassType(void) const {return "MultiaxialCyclicPlasticityPlaneStrain";}
 
     NDMaterial* getCopy( ) ;
 
   //send back type of material
   const char* getType( ) const ;
 
-    int getOrder( ) const ;
+  int getOrder( ) const ;
 
 
   //get the strain and integrate plasticity equations
@@ -100,10 +98,6 @@ class MultiaxialCyclicPlasticityPlaneStrain : public MultiaxialCyclicPlasticity 
   //int revertToLastCommit( ) ;
   //int revertToStart( ) ;
 
-  //sending and receiving
-  //int sendSelf(int commitTag, Channel &theChannel) ;  
-  //int recvSelf(int commitTag, Channel &theChannel, 
-  //             FEM_ObjectBroker &theBroker ) ;
   
   
   private :

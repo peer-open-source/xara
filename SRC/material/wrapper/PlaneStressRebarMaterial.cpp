@@ -22,10 +22,7 @@
 // Yuli Huang (yulihuang@gmail.com) & Xinzheng Lu (luxz@tsinghua.edu.cn)
 //
 #include <PlaneStressRebarMaterial.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <MaterialResponse.h>
-#include <math.h>
 
 // static vector and matrices
 Vector  PlaneStressRebarMaterial::stress(3);
@@ -63,11 +60,9 @@ PlaneStressRebarMaterial::~PlaneStressRebarMaterial()
 NDMaterial*
 PlaneStressRebarMaterial::getCopy()
 {
-  PlaneStressRebarMaterial *clone = 0;   // new instance of this class
+  PlaneStressRebarMaterial *clone = 0;
 
-  clone = new PlaneStressRebarMaterial( this->getTag(), 
-					*theMat,
-					angle);
+  clone = new PlaneStressRebarMaterial(this->getTag(), *theMat, angle);
   return clone ;
 }
 
@@ -97,7 +92,7 @@ PlaneStressRebarMaterial::getType() const
 
 
 
-//swap history variables
+// swap history variables
 int 
 PlaneStressRebarMaterial::commitState()
 {
@@ -117,7 +112,7 @@ int
 PlaneStressRebarMaterial::revertToStart()
 {
   strain.Zero();
-  return theMat->revertToStart( ) ;
+  return theMat->revertToStart();
 }
 
 
@@ -125,7 +120,7 @@ PlaneStressRebarMaterial::revertToStart()
 double
 PlaneStressRebarMaterial::getRho()
 {
-  return theMat->getRho( );
+  return theMat->getRho();
 }
 
 
@@ -196,7 +191,7 @@ PlaneStressRebarMaterial::getTangent()
     tangent(1,1) = tan * s * s * s * s ;
   }
 
-  return tangent ;
+  return tangent;
 }
 
 const Matrix&  
@@ -220,7 +215,7 @@ PlaneStressRebarMaterial::getInitialTangent()
     tangent(2,2) = tan * s * s * s * s ;
   }
 
-  return tangent ;
+  return tangent;
 }
 
 

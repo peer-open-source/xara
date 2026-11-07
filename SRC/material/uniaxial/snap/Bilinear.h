@@ -53,7 +53,7 @@ class Bilinear : public UniaxialMaterial
 	Bilinear(int tag, Vector inputParam ,DamageModel *strength,DamageModel *stiffness,DamageModel *capping);
 	virtual ~Bilinear();
 	
-	const char *getClassType(void) const {return "Bilinear";};
+	const char *getClassType() const {return "Bilinear";}
   
 	int setTrialStrain(double d, double strainRate = 0.0);
 	double getStrain(void);

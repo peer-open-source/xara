@@ -45,7 +45,6 @@
 //
 // Written: Ed "C++" Love
 //
-#include <stdio.h> 
 #include <stdlib.h> 
 #include <math.h> 
 #include <Logging.h>

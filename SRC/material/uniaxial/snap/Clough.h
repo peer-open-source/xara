@@ -42,7 +42,6 @@
 
 #include <UniaxialMaterial.h>
 #include <Vector.h>
-#include <stdio.h>
 
 class Clough : public UniaxialMaterial
 {
@@ -50,9 +49,9 @@ class Clough : public UniaxialMaterial
   Clough();
   Clough(int tag, Vector inputParam );
   virtual ~Clough();
-  const char *getClassType(void) const {return "Clough";};	
+  const char *getClassType() const override {return "Clough";}
   int setTrialStrain(double d, double strainRate = 0.0);
-  double getStrain(void);
+  double getStrain();
   
   double getStress(void);
   double getTangent(void);
@@ -67,9 +66,9 @@ class Clough : public UniaxialMaterial
   int sendSelf(int commitTag, Channel &theChannel);  
   int recvSelf(int commitTag, Channel &theChannel,FEM_ObjectBroker &theBroker);
   
-  void Print(OPS_Stream &s, int flag =0);
-  
- protected:
+  void Print(OPS_Stream &s, int flag);
+
+protected:
   void envelPosCap(double fy, double alphaPos, double alphaCap,
 		   double cpDsp, double d, double *f, double *ek );
   
@@ -81,7 +80,7 @@ class Clough : public UniaxialMaterial
   //by SAJalali
   double getEnergy();
 
- private:
+private:
   // Input parameters
   double elstk,fyieldPos,fyieldNeg,alpha,Resfac;		//	Properties
   double capSlope,capDispPos,capDispNeg;	 // Cap

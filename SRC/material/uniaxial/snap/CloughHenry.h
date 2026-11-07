@@ -34,7 +34,6 @@
 #pragma once
 #include <UniaxialMaterial.h>
 #include <Vector.h>
-#include <stdio.h>
 
 class CloughHenry : public UniaxialMaterial
 {

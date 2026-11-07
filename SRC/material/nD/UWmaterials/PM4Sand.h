@@ -30,8 +30,6 @@
 // Oct 2017
 //
 #pragma once
-#include <stdio.h>
-#include <stdlib.h>
 #include <math.h>
 
 #include <NDMaterial.h>

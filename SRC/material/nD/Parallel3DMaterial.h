@@ -75,10 +75,6 @@ public:
 
 	void Print(OPS_Stream& s, int flag) final;
 
-	// send/recv self
-	int sendSelf(int commitTag, Channel&);
-	int recvSelf(int commitTag, Channel&, FEM_ObjectBroker&);
-
 	// parameters and responses
 	int setParameter(const char** argv, int argc, Parameter& param);
 	Response* setResponse(const char** argv, int argc, OPS_Stream& output);

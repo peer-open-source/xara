@@ -30,7 +30,6 @@
 
 #include <Vector.h>
 #include <Matrix.h>
-#include <ID.h>
 #include <NDMaterial.h>
 
 class PlateFiberMaterialThermal : public NDMaterial {
@@ -49,7 +48,7 @@ public:
   virtual ~PlateFiberMaterialThermal();
 
   virtual const char*
-  getClassType(void) const
+  getClassType() const override
   {
     return "PlateFiberMaterialThermal";
   }
@@ -67,7 +66,7 @@ public:
   int revertToLastCommit();
   int revertToStart();
 
-  //get the strain
+  // get the strain
   int setTrialStrain(const Vector& strainFromElement);
 
   const Vector& getStrain();
@@ -78,12 +77,9 @@ public:
   const Vector& getTempAndElong();
 
   //density
-  double getRho();
+  double getRho() override;
 
   void Print(OPS_Stream& s, int flag);
-
-  int sendSelf(int commitTag, Channel& theChannel);
-  int recvSelf(int commitTag, Channel& theChannel, FEM_ObjectBroker& theBroker);
 
 
 private:

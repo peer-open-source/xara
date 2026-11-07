@@ -2610,12 +2610,11 @@ Template3Dep::Print(OPS_Stream &s, int flag)
 
 
 void Template3Dep::setEPS( EPState & rval)
-
 {
 
-    //EPState eps = rval; older buggy one
+   //EPState eps = rval; older buggy one
 
-    //EPS = rval.newObj();
+   //EPS = rval.newObj();
 
 /*
 
@@ -2623,9 +2622,6 @@ void Template3Dep::setEPS( EPState & rval)
 
 EPS->setE(rval.getE());
 
-//EPS->setnu(getnu());
-
-//EPS->setrho(getrho());
 
 EPS->setStress(rval.getStress());
 
@@ -2646,9 +2642,6 @@ for (int i = 0; i <rval.getNScalarVar(); ++i)
   EPS->setScalarVar(i, rval.getScalarVar(i));
 
 
-
-
-
 //EPS->setNTensorVar(rval.getNTensorVar());
 
 EPS->setTensorVar(rval.getTensorVar());
@@ -2662,32 +2655,19 @@ EPS->Strain_commit=(rval.getStrain_commit());
 
 
 for (int i = 0; i <rval.getNScalarVar(); ++i)
-
   EPS->ScalarVar_commit[i] = rval.getScalarVar_commit()[i];
 
 
 
 for (int i = 0; i <rval.getNTensorVar(); ++i)
-
    EPS->TensorVar_commit[i] = (rval.getTensorVar_commit()[i]);
 
 
 
 EPS->Eep_commit = (rval.getEep_commit());
 
-//EPS->setStress_init(getStress_init());
-
-//EPS->setStrain_init(getStrain_init());
-
-//EPS->setScalarVar_init(getScalarVar_init());
-
-//EPS->setTensorVar_init(getTensorVar_init());
-
-//EPS->setEep_init(getEep_init());
 
 EPS->setConverged(rval.getConverged());
-
-
 
 */
 
@@ -2698,94 +2678,63 @@ EPS->setConverged(rval.getConverged());
 //ZC05/2004 
 
 //ZC05/2004     EPS->setEo(rval.getEo());
-
 //ZC05/2004     EPS->setE(rval.getE());
-
 //ZC05/2004     EPS->setEv(rval.getEv());
-
 //ZC05/2004     EPS->setGhv(rval.getGhv());
-
 //ZC05/2004     EPS->setnu(rval.getnu());
-
 //ZC05/2004     EPS->setnuhv(rval.getnuhv());
 
 
 
-    EPS->setStress(rval.getStress());
+   EPS->setStress(rval.getStress());
+   EPS->setStrain(rval.getStrain());
+   EPS->setElasticStrain(rval.getElasticStrain());
+   EPS->setPlasticStrain(rval.getPlasticStrain());
+   EPS->setdElasticStrain(rval.getdElasticStrain());
+   EPS->setdPlasticStrain(rval.getdPlasticStrain());
+   EPS->setNScalarVar( rval.getNScalarVar() );
 
-    EPS->setStrain(rval.getStrain());
-
-    EPS->setElasticStrain(rval.getElasticStrain());
-
-    EPS->setPlasticStrain(rval.getPlasticStrain());
-
-    EPS->setdElasticStrain(rval.getdElasticStrain());
-
-    EPS->setdPlasticStrain(rval.getdPlasticStrain());
-
-    EPS->setNScalarVar( rval.getNScalarVar() );
-
-
-
-    int i;
-
-    for (i = 0; i <rval.getNScalarVar(); ++i)
-
+   for (int i = 0; i <rval.getNScalarVar(); ++i)
       EPS->setScalarVar(i+1, rval.getScalarVar(i+1));
 
 
+   EPS->setNTensorVar( rval.getNTensorVar() );
+   EPS->setTensorVar(rval.getTensorVar());
+   EPS->setEep(rval.getEep());
+   EPS->setStress_commit(rval.getStress_commit());
+   EPS->setStrain_commit(rval.getStrain_commit());
+   EPS->setElasticStrain_commit(rval.getElasticStrain_commit());
 
-
-
-    EPS->setNTensorVar( rval.getNTensorVar() );
-
-    EPS->setTensorVar(rval.getTensorVar());
-
-    EPS->setEep(rval.getEep());
-
-    EPS->setStress_commit(rval.getStress_commit());
-
-    EPS->setStrain_commit(rval.getStrain_commit());
-
-    EPS->setElasticStrain_commit(rval.getElasticStrain_commit());
-
-
-
-    for (i = 0; i <rval.getNScalarVar(); ++i)
-
+   for (int i = 0; i <rval.getNScalarVar(); ++i)
       EPS->setScalarVar_commit(i+1, rval.getScalarVar_commit(i+1));
 
 
-
-    for (i = 0; i <rval.getNTensorVar(); ++i)
-
-       EPS->setTensorVar_commit(i+1, rval.getTensorVar_commit(i+1));
+   for (int i = 0; i <rval.getNTensorVar(); ++i)
+      EPS->setTensorVar_commit(i+1, rval.getTensorVar_commit(i+1));
 
 
 
-    EPS->Eep_commit = (rval.getEep_commit());
+   EPS->Eep_commit = (rval.getEep_commit());
 
-    EPS->Stress_init = rval.getStress_init();
+   EPS->Stress_init = rval.getStress_init();
 
-    EPS->Strain_init = rval.getStrain_init();
-
-
-
-    for (i = 0; i <rval.getNScalarVar(); ++i)
-
-       EPS->setScalarVar_init(i+1, rval.getScalarVar_init(i+1));
+   EPS->Strain_init = rval.getStrain_init();
 
 
 
-    for (i = 0; i <rval.getNTensorVar(); ++i)
-
-       EPS->setTensorVar_init(i+1, rval.getTensorVar_init(i+1));
-
+   for (int i = 0; i <rval.getNScalarVar(); ++i)
+      EPS->setScalarVar_init(i+1, rval.getScalarVar_init(i+1));
 
 
-    EPS->Eep_init = rval.getEep_init();
 
-    EPS->setConverged(rval.getConverged());
+   for (int i = 0; i <rval.getNTensorVar(); ++i)
+      EPS->setTensorVar_init(i+1, rval.getTensorVar_init(i+1));
+
+
+
+   EPS->Eep_init = rval.getEep_init();
+
+   EPS->setConverged(rval.getConverged());
 
 
 
@@ -2799,11 +2748,9 @@ EPS->setConverged(rval.getConverged());
 
 //ZC05/2004     EPS->setpo(rval.getpo());
 
-    EPS->sete(rval.gete());
+   EPS->sete(rval.gete());
 
-    EPS->setpsi(rval.getpsi());
-
-//ZC05/2004     EPS->seta(rval.geta());
+   EPS->setpsi(rval.getpsi());
 
 }
 

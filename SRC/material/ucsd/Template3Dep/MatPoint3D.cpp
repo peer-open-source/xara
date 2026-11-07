@@ -218,7 +218,7 @@ NDMaterial* MatPoint3D::getNDMat() const {
 }
 
 //=============================================================================
-double MatPoint3D::getrho() const 
+double MatPoint3D::getRho() const 
 {
     return matmodel->getRho(); 
 }

@@ -22,8 +22,7 @@
 //          May 2013, University of Canterbury
 // Updated: Chris McGann
 //          June 2015, Washington State University
-
-#include <stdio.h>
+#pragma once
 #include <stdlib.h>
 #include <math.h>
 

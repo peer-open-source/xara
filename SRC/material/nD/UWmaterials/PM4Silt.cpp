@@ -67,6 +67,7 @@ Matrix 			PM4Silt::mIIdevCo(3, 3);
 PM4Silt::initTensors PM4Silt::initTensorOps;
 
 
+#include <elementAPI.h>
 void * OPS_ADD_RUNTIME_VPV(OPS_PM4SiltMaterial)
 {
 

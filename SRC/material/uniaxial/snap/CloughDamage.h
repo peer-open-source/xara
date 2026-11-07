@@ -42,7 +42,6 @@
 
 #include <UniaxialMaterial.h>
 #include <Vector.h>
-#include <stdio.h>
 
 class DamageModel;
 
@@ -53,7 +52,7 @@ public:
 	CloughDamage(int tag, Vector inputParam, DamageModel *strength, DamageModel *stiffness,DamageModel *accelerated, DamageModel *capping);
 	virtual ~CloughDamage();
 
-	const char *getClassType(void) const {return "CloughDamage";};
+	const char *getClassType() const override {return "CloughDamage";}
 	
 	int setTrialStrain(double d, double strainRate = 0.0);
 	double getStrain(void);
@@ -66,12 +65,12 @@ public:
 	int revertToStart(void);  
 	
 	//virtual
-	UniaxialMaterial *getCopy(void);
+	UniaxialMaterial *getCopy();
 	
 	int sendSelf(int commitTag, Channel &theChannel);  
 	int recvSelf(int commitTag, Channel &theChannel,FEM_ObjectBroker &theBroker);
 	
-	void Print(OPS_Stream &s, int flag =0);
+	void Print(OPS_Stream &s, int flag);
 	
 protected:
 	void envelPosCap(double fy, double alphaPos, double alphaCap,

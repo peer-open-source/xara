@@ -26,10 +26,6 @@
 
 // Description: This file contains the class definition for InitialStateAnalysisWrapper.
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <math.h>
-
 #include <NDMaterial.h>
 #include <Matrix.h>
 #include <Vector.h>

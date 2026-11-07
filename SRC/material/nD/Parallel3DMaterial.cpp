@@ -25,8 +25,6 @@
 //
 
 #include <Parallel3DMaterial.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <OPS_Globals.h>
 #include <DummyStream.h>
 #include <MaterialResponse.h>
@@ -246,143 +244,9 @@ Parallel3DMaterial::Print(OPS_Stream &s, int flag)
 	}
 }
 
-int
-Parallel3DMaterial::sendSelf(int commitTag, Channel &theChannel)
-{
-	int num_mat = static_cast<int>(m_materials.size());
 
-	// send basic int data
-	static ID I1(2);
-	I1(0) = getTag();
-	I1(1) = num_mat;
-	if (theChannel.sendID(getDbTag(), commitTag, I1) < 0) {
-		opserr << "Parallel3DMaterial::sendSelf() - failed to send data (I1)\n";
-		return -1;
-	}
-
-	// send double data
-	static Vector D1;
-	D1.resize(num_mat*2 /*ints for mats*/ + num_mat /*floats for mats*/ + 90 /*other fixed data*/);
-	int counter = 0;
-	/*ints for mats*/
-	for (int i = 0; i < num_mat; ++i) {
-		NDMaterial* imat = m_materials[static_cast<std::size_t>(i)];
-		D1(counter++) = static_cast<double>(imat->getClassTag());
-		int mat_db_tag = imat->getDbTag();
-		if (mat_db_tag == 0) {
-			mat_db_tag = theChannel.getDbTag();
-			if (mat_db_tag != 0)
-				imat->setDbTag(mat_db_tag);
-		}
-		D1(counter++) = static_cast<double>(mat_db_tag);
-	}
-	/*floats for mats*/
-	for (int i = 0; i < num_mat; ++i) {
-		D1(counter++) = m_weights[static_cast<std::size_t>(i)];
-	}
-	/*other fixed data*/
-	for (int i = 0; i < 6; ++i) 
-		D1(counter++) = m_strain(i);
-	for (int i = 0; i < 6; ++i) 
-		D1(counter++) = m_strain_commit(i);
-	for (int i = 0; i < 6; ++i)
-		D1(counter++) = m_stress(i);
-	for (int i = 0; i < 6; ++i)
-		for(int j = 0; j < 6; ++j)
-			D1(counter++) = m_tangent(i, j);
-	for (int i = 0; i < 6; ++i)
-		for (int j = 0; j < 6; ++j)
-			D1(counter++) = m_initial_tangent(i, j);
-	if (theChannel.sendVector(getDbTag(), commitTag, D1) < 0) {
-		opserr << "Parallel3DMaterial::sendSelf() - failed to send data (D1)\n";
-		return -1;
-	}
-
-	// send all materials
-	for (std::size_t i = 0; i < m_materials.size(); ++i) {
-		if (m_materials[i]->sendSelf(commitTag, theChannel) < 0) {
-			opserr << "Parallel3DMaterial::sendSelf() - failed to send material " << static_cast<int>(i) << "\n";
-			return -1;
-		}
-	}
-
-	// done
-	return 0;
-}
-
-int Parallel3DMaterial::recvSelf(int commitTag, Channel & theChannel, FEM_ObjectBroker & theBroker)
-{
-	// receive basic int data,
-	// reset and reallocate materials and weights vectors
-	static ID I1(2);
-	if (theChannel.recvID(getDbTag(), commitTag, I1) < 0) {
-		opserr << "Parallel3DMaterial::recvSelf() - failed to receive data (I1)\n";
-		return -1;
-	}
-	setTag(I1(0));
-	int num_mat = I1(1);
-	if (m_materials.size() > 0) {
-		for (std::size_t i = 0; i < m_materials.size(); ++i) {
-			if (m_materials[i])
-				delete m_materials[i];
-		}
-		m_materials.clear();
-		m_weights.clear();
-	}
-	m_materials.resize(static_cast<std::size_t>(num_mat), nullptr);
-	m_weights.resize(static_cast<std::size_t>(num_mat), 0.0);
-
-	// receive double data
-	static Vector D1;
-	D1.resize(num_mat * 2 /*ints for mats*/ + num_mat /*floats for mats*/ + 90 /*other fixed data*/);
-	int counter = 0;
-	if (theChannel.recvVector(getDbTag(), commitTag, D1) < 0) {
-		opserr << "Parallel3DMaterial::recvSelf() - failed to receive data (D1)\n";
-		return -1;
-	}
-	/*ints for mats*/
-	counter = 2 * num_mat; // left for later
-	/*floats for mats*/
-	for (int i = 0; i < num_mat; ++i) {
-		m_weights[static_cast<std::size_t>(i)] = D1(counter++);
-	}
-	/*other fixed data*/
-	for (int i = 0; i < 6; ++i)
-		m_strain(i) = D1(counter++);
-	for (int i = 0; i < 6; ++i)
-		m_strain_commit(i) = D1(counter++);
-	for (int i = 0; i < 6; ++i)
-		m_stress(i) = D1(counter++);
-	for (int i = 0; i < 6; ++i)
-		for (int j = 0; j < 6; ++j)
-			m_tangent(i, j) = D1(counter++);
-	for (int i = 0; i < 6; ++i)
-		for (int j = 0; j < 6; ++j)
-			m_initial_tangent(i, j) = D1(counter++);
-
-	// receive all materials
-	counter = 0;
-	for (int i = 0; i < num_mat; i++) {
-		int mat_class_tag = D1(counter++);
-		int mat_db_tag = D1(counter++);
-		NDMaterial* the_material = theBroker.getNewNDMaterial(mat_class_tag);
-		if (the_material == nullptr) {
-			opserr << "Parallel3DMaterial::recvSelf() - could not get a new NDMaterial\n";
-			return -1;
-		}
-		the_material->setDbTag(mat_db_tag);
-		if (the_material->recvSelf(commitTag, theChannel, theBroker) < 0) {
-			opserr << "Parallel3DMaterial::recvSelf() - failed to receive material\n";
-			return -1;
-		}
-		m_materials[static_cast<std::size_t>(i)] = the_material;
-	}
-
-	// done
-	return 0;
-}
-
-int Parallel3DMaterial::setParameter(const char** argv, int argc, Parameter& param)
+int 
+Parallel3DMaterial::setParameter(const char** argv, int argc, Parameter& param)
 {
 	// forward to the sub-materials
 	int res = -1;
@@ -393,7 +257,8 @@ int Parallel3DMaterial::setParameter(const char** argv, int argc, Parameter& par
 	return res;
 }
 
-Response* Parallel3DMaterial::setResponse(const char** argv, int argc, OPS_Stream& output)
+Response* 
+Parallel3DMaterial::setResponse(const char** argv, int argc, OPS_Stream& output)
 {
 	if (argc > 0) {
 		if (strcmp(argv[0], "material") == 0) {

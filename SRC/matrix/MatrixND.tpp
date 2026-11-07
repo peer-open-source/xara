@@ -290,7 +290,8 @@ MatrixND<NR,NC,T>::rsolve(const VectorND<NR> &V, VectorND<NR> &res) const noexce
 {
   static_assert(std::is_same_v<T,double>, "Only double storage is supported");
   static_assert(NR == NC);
-  static_assert(NR <= 8, "rsolve only supports matrices of size 6 or smaller");
+  static_assert(NR > 0);
+  static_assert(NR <= 8, "rsolve only supports matrices of size 8 or smaller");
 
   if constexpr (NR == 1) {
     return small_solve<1>(&(*this)(0,0), V.values, res.values);
@@ -725,6 +726,10 @@ MatrixND<nr, nc, T>::addMatrixTransposeProduct(double scale,
     return;
   }
   else {
+    //
+    if (scale == 0.0)
+      this->zero();
+
     double *RESTRICT aijPtr =this->data();
     for (int j=0; j<nc; j++) {
       for (int i=0; i<nr; i++) {
@@ -734,7 +739,7 @@ MatrixND<nr, nc, T>::addMatrixTransposeProduct(double scale,
         for (int k=0; k<nk; k++) {
           sum += *bkiPtr++ * *cjkPtr++;
         }
-        *aijPtr = *aijPtr * scale + sum;
+        *aijPtr = *aijPtr*scale + sum;
         aijPtr++;
       }
     }
@@ -886,9 +891,9 @@ MatrixND<NR,NC,T>::addSpin(const VecT& v) noexcept
 {
   static_assert(NR == 3 && NC == 3, "addSpin requires a 3x3 matrix");
 
-   const double v0 = v[0],
-                v1 = v[1],
-                v2 = v[2];
+  const double v0 = v[0],
+               v1 = v[1],
+               v2 = v[2];
 
   (*this)(0, 0) += 0.0;   (*this)(0, 1) += -v2;     (*this)(0, 2) +=  v1;
   (*this)(1, 0) +=  v2;   (*this)(1, 1) +=  0.0;    (*this)(1, 2) += -v0;
@@ -903,9 +908,10 @@ template<class VecT>
 constexpr MatrixND<NR,NC,T>&
 MatrixND<NR,NC,T>::addSpin(const VecT& v, double mult) noexcept
 {
-   const double v0 = mult*v[0],
-                v1 = mult*v[1],
-                v2 = mult*v[2];
+  static_assert(NR == 3 && NC == 3, "addSpin requires a 3x3 matrix");
+  const double v0 = mult*v[0],
+              v1 = mult*v[1],
+              v2 = mult*v[2];
 
   (*this)(0, 0) += 0.0;   (*this)(0, 1) += -v2;     (*this)(0, 2) +=  v1;
   (*this)(1, 0) +=  v2;   (*this)(1, 1) += 0.00;    (*this)(1, 2) += -v0;

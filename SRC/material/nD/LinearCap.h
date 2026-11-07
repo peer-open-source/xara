@@ -3,8 +3,6 @@
 
 //------------------------------------------
 #pragma once
-#include <stdlib.h>
-#include <math.h>
 
 #include <Vector.h>
 #include <Matrix.h>
@@ -34,7 +32,7 @@ public :
   const Matrix &getTangent();
   const Matrix &getInitialTangent() ;
 
-  const char *getClassType() const {
+  const char *getClassType() const override {
     return "LinearCap";
   }
 
@@ -50,14 +48,11 @@ public :
 
   const char *getType() const;
   int getOrder() const ;
-  
-  int sendSelf(int commitTag, Channel &) ;
-  int recvSelf(int commitTag, Channel &, FEM_ObjectBroker &) ;
 
   Response *setResponse (const char **argv, int argc, OPS_Stream &);
   int getResponse (int responseID, Information &);
 
-  void Print(OPS_Stream &s, int flag) ;	
+  void Print(OPS_Stream &s, int flag) override;
 
 private:
  

@@ -17,21 +17,14 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
-// $Revision$
-// $Date$
-// $Source$
-
+//
 // Description: This file contains the class definition for 
 // MinMaxNDMaterial.  MinMaxNDMaterial wraps an NDMaterial
 // and imposes an initial strain
 //
 // MHS
-
-
-#ifndef MinMaxNDMaterial_h
-#define MinMaxNDMaterial_h
-
+//
+#pragma once
 #include <NDMaterial.h>
 #include <Vector.h>
 
@@ -42,35 +35,32 @@ class MinMaxNDMaterial : public NDMaterial
     MinMaxNDMaterial();
     ~MinMaxNDMaterial();
     
-    const char *getClassType(void) const { return "MinMaxNDMaterial"; }
+    const char *getClassType() const override { return "MinMaxNDMaterial"; }
 
     int setTrialStrain(const Vector &strain); 
     int setTrialStrain(const Vector &strain, const Vector &rate); 
     int setTrialStrainIncr(const Vector &strain); 
     int setTrialStrainIncr(const Vector &strain, const Vector &rate); 
 
-    const Vector &getStress(void);
-    const Vector &getStrain(void);          
+    const Vector &getStress();
+    const Vector &getStrain();          
 
-    const Matrix &getTangent(void);
+    const Matrix &getTangent();
     const Matrix &getInitialTangent(void);
 
-    int commitState(void);
+    int commitState();
     int revertToLastCommit(void);
     int revertToStart(void);
 
     // send mass density to element in dynamic analysis
-    double getRho(void);
+    double getRho() override;
 
     NDMaterial *getCopy(void);
     NDMaterial *getCopy(const char *type);
     const char *getType(void) const;
     int getOrder(void) const;
 
-    int sendSelf(int commitTag, Channel &theChannel);
-    int recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker);    
-    
-    void Print(OPS_Stream &s, int flag =0);
+    void Print(OPS_Stream &s, int flag);
     
     int setParameter(const char **argv, int argc, Parameter &param);
     int updateParameter(int parameterID, Information& info);
@@ -94,7 +84,3 @@ class MinMaxNDMaterial : public NDMaterial
   enum type {PlaneStress2d = 1, BeamFiber = 2, BeamFiber2d = 3, BeamFiber2dPS = 4, PlateFiber = 5, ThreeDimensional = 6};
   type myType;
 };
-
-
-#endif
-

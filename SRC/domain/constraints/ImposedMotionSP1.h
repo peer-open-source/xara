@@ -50,12 +50,11 @@ class ImposedMotionSP1 : public SP_Constraint
     ~ImposedMotionSP1();
 
     int applyConstraint(double loadFactor);    
-    double getValue(void);
-    bool isHomogeneous(void) const;
+    double getValue();
+    bool isHomogeneous() const;
     
     int sendSelf(int commitTag, Channel &theChannel);
-    int recvSelf(int commitTag, Channel &theChannel, 
-		 FEM_ObjectBroker &theBroker);
+    int recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker);
 
     void Print(OPS_Stream &s, int flag);
 
@@ -67,7 +66,6 @@ class ImposedMotionSP1 : public SP_Constraint
     GroundMotion *theGroundMotion;  // pointer to ground motion
     Node *theNode;                  // pointer to node being constrained
     Vector theGroundMotionResponse; // the GMotions response
-    int destroyMotion;              // flag indiacting if destructor to be invoked
 	                            // on GMotion when done    
 };
 

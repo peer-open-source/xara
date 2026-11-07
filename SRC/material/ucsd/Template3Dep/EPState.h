@@ -264,7 +264,6 @@ class EPState
 //ZC05/2004    double getnu() const;
 //ZC05/2004    double getnuhv() const;
 //ZC05/2004    double getGhv() const;
-//ZC05/2004    double getrho() const;
 
     int getNScalarVar() const;
     int getNTensorVar() const;

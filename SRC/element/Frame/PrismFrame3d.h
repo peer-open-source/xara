@@ -19,7 +19,6 @@
 #define PrismFrame3d_h
 
 #include <array>
-#include <Node.h>
 #include <Matrix.h>
 #include <Vector.h>
 #include <MatrixND.h>
@@ -27,7 +26,6 @@
 #include <Frame/BasicFrame3d.h>
 #include <BasicFrameTransf.h>
 
-class Channel;
 class Information;
 class Response;
 class FrameSection;

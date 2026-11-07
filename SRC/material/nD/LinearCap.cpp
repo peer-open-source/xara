@@ -8,19 +8,13 @@
 // stress and strain all defined as: elongation is negative; compression is positive (+)
 
 
-//#include <math.h>  
 #include <LinearCap.h>  
 #include <Information.h>
 #include <Parameter.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>  
 
 #include <T2Vector.h>
 #include <MaterialResponse.h>
 
-#include <fstream>            // Quan Gu   2013 March   HK
-using std::ofstream;          // Quan Gu   2013 March   HK
-using std::ios;               // Quan Gu   2013 March   HK
 
 
 Vector LinearCap::tempVector(6);
@@ -293,11 +287,6 @@ LinearCap::getOrder() const
 {
     return (ndm == 2) ? 3 : 6;
 }
-
-int LinearCap::sendSelf(int commitTag, Channel &theChannel)  {return 0;};
-
-int LinearCap::recvSelf(int commitTag, Channel &theChannel,   
-           FEM_ObjectBroker &theBroker )  {return 0;};
 
 
 Response * 

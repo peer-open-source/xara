@@ -40,10 +40,10 @@
 #include <elementAPI.h>
 using namespace OpenSees;
 
-static int numInitialStateAnalysisWrapperMaterials = 0;
 
 void * OPS_ADD_RUNTIME_VPV(OPS_InitialStateAnalysisWrapperMaterial)
 {
+  static int numInitialStateAnalysisWrapperMaterials = 0;
 	if (numInitialStateAnalysisWrapperMaterials == 0) {
     numInitialStateAnalysisWrapperMaterials++;
     opslog << "InitialStateAnalysisWrapper nDmaterial - Written: C.McGann, P.Arduino, P.Mackenzie-Helnwein, U.Washington\n";

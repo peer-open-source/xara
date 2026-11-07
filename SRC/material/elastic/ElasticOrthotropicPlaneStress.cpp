@@ -44,8 +44,6 @@
 // 
 //  set eta := 0 for rate independent case
 //
-#include <stdio.h> 
-#include <stdlib.h> 
 #include <math.h> 
 #include <ElasticOrthotropicPlaneStress.h>
 #include <Channel.h>

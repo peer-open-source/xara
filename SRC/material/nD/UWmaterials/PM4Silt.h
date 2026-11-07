@@ -30,8 +30,6 @@
 // Jan 2018
 //
 #pragma once
-#include <stdio.h>
-#include <stdlib.h>
 #include <math.h>
 
 #include <NDMaterial.h>
@@ -43,7 +41,6 @@
 #include <string.h>
 
 
-#include <elementAPI.h>
 
 class PM4Silt : public NDMaterial
 {

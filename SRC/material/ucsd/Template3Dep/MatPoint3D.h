@@ -110,7 +110,7 @@ class MatPoint3D
     NDMaterial* getNDMat() const;
     const char* getType() const;
     int getTag() const;
-    double getrho() const;
+    double getRho() const;
     const stresstensor getStressTensor() const;
     const straintensor getStrainTensor() const;
     //Added Aug. 13, 2001 Joey

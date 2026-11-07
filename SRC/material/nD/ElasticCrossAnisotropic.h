@@ -52,7 +52,7 @@ public:
 
   const char *getClassType(void) const {return "ElasticCrossAnisotropic";}
 
-  double getrho ();
+  double getRho();
   double getMatParameter(int MatParameterID);
 
   int setTrialStrain (const Tensor &v);

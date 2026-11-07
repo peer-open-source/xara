@@ -12,16 +12,10 @@
 ** redistribution,  and for a DISCLAIMER OF ALL WARRANTIES.           **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
-// $Revision: 1.2 $
-// $Date: 2010-02-04 20:50:27 $
-// $Source: /usr/local/cvs/OpenSees/SRC/material/nD/DruckerPrager3D.cpp,v $
-
+//
 // Written: K.Petek, U.Washington
 
 #include <DruckerPrager3D.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <Information.h>
 #include <Parameter.h>
 
@@ -94,7 +88,8 @@ int DruckerPrager3D::setTrialStrain (const Vector &v, const Vector &r)
 }
 
 
-const Vector& DruckerPrager3D::getStrain() 
+const Vector&
+DruckerPrager3D::getStrain() 
 {
   return mEpsilon ;
 } 

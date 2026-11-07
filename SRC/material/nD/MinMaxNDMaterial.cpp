@@ -26,8 +26,6 @@
 #include <MinMaxNDMaterial.h>
 #include <Matrix.h>
 #include <ID.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <string.h>
 #include <Parameter.h>
 #include <OPS_Globals.h>
@@ -318,112 +316,25 @@ MinMaxNDMaterial::getType() const
   return theMaterial->getType();
 }
 
-int MinMaxNDMaterial::getOrder() const
+int
+MinMaxNDMaterial::getOrder() const
 {
   return theMaterial->getOrder();
 }
 
-int
-MinMaxNDMaterial::sendSelf(int cTag, Channel& theChannel)
-{
-  if (theMaterial == nullptr) {
-    opserr << "MinMaxNDMaterial::sendSelf() - theMaterial is null, nothing to send" << endln;
-    return -1;
-  }
-
-  int dbTag = this->getDbTag();
-  
-  static ID dataID(3);
-  dataID(0) = this->getTag();
-  dataID(1) = theMaterial->getClassTag();
-  int matDbTag = theMaterial->getDbTag();
-  if (matDbTag == 0) {
-    matDbTag = theChannel.getDbTag();
-    theMaterial->setDbTag(matDbTag);
-  }
-  dataID(2) = matDbTag;
-  if (theChannel.sendID(dbTag, cTag, dataID) < 0) {
-    opserr << "MinMaxNDMaterial::sendSelf() - failed to send the ID\n";
-    return -1;
-  }
-
-  static Vector dataVec(3);
-  dataVec(0) = minStrain;
-  dataVec(1) = maxStrain;
-  if (Cfailed == true)
-    dataVec(2) = 1.0;
-  else
-    dataVec(2) = 0.0;
-  
-  if (theChannel.sendVector(dbTag, cTag, dataVec) < 0) {
-    opserr << "MinMaxNDMaterial::sendSelf() - failed to send epsInit\n";
-    return -2;
-  }
-  
-  if (theMaterial->sendSelf(cTag, theChannel) < 0) {
-    opserr << "MinMaxNDMaterial::sendSelf() - failed to send the Material\n";
-    return -3;
-  }
-  
-  return 0;
-}
-
-int
-MinMaxNDMaterial::recvSelf(int cTag, Channel& theChannel,
-			   FEM_ObjectBroker& theBroker)
-{
-  int dbTag = this->getDbTag();
-  
-  static ID dataID(3);
-  if (theChannel.recvID(dbTag, cTag, dataID) < 0) {
-    opserr << "MinMaxNDMaterial::recvSelf() - failed to get the ID\n";
-    return -1;
-  }
-  this->setTag(dataID(0));
-  
-  // as no way to change material, don't have to check classTag of the material 
-  if (theMaterial == 0) {
-    int matClassTag = dataID(1);
-    theMaterial = theBroker.getNewNDMaterial(matClassTag);
-    if (theMaterial == 0) {
-      opserr << "MinMaxNDMaterial::recvSelf() - failed to create Material with classTag "
-	     << matClassTag << endln;
-      return -2;
-    }
-  }
-  theMaterial->setDbTag(dataID(2));
-
-  static Vector dataVec(3);
-  if (theChannel.recvVector(dbTag, cTag, dataVec) < 0) {
-    opserr << "MinMaxNDMaterial::recvSelf() - failed to get the Vector\n";
-    return -3;
-  }
-
-  minStrain = dataVec(0);
-  maxStrain = dataVec(1);
-  
-  if (dataVec(2) == 1.0)
-    Cfailed = true;
-  else
-    Cfailed = false;
-
-  Tfailed = Cfailed;
-  
-  if (theMaterial->recvSelf(cTag, theChannel, theBroker) < 0) {
-    opserr << "MinMaxNDMaterial::recvSelf() - failed to get the Material\n";
-    return -4;
-  }
-  
-  return 0;
-}
 
 void
 MinMaxNDMaterial::Print(OPS_Stream& s, int flag)
 {
-    s << "MinMaxNDMaterial tag: " << this->getTag() << endln;
-    s << "\tMaterial: " << theMaterial->getTag() << endln;
-    s << "  min strain: " << minStrain << endln;
-    s << "  max strain: " << maxStrain << endln;
+  if (flag == OPS_PRINT_PRINTMODEL_JSON) {
+    this->NDMaterial::Print(s, flag);
+  }
+  else {
+    s << "MinMaxNDMaterial tag: " << this->getTag() << "\n";
+    s << "\tMaterial: " << theMaterial->getTag() << "\n";
+    s << "  min strain: " << minStrain << "\n";
+    s << "  max strain: " << maxStrain << "\n";
+  }
 }
 
 int
