@@ -35,12 +35,10 @@
 
 #include <Pinching.h>
 #include <stdlib.h>
-#include <Channel.h>
 #include <math.h>
 #include <Logging.h>
 #include <string.h>
 
-#define DEBG 0
 
 //////////////////////////////////////////////////////////////////////
 // Construction/Destruction
@@ -218,37 +216,29 @@ double Pinching::getTangent()
 	return hsTrial[2];
 }
 
-double Pinching::getInitialTangent (void)
+double
+Pinching::getInitialTangent()
 {
 	return elstk;
 }
 
-double Pinching::getStress()
+double
+Pinching::getStress()
 {
 	return hsTrial[1];
 }
 
 
-double Pinching::getStrain (void)
+double Pinching::getStrain()
 {
 	return hsTrial[0];
 }
 
 
-int Pinching::recvSelf(int cTag, Channel &theChannel, 
-			       FEM_ObjectBroker &theBroker)
-{
-	return 0;
-}
 
 
-int Pinching::sendSelf(int cTag, Channel &theChannel)
-{
-	return 0;
-}
-
-
-UniaxialMaterial *Pinching::getCopy(void)
+UniaxialMaterial *
+Pinching::getCopy()
 {
 	Vector inp(19);
 	
@@ -284,7 +274,8 @@ UniaxialMaterial *Pinching::getCopy(void)
 }
 
 
-int Pinching::setTrialStrain( double d, double strainRate)
+int
+Pinching::setTrialStrain( double d, double strainRate)
 {
 	int flagDeg , flgstop , Unl, kon;
 	double deltaD;
@@ -668,7 +659,7 @@ int Pinching::commitState()
 }
 
 
-void Pinching::recordInfo(int cond )
+void Pinching::recordInfo(int cond)
 {
 
 }
