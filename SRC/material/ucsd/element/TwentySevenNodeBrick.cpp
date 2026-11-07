@@ -29,8 +29,6 @@
 #include <Domain.h>
 #include <string.h>
 #include <Information.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <ElementResponse.h>
 
 #include <TwentySevenNodeBrick.h>
@@ -47,6 +45,7 @@ Vector InfoPlastic(FixedOrder*FixedOrder*FixedOrder*4+1); //Plastic info
 Vector InfoStress(FixedOrder*FixedOrder*FixedOrder*6+1); //Stress info
 Vector GaussCoord(FixedOrder*FixedOrder*FixedOrder*3+1); //Gauss point coordinates
 Vector Info_pq2(2); //p and q of count/2
+
 //====================================================================
 // Constructor
 //====================================================================
@@ -3913,20 +3912,6 @@ TwentySevenNodeBrick::getResistingForceIncInertia ()
   }
 
   return P;
-}
-
-//=============================================================================
-int TwentySevenNodeBrick::sendSelf (int commitTag, Channel &theChannel)
-{
-     // Not implemtented yet
-     return 0;
-}
-
-//=============================================================================
-int TwentySevenNodeBrick::recvSelf (int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker)
-{
-     // Not implemtented yet
-     return 0;
 }
 
 
