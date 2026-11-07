@@ -40,56 +40,47 @@
 ** SUPPORT, UPDATES, ENHANCEMENTS, OR MODIFICATIONS.
 **     
 ** ****************************************************************** */
-
-// $Revision: 1.1 $
-// $Date: 2009-01-07 22:43:24 $
-// $Source: /usr/local/cvs/OpenSees/SRC/material/uniaxial/PY/PySimple2.h,v $
-
-#ifndef PYSIMPLE2_H
-#define PYSIMPLE2_H
-
+//
+//
 // Written: RWB
 // Created: Oct 2001
 // tested and checked: Boris Jeremic (jeremic@ucdavis.edu) Spring 2002
 //
 // Description: This file contains the class definition for PySimple2.
 // 
-
+#pragma once
 #include <UniaxialMaterial.h>
 
 class PySimple2 : public UniaxialMaterial
 {
-  public:
+public:
     PySimple2(int tag, int classtag, int soilType, double pult, double y50, 
 	      double drag, double dashpot);
     PySimple2();
     ~PySimple2();
 
 
-    const char *getClassType(void) const {return "PySimple2";};
+    const char *getClassType() const override {return "PySimple2";}
 
     int setTrialStrain(double y, double yRate); 
-    double getStrain(void);          
-    double getStress(void);
-    double getTangent(void);
-    double getInitialTangent(void);
-    double getStrainRate(void);
-    double getDampTangent(void);
+    double getStrain();          
+    double getStress();
+    double getTangent();
+    double getInitialTangent();
+    double getStrainRate();
+    double getDampTangent();
 
-    int commitState(void);
-    int revertToLastCommit(void);    
-    int revertToStart(void);        
+    int commitState();
+    int revertToLastCommit();    
+    int revertToStart();        
 
-    UniaxialMaterial *getCopy(void);
+    UniaxialMaterial *getCopy();
+
     
-    int sendSelf(int commitTag, Channel &theChannel);  
-    int recvSelf(int commitTag, Channel &theChannel, 
-		 FEM_ObjectBroker &theBroker);    
-    
-    void Print(OPS_Stream &s, int flag =0);
+    void Print(OPS_Stream &s, int flag) override;
 
    
-  protected:
+protected:
 
     // Material parameters
 	int    soilType;	// Soil type = 1 for soft clay 
@@ -103,7 +94,7 @@ class PySimple2 : public UniaxialMaterial
 	double dashpot;     // dashpot on the far-field (elastic) component
 
 
-  private:
+private:
 
 	// Functions to get p & y for each component individually
 	void getGap(double ylast, double dy, double dy_old);
@@ -194,6 +185,3 @@ class PySimple2 : public UniaxialMaterial
 
 	double initialTangent;
 };
-
-
-#endif
