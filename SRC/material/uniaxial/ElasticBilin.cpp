@@ -69,11 +69,6 @@ void * OPS_ADD_RUNTIME_VPV(OPS_ElasticBilin)
   else
     theMaterial = new ElasticBilin(iData[0], dData[0], dData[1], dData[2], dData[3], dData[4], dData[5]);
 
-  if (theMaterial == 0) {
-    opserr << "WARNING could not create uniaxialMaterial of type ElasticBilin\n";
-    return 0;
-  }
-
   return theMaterial;
 }
 
@@ -142,20 +137,20 @@ ElasticBilin::setTrialStrain(double strain, double strainRate)
 }
 
 double 
-ElasticBilin::getStrain(void)
+ElasticBilin::getStrain()
 {
   return trialStrain;
 }
 
 double 
-ElasticBilin::getStress(void)
+ElasticBilin::getStress()
 {
   return trialStress;
 }
 
 
 double 
-ElasticBilin::getTangent(void)
+ElasticBilin::getTangent()
 {
   return trialTangent;
 }
@@ -168,7 +163,7 @@ ElasticBilin::commitState(void)
 
 
 int 
-ElasticBilin::revertToLastCommit(void)
+ElasticBilin::revertToLastCommit()
 {
   this->setTrialStrain(commitStrain);
   return 0;
@@ -176,7 +171,7 @@ ElasticBilin::revertToLastCommit(void)
 
 
 int 
-ElasticBilin::revertToStart(void)
+ElasticBilin::revertToStart()
 {
   trialStrain = 0;
   trialStress = 0;

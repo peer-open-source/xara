@@ -60,7 +60,7 @@ class ElasticBilin : public UniaxialMaterial
     UniaxialMaterial *getCopy();
 
     
-    void Print(OPS_Stream &s, int flag);
+    void Print(OPS_Stream &s, int flag) override;
     
   private:
     double E1P, E1N, E2P, E2N;   // elastic modulus
