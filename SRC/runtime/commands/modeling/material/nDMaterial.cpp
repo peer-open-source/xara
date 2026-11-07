@@ -37,7 +37,6 @@
 // end Yuli Huang & Xinzheng Lu
 
 #include <PlateFromPlaneStressMaterialThermal.h>
-#include <CapPlasticity.h>           // Quan Gu & ZhiJian Qiu  2013
 
 #include <BeamFiberMaterial.h>
 #include <ConcreteMcftNonLinear5.h>
@@ -183,111 +182,6 @@ XaraCmd_nDMaterial(ClientData clientData, Tcl_Interp *interp,
                                                  m, beta, Kcoeff, eta);
   }
 
-
-  // ----- Cap plasticity model ------    // Quan Gu & ZhiJian Qiu  2013
-
-  // nDmaterial CapPlasticity $tag $ndm $rho $G $K $X $D $W $R $lambda
-  // $theta $beta $alpha $T $tol
-  else if (strcmp(argv[1], "CapPlasticity") == 0) {
-
-    int ndm = 3;
-    double rho = 0.0;
-    double G = 1.0e10;
-    double K = 1.1e10;
-    double X = 1.1032e8;
-    double D = 4.6412e-10;
-    double W = 0.42;
-    double R = 4.43;
-    double lambda = 7.9979e6;
-    double theta = 0.11;
-    double beta = 6.3816e-8;
-    double alpha = 2.6614e7;
-    double T = -2.0684e6;
-    double tol = 1.0e-10;
-
-    int tag;
-    if (Tcl_GetInt(interp, argv[2], &tag) != TCL_OK) {
-      opserr << "WARNING invalid CapPlasticity tag" << "\n";
-      return TCL_ERROR;
-    }
-
-    if (Tcl_GetInt(interp, argv[3], &ndm) != TCL_OK) {
-      opserr << "WARNING invalid CapPlasticity nd" << "\n";
-      return TCL_ERROR;
-    }
-
-    if (Tcl_GetDouble(interp, argv[4], &rho) != TCL_OK) {
-      opserr << "WARNING invalid CapPlasticity rho" << "\n";
-      return TCL_ERROR;
-    }
-
-    if (Tcl_GetDouble(interp, argv[5], &G) != TCL_OK) {
-      opserr << "WARNING invalid CapPlasticity G" << "\n";
-      return TCL_ERROR;
-    }
-
-    if (Tcl_GetDouble(interp, argv[6], &K) != TCL_OK) {
-      opserr << "WARNING invalid CapPlasticity K" << "\n";
-      return TCL_ERROR;
-    }
-
-    if (argc > 7) {
-
-      if (Tcl_GetDouble(interp, argv[7], &X) != TCL_OK) {
-        opserr << "WARNING invalid CapPlasticity X" << "\n";
-        return TCL_ERROR;
-      }
-
-      if (Tcl_GetDouble(interp, argv[8], &D) != TCL_OK) {
-        opserr << "WARNING invalid CapPlasticity D" << "\n";
-        return TCL_ERROR;
-      }
-
-      if (Tcl_GetDouble(interp, argv[9], &W) != TCL_OK) {
-        opserr << "WARNING invalid CapPlasticity W" << "\n";
-        return TCL_ERROR;
-      }
-
-      if (Tcl_GetDouble(interp, argv[10], &R) != TCL_OK) {
-        opserr << "WARNING invalid CapPlasticity R" << "\n";
-        return TCL_ERROR;
-      }
-
-      if (Tcl_GetDouble(interp, argv[11], &lambda) != TCL_OK) {
-        opserr << "WARNING invalid CapPlasticity lambda" << "\n";
-        return TCL_ERROR;
-      }
-
-      if (Tcl_GetDouble(interp, argv[12], &theta) != TCL_OK) {
-        opserr << "WARNING invalid CapPlasticity theta" << "\n";
-        return TCL_ERROR;
-      }
-
-      if (Tcl_GetDouble(interp, argv[13], &beta) != TCL_OK) {
-        opserr << "WARNING invalid CapPlasticity beta" << "\n";
-        return TCL_ERROR;
-      }
-
-      if (Tcl_GetDouble(interp, argv[14], &alpha) != TCL_OK) {
-        opserr << "WARNING invalid CapPlasticity alpha" << "\n";
-        return TCL_ERROR;
-      }
-
-      if (Tcl_GetDouble(interp, argv[15], &T) != TCL_OK) {
-        opserr << "WARNING invalid CapPlasticity T" << "\n";
-        return TCL_ERROR;
-      }
-
-      if (Tcl_GetDouble(interp, argv[16], &tol) != TCL_OK) {
-        opserr << "WARNING invalid CapPlasticity tol" << "\n";
-        return TCL_ERROR;
-      }
-    }
-
-    theMaterial = new CapPlasticity(tag, G, K, rho, X, D, W, R, lambda, theta,
-                                    beta, alpha, T, ndm, tol);
-
-  }
 
   // start Yuli Huang & Xinzheng Lu PlateFromPlaneStressMaterial
   else if (strcmp(argv[1], "PlateFromPlaneStressMaterial") == 0 ||
