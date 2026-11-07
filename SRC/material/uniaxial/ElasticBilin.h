@@ -21,10 +21,7 @@
 // $Revision: 1.1 $
 // $Date: 2010-08-17 00:23:10 $
 // $Source: /usr/local/cvs/OpenSees/SRC/material/uniaxial/ElasticBilin.h,v $
-                                                                        
-#ifndef ElasticBilin_h
-#define ElasticBilin_h
-
+//
 // Written: fmk 
 // Created: 07/98
 //
@@ -61,10 +58,7 @@ class ElasticBilin : public UniaxialMaterial
     int revertToStart() override;
 
     UniaxialMaterial *getCopy();
-    
-    int sendSelf(int commitTag, Channel &theChannel);  
-    int recvSelf(int commitTag, Channel &theChannel, 
-		 FEM_ObjectBroker &theBroker);    
+
     
     void Print(OPS_Stream &s, int flag);
     
@@ -75,9 +69,3 @@ class ElasticBilin : public UniaxialMaterial
 
     double trialStrain, trialStress, trialTangent, commitStrain; 
 };
-
-
-#endif
-
-
-
