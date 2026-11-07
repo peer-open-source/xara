@@ -123,7 +123,6 @@ elseif (WIN32) # NOTE: this will execute for both 32-bit and 64-bit builds.
   add_compile_definitions(_WIN32 _TCL85)
   # Optimize for Architecture Specifics
   add_compile_options($<$<COMPILE_LANG_AND_ID:CXX,MSVC>:/favor:INTEL64>)
-  set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL")
 endif()
 
 if (CMAKE_BUILD_TYPE STREQUAL "RELEASE")

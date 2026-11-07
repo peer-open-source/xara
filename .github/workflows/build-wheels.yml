@@ -172,10 +172,10 @@ jobs:
           call "%CONDA%\condabin\conda.bat" activate ifx
           if errorlevel 1 exit /b 1
           rem CALL returns from conda.bat so the environment exports below run.
-          call "%CONDA%\condabin\conda.bat" install -y -c conda-forge "cmake<4" ninja tk=8.6 ifx_win-64 mkl-devel conda-forge/label/mkl_rc::blas
+          call "%CONDA%\condabin\conda.bat" install -y -c conda-forge "cmake<4" ninja tk=8.6 ifx_win-64 mkl-devel conda-forge/label/mkl_rc::blas mkl-static
           if errorlevel 1 exit /b 1
           echo CONDA_PREFIX=%CONDA_PREFIX%>> "%GITHUB_ENV%"
-          echo CMAKE_TOOLCHAIN_FILE=%GITHUB_WORKSPACE%\ifx_toolchain.cmake>> "%GITHUB_ENV%"
+          echo CMAKE_TOOLCHAIN_FILE=%GITHUB_WORKSPACE%\ifx_static_toolchain.cmake>> "%GITHUB_ENV%"
           echo MKLROOT=%CONDA_PREFIX%\Library>> "%GITHUB_ENV%"
           echo INCLUDE=%CONDA_PREFIX%\opt\compiler\include\intel64;%INCLUDE%>> "%GITHUB_ENV%"
           echo LIB=%CONDA_PREFIX%\Library\lib;%LIB%>> "%GITHUB_ENV%"
