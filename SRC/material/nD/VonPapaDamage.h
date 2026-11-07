@@ -13,10 +13,7 @@
 **                                                                    **
 ** ****************************************************************** */
 
-#ifndef VonPapaDamage_h
-#define VonPapaDamage_h
-
-
+#pragma once
 #include <Vector.h>
 #include <Matrix.h>
 #include <ID.h>
@@ -61,7 +58,7 @@ public:
 
   const char *getClassType() const override {return "VonPapaDamage";}
 
-  NDMaterial* getCopy( ) ;
+  NDMaterial* getCopy();
 
   const char* getType( ) const ;
 
@@ -90,11 +87,8 @@ public:
   int revertToLastCommit();
   int revertToStart();
 
-  // sending and receiving
-  int sendSelf(int commitTag, Channel &);
-  int recvSelf(int commitTag, Channel &, FEM_ObjectBroker &);
   // print out material data
-  void Print(OPS_Stream &s, int flag) ;
+  void Print(OPS_Stream &s, int flag);
 
   // Have to implement these
   int setParameter(const char **argv, int argc, Parameter &param);
@@ -152,9 +146,7 @@ private :
 
   //index mapping special for plane stress because of
   // condensation on tangent
-  void index_map( int matrix_index, int &i, int &j ) ;
+  void index_map( int matrix_index, int &i, int &j ) const;
 
 };
 
-
-#endif

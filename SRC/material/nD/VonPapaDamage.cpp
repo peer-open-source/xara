@@ -20,9 +20,6 @@
 #include <stdlib.h>
 #include <math.h>
 #include <VonPapaDamage.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
-#include <elementAPI.h>
 #include <Response.h>
 #include <MaterialResponse.h>
 
@@ -43,6 +40,7 @@ int VonPapaDamage::NJUMP = 0;
 
 
 
+#include <elementAPI.h>
 void* OPS_VonPapaDamage()
 {
 
@@ -568,31 +566,16 @@ VonPapaDamage::commitState( )
 }
 
 int
-VonPapaDamage::revertToLastCommit( ) 
+VonPapaDamage::revertToLastCommit() 
 {
   return 0;
 }
 
 
 int
-VonPapaDamage::revertToStart( ) {
-
-
+VonPapaDamage::revertToStart()
+{
   return 0;
-}
-
-int
-VonPapaDamage::sendSelf(int commitTag, Channel &theChannel)
-{
-  return -1;
-}
-
-int
-VonPapaDamage::recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker)
-{
-
-
-  return -1;
 }
 
 
@@ -616,7 +599,7 @@ void VonPapaDamage :: Print( OPS_Stream &s, int flag )
 // plane stress different because of condensation on tangent
 // case 3 switched to 1-2 and case 4 to 3-3
 void
-VonPapaDamage :: index_map( int matrix_index, int &i, int &j )
+VonPapaDamage::index_map( int matrix_index, int &i, int &j ) const
 {
   switch ( matrix_index + 1 ) { //add 1 for standard tensor indices
 
