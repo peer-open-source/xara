@@ -19,7 +19,6 @@
 //
 #include <assert.h>
 #include <Parsing.h>
-#include <runtimeAPI.h>
 #include <Logging.h>
 #include <StandardStream.h>
 #include <FileStream.h>
@@ -530,7 +529,7 @@ XaraCmd_damping(ClientData clientData,
       opserr << OpenSees::PromptValueError 
             << "same number of damping factors as modes must be "
                 "specified\n";
-  //  opserr << " same damping ratio will be applied to all\n";
+      //  opserr << " same damping ratio will be applied to all\n";
       return TCL_ERROR;
     }
 
