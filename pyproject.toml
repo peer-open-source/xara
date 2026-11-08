@@ -50,6 +50,7 @@ dependencies = [
   # Windows/Fortran
     "mkl ; sys_platform=='win32'",
     "intel-fortran-rt ; sys_platform=='win32'",
+    "intel-openmp ; sys_platform=='win32'",
 
 # Full-featured REPL
 #   "pyparsing",
