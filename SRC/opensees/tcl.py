@@ -408,18 +408,42 @@ class ModelRuntime:
 
 @contextmanager
 def _build_extension_env():
+    if os.name != "nt":
+        yield
+        return
+
+    from importlib import metadata
+
+    original_path = os.environ.get("PATH")
     cookies = []
 
-    # Windows and Python >= 3.8
-    if hasattr(os, "add_dll_directory"):
-        for path in os.environ.get("PATH", "").split(os.pathsep):
-
-            if path and pathlib.Path(path).is_absolute() and pathlib.Path(path).is_dir():
-                cookies.append(os.add_dll_directory(path))
     try:
+        try:
+            openmp = metadata.distribution("intel-openmp")
+        except metadata.PackageNotFoundError:
+            # Conda and system installations may already provide the runtime.
+            pass
+        else:
+            for entry in openmp.files or ():
+                if entry.name.lower() == "libiomp5md.dll":
+                    dll = pathlib.Path(openmp.locate_file(entry)).resolve()
+                    if dll.is_file():
+                        os.environ["PATH"] = str(dll.parent)
+                        if original_path:
+                            os.environ["PATH"] += os.pathsep + original_path
+                        break
+
+        if hasattr(os, "add_dll_directory"):
+            for path in os.environ.get("PATH", "").split(os.pathsep):
+                if path and pathlib.Path(path).is_absolute() and pathlib.Path(path).is_dir():
+                    cookies.append(os.add_dll_directory(path))
         yield
 
     finally:
+        if original_path is None:
+            os.environ.pop("PATH", None)
+        else:
+            os.environ["PATH"] = original_path
         for cookie in cookies:
             cookie.close()
 
