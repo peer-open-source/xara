@@ -8,7 +8,9 @@ set(CMAKE_Fortran_FLAGS "/fpp /libs:static")
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)
 set(CMAKE_PREFIX_PATH "${_ifx_library}")
-add_link_options("/NODEFAULTLIB:ifconsol.lib" "/LIBPATH:${_ifx_library}/lib")
+add_link_options("/LIBPATH:${_ifx_library}/lib")
+# The static Fortran runtime uses console support routines from ifconsol.lib.
+set(ARPACK_ALLOW_IFCONSOL ON CACHE BOOL "Allow Intel Fortran's default ifconsol.lib on Windows")
 
 set(MKL_LINK static CACHE STRING "MKL linkage")
 set(MKL_INTERFACE lp64 CACHE STRING "MKL integer interface")

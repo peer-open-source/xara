@@ -32,7 +32,6 @@
 //   "Nonlinear Modeling of Frame Members for Rapid Infrastructure Assessment."
 //   Ph.D., University of California, Berkeley, 2026.
 //
-#include <stdlib.h>
 #include <string.h>
 #include <cmath>
 #include <atomic>
@@ -64,7 +63,7 @@ ID MultiaxialFiberSection::code(nsr);
 
 MultiaxialFiberSection::MultiaxialFiberSection(
   int tag, 
-  int num, 
+  std::size_t num, 
   MixedType type, 
   bool wagner,
   concurrency_t num_threads

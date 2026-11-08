@@ -65,7 +65,7 @@ struct FiberSectionConfig {
   bool computeCentroid = true;
   bool use_twist = false;
   bool use_density = false;
-  int  reserve = 30;
+  std::size_t  reserve = 30;
   bool wagner = false;
   concurrency_t num_threads = 8;
 };
@@ -124,6 +124,7 @@ initSectionCommands(ClientData clientData,
   if (ndm == 2) {
     if (options.isND) {
       if (options.isNew) {
+        // TODO
         auto sec = new FrameSolidSection3d(secTag, options.reserve);
         sbuilder = new FiberSectionBuilder<2, NDMaterial, FrameSolidSection3d>(*builder, *sec);
         section = sec;
@@ -171,7 +172,8 @@ initSectionCommands(ClientData clientData,
                                            options.num_threads);
           sbuilder = new FiberSectionBuilder<3, NDMaterial, MultiaxialFiberSection>(*builder, *sec);
           section = sec;
-        } else {
+        }
+        else {
           auto sec = new FrameTraceSection3d(secTag, options.reserve, options.wagner);
           sbuilder = new FiberSectionBuilder<3, NDMaterial, FrameTraceSection3d>(*builder, *sec);
           section = sec;

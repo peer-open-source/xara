@@ -16,6 +16,7 @@
 #pragma once
 #include <array>
 #include <memory>
+#include <cstddef>
 #include <FrameSection.h>
 #include <Vector.h>
 #include <vector>
@@ -39,7 +40,7 @@ class MultiaxialFiberSection : public FrameSection
     using MixedType = Frame::Shape::MixedType;
   
     MultiaxialFiberSection(int tag, 
-                      int reserve, 
+                      std::size_t reserve, 
                       MixedType type, 
                       bool wagner, 
                       concurrency_t num_threads );

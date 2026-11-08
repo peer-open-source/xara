@@ -21,6 +21,7 @@
 #pragma once
 #define SEC_TAG_FrameFiberSection3d 0
 
+#include <cstddef>
 #include <FrameSection.h>
 #include <Vector.h>
 #include <Matrix.h>
@@ -40,7 +41,7 @@ class FrameFiberSection3d : public FrameSection
   public:
     explicit
     FrameFiberSection3d(int tag,
-                        int numFibers,
+                        std::size_t numFibers,
                         const Frame::Shape& shape,
                         double mass, 
                         bool use_mass

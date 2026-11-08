@@ -19,6 +19,7 @@
 //
 #ifndef FrameTraceSection3d_h
 #define FrameTraceSection3d_h
+#include <cstddef>
 #include <array>
 #include <memory>
 #include <FrameSection.h>
@@ -37,7 +38,7 @@ namespace OpenSees {
 class FrameTraceSection3d : public FrameSection
 {
   public:
-    FrameTraceSection3d(int tag, int reserve, bool wagner);
+    FrameTraceSection3d(int tag, std::size_t reserve, bool wagner);
   private:
     FrameTraceSection3d(const FrameTraceSection3d &);
   public:
@@ -66,10 +67,7 @@ class FrameTraceSection3d : public FrameSection
     FrameSection *getFrameCopy() override;
     const ID &getType() override;
     int getOrder () const override;
-    
-    // MovableObject
-    int sendSelf(int tag, Channel &) override;
-    int recvSelf(int tag, Channel &, FEM_ObjectBroker &) override;
+
     // TaggedObject
     void Print(OPS_Stream &s, int flag) override;
 	    

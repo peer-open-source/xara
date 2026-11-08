@@ -23,7 +23,7 @@
 #include <Vector.h>
 #include <Channel.h>
 #include <Logging.h>
-#include <math.h>
+#include <cmath>
 #include <Matrix.h>
 #include <Information.h>
 #include <Parameter.h>
@@ -80,7 +80,7 @@ BWBF::setTrialStrain(double strain, double strainRate)
   double z = past.z; // 0.01;
   int count = 0;
   
-  double W, a, h, u, az, hz, ue, e;
+  double W, a, h, az, hz, ue, e;
   double Ae, nu, eta;
   double g,  Dz = 0;
   do {
@@ -94,8 +94,8 @@ BWBF::setTrialStrain(double strain, double strainRate)
     double Psi = gamma + beta*signum(dStrain*z);
     W = wen(z, Psi, Ae, nu);
     a = W/eta;
+    double u = std::pow(Ae/(nu*(beta + gamma)), 1./n);
     h = pinch.update(sgn, z, e, u);
-    u = std::pow(Ae/(nu*(beta + gamma)), 1./n);
     
     double ve = delta_v;
     ue = -(beta + gamma)/n*std::pow(Ae/(nu*(beta + gamma)), 1+1./n)*ve;

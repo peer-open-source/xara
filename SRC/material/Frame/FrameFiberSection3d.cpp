@@ -22,7 +22,6 @@
 
 #include <Vector.h>
 #include <Matrix.h>
-#include <classTags.h>
 #include <FrameFiberSection3d.h>
 #include <ID.h>
 #include <Information.h>
@@ -38,7 +37,7 @@ typedef SensitiveResponse<FrameSection> SectionResponse;
 ID FrameFiberSection3d::code(FrameFiberSection3d::nsr);
 
 FrameFiberSection3d::FrameFiberSection3d(int tag,
-                                         int num,
+                                         std::size_t num,
                                          const Frame::Shape& shape_data,
                                          double mass,
                                          bool use_mass
@@ -290,9 +289,9 @@ FrameFiberSection3d::getIntegral(Field field, State state, double& value) const
         return 0;
 
       for (int i=0; i<numFibers; i++) {
-        double density;
+        double density = materials[i]->getRho();
         const double A  = (*fibers)[i].area;
-        if (materials[i]->getRho() != 0)
+        if (density != 0)
           value += A*density;
         else
           return -1;

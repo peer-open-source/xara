@@ -37,7 +37,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@v6
         with:
-          python-version: "3.12"
+          python-version: "3.13"
       - name: Resolve immutable source and build matrix
         id: plan
         shell: python
@@ -83,8 +83,8 @@ jobs:
       fail-fast: false
       matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
     env:
-      # Build once per platform using Python 3.12.
-      CIBW_BUILD: "cp312-*"
+      # Build once per platform using Python 3.13.
+      CIBW_BUILD: "cp313-*"
       CIBW_SKIP: "*-musllinux*"
       CIBW_TEST_SKIP: "*"
       CIBW_ARCHS: ${{ matrix.arch }}
@@ -117,7 +117,7 @@ jobs:
       - name: Set up build driver Python
         uses: actions/setup-python@v6
         with:
-          python-version: "3.12"
+          python-version: "3.13"
 
       - name: Install macOS libraries and Fortran compiler
         if: runner.os == 'macOS'
@@ -162,7 +162,7 @@ jobs:
         with:
           miniforge-version: latest
           activate-environment: ifx
-          python-version: "3.12"
+          python-version: "3.13"
           # auto-activate-base: false
 
       - name: Install Intel Fortran, MKL, and Tcl
@@ -199,8 +199,10 @@ jobs:
               f"CMAKE_REQUIRED_INCLUDES={prefix}/opt/compiler/include/intel64",
           ])
           with open(os.environ["GITHUB_ENV"], "a") as env:
+              jobs = os.cpu_count() or 1
+              print(f"Building with {jobs} parallel jobs on this Windows runner")
               env.write('CIBW_CONFIG_SETTINGS_WINDOWS=--build-option=build_ext '
-                        f'--build-option=--parallel=3 --build-option="-D{defines}"\n')
+                        f'--build-option=--parallel={jobs} --build-option="-D{defines}"\n')
 
       - name: Build and repair wheels
         uses: pypa/cibuildwheel@v3.3.0
