@@ -117,6 +117,7 @@ jobs:
           TEST_PY312: ${{ steps.py312.outputs.python-path }}
           TEST_PY313: ${{ steps.py313.outputs.python-path }}
           WHEEL_PLATFORM: ${{ matrix.platform }}
+          PYTHONIOENCODING: "utf-8"
         run: python .workflow-source/.github/scripts/test_wheels.py
 
       - name: Record successful tests
