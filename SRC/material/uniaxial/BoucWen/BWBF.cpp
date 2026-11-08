@@ -106,7 +106,6 @@ BWBF::setTrialStrain(double strain, double strainRate)
       double vz   =   delta_v * ez;
       double nz   =   delta_n * ez;
       double Az   = - delta_a * ez;
-      double pow1 = (z==0.0) ? 0.0 : std::pow(std::fabs(z), (n-1));
       double Wz = dwen(z, Psi, Ae, nu, 1, Az, vz);
       hz = pinch.tangent(ez,ue,1);
       az = (Wz*eta - W*nz)/(eta*eta);
@@ -117,10 +116,10 @@ BWBF::setTrialStrain(double strain, double strainRate)
 
     double gz = 1.0 - (az*h + a*hz)*dStrain;
 
-    // Issue warning if derivative is zero
+    //
     if (std::fabs(gz) < 1.0e-10 ) {
-        opserr << "WARNING: zero derivative in BWBF Newton-Raphson scheme\n";
-        return -1;
+      opserr << "WARNING: zero derivative in BWBF Newton-Raphson scheme\n";
+      return -1;
     }
 
     // Take a Newton step
@@ -130,9 +129,9 @@ BWBF::setTrialStrain(double strain, double strainRate)
     count++;
 
     if (count == maxNumIter) {
-        opserr << "WARNING: Failed to find root after " << maxNumIter << " iterations"
-                << " with norm: " << std::fabs(g) << "\n";
-        return -2;
+      opserr << "WARNING: Failed to find root after " << maxNumIter << " iterations"
+              << " with norm: " << std::fabs(g) << "\n";
+      return -2;
     }
 
   } while ( ( std::fabs(g) > tolerance ) && count<maxNumIter);
@@ -179,7 +178,7 @@ BWBF::setTrialStrain(double strain, double strainRate)
 double 
 BWBF::getStress()
 {
-    return Tstress;
+  return Tstress;
 }
 
 double 

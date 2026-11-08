@@ -93,17 +93,16 @@ class CMakeCommand(amoeba.CMakeCommand):
             "--build=missing",
         ])
 
-class BuildOpenSeesRT(amoeba.BuildExtension):
 
+class BuildOpenSeesRT(amoeba.BuildExtension):
     pass
 
 
-# BuildOpenSeesRT = amoeba.BuildExtension
 
 if __name__ == "__main__":
     setuptools.setup(
        data_files=[
-           ('bin', [*map(str,Path("win32/").glob("*.*"))]),
+        #    ('bin', [*map(str,Path("win32/").glob("*.*"))]),
        ] if os.name == "nt" else [],
        cmdclass = {
             "build_ext": BuildOpenSeesRT, # amoeba.BuildExtension,
