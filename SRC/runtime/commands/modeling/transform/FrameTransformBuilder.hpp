@@ -31,10 +31,10 @@
 #include <Isometry/CrisfieldIsometry.h>
 #include <Isometry/BattiniIsometry.h>
 #include <Isometry/LinearIsometry.h>
-#include <Isometry/LinearRankin.h>
 #include <Isometry/SphericalIsometry.h>
 #include <Isometry/IdentityIsometry.h>
 #if 0
+#include <Isometry/LinearRankin.h>
 #include <Isometry/Crisfield06.h>
 #endif 
 
@@ -104,8 +104,11 @@ public:
         case TransformType::Linear_O3:
           return new LinearFrameTransf<nn, ndf> (tag, vz, offset_array, c_flags);
         case TransformType::LinearIsometric_X1:
+#if 0
           return new EuclidFrameTransf<nn, ndf, LinearRankin<nn>> (tag, vz, offset_array, c_flags, rotation_type);
-
+#else 
+          return new EuclidFrameTransf<nn, ndf, LinearIsometry<nn>> (tag, vz, offset_array, c_flags);
+#endif
         case TransformType::PDelta_O3:
         case TransformType::PDelta_X1: {
           bool ctan = (type == TransformType::PDelta_O3) ? false : true;
