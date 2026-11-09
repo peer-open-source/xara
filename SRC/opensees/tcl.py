@@ -149,7 +149,7 @@ class Interpreter:
                  enable_tk=False):
 
         if echo_error is None:
-            echo_error = os.environ.get("XARA_ECHO_ERROR", False)
+            echo_error = os.environ.get("XARA_ECHO_ERROR", True)
         self._echo_error = echo_error
         self._tcl = _create_interp(verbose=verbose,
                                    preload=preload,
@@ -177,7 +177,7 @@ class Interpreter:
         self._err_file = error_file
         echo_flag = "" if self._echo_error else "-noEcho"
         try:
-            if self._err_file is not None and echo:
+            if self._err_file is not None and echo_error:
                 # Note: The extra braces are needed to escape backslashes on Windows
                 self.eval(f"logFile {{{self._err_file}}} {echo_flag}")
         except:
@@ -196,6 +196,7 @@ class Interpreter:
 
     def __del__(self):
         self.cleanup()
+
 
     def eval(self, string)->str:
         try:
