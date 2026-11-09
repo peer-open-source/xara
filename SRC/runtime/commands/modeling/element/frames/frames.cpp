@@ -520,7 +520,7 @@ CreateFrame(FrameClass beam_type,
 //      
 //      "-integration" $Integration
 //        - first try parsing $Integration as integer ($itag, form (iii))
-//          if successfull, populate section_tags and continue
+//          if successfull, populate section_tags and continue 
 //        - next try parsing $Integration as basic quadrature ($ityp, form (i))
 //        - finally, try parsing as full pattern spec
 //
@@ -569,7 +569,7 @@ CreateFrame(FrameClass beam_type,
 //
 int
 TclBasicBuilder_addForceBeamColumn(ClientData clientData, Tcl_Interp *interp,
-                                   int argc, TCL_Char **const argv)
+                                   ArgSize argc, TCL_Char **const argv)
 {
   assert(clientData != nullptr);
   ModelRegistry *builder = static_cast<ModelRegistry*>(clientData);
@@ -1276,7 +1276,7 @@ clean_up:
 //
 int
 TclBasicBuilder_addBeamWithHinges(ClientData clientData, Tcl_Interp *interp,
-                                  int argc, TCL_Char ** const argv)
+                                  ArgSize argc, TCL_Char ** const argv)
 {
   ModelRegistry *builder = (ModelRegistry*)clientData;
 
