@@ -27,7 +27,7 @@ namespace OpenSees {
 namespace DomainCommands {
 
 int
-getEleTags(ClientData clientData, Tcl_Interp *interp, int argc,
+getEleTags(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
             TCL_Char ** const argv)
 {
   // NOTE: Maybe this can use a base class of ElementIter so we only need
@@ -50,7 +50,7 @@ getEleTags(ClientData clientData, Tcl_Interp *interp, int argc,
 }
 
 int
-getNumElements(ClientData clientData, Tcl_Interp *interp, int argc,
+getNumElements(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
                TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
@@ -63,7 +63,7 @@ getNumElements(ClientData clientData, Tcl_Interp *interp, int argc,
 
 int
 addElementRayleigh(ClientData clientData, Tcl_Interp *interp,
-                              int argc, TCL_Char ** const argv)
+                   ArgSize argc, TCL_Char ** const argv)
 {
 
   assert(clientData != nullptr);
@@ -129,7 +129,7 @@ addElementRayleigh(ClientData clientData, Tcl_Interp *interp,
 #if 0
 int
 setElementRayleighDampingFactors(ClientData clientData, Tcl_Interp *interp,
-                                 int argc, TCL_Char ** const argv)
+                                 ArgSize argc, TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
   Domain *the_domain = static_cast<Domain*>(clientData);

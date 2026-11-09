@@ -37,7 +37,7 @@
 template <typename Positions>
 static int
 ParseBoucWen(ClientData clientData, Tcl_Interp *interp,
-                  int argc, TCL_Char ** const argv)
+              ArgSize argc, TCL_Char ** const argv)
 {
 
   ModelRegistry *builder = static_cast<ModelRegistry *>(clientData);
@@ -575,7 +575,7 @@ ParseBoucWen(ClientData clientData, Tcl_Interp *interp,
 
 int
 TclCommand_newBoucWen(ClientData clientData, Tcl_Interp *interp,
-                          int argc, TCL_Char ** const argv)
+                        ArgSize argc, TCL_Char ** const argv)
 {
 
   if (strcmp(argv[1], "BWBF") == 0 ||

@@ -1098,7 +1098,7 @@ ParsePlasticity(ClientData clientData, Tcl_Interp *interp,
 
 int
 TclCommand_newPlasticMaterial(ClientData clientData, Tcl_Interp *interp,
-                              int argc, TCL_Char ** const argv)
+                              ArgSize argc, TCL_Char ** const argv)
 {
   // 
   if (strcmp(argv[1], "Simplified3DJ2") == 0 ||

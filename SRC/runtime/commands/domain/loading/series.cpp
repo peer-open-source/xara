@@ -93,7 +93,7 @@ TclDispatch_newLinearSeries(ClientData clientData,
 
 
 static TimeSeries *
-TclDispatch_newTimeSeries(ClientData clientData, Tcl_Interp *interp, int argc, TCL_Char ** const argv)
+TclDispatch_newTimeSeries(ClientData clientData, Tcl_Interp *interp, ArgSize argc, TCL_Char ** const argv)
 {
 
   // note the 1 instead of usual 2

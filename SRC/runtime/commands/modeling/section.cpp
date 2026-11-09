@@ -100,7 +100,7 @@ TclBasicBuilderYS_SectionCommand(ClientData clientData, Tcl_Interp *interp, int 
 
 
 SectionBuilder* 
-findSectionBuilder(ModelRegistry* builder, Tcl_Interp *interp, int argc, const char** const argv);
+findSectionBuilder(ModelRegistry* builder, Tcl_Interp *interp, ArgSize argc, const char** const argv);
 
 
 static int
@@ -229,7 +229,7 @@ TclCommand_addTrussSection(ClientData clientData, Tcl_Interp *interp,
 
 int
 XaraCmd_section(ClientData clientData, Tcl_Interp *interp,
-                              int argc, TCL_Char ** const argv)
+                ArgSize argc, TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
   G3_Runtime *rt = G3_getRuntime(interp);
@@ -493,7 +493,7 @@ XaraCmd_section(ClientData clientData, Tcl_Interp *interp,
 
 int
 TclCommand_addFiberIntSection(ClientData clientData, Tcl_Interp *interp,
-                              int argc, TCL_Char ** const argv)
+                              ArgSize argc, TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
   ModelRegistry *builder = static_cast<ModelRegistry*>(clientData);
@@ -624,7 +624,7 @@ TclCommand_addFiberIntSection(ClientData clientData, Tcl_Interp *interp,
 #include <FiberSection3d.h>
 int
 TclCommand_addUCFiberSection(ClientData clientData, Tcl_Interp *interp,
-                             int argc, TCL_Char ** const argv)
+                             ArgSize argc, TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
   ModelRegistry* builder = static_cast<ModelRegistry*>(clientData);
@@ -944,7 +944,7 @@ buildSectionInt(ClientData clientData, Tcl_Interp *interp, TclBasicBuilder *theT
 
 #if 0
 SectionForceDeformation*
-G3Parse_newTubeSection(G3_Runtime* rt, int argc, G3_Char ** const argv)
+G3Parse_newTubeSection(G3_Runtime* rt, ArgSize argc, G3_Char ** const argv)
 {
   SectionForceDeformation *theSection = nullptr;
   if (strcmp(argv[1], "Tube") == 0) {

@@ -19,7 +19,7 @@
 
 
 int
-TclDispatch_LegacyUniaxials(ClientData clientData, Tcl_Interp* interp, int argc, TCL_Char**const argv)
+TclDispatch_LegacyUniaxials(ClientData clientData, Tcl_Interp* interp, ArgSize argc, TCL_Char**const argv)
 {
   assert(clientData != nullptr);
   ModelRegistry *builder = static_cast<ModelRegistry*>(clientData);

@@ -284,97 +284,97 @@ getNodeDataFlag(const char *dataToStore, Domain& theDomain, int* dataIndex)
 
 
 static int
-parseOutputOption(OutputOptions *options, Tcl_Interp* interp, int argc, TCL_Char ** const argv)
+parseOutputOption(OutputOptions *options, Tcl_Interp* interp, ArgSize argc, TCL_Char ** const argv)
 {
-    OutputOptions::Mode eMode = OutputOptions::MODE_UNSPECIFIED;
+  OutputOptions::Mode eMode = OutputOptions::MODE_UNSPECIFIED;
 
-    int loc = 0;
-    if (strcmp(argv[loc], "-precision") == 0) {
-      if (++loc >= argc || Tcl_GetInt(interp, argv[loc], &options->precision) != TCL_OK)
+  int loc = 0;
+  if (strcmp(argv[loc], "-precision") == 0) {
+    if (++loc >= argc || Tcl_GetInt(interp, argv[loc], &options->precision) != TCL_OK)
+      return -1;
+    loc++;
+  }
+
+  else if (strcmp(argv[loc], "-scientific") == 0) {
+    options->doScientific = true;
+    loc++;
+  }
+
+  else if (strcmp(argv[loc], "-closeOnWrite") == 0) {
+    options->closeOnWrite = true;
+    loc++;
+  }
+
+  else if (strcmp(argv[loc], "-buffer") == 0 ||
+            strcmp(argv[loc], "-bufferSize") == 0) {
+    loc++;
+    if (loc >= argc || Tcl_GetInt(interp, argv[loc], &options->writeBufferSize) != TCL_OK)
+      return -1;
+    loc++;
+  }
+
+  else {
+    // pick out filename
+    if ((strcmp(argv[loc], "-file") == 0) ||
+        (strcmp(argv[loc], "-txt")  == 0))
+      eMode = OutputOptions::DATA_STREAM;
+
+    else if (strcmp(argv[loc], "-fileAdd") == 0)
+      eMode = OutputOptions::DATA_STREAM_ADD;
+
+    else if ((strcmp(argv[loc], "-fileCSV") == 0) ||
+              (strcmp(argv[loc], "-csv") == 0))
+      eMode = OutputOptions::DATA_STREAM_CSV;
+
+    else if ((strcmp(argv[loc], "-nees") == 0) ||
+              (strcmp(argv[loc], "-xml")  == 0)) {
+      eMode = OutputOptions::XML_STREAM;
+    } 
+    else if ((strcmp(argv[loc], "-binary") == 0)) {
+      eMode = OutputOptions::BINARY_STREAM;
+    }
+    else if ((strcmp(argv[loc], "-TCP") == 0) ||
+              (strcmp(argv[loc], "-tcp") == 0)) {
+      options->inetAddr = argv[loc + 1];
+      if (Tcl_GetInt(interp, argv[loc + 2], &options->inetPort) != TCL_OK) {
+        ;
+      }
+      eMode = OutputOptions::TCP_STREAM;
+      loc += 3;
+    } 
+    else if (strcmp(argv[loc], "-database") == 0) {
+      // TODO:
+      // theRecorderDatabase = theDatabase;
+      // if (theRecorderDatabase != 0) {
+      //   tableName = argv[loc + 1];
+      //   eMode = OutputOptions::DATABASE_STREAM;
+      // } else {
+      //   opserr << "WARNING recorder Node .. -database " << filename
+      //          << "  - NO CURRENT DATABASE, results to File instead\n";
+      //   filename = argv[loc + 1];
+      // }
+
+      // loc += 2;
+    }
+
+    // If one of these matched, move on to filename
+    if (eMode != OutputOptions::MODE_UNSPECIFIED) {
+      if (loc + 1 < argc) {
+        options->filename = argv[loc + 1];
+        options->eMode = eMode;
+      } else {
+        opserr << OpenSees::PromptValueError
+                << "expected file name after flag '" << argv[loc] << "\n";
         return -1;
-      loc++;
-    }
- 
-    else if (strcmp(argv[loc], "-scientific") == 0) {
-      options->doScientific = true;
-      loc++;
-    }
-
-    else if (strcmp(argv[loc], "-closeOnWrite") == 0) {
-      options->closeOnWrite = true;
-      loc++;
-    }
-
-    else if (strcmp(argv[loc], "-buffer") == 0 ||
-             strcmp(argv[loc], "-bufferSize") == 0) {
-      loc++;
-      if (loc >= argc || Tcl_GetInt(interp, argv[loc], &options->writeBufferSize) != TCL_OK)
-        return -1;
-      loc++;
-    }
- 
-    else {
-      // pick out filename
-      if ((strcmp(argv[loc], "-file") == 0) ||
-          (strcmp(argv[loc], "-txt")  == 0))
-        eMode = OutputOptions::DATA_STREAM;
-
-      else if (strcmp(argv[loc], "-fileAdd") == 0)
-        eMode = OutputOptions::DATA_STREAM_ADD;
-
-      else if ((strcmp(argv[loc], "-fileCSV") == 0) ||
-               (strcmp(argv[loc], "-csv") == 0))
-        eMode = OutputOptions::DATA_STREAM_CSV;
-
-      else if ((strcmp(argv[loc], "-nees") == 0) ||
-               (strcmp(argv[loc], "-xml")  == 0)) {
-        eMode = OutputOptions::XML_STREAM;
-      } 
-      else if ((strcmp(argv[loc], "-binary") == 0)) {
-        eMode = OutputOptions::BINARY_STREAM;
       }
-      else if ((strcmp(argv[loc], "-TCP") == 0) ||
-               (strcmp(argv[loc], "-tcp") == 0)) {
-        options->inetAddr = argv[loc + 1];
-        if (Tcl_GetInt(interp, argv[loc + 2], &options->inetPort) != TCL_OK) {
-          ;
-        }
-        eMode = OutputOptions::TCP_STREAM;
-        loc += 3;
-      } 
-      else if (strcmp(argv[loc], "-database") == 0) {
-        // TODO:
-        // theRecorderDatabase = theDatabase;
-        // if (theRecorderDatabase != 0) {
-        //   tableName = argv[loc + 1];
-        //   eMode = OutputOptions::DATABASE_STREAM;
-        // } else {
-        //   opserr << "WARNING recorder Node .. -database " << filename
-        //          << "  - NO CURRENT DATABASE, results to File instead\n";
-        //   filename = argv[loc + 1];
-        // }
-
-        // loc += 2;
-      }
-
-      // If one of these matched, move on to filename
-      if (eMode != OutputOptions::MODE_UNSPECIFIED) {
-        if (loc + 1 < argc) {
-          options->filename = argv[loc + 1];
-          options->eMode = eMode;
-        } else {
-          opserr << OpenSees::PromptValueError
-                 << "expected file name after flag '" << argv[loc] << "\n";
-          return -1;
-        }
-        loc += 2;
-      }
+      loc += 2;
     }
-    return loc;
+  }
+  return loc;
 }
 
 static int
-TclCreateRecorder(ClientData clientData, Tcl_Interp *interp, int argc,
+TclCreateRecorder(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
                   TCL_Char ** const argv, Domain &theDomain, Recorder **theRecorder)
 {
   assert(clientData != nullptr);
@@ -1457,7 +1457,7 @@ TclCreateRecorder(ClientData clientData, Tcl_Interp *interp, int argc,
 }
 
 int
-TclAddRecorder(ClientData clientData, Tcl_Interp *interp, int argc, TCL_Char ** const argv)
+TclAddRecorder(ClientData clientData, Tcl_Interp *interp, ArgSize argc, TCL_Char ** const argv)
 {
 
   Domain* domain = (Domain*)clientData;
@@ -1490,7 +1490,7 @@ TclAddRecorder(ClientData clientData, Tcl_Interp *interp, int argc, TCL_Char ** 
 }
 
 int
-TclCommand_record(ClientData clientData, Tcl_Interp *interp, int argc, TCL_Char ** const argv)
+TclCommand_record(ClientData clientData, Tcl_Interp *interp, ArgSize argc, TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
   ((Domain*)clientData)->record(false);
@@ -1500,7 +1500,7 @@ TclCommand_record(ClientData clientData, Tcl_Interp *interp, int argc, TCL_Char 
 
 // by SAJalali
 int
-OPS_recorderValue(ClientData clientData, Tcl_Interp *interp, int argc,
+OPS_recorderValue(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
                   TCL_Char ** const argv)
 {
   Domain *domain = (Domain*)clientData;

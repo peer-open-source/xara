@@ -53,7 +53,7 @@
 template <typename Position>
 int
 TclCommand_newElasticParser(ClientData clientData, Tcl_Interp *interp,
-                            int argc, TCL_Char ** const argv)
+                            ArgSize argc, TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
 
@@ -493,7 +493,7 @@ enum class MaterialSymmetry {
 int 
 TclCommand_newElasticOrthotropic(ClientData clientData, 
                                 Tcl_Interp *interp,
-                                int argc, 
+                                ArgSize argc, 
                                 TCL_Char ** const argv)
 {
   // nDMaterial ElasticOrthotropic $tag $Ex $Ey $Ez $vxy $vyz $vzx $Gxy $Gyz $Gzx <$rho>
@@ -789,7 +789,7 @@ TclCommand_newElasticOrthotropic(ClientData clientData,
 
 #if 0
 int
-TclCommand_newElasticAnisotropic(ClientData clientData, Tcl_Interp* interp, int argc, const char**const argv)
+TclCommand_newElasticAnisotropic(ClientData clientData, Tcl_Interp* interp, ArgSize argc, const char**const argv)
 {
   ModelRegistry* builder = static_cast<ModelRegistry*>(clientData);
 

@@ -580,7 +580,7 @@ XaraCmd_section_Fiber(ClientData context,
         return TCL_ERROR;
       }
       shape_data.mixed.shear_align = MatrixND<2,2>();
-      int argc_sa;
+      ArgSize argc_sa;
       TCL_Char** argv_sa;
       if (Tcl_SplitList(interp, argv[iarg + 1], &argc_sa,  &argv_sa) != TCL_OK) {
         opserr << OpenSees::PromptValueError 
@@ -620,7 +620,7 @@ XaraCmd_section_Fiber(ClientData context,
         return TCL_ERROR;
       }
       shape_data.mixed.shift_twist = VectorND<2>();
-      int argc_st;
+      ArgSize argc_st;
       TCL_Char** argv_st;
       if (Tcl_SplitList(interp, argv[iarg + 1], &argc_st,  &argv_st) != TCL_OK) {
         opserr << OpenSees::PromptValueError 
@@ -658,7 +658,7 @@ XaraCmd_section_Fiber(ClientData context,
         return TCL_ERROR;
       }
       shape_data.mixed.shift_axial = VectorND<2>();
-      int argc_sa;
+      ArgSize argc_sa;
       TCL_Char** argv_sa;
       if (Tcl_SplitList(interp, argv[iarg + 1], &argc_sa,  &argv_sa) != TCL_OK) {
         opserr << OpenSees::PromptValueError 
@@ -1013,7 +1013,7 @@ TclCommand_addPatch(ClientData clientData,
 
 // Add a fiber to a fiber section
 int
-TclCommand_addFiber(ClientData clientData, Tcl_Interp *interp, int argc,
+TclCommand_addFiber(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
                     TCL_Char ** const argv)
 {
   enum class Position : int {
@@ -1242,7 +1242,7 @@ TclCommand_addFiber(ClientData clientData, Tcl_Interp *interp, int argc,
 // add layers of reinforcing bars to fiber section
 //
 int
-TclCommand_addFiberLayer(ClientData clientData, Tcl_Interp *interp, int argc,
+TclCommand_addFiberLayer(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
                          TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
@@ -1420,7 +1420,7 @@ TclCommand_addFiberLayer(ClientData clientData, Tcl_Interp *interp, int argc,
 
 // add Hfiber to fiber section
 int
-TclCommand_addHFiber(ClientData clientData, Tcl_Interp *interp, int argc,
+TclCommand_addHFiber(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
                      TCL_Char ** const argv)
 {
   assert(clientData != nullptr);

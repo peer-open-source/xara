@@ -44,8 +44,9 @@
 
 namespace OpenSees {
 namespace DomainCommands {
+
 int
-domainChange(ClientData clientData, Tcl_Interp *interp, int argc,
+domainChange(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
              Tcl_Obj *const *objv)
 {
   assert(clientData != nullptr);
@@ -55,7 +56,7 @@ domainChange(ClientData clientData, Tcl_Interp *interp, int argc,
 
 
 int
-removeObject(ClientData clientData, Tcl_Interp *interp, int argc,
+removeObject(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
              Tcl_Obj *const *objv)
 {
   assert(clientData != nullptr);
@@ -325,7 +326,7 @@ removeObject(ClientData clientData, Tcl_Interp *interp, int argc,
 
 
 int
-fixedNodes(ClientData clientData, Tcl_Interp *interp, int argc, Tcl_Obj *const *objv)
+fixedNodes(ClientData clientData, Tcl_Interp *interp, ArgSize argc, Tcl_Obj *const *objv)
 {
   assert(clientData != nullptr);
   Domain * domain = (Domain*)clientData;
@@ -344,6 +345,7 @@ fixedNodes(ClientData clientData, Tcl_Interp *interp, int argc, Tcl_Obj *const *
   std::vector<int> tagv;
   tagv.assign(tags.begin(), tags.end());
   std::sort(tagv.begin(), tagv.end());
+
   // loop through unique, sorted tags, adding to output
   char buffer[20];
   for (int tag : tagv) {
@@ -355,7 +357,7 @@ fixedNodes(ClientData clientData, Tcl_Interp *interp, int argc, Tcl_Obj *const *
 }
 
 int
-fixedDOFs(ClientData clientData, Tcl_Interp *interp, int argc, Tcl_Obj *const *objv)
+fixedDOFs(ClientData clientData, Tcl_Interp *interp, ArgSize argc, Tcl_Obj *const *objv)
 {
   assert(clientData != nullptr);
   Domain * theDomain = (Domain*)clientData;
@@ -400,7 +402,7 @@ fixedDOFs(ClientData clientData, Tcl_Interp *interp, int argc, Tcl_Obj *const *o
 }
 
 int
-constrainedNodes(ClientData clientData, Tcl_Interp *interp, int argc,
+constrainedNodes(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
                  Tcl_Obj *const *objv)
 {
   assert(clientData != nullptr);
@@ -442,7 +444,7 @@ constrainedNodes(ClientData clientData, Tcl_Interp *interp, int argc,
 }
 
 int
-constrainedDOFs(ClientData clientData, Tcl_Interp *interp, int argc,
+constrainedDOFs(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
                 Tcl_Obj *const *objv)
 {
   assert(clientData != nullptr);
@@ -518,7 +520,7 @@ constrainedDOFs(ClientData clientData, Tcl_Interp *interp, int argc,
 }
 
 int
-retainedDOFs(ClientData clientData, Tcl_Interp *interp, int argc,
+retainedDOFs(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
              TCL_Char ** const argv)
 {
   //
@@ -599,7 +601,7 @@ retainedDOFs(ClientData clientData, Tcl_Interp *interp, int argc,
 }
 
 int
-updateElementDomain(ClientData clientData, Tcl_Interp *interp, int argc,
+updateElementDomain(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
                     TCL_Char ** const argv)
 {
   // Need to "setDomain" to make the change take effect.

@@ -17,7 +17,7 @@
 #include <string.h>
 #include <assert.h>
 
-#include <tcl.h>
+#include <Parsing.h>
 #include <Logging.h>
 #include <UniaxialMaterial.h>
 #include <ModelRegistry.h>
@@ -45,8 +45,9 @@ const struct {const char*name; Tcl_CmdProc*func;} command_table[] = {
 
 int
 TclCommand_useUniaxialMaterial(ClientData clientData,
-                                          Tcl_Interp *interp, int argc,
-                                          TCL_Char ** const argv)
+                              Tcl_Interp *interp, 
+                              ArgSize argc,
+                              TCL_Char ** const argv)
 {
 
   // Get the tag of the material to invoke
@@ -102,7 +103,7 @@ TclCommand_useUniaxialMaterial(ClientData clientData,
 static int
 TclCommand_setStrainUniaxialMaterial(ClientData clientData,
                                      Tcl_Interp *interp,
-                                     int argc, TCL_Char ** const argv)
+                                     ArgSize argc, TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
   UniaxialMaterial* theMaterial = (UniaxialMaterial*)clientData;
@@ -146,7 +147,7 @@ TclCommand_setStrainUniaxialMaterial(ClientData clientData,
 }
 
 int 
-TclCommand_commitState(ClientData clientData, Tcl_Interp *interp, int argc, TCL_Char ** const argv)
+TclCommand_commitState(ClientData clientData, Tcl_Interp *interp, ArgSize argc, TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
   UniaxialMaterial* theMaterial = (UniaxialMaterial*)clientData;
@@ -157,7 +158,7 @@ TclCommand_commitState(ClientData clientData, Tcl_Interp *interp, int argc, TCL_
 static int
 TclCommand_getStressUniaxialMaterial(ClientData clientData,
                                      Tcl_Interp *interp,
-                                     int argc, TCL_Char ** const argv)
+                                     ArgSize argc, TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
   UniaxialMaterial* theMaterial = (UniaxialMaterial*)clientData;
@@ -167,7 +168,8 @@ TclCommand_getStressUniaxialMaterial(ClientData clientData,
 
 static int
 TclCommand_getTangUniaxialMaterial(ClientData clientData,
-                                   Tcl_Interp *interp, int argc,
+                                   Tcl_Interp *interp,
+                                   ArgSize argc,
                                    TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
