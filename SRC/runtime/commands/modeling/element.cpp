@@ -39,15 +39,6 @@
 #include <NDMaterial.h>
 
 
-#if 0
-typedef struct elementPackageCommand {
-  char *funcName;
-  void *(*funcPtr)();
-  struct elementPackageCommand *next;
-} ElementPackageCommand;
-
-static ElementPackageCommand *theElementPackageCommands = nullptr;
-#endif
 
 extern "C" int OPS_ResetInputNoBuilder(ClientData clientData, Tcl_Interp *interp, int cArg,
                           int mArg, TCL_Char ** const argv, Domain *);
@@ -63,7 +54,7 @@ G3_TclElementCommand TclBasicBuilder_addBeamGT;
 
 
 int
-XaraCmd_element(ClientData clientData, Tcl_Interp *interp, int argc, TCL_Char ** const argv)
+XaraCmd_element(ClientData clientData, Tcl_Interp *interp, ArgSize argc, TCL_Char ** const argv)
 {
   using OpenSees::Library::ElementLibrary;
 
@@ -1459,7 +1450,7 @@ TclBasicBuilder_addYamamotoBiaxialHDR(ClientData clientData, Tcl_Interp *interp,
 }
 
 int
-TclBasicBuilder_addWheelRail(ClientData clientData, Tcl_Interp *interp, int argc,
+TclBasicBuilder_addWheelRail(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
                              TCL_Char ** const argv)
 {
   constexpr static int eleArgStart = 1;

@@ -96,7 +96,7 @@ CheckTransformation(Domain& domain, int iNode, int jNode, CrdTransf& transform)
 
 template <typename Position, typename Section>
 int
-Parse_ElasticBeam(ClientData clientData, Tcl_Interp *interp, int argc,
+Parse_ElasticBeam(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
                                TCL_Char ** const argv)
 {
 
@@ -697,7 +697,7 @@ Parse_ElasticBeam(ClientData clientData, Tcl_Interp *interp, int argc,
 
 
 int
-TclBasicBuilder_addElasticBeam(ClientData clientData, Tcl_Interp *interp, int argc,
+TclBasicBuilder_addElasticBeam(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
                                TCL_Char ** const argv)
 {
   assert(clientData != nullptr);

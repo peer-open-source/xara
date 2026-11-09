@@ -4,7 +4,7 @@ extern int TclAddDatabase(ClientData clientData, Tcl_Interp *interp, int argc,
                           FEM_ObjectBroker &theBroker);
 
 int
-addDatabase(ClientData clientData, Tcl_Interp *interp, int argc,
+addDatabase(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
             TCL_Char ** const argv)
 {
   return TclAddDatabase(clientData, interp, argc, argv, theDomain, theBroker);

@@ -415,7 +415,7 @@ XaraCmd_block3D(ClientData clientData,
 }
 
 int
-TclCommand_doBlock(ClientData clientData, Tcl_Interp *interp, int argc,
+TclCommand_doBlock(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
                           TCL_Char ** const argv)
 {
   assert(clientData != nullptr);

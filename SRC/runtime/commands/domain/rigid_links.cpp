@@ -428,14 +428,14 @@ XaraCmd_rigidDiaphragm(ClientData clientData, Tcl_Interp *interp, ArgSize argc, 
 
 
 int
-XaraCmd_rigidLink(ClientData clientData, Tcl_Interp *interp, int argc, TCL_Char ** const argv)
+XaraCmd_rigidLink(ClientData clientData, Tcl_Interp *interp, ArgSize argc, TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
   Domain *theTclDomain = ((ModelRegistry*)clientData)->getDomain();
 
   if (argc < 4) {
-      opserr << OpenSees::PromptValueError << "rigidLink linkType? rNode? cNode?\n";
-      return TCL_ERROR;
+    opserr << OpenSees::PromptValueError << "rigidLink linkType? rNode? cNode?\n";
+    return TCL_ERROR;
   }
 
   int rNode, cNode;

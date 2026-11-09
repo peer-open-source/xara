@@ -20,7 +20,6 @@
 // framework
 #include <runtimeAPI.h>
 #include <Parsing.h>
-#include <packages.h>
 
 // system of eqn and solvers
 #include <BandSPDLinSOE.h>

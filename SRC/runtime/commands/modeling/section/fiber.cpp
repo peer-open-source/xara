@@ -783,7 +783,7 @@ XaraCmd_section_Fiber(ClientData context,
 int
 TclCommand_addPatch(ClientData clientData, 
                     Tcl_Interp *interp, 
-                    int argc,
+                    ArgSize argc,
                     TCL_Char ** const argv)
 {
   assert(clientData != nullptr);

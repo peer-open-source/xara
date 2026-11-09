@@ -60,7 +60,7 @@
 
 int
 TclCommand_addWrappingMaterial(ClientData clientData, Tcl_Interp* interp,
-                               int argc, TCL_Char** const argv)
+                               ArgSize argc, TCL_Char** const argv)
 {
   //
   //
@@ -169,7 +169,7 @@ TclCommand_addWrappingMaterial(ClientData clientData, Tcl_Interp* interp,
 
 
 int
-TclCommand_newParallelMaterial(ClientData clientData, Tcl_Interp* interp, int argc, G3_Char ** const argv)
+TclCommand_newParallelMaterial(ClientData clientData, Tcl_Interp* interp, ArgSize argc, G3_Char ** const argv)
 {
   ModelRegistry* builder = static_cast<ModelRegistry*>(clientData);
   assert(builder != nullptr);
@@ -228,7 +228,10 @@ TclCommand_newParallelMaterial(ClientData clientData, Tcl_Interp* interp, int ar
 
 // material type? tag? nd_tag?
 int
-TclCommand_newPlateFiber(ClientData clientData, Tcl_Interp* interp, int argc, G3_Char ** const argv)
+TclCommand_newPlateFiber(ClientData clientData, 
+                         Tcl_Interp* interp, 
+                         ArgSize argc,
+                         G3_Char ** const argv)
 {
   ModelRegistry *builder = static_cast<ModelRegistry*>(clientData);
 
@@ -299,7 +302,7 @@ TclCommand_newPlateFiber(ClientData clientData, Tcl_Interp* interp, int argc, G3
 
 
 int 
-TclCommand_newPlateRebar(ClientData clientData, Tcl_Interp* interp, int argc, G3_Char ** const argv)
+TclCommand_newPlateRebar(ClientData clientData, Tcl_Interp* interp, ArgSize argc, G3_Char ** const argv)
 {
   //
   // nDMaterial type? tag? uni_tag? angle?
@@ -356,7 +359,7 @@ TclCommand_newPlateRebar(ClientData clientData, Tcl_Interp* interp, int argc, G3
 
 
 int
-TclCommand_newFatigueMaterial(ClientData clientData, Tcl_Interp* interp, int argc, TCL_Char ** const argv)
+TclCommand_newFatigueMaterial(ClientData clientData, Tcl_Interp* interp, ArgSize argc, TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
   ModelRegistry *builder = static_cast<ModelRegistry*>(clientData);
@@ -440,7 +443,7 @@ TclCommand_newFatigueMaterial(ClientData clientData, Tcl_Interp* interp, int arg
 
 
 int
-TclCommand_addPlaneWrapper(ClientData clientData, Tcl_Interp* interp, int argc, TCL_Char** const argv)
+TclCommand_addPlaneWrapper(ClientData clientData, Tcl_Interp* interp, ArgSize argc, TCL_Char** const argv)
 {
 
   ModelRegistry *builder = static_cast<ModelRegistry*>(clientData);
@@ -513,7 +516,7 @@ TclCommand_addPlaneWrapper(ClientData clientData, Tcl_Interp* interp, int argc, 
 
 
 int
-TclCommand_addParallel3DMaterial(ClientData clientData, Tcl_Interp* interp, int argc, TCL_Char** const argv)
+TclCommand_addParallel3DMaterial(ClientData clientData, Tcl_Interp* interp, ArgSize argc, TCL_Char** const argv)
 {
   assert(clientData != nullptr);
   ModelRegistry *builder = static_cast<ModelRegistry*>(clientData);

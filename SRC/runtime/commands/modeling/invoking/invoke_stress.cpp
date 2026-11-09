@@ -80,9 +80,9 @@ int TclCommand_usePlaneStress(ClientData clientData, Tcl_Interp *interp, int arg
 
 static int
 PlaneStress_setStrainPlaneStressMaterial(ClientData clientData,
-                                                          Tcl_Interp *interp,
-                                                          int argc,
-                                                          TCL_Char ** const argv)
+                                          Tcl_Interp *interp,
+                                          ArgSize argc,
+                                          TCL_Char ** const argv)
 {
   NDMaterial* theMaterial = (NDMaterial*)clientData;
 
@@ -119,9 +119,9 @@ PlaneStress_setStrainPlaneStressMaterial(ClientData clientData,
 
 static int
 PlaneStress_getStressPlaneStressMaterial(ClientData clientData,
-                                                          Tcl_Interp *interp,
-                                                          int argc,
-                                                          TCL_Char ** const argv)
+                                          Tcl_Interp *interp,
+                                          ArgSize argc,
+                                          TCL_Char ** const argv)
 {
   NDMaterial* theMaterial = (NDMaterial*)clientData;
   static Vector stress(3);
@@ -136,9 +136,9 @@ PlaneStress_getStressPlaneStressMaterial(ClientData clientData,
 
 static int
 PlaneStress_getTangPlaneStressMaterial(ClientData clientData,
-                                                        Tcl_Interp *interp,
-                                                        int argc,
-                                                        TCL_Char ** const argv)
+                                      Tcl_Interp *interp,
+                                      ArgSize argc,
+                                      TCL_Char ** const argv)
 {
   static Matrix tangent(3, 3);
   NDMaterial* theMaterial = (NDMaterial*)clientData;

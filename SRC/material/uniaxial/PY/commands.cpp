@@ -37,7 +37,6 @@
 #include <TimeSeries.h>
 
 #include <ModelRegistry.h>
-#include <runtimeAPI.h>
 
 #include <Vector.h>
 #include <string.h>
@@ -47,7 +46,8 @@ int seriesTag;
 
 UniaxialMaterial *
 TclBasicBuilder_addPyTzQzMaterial(ClientData clientData, Tcl_Interp *interp,
-                                  int argc, TCL_Char ** const argv, Domain *theDomain)
+                                  ArgSize argc,
+                                  TCL_Char ** const argv, Domain *theDomain)
 {
   TimeSeries *theSeries = nullptr;
   ModelRegistry* builder = static_cast<ModelRegistry*>(clientData);

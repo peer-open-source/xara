@@ -830,12 +830,13 @@ TclBasicBuilder_addConstantPressureVolumeQuad(ClientData clientData,
 
 int
 TclBasicBuilder_addNineNodeMixedQuad(ClientData clientData, Tcl_Interp *interp,
-                                     int argc, TCL_Char ** const argv)
+                                     ArgSize argc, TCL_Char ** const argv)
 {
   ModelRegistry *builder = (ModelRegistry*)clientData;
 
   if (builder->getNDM() != 2 || builder->getNDF() != 2) {
-    opserr << OpenSees::PromptValueError << "-- model dimensions and/or nodal DOF not compatible "
+    opserr << OpenSees::PromptValueError 
+           << "model dimensions and/or nodal DOF not compatible "
               "with quad element\n";
     return TCL_ERROR;
   }
@@ -930,7 +931,7 @@ TclBasicBuilder_addNineNodeMixedQuad(ClientData clientData, Tcl_Interp *interp,
 
 int
 TclBasicBuilder_addFourNodeQuadWithSensitivity(ClientData clientData,
-                                               Tcl_Interp *interp, int argc,
+                                               Tcl_Interp *interp, ArgSize argc,
                                                TCL_Char ** const argv)
 {
   ModelRegistry *builder = (ModelRegistry*)clientData;
@@ -941,7 +942,7 @@ TclBasicBuilder_addFourNodeQuadWithSensitivity(ClientData clientData,
   }
 
   if (builder->getNDM() != 2 || builder->getNDF() != 2) {
-    opserr << OpenSees::PromptValueError << "-- model dimensions and/or nodal DOF not compatible "
+    opserr << OpenSees::PromptValueError << "model dimensions and/or nodal DOF not compatible "
               "with quad element\n";
     return TCL_ERROR;
   }
@@ -1306,7 +1307,7 @@ TclBasicBuilder_addNineFourNodeQuadUP(ClientData clientData, Tcl_Interp *interp,
 
 int
 TclBasicBuilder_addBBarFourNodeQuadUP(ClientData clientData, Tcl_Interp *interp,
-                                      int argc, TCL_Char ** const argv)
+                                      ArgSize argc, TCL_Char ** const argv)
 {
   ModelRegistry *builder = (ModelRegistry*)clientData;
 

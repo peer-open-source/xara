@@ -18,7 +18,6 @@
 //
 // Author: cmp
 //
-#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #ifdef _MSC_VER 
@@ -27,6 +26,7 @@
 #else
 #  include <strings.h>
 #endif
+
 #include <Logging.h>
 #include <Parsing.h>
 #include <runtimeAPI.h>
@@ -50,7 +50,7 @@ extern int RemoveTclDomainCommands(Tcl_Interp* interp);
 
 // 
 int
-XaraCmd_model(ClientData clientData, Tcl_Interp *interp, int argc, TCL_Char *argv[])
+XaraCmd_model(ClientData clientData, Tcl_Interp *interp, ArgSize argc, TCL_Char *argv[])
 {
   G3_Runtime *rt = G3_getRuntime(interp);
   Domain *theNewDomain = (Domain*)clientData;
@@ -282,7 +282,7 @@ XaraCmd_model(ClientData clientData, Tcl_Interp *interp, int argc, TCL_Char *arg
 
 
 int
-XaraCmd_wipe(ClientData clientData, Tcl_Interp *interp, int argc, TCL_Char *argv[])
+XaraCmd_wipe(ClientData clientData, Tcl_Interp *interp, ArgSize argc, TCL_Char *argv[])
 {
   Tcl_Eval(interp, "_clearAnalysis");
 

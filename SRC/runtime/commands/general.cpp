@@ -20,7 +20,7 @@
 // Provides:
 // - XaraInit_InterpreterCommands
 //
-#include <assert.h>
+#include <cassert>
 #include <runtimeAPI.h>
 #include <G3_Runtime.h>
 #include <Logging.h>
@@ -106,7 +106,7 @@ stopTimer(ClientData clientData, Tcl_Interp *interp, Tcl_Size argc, TCL_Char ** 
 }
 
 static int
-timer(ClientData clientData, Tcl_Interp* interp, Tcl_Size argc, TCL_Char** const argv)
+timer(ClientData clientData, Tcl_Interp* interp, ArgSize argc, TCL_Char** const argv)
 {
   if ((argc == 1) || (strcmp(argv[1], "start")==0)) {
     stopTimer(clientData, interp, argc, argv);
@@ -122,7 +122,7 @@ timer(ClientData clientData, Tcl_Interp* interp, Tcl_Size argc, TCL_Char** const
 // revised puts command to send to stderr
 //
 static int
-OpenSees_putsCommand(ClientData dummy, Tcl_Interp *interp, Tcl_Size objc,
+OpenSees_putsCommand(ClientData dummy, Tcl_Interp *interp, ArgSize objc,
                      Tcl_Obj *const objv[])
 {
   // Tcl_Channel chan;           // The channel to puts on.
@@ -198,7 +198,7 @@ OpenSees_putsCommand(ClientData dummy, Tcl_Interp *interp, Tcl_Size objc,
 static int
 OPS_SetObjCmd(ClientData clientData, 
               Tcl_Interp *interp, 
-              Tcl_Size objc,
+              ArgSize objc,
               Tcl_Obj *const objv[])
 {
 
@@ -229,7 +229,7 @@ OPS_SetObjCmd(ClientData clientData,
 
 
 static int
-logFile(ClientData clientData, Tcl_Interp *interp, Tcl_Size argc, TCL_Char ** const argv)
+logFile(ClientData clientData, Tcl_Interp *interp, ArgSize argc, TCL_Char ** const argv)
 {
   if (argc < 2) {
     opserr << "WARNING no filename supplied\n";

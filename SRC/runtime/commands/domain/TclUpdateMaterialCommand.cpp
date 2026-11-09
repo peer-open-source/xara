@@ -31,14 +31,13 @@
 
 int
 TclCommand_UpdateMaterialsCommand(ClientData clientData, Tcl_Interp *interp,
-                                  int argc, TCL_Char ** const argv)
+                                  ArgSize argc, TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
   Domain* theDomain = static_cast<Domain*>(clientData);
 
   if (argc < 5) {
-    opserr << "WARNING insufficient number of UpdateMaterialStage arguments\n";
-    opserr << "Want: UpdateMaterialStage material matTag? stage value?"
+    opserr << "WARNING insufficient number of UpdateMaterialStage arguments"
            << "\n";
     return TCL_ERROR;
   }

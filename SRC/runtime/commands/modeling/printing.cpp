@@ -63,21 +63,21 @@
 
 #include <CrdTransf.h>
 
-int printElement(ClientData clientData, Tcl_Interp *interp, int argc,
+int printElement(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
                  TCL_Char ** const argv, OPS_Stream &output);
 
-int printNode(ClientData clientData, Tcl_Interp *interp, int argc,
+int printNode(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
               TCL_Char ** const argv, OPS_Stream &output);
 
-int printIntegrator(ClientData clientData, Tcl_Interp *interp, int argc,
+int printIntegrator(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
                     TCL_Char ** const argv, OPS_Stream &output);
 
-int printAlgorithm(ClientData clientData, Tcl_Interp *interp, int argc,
+int printAlgorithm(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
                    TCL_Char ** const argv, OPS_Stream &output);
 
 
 int
-TclCommand_classType(ClientData clientData, Tcl_Interp *interp, int argc,
+TclCommand_classType(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
              TCL_Char** const argv)
 {
 
@@ -529,7 +529,7 @@ XaraCmd_print(ClientData clientData, Tcl_Interp *interp, ArgSize argc, TCL_Char 
 }
 
 int
-printElement(ClientData clientData, Tcl_Interp *interp, int argc,
+printElement(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
              TCL_Char ** const argv, OPS_Stream &output)
 {
   assert(clientData != nullptr);
@@ -599,7 +599,7 @@ printElement(ClientData clientData, Tcl_Interp *interp, int argc,
 //   output:  output stream to which the results are sent
 //
 int
-printNode(ClientData clientData, Tcl_Interp *interp, int argc, TCL_Char ** const argv,
+printNode(ClientData clientData, Tcl_Interp *interp, ArgSize argc, TCL_Char ** const argv,
           OPS_Stream &output)
 {
   int flag = 0; // default flag sent to a nodes Print() method
@@ -667,7 +667,7 @@ printNode(ClientData clientData, Tcl_Interp *interp, int argc, TCL_Char ** const
 // Print domain in GiD format
 // Author: Talledo
 int
-printModelGID(ClientData clientData, Tcl_Interp *interp, int argc,
+printModelGID(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
               TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
@@ -699,7 +699,7 @@ printModelGID(ClientData clientData, Tcl_Interp *interp, int argc,
   FileStream outputFile;
 
   if (argc < 2) {
-    opserr << OpenSees::PromptValueError << "printGID fileName? - no filename supplied\n";
+    opserr << OpenSees::PromptValueError << "no filename supplied\n";
     return TCL_ERROR;
   }
   openMode mode = openMode::OVERWRITE;

@@ -16,7 +16,6 @@
 // All dispatching macros and templates are defined in integrator.cpp before
 // this file is included.
 //
-#include <runtimeAPI.h>
 #include <Parsing.h>
 #include <Logging.h>
 
@@ -51,7 +50,6 @@ OPS_Routine OPS_WilsonTheta;
 
 #include <string>
 #include <unordered_map>
-#include <runtimeAPI.h>
 #include <BasicAnalysisBuilder.h>
 
 #include <Domain.h>

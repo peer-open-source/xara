@@ -108,7 +108,7 @@ getPID(ClientData clientData, Tcl_Interp *interp, ArgSize argc, TCL_Char ** cons
 
 
 static int
-getNP(ClientData clientData, Tcl_Interp *interp, int argc, TCL_Char ** const argv)
+getNP(ClientData clientData, Tcl_Interp *interp, ArgSize argc, TCL_Char ** const argv)
 {
   int np = 1;
   // MPI_Comm_size(MPI_COMM_WORLD, &np);
