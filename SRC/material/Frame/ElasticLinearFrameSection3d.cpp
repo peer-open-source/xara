@@ -17,10 +17,7 @@
 #include <ElasticLinearFrameSection3d.h>
 #include <Matrix.h>
 #include <Vector.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <Parameter.h>
-#include <classTags.h>
 
 using namespace OpenSees;
 
@@ -605,19 +602,6 @@ ElasticLinearFrameSection3d::getInitialTangentSensitivity(int gradIndex)
 }
 
 
-int
-ElasticLinearFrameSection3d::sendSelf(int commitTag, Channel &theChannel)
-{
-  return -1;
-}
-
-
-int
-ElasticLinearFrameSection3d::recvSelf(int commitTag, Channel &theChannel,
-                                      FEM_ObjectBroker &theBroker)
-{
-  return -1;
-}
 
 void
 ElasticLinearFrameSection3d::Print(OPS_Stream &s, int flag)

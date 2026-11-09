@@ -691,15 +691,13 @@ XaraCmd_section_Fiber(ClientData context,
     else if (strcmp(argv[iarg], "-torsion") == 0 && iarg + 1 < argc) {
       int torsionTag = 0;
       if (Tcl_GetInt(interp, argv[iarg + 1], &torsionTag) != TCL_OK) {
-        opserr << OpenSees::PromptValueError << "invalid torsionTag";
+        opserr << OpenSees::PromptValueError << "invalid torsion tag" << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
 
       torsion = builder->getTypedObject<UniaxialMaterial>(torsionTag);
       if (torsion == nullptr) {
         opserr << OpenSees::PromptValueError << "uniaxial material does not exist\n";
-        opserr << "uniaxial material: " << torsionTag;
-        opserr << "\nFiberSection3d: " << secTag << "\n";
         return TCL_ERROR;
       }
 

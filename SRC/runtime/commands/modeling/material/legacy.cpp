@@ -4,7 +4,6 @@
 //
 //===----------------------------------------------------------------------===//
 //
-#include <tcl.h>
 #include <string.h>
 #include <assert.h>
 #include <Logging.h>

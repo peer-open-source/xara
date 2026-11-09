@@ -14,8 +14,7 @@
 //===----------------------------------------------------------------------===//
 //
 //
-#ifndef ElasticLinearFrameSection3d_h
-#define ElasticLinearFrameSection3d_h
+#pragma once
 
 #include <array>
 #include <memory>
@@ -26,8 +25,6 @@
 
 class Matrix;
 class Vector;
-class Channel;
-class FEM_ObjectBroker;
 class Information;
 class Parameter;
 
@@ -69,9 +66,7 @@ public:
   FrameSection* getFrameCopy(const FrameStressLayout&) final;
   const ID &getType() final;
   int getOrder() const final;
-  
-  int sendSelf(int commitTag, Channel &) final;
-  int recvSelf(int commitTag, Channel &, FEM_ObjectBroker &) final;
+
   
   void Print(OPS_Stream &s, int flag) final;
 
@@ -108,4 +103,3 @@ public:
 };
 
 } // namespace OpenSees
-#endif

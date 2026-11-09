@@ -258,7 +258,7 @@ class Node : public TaggedObject, public MovableObject
     } mass_type = MassType::None;
 
 
-    // AddingSensitivity:BEGIN /////////////////////////////////////////
+    // AddingSensitivity
     Matrix *dispSensitivity;
     Matrix *velSensitivity;
     Matrix *accSensitivity;
