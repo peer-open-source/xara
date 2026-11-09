@@ -24,17 +24,16 @@
 // Created: 11/96
 //
 #include <MovableObject.h>
-#include <OPS_Globals.h>
 
 MovableObject::MovableObject(ClassTag cTag, int dTag)
-:classTag(cTag), dbTag(dTag)
+: classTag(cTag), dbTag(dTag)
 {
 
 }
 
 
 MovableObject::MovableObject(ClassTag theTag)
-:classTag(theTag), dbTag(0)
+: classTag(theTag), dbTag(0)
 {
 
 }
