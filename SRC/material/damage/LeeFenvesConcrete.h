@@ -99,7 +99,6 @@
 #include <MatrixND.h>
 #include <Vector3D.h>
 #include <ID.h>
-
 #include <array>
 
 class Vector;
