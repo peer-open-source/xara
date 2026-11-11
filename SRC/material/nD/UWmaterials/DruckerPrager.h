@@ -16,9 +16,6 @@
 **   Gregory L. Fenves (fenves@ce.berkeley.edu)                       **
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
-**                                                                    **
-**                                                                    **
-**                                                                    **
 ** ****************************************************************** */
 
 // $Revision: 1.1 $
@@ -42,12 +39,12 @@
 
 class DruckerPrager : public NDMaterial
 {
-  public:
-    // Full Constructor
-    DruckerPrager(int tag, int classTag, double bulk, double shear,
-		  double s_y, double r, double r_bar, double Kinfinity, double Kinit, 
-		  double d1, double d2, double H, double t, double massDen = 0.0, double atm = 101.0);
-  
+public:
+  // Full Constructor
+  DruckerPrager(int tag, int classTag, double bulk, double shear,
+    double s_y, double r, double r_bar, double Kinfinity, double Kinit, 
+    double d1, double d2, double H, double t, double massDen = 0.0, double atm = 101.0);
+
   DruckerPrager();
   ~DruckerPrager();
 

@@ -14,15 +14,15 @@
 ** ****************************************************************** */
 //
 // Written: K.Petek, U.Washington
-
+//
 #include <DruckerPrager3D.h>
 #include <Information.h>
 #include <Parameter.h>
 
 
 //null constructor
-DruckerPrager3D::DruckerPrager3D() : 
-DruckerPrager( )
+DruckerPrager3D::DruckerPrager3D()
+ : DruckerPrager()
 {
 
 }
@@ -75,13 +75,13 @@ int
 DruckerPrager3D::setTrialStrain( const Vector &strain_from_element) 
 {
 	mEpsilon = strain_from_element;
-	this->plastic_integrator( ) ;
+	this->plastic_integrator();
 	return 0 ;
 }
 
 
 //unused trial strain functions
-int DruckerPrager3D::setTrialStrain (const Vector &v, const Vector &r)
+int DruckerPrager3D::setTrialStrain(const Vector &v, const Vector &r)
 {
   opserr << "YOU SHOULD NOT SEE THIS: DruckerPrager::setTrialStrain (const Vector &v, const Vector &r)" << endln;
   return this->setTrialStrain (v);
@@ -95,19 +95,21 @@ DruckerPrager3D::getStrain()
 } 
 
 
-const Vector& DruckerPrager3D::getStress() 
+const Vector&
+DruckerPrager3D::getStress() 
 {
-  return mSigma ;
+  return mSigma;
 }
 
 const Matrix& 
 DruckerPrager3D::getTangent() 
 {
-  return mCep ;
+  return mCep;
 } 
 
-const Matrix& DruckerPrager3D::getInitialTangent( ) 
+const Matrix&
+DruckerPrager3D::getInitialTangent() 
 {
-  return mCe ;
+  return mCe;
 } 
 

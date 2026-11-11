@@ -8,7 +8,6 @@
 #include <NDMaterial.h>
 #include "soil/T2Vector.h"
 #include <Matrix.h>
-#include "SoilStage.h"
 
 
 namespace OpenSees {

@@ -255,14 +255,6 @@ void * OPS_ADD_RUNTIME_VPV(OPS_NewPlasticDamageConcretePlaneStress)
      sigpepos[i0]=(sigpe[i0]+fabs(sigpe[i0]))/2.;
    }
 
-#ifdef _DEBUG_PDC_PlaneStress
-   Vector sigPE(sigpe,2);
-   opserr << "sigpe: " << sigPE;   
-   Vector sigpeNEG(sigpeneg, 2);
-   opserr << "sigpeneg: " << sigpeNEG;
-   Vector sigpePOS(sigpepos, 2);
-   opserr << "sigpepos: " << sigpePOS;
-#endif
 
    //  octahedral stresses for negative part of effective stresses
    double sigoct = (sigpeneg[0] + sigpeneg[1])/3.0;

@@ -25,7 +25,6 @@
 #  include <strings.h>
 #endif
 #include <cmath>
-#include <limits>
 #include <algorithm>
 
 

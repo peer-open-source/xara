@@ -42,10 +42,11 @@
 
 #include <CycLiqCP.h>
 
-class CycLiqCP3D : public CycLiqCP {
-  public : 
+class CycLiqCP3D : public CycLiqCP 
+{
+public : 
 
-  CycLiqCP3D() ;
+  CycLiqCP3D();
 
   //full constructor
   CycLiqCP3D(    int    tag,

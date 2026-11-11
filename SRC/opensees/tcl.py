@@ -14,7 +14,6 @@
 #===----------------------------------------------------------------------===//
 import os
 import sys
-import uuid
 import json
 import atexit
 import pathlib

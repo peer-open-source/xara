@@ -15,8 +15,7 @@
 //
 // Written: cmp 2024
 //
-#ifndef PrismFrame3d_h
-#define PrismFrame3d_h
+#pragma once
 
 #include <array>
 #include <Matrix.h>
@@ -155,6 +154,3 @@ class PrismFrame3d : public BasicFrame3d, public FiniteElement<2, 3, 6>
     OpenSees::VectorND<6>   q;
     BasicFrameTransf3d<NDF> *basic_system;
 };
-
-
-#endif

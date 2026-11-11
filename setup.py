@@ -19,25 +19,25 @@ build_type = os.environ.get("XARA_BUILD",
 #--------------------------------------------------
 
 options = {
-        "release": [
-            "-DCMAKE_BUILD_TYPE=RELEASE",
-            "-DCMAKE_INTERPROCEDURAL_OPTIMIZATION:BOOL=TRUE",
-        ],
-        # 
-        "local": [
-            "-DCMAKE_BUILD_TYPE=RELEASE",
-            "-DCMAKE_INTERPROCEDURAL_OPTIMIZATION:BOOL=FALSE",
+    "release": [
+        "-DCMAKE_BUILD_TYPE=RELEASE",
+        "-DCMAKE_INTERPROCEDURAL_OPTIMIZATION:BOOL=TRUE",
+    ],
+    # 
+    "local": [
+        "-DCMAKE_BUILD_TYPE=RELEASE",
+        "-DCMAKE_INTERPROCEDURAL_OPTIMIZATION:BOOL=FALSE",
 #           "-DProfileBuild:BOOL=TRUE",
-        ],
-        "light": [
-            "-DCMAKE_BUILD_TYPE=RELEASE",
-            "-DCMAKE_INTERPROCEDURAL_OPTIMIZATION:BOOL=FALSE",
-        ],
-        "debug": [
-            "-DCMAKE_BUILD_TYPE=DEBUG",
-            "-DCMAKE_INTERPROCEDURAL_OPTIMIZATION:BOOL=FALSE",
-        ],
-        "no-build": []
+    ],
+    "light": [
+        "-DCMAKE_BUILD_TYPE=RELEASE",
+        "-DCMAKE_INTERPROCEDURAL_OPTIMIZATION:BOOL=FALSE",
+    ],
+    "debug": [
+        "-DCMAKE_BUILD_TYPE=DEBUG",
+        "-DCMAKE_INTERPROCEDURAL_OPTIMIZATION:BOOL=FALSE",
+    ],
+    "no-build": []
 }
 
 use_conan = False

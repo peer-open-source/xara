@@ -52,10 +52,10 @@ class MovableObject
     int getDbTag() const;
     void setDbTag(int dbTag);
 
-    virtual int sendSelf(int commitTag, Channel &) {
+    virtual int sendSelf(int ctag, Channel &) {
       return -1;
     }
-    virtual int recvSelf(int commitTag, Channel &, FEM_ObjectBroker &) {
+    virtual int recvSelf(int ctag, Channel &, FEM_ObjectBroker &) {
       return -1;
     }
     

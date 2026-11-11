@@ -224,35 +224,35 @@ PrismFrame3d::setNodes()
 inline void
 PrismFrame3d::formBasicStiffness(OpenSees::MatrixND<6,6>& kb) const
 {    
-    kb.zero();
-    kb(0,0) = E*A/L;
-    kb(5,5) = G*Jx/L;
-    if (releasez == 0) {
+  kb.zero();
+  kb(0,0) = E*A/L;
+  kb(5,5) = G*Jx/L;
+  if (releasez == 0) {
 //    kb(1,1) = kb(2,2) = 4.0*E*Iz/L;  // iz-iz and jz-jz
-      kb(1,1) = kb(2,2) = E*Iz*(4+phiY)/(L*(1+phiY));
-      kb(1,3) = kb(3,1) = 4.0*E*Iyz/L; // iz-iy and iy-iz
+    kb(1,1) = kb(2,2) = E*Iz*(4+phiY)/(L*(1+phiY));
+    kb(1,3) = kb(3,1) = 4.0*E*Iyz/L; // iz-iy and iy-iz
 //    kb(1,2) = kb(2,1) = 2.0*E*Iz/L;  // iz-jz and jz-iz
-      kb(2,1) = kb(1,2) = E*Iz*(2-phiY)/(L*(1+phiY));
-      kb(1,4) = kb(4,1) = 2.0*E*Iyz/L; // iz-jy and jy-iz
-    }
+    kb(2,1) = kb(1,2) = E*Iz*(2-phiY)/(L*(1+phiY));
+    kb(1,4) = kb(4,1) = 2.0*E*Iyz/L; // iz-jy and jy-iz
+  }
 
-    if (releasez == 1)   // release I; TODO: shear correction
-      kb(2,2) = 3.0*E*Iz/L;
+  if (releasez == 1)   // release I; TODO: shear correction
+    kb(2,2) = 3.0*E*Iz/L;
 
-    if (releasez == 2)   // release J; TODO: shear correction
-      kb(1,1) = 3.0*E*Iz/L;
+  if (releasez == 2)   // release J; TODO: shear correction
+    kb(1,1) = 3.0*E*Iz/L;
 
-    if (releasey == 0) {
-      // kb(3,3) = kb(4,4) = 4.0*E*Iy/L;
-      // kb(4,3) = kb(3,4) = 2.0*E*Iy/L;
-      kb(3,3) = kb(4,4) = E*Iy*(4.0 + phiZ)/(L*(1+phiZ));
-      kb(4,3) = kb(3,4) = E*Iy*(2.0 - phiZ)/(L*(1+phiZ));
-    }
-    if (releasey == 1)   // release I
-      kb(4,4) = 3.0*E*Iy/L;
+  if (releasey == 0) {
+    // kb(3,3) = kb(4,4) = 4.0*E*Iy/L;
+    // kb(4,3) = kb(3,4) = 2.0*E*Iy/L;
+    kb(3,3) = kb(4,4) = E*Iy*(4.0 + phiZ)/(L*(1+phiZ));
+    kb(4,3) = kb(3,4) = E*Iy*(2.0 - phiZ)/(L*(1+phiZ));
+  }
+  if (releasey == 1)   // release I
+    kb(4,4) = 3.0*E*Iy/L;
 
-    if (releasey == 2)   // release J
-      kb(3,3) = 3.0*E*Iy/L;
+  if (releasey == 2)   // release J
+    kb(3,3) = 3.0*E*Iy/L;
 }
 
 
