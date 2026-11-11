@@ -40,6 +40,8 @@
 #include <string>
 #include <stdlib.h>
 
+using namespace std;
+
 LimitStateFunction::LimitStateFunction(int passedTag, const char *passedExpression)
 :PerformanceFunction(passedTag, LIMIT_STATE_FUNCTION)
 {

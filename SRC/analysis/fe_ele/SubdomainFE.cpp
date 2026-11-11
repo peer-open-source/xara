@@ -617,7 +617,7 @@ SubdomainFE::getElement()
 }
 
 
-// AddingSensitivity:BEGIN /////////////////////////////////
+
 void
 SubdomainFE::addResistingForceSensitivity(int gradNumber, double fact)
 {

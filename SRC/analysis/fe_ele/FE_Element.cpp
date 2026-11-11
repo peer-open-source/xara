@@ -26,7 +26,6 @@
 // Revision: A
 //
 #include <FE_Element.h>
-#include <stdlib.h>
 #include <assert.h>
 
 #include <Element.h>
@@ -214,7 +213,7 @@ FE_Element::addK_Force(const Vector &disp, double fact)
 
 
 
-// AddingSensitivity:BEGIN /////////////////////////////////
+
 void
 FE_Element::addResistingForceSensitivity(int gradNumber, double fact)
 {
@@ -237,8 +236,6 @@ FE_Element::commitSensitivity(int gradNum, int numGrads)
 {
   return 0;
 }
-
-// AddingSensitivity:END ////////////////////////////////////
 
 
 int

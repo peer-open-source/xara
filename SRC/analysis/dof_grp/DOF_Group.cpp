@@ -627,7 +627,6 @@ DOF_Group::addLocalM_Force(const Vector &accel, double fact)
 }
 
 
-// AddingSensitivity:BEGIN ////////////////////////////////////////
 const Vector &
 DOF_Group::getDispSensitivity(int gradNumber)
 {
@@ -775,7 +774,7 @@ DOF_Group::addD_ForceSensitivity(const Vector &Udot, double fact)
   unbalance->addMatrixVector(1.0, myNode->getDampSensitivity(), vel, fact);
 }
 
-// AddingSensitivity:END //////////////////////////////////////////
+
 void
 DOF_Group::resetNodePtr()
 {

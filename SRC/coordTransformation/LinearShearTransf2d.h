@@ -48,21 +48,21 @@ class LinearShearTransf2d: public CrdTransf
   CrdTransf *getCopy2d(void);
   
   int    initialize(Node *node1Pointer, Node *node2Pointer);
-  int    update(void);
-  double getInitialLength(void);
-  double getDeformedLength(void);
+  int    update();
+  double getInitialLength();
+  double getDeformedLength();
   
   int commitState(void);
   int revertToLastCommit(void);        
   int revertToStart(void);
   
-  // AddingSensitivity:BEGIN //////////////////////////////////
+
   const Vector &getBasicDisplTotalGrad (int gradNumber);
   const Vector &getGlobalResistingForceShapeSensitivity (const Vector &basicForce, const Vector &p0);
   const Vector &getBasicDisplFixedGrad(void);
-  // AddingSensitivity:END //////////////////////////////////
 
-  const Vector &getBasicTrialDisp(void);
+
+  const Vector &getBasicTrialDisp();
   const Vector &getBasicTrialDispInt(void);
   const Vector &getBasicTrialVel(void);
   const Vector &getBasicTrialAccel(void);

@@ -62,10 +62,10 @@ extern Tcl_CmdProc  TclCommand_addYieldSurface_BC;
 extern Tcl_CmdProc TclCommand_addMP;
 extern Tcl_CmdProc TclCommand_addSP;
 extern Tcl_CmdProc TclCommand_constrain;
-extern Tcl_CmdProc TclCommand_addHomogeneousBC;
-extern Tcl_CmdProc TclCommand_addHomogeneousBC_X;
-extern Tcl_CmdProc TclCommand_addHomogeneousBC_Y;
-extern Tcl_CmdProc TclCommand_addHomogeneousBC_Z;
+extern Tcl_CmdProc XaraCmd_fix;
+extern Tcl_CmdProc XaraCmd_fixX;
+extern Tcl_CmdProc XaraCmd_fixY;
+extern Tcl_CmdProc XaraCmd_fixZ;
 extern Tcl_CmdProc TclCommand_addEqualDOF_MP;
 extern Tcl_CmdProc TclCommand_addEqualDOF_MP_Mixed;
 extern Tcl_CmdProc XaraCmd_rigidLink;
@@ -126,10 +126,10 @@ constexpr ModelBuilderCommands[] =  {
   {"classType",            TclCommand_classType},
   {"printModel",           XaraCmd_print},
 
-  {"fix",                  TclCommand_addHomogeneousBC},
-  {"fixX",                 TclCommand_addHomogeneousBC_X},
-  {"fixY",                 TclCommand_addHomogeneousBC_Y},
-  {"fixZ",                 TclCommand_addHomogeneousBC_Z},
+  {"fix",                  XaraCmd_fix},
+  {"fixX",                 XaraCmd_fixX},
+  {"fixY",                 XaraCmd_fixY},
+  {"fixZ",                 XaraCmd_fixZ},
 
 //
   {"with",                 XaraCmd_invoke},

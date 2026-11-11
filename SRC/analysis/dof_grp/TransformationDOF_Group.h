@@ -96,7 +96,7 @@ class TransformationDOF_Group: public DOF_Group
     int addSP_Constraint(SP_Constraint &theSP);
     int enforceSPs(int doMP);
 
-// AddingSensitivity:BEGIN ////////////////////////////////////
+
     void addM_ForceSensitivity(const Vector &Udotdot, double fact = 1.0);        
     void addD_ForceSensitivity(const Vector &vel, double fact = 1.0);
     void addD_Force(const Vector &vel, double fact = 1.0);
@@ -109,8 +109,8 @@ class TransformationDOF_Group: public DOF_Group
     int saveAccSensitivity(const Vector &vdotdot, int gradNum, int numGrads);
     int saveSensitivity(const Vector &v, const Vector &vdot,
 			const Vector &vdotdot, int gradNum, int numGrads);
-// AddingSensitivity:END //////////////////////////////////////
-    
+
+
   private:
     // private variables            
     MP_Constraint *theMP;

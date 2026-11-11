@@ -13,6 +13,7 @@
 //
 //===----------------------------------------------------------------------===//
 //
+#include <XCP.h>
 #include <assert.h>
 #include <Matrix.h>
 #include <ID.h>
@@ -26,7 +27,6 @@
 
 #include <Vector3D.h>
 #include <SP_Constraint.h>
-#include <SP_ConstraintIter.h>
 #include <MP_Constraint.h>
 
 #include <LoadPattern.h>
@@ -37,7 +37,7 @@
 
 
 int
-TclCommand_addHomogeneousBC(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
+XaraCmd_fix(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
                             TCL_Char ** const argv)
 {
   // fix tag <fixities>
@@ -79,8 +79,8 @@ TclCommand_addHomogeneousBC(ClientData clientData, Tcl_Interp *interp, ArgSize a
 
     // add it to the domain
     if (theTclDomain->addSP_Constraint(theSP) == false) {
-      opserr << OpenSees::PromptValueError << "could not add SP_Constraint to domain using fix "
-                "command - node may already be constrained\n";
+      opserr << OpenSees::PromptValueError << "failed to fix node"
+                " - node may already be constrained\n";
       delete theSP;
       return TCL_ERROR;
     }
@@ -108,29 +108,32 @@ TclCommand_addHomogeneousBC(ClientData clientData, Tcl_Interp *interp, ArgSize a
              << " - load " << tag;
       opserr << " " << ndf << " fixities\n";
       return TCL_ERROR;
+    } 
 
-    } else {
-      if (i+1 > builder->getNDF()) {
-        opserr << OpenSees::PromptValueError
-               << "dof " << i + 1 << " not allowed with NDF = "
-               << builder->getNDF() << "\n";
-        continue;
-      }
-      if (theFixity != 0) {
-        // create a homogeneous constraint
-        SP_Constraint *theSP = new SP_Constraint(tag, i, 0.0, true, true);
+    if (i+1 > builder->getNDF()) {
+      opserr << OpenSees::PromptValueError
+              << "dof " << i + 1 << " not allowed with NDF = "
+              << builder->getNDF() << "\n";
+      continue;
+    }
+    if (theFixity != 0) {
+      // create a homogeneous constraint
+      SP_Constraint *theSP = new SP_Constraint(tag, i, 0.0, true, true);
 
-        // add it to the domain
-        if (theTclDomain->addSP_Constraint(theSP) == false) {
-          opserr << OpenSees::PromptValueError << "could not add SP_Constraint to domain using fix "
-                    "command - node may already be constrained\n";
-          delete theSP;
+      // add it to the domain
+      if (theTclDomain->addSP_Constraint(theSP) == false) {
+        opserr << OpenSees::PromptValueError 
+               << "could not add SP_Constraint to domain using fix "
+                  "command - node may already be constrained\n";
+        delete theSP;
+
+        if (Xara::CheckPolicy(interp, XCP::XCP0005))
+          continue;
+        else
           return TCL_ERROR;
-
-        } else {
-          Tcl_ListObjAppendElement(interp, list, Tcl_NewDoubleObj(theSP->getTag()));
-        }
       }
+
+      Tcl_ListObjAppendElement(interp, list, Tcl_NewDoubleObj(theSP->getTag()));
     }
   }
 
@@ -141,7 +144,7 @@ TclCommand_addHomogeneousBC(ClientData clientData, Tcl_Interp *interp, ArgSize a
 
 
 int
-TclCommand_addHomogeneousBC_X(ClientData clientData, Tcl_Interp *interp,
+XaraCmd_fixX(ClientData clientData, Tcl_Interp *interp,
                                 ArgSize argc, TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
@@ -196,7 +199,7 @@ TclCommand_addHomogeneousBC_X(ClientData clientData, Tcl_Interp *interp,
 }
 
 int
-TclCommand_addHomogeneousBC_Y(ClientData clientData, Tcl_Interp *interp,
+XaraCmd_fixY(ClientData clientData, Tcl_Interp *interp,
                               ArgSize argc, TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
@@ -248,7 +251,7 @@ TclCommand_addHomogeneousBC_Y(ClientData clientData, Tcl_Interp *interp,
 }
 
 int
-TclCommand_addHomogeneousBC_Z(ClientData clientData, Tcl_Interp *interp,
+XaraCmd_fixZ(ClientData clientData, Tcl_Interp *interp,
                               ArgSize argc, TCL_Char ** const argv)
 {
 
@@ -433,12 +436,14 @@ TclCommand_addSP(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
   // if load pattern tag has not changed - get the pattern tag from current one
   if (userSpecifiedPattern == false) {
     if (theTclLoadPattern == nullptr) {
-      opserr << OpenSees::PromptValueError << "no current pattern - sp " 
-             << nodeId << " dofID value\n"; 
+      opserr << OpenSees::PromptValueError 
+             << "no current pattern - sp " 
+             << nodeId << " dofID value"
+             << OpenSees::SignalMessageEnd;
       return TCL_ERROR;
-    } else {
-      loadPatternTag = theTclLoadPattern->getTag();
     }
+
+    loadPatternTag = theTclLoadPattern->getTag();
   }
 
   // LoadPattern *thePattern = theTclDomain->getLoadPattern(loadPatternTag);

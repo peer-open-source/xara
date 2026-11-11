@@ -29,8 +29,7 @@
 // Written: fmk 
 // Created: 11/96
 //
-#ifndef DOF_Group_h
-#define DOF_Group_h
+#pragma once
 
 #include <ID.h>
 #include <TaggedObject.h>
@@ -42,104 +41,101 @@ class Integrator;
 
 class DOF_Group: public TaggedObject
 {
-  public:
-    DOF_Group(int tag, Node *myNode);
-    DOF_Group(int tag, int ndof);    
-    virtual ~DOF_Group();    
+public:
+  DOF_Group(int tag, Node *myNode);
+  DOF_Group(int tag, int ndof);    
+  virtual ~DOF_Group();    
 
-    virtual void setID(int dof, int value);
-    virtual void setID(const ID &values);
-    virtual const ID &getID(void) const;
-    virtual int doneID(void);    
+  virtual void setID(int dof, int value);
+  virtual void setID(const ID &values);
+  virtual const ID &getID(void) const;
+  virtual int doneID(void);    
 
-    virtual int getNodeTag(void) const;
-    virtual int getNumDOF(void) const;    
-    virtual int getNumFreeDOF(void) const;
-    virtual int getNumConstrainedDOF(void) const;
+  virtual int getNodeTag() const;
+  virtual int getNumDOF() const;    
+  virtual int getNumFreeDOF() const;
+  virtual int getNumConstrainedDOF() const;
 
-    // methods to form the tangent
-    virtual const Matrix &getTangent(Integrator *theIntegrator);
-    virtual void  zeroTangent();
-    virtual void  addMtoTang(double fact = 1.0);    
-    virtual void  addCtoTang(double fact = 1.0);    
+  // methods to form the tangent
+  virtual const Matrix &getTangent(Integrator *theIntegrator);
+  virtual void  zeroTangent();
+  virtual void  addMtoTang(double fact = 1.0);    
+  virtual void  addCtoTang(double fact = 1.0);    
 
-    // methods to form the unbalance
-    virtual const Vector &getUnbalance(Integrator *theIntegrator);
-    virtual void  zeroUnbalance(void);
-    virtual void  addPtoUnbalance(double fact = 1.0);
-    virtual void  addPIncInertiaToUnbalance(double fact = 1.0);    
-    virtual void  addM_Force(const Vector &Udotdot, double fact = 1.0);        
+  // methods to form the unbalance
+  virtual const Vector &getUnbalance(Integrator *theIntegrator);
+  virtual void  zeroUnbalance();
+  virtual void  addPtoUnbalance(double fact = 1.0);
+  virtual void  addPIncInertiaToUnbalance(double fact = 1.0);    
+  virtual void  addM_Force(const Vector &Udotdot, double fact = 1.0);        
 
-    virtual const Vector &getTangForce(const Vector &x, double fact = 1.0);
-    virtual const Vector &getC_Force(const Vector &x, double fact = 1.0);
-    virtual const Vector &getM_Force(const Vector &x, double fact = 1.0);
+  virtual const Vector &getTangForce(const Vector &x, double fact = 1.0);
+  virtual const Vector &getC_Force(const Vector &x, double fact = 1.0);
+  virtual const Vector &getM_Force(const Vector &x, double fact = 1.0);
 
-    // methods to obtain committed responses from the nodes
-    virtual const Vector & getCommittedDisp(void);
-    virtual const Vector & getCommittedVel(void);
-    virtual const Vector & getCommittedAccel(void);
-    
-    // methods to update the trial response at the nodes
-    virtual void setNodeDisp(const Vector &u);
-    virtual void setNodeVel(const Vector &udot);
-    virtual void setNodeAccel(const Vector &udotdot);
-
-    virtual void incrNodeDisp(const Vector &u);
-    virtual void incrNodeVel(const Vector &udot);
-    virtual void incrNodeAccel(const Vector &udotdot);
-
-    virtual const Vector & getTrialDisp();
-    virtual const Vector & getTrialVel();
-    virtual const Vector & getTrialAccel();
-
-    // methods to set the eigen vectors
-    virtual void setEigenvector(int mode, const Vector &eigenvalue);
-    virtual const Matrix &getEigenvectors(void);
-
-    virtual double getDampingBetaFactor(int mode, double ratio, double wn);
-    virtual const Vector &getDampingBetaForce(int mode, double beta);
-	
-    // method added for TransformationDOF_Groups
-    virtual Matrix *getT(void);
-
-// AddingSensitivity:BEGIN ////////////////////////////////////
-    virtual void addM_ForceSensitivity(const Vector &Udotdot, double fact = 1.0);        
-    virtual void addD_ForceSensitivity(const Vector &vel, double fact = 1.0);
-    virtual void addD_Force(const Vector &vel, double fact = 1.0);
-
-    virtual const Vector & getDispSensitivity(int gradNumber);
-    virtual const Vector & getVelSensitivity(int gradNumber);
-    virtual const Vector & getAccSensitivity(int gradNumber);
-    virtual int saveDispSensitivity(const Vector &v,
-				    int gradNum, int numGrads);
-    virtual int saveVelSensitivity(const Vector &vdot,
-				   int gradNum, int numGrads);
-    virtual int saveAccSensitivity(const Vector &vdotdot,
-				   int gradNum, int numGrads);
-    virtual int saveSensitivity(const Vector &v, const Vector &vdot,
-				const Vector &vdotdot, int gradNum, int numGrads);
-// AddingSensitivity:END //////////////////////////////////////
-
-    virtual void  Print(OPS_Stream&, int = 0) {return;};
-    virtual void resetNodePtr(void);
+  // methods to obtain committed responses from the nodes
+  virtual const Vector & getCommittedDisp();
+  virtual const Vector & getCommittedVel();
+  virtual const Vector & getCommittedAccel();
   
-   protected:
-    void  addLocalM_Force(const Vector &Udotdot, double fact = 1.0);     
+  // methods to update the trial response at the nodes
+  virtual void setNodeDisp(const Vector &u);
+  virtual void setNodeVel(const Vector &udot);
+  virtual void setNodeAccel(const Vector &udotdot);
 
-    // protected variables            
-    Vector *unbalance;
-    Matrix *tangent;
-    Node   *myNode;
-    
-  private:
-    // private variables        
-    ID 	myID;
-    int numDOF;
+  virtual void incrNodeDisp(const Vector &u);
+  virtual void incrNodeVel(const Vector &udot);
+  virtual void incrNodeAccel(const Vector &udotdot);
 
-    // static variables - single copy for all objects of the class	    
-    static Matrix **theMatrices; // array of pointers to class wide matrices
-    static Vector **theVectors;  // array of pointers to class widde vectors
-    static int numDOFs;          // number of objects    
+  virtual const Vector & getTrialDisp();
+  virtual const Vector & getTrialVel();
+  virtual const Vector & getTrialAccel();
+
+  // methods to set the eigen vectors
+  virtual void setEigenvector(int mode, const Vector &eigenvalue);
+  virtual const Matrix &getEigenvectors();
+
+  virtual double getDampingBetaFactor(int mode, double ratio, double wn);
+  virtual const Vector &getDampingBetaForce(int mode, double beta);
+
+  // method added for TransformationDOF_Groups
+  virtual Matrix *getT();
+
+
+  virtual void addM_ForceSensitivity(const Vector &Udotdot, double fact = 1.0);        
+  virtual void addD_ForceSensitivity(const Vector &vel, double fact = 1.0);
+  virtual void addD_Force(const Vector &vel, double fact = 1.0);
+
+  virtual const Vector & getDispSensitivity(int gradNumber);
+  virtual const Vector & getVelSensitivity(int gradNumber);
+  virtual const Vector & getAccSensitivity(int gradNumber);
+  virtual int saveDispSensitivity(const Vector &v,
+          int gradNum, int numGrads);
+  virtual int saveVelSensitivity(const Vector &vdot,
+          int gradNum, int numGrads);
+  virtual int saveAccSensitivity(const Vector &vdotdot,
+          int gradNum, int numGrads);
+  virtual int saveSensitivity(const Vector &v, const Vector &vdot,
+      const Vector &vdotdot, int gradNum, int numGrads);
+
+  virtual void  Print(OPS_Stream&, int = 0) {return;};
+  virtual void resetNodePtr();
+
+  protected:
+  void  addLocalM_Force(const Vector &Udotdot, double fact = 1.0);     
+
+  // protected variables            
+  Vector *unbalance;
+  Matrix *tangent;
+  Node   *myNode;
+  
+private:
+  // private variables        
+  ID 	myID;
+  int numDOF;
+
+  // static variables - single copy for all objects of the class	    
+  static Matrix **theMatrices; // array of pointers to class wide matrices
+  static Vector **theVectors;  // array of pointers to class widde vectors
+  static int numDOFs;          // number of objects    
 };
-
-#endif

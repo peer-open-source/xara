@@ -39,7 +39,6 @@
 //#include <FunctionEvaluator.h>
 #include <map>
 #include <string>
-using namespace std;
 
 class LimitStateFunction : public PerformanceFunction
 {
@@ -50,7 +49,7 @@ public:
 
 	// Methods to access LSF
 	void Print(OPS_Stream &s, int flag = 0);
-	const char *getExpression(void);
+	const char *getExpression();
 	
 	// Methods to add/remove/get gradient of LSF
 	int addGradientExpression(const char *expression, int rvTag);

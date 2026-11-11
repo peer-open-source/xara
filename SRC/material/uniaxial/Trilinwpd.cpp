@@ -70,7 +70,7 @@ void * OPS_ADD_RUNTIME_VPV(OPS_Trilinwpd)
     return 0;
   }
 
-   int itype=iData[1];
+   int itype = iData[1];
 
   // 
   // create a new material

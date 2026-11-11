@@ -1114,8 +1114,6 @@ TransformationDOF_Group::getTangForce(const Vector &Udotdot, double fact)
 }
 
 
-
-// AddingSensitivity:BEGIN ////////////////////////////////////////
 const Vector &
 TransformationDOF_Group::getDispSensitivity(int gradNumber)
 {
@@ -1126,9 +1124,9 @@ TransformationDOF_Group::getDispSensitivity(int gradNumber)
     // *modUnbalance = (*T) ^ unmodUnbalance;
     modUnbalance->addMatrixTransposeVector(0.0, *T, result, 1.0);
     return *modUnbalance;
-  } else
+  }
+  else
     return result;
-
 }
 
 const Vector &

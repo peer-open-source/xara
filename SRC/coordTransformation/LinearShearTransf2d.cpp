@@ -1257,33 +1257,31 @@ LinearShearTransf2d::Print(OPS_Stream &s, int flag)
 }
 
 
-// AddingSensitivity:BEGIN ///////////////////////////////
+
 const Vector &
 LinearShearTransf2d::getBasicDisplTotalGrad(int gradNumber)
 {
 
-    // This method is created by simply copying the 
-    // getBasicTrialDisp method. Instead of picking
-    // up the nodal displacements we just pick up 
-    // the nodal displacement sensitivities. 
+  // This method is created by simply copying the 
+  // getBasicTrialDisp method. Instead of picking
+  // up the nodal displacements we just pick up 
+  // the nodal displacement sensitivities. 
 
-    static double ug[6];
-    for (int i = 0; i < 3; i++) {
-        ug[i]   = nodeIPtr->getDispSensitivity((i+1),gradNumber);
-        ug[i+3] = nodeJPtr->getDispSensitivity((i+1),gradNumber);
-    }
+  static double ug[6];
+  for (int i = 0; i < 3; i++) {
+      ug[i]   = nodeIPtr->getDispSensitivity((i+1),gradNumber);
+      ug[i+3] = nodeJPtr->getDispSensitivity((i+1),gradNumber);
+  }
 
-    static Vector ub(3);
+  static Vector ub(3);
 
-    double oneOverL = 1.0/L;
-    double sl = sinTheta*oneOverL;
-    double cl = cosTheta*oneOverL;
+  double oneOverL = 1.0/L;
+  double sl = sinTheta*oneOverL;
+  double cl = cosTheta*oneOverL;
 
-  ub(0) = -cosTheta*ug[0] - sinTheta*ug[1] +
-    cosTheta*ug[3] + sinTheta*ug[4];
+  ub(0) = -cosTheta*ug[0] - sinTheta*ug[1] + cosTheta*ug[3] + sinTheta*ug[4];
   
-  ub(1) = -sl*ug[0] + cl*ug[1] + ug[2] +
-    sl*ug[3] - cl*ug[4];
+  ub(1) = -sl*ug[0] + cl*ug[1] + ug[2] + sl*ug[3] - cl*ug[4];
 
   if (nodeIOffset != 0) {
     double t02 = -cosTheta*nodeIOffset[1] + sinTheta*nodeIOffset[0];
@@ -1303,93 +1301,93 @@ LinearShearTransf2d::getBasicDisplTotalGrad(int gradNumber)
 
     return ub;
 }
-// AddingSensitivity:END /////////////////////////////////////
+
 
 const Vector &
 LinearShearTransf2d::getBasicTrialVel()
 {
-    // determine global velocities
-    const Vector &vel1 = nodeIPtr->getTrialVel();
-    const Vector &vel2 = nodeJPtr->getTrialVel();
-    
-    static double vg[6];
-    for (int i = 0; i < 3; i++) {
-        vg[i]   = vel1(i);
-        vg[i+3] = vel2(i);
-    }
-    
-    static Vector vb(3);
-    
-    double oneOverL = 1.0/L;
-    double sl = sinTheta*oneOverL;
-    double cl = cosTheta*oneOverL;
-    
-    vb(0) = -cosTheta*vg[0] - sinTheta*vg[1] +
-        cosTheta*vg[3] + sinTheta*vg[4];
-    
-    vb(1) = -sl*vg[0] + cl*vg[1] + vg[2] +
-        sl*vg[3] - cl*vg[4];
-    
-    if (nodeIOffset != 0) {
-        double t02 = -cosTheta*nodeIOffset[1] + sinTheta*nodeIOffset[0];
-        double t12 =  sinTheta*nodeIOffset[1] + cosTheta*nodeIOffset[0];
-        vb(0) -= t02*vg[2];
-        vb(1) += oneOverL*t12*vg[2];
-    }
-    
-    if (nodeJOffset != 0) {
-        double t35 = -cosTheta*nodeJOffset[1] + sinTheta*nodeJOffset[0];
-        double t45 =  sinTheta*nodeJOffset[1] + cosTheta*nodeJOffset[0];
-        vb(0) += t35*vg[5];
-        vb(1) -= oneOverL*t45*vg[5];
-    }
-    
-    vb(2) = vb(1) + vg[5] - vg[2];
-    
-    return vb;
+  // determine global velocities
+  const Vector &vel1 = nodeIPtr->getTrialVel();
+  const Vector &vel2 = nodeJPtr->getTrialVel();
+  
+  static double vg[6];
+  for (int i = 0; i < 3; i++) {
+      vg[i]   = vel1(i);
+      vg[i+3] = vel2(i);
+  }
+  
+  static Vector vb(3);
+  
+  double oneOverL = 1.0/L;
+  double sl = sinTheta*oneOverL;
+  double cl = cosTheta*oneOverL;
+  
+  vb(0) = -cosTheta*vg[0] - sinTheta*vg[1] +
+      cosTheta*vg[3] + sinTheta*vg[4];
+  
+  vb(1) = -sl*vg[0] + cl*vg[1] + vg[2] +
+      sl*vg[3] - cl*vg[4];
+  
+  if (nodeIOffset != 0) {
+      double t02 = -cosTheta*nodeIOffset[1] + sinTheta*nodeIOffset[0];
+      double t12 =  sinTheta*nodeIOffset[1] + cosTheta*nodeIOffset[0];
+      vb(0) -= t02*vg[2];
+      vb(1) += oneOverL*t12*vg[2];
+  }
+  
+  if (nodeJOffset != 0) {
+      double t35 = -cosTheta*nodeJOffset[1] + sinTheta*nodeJOffset[0];
+      double t45 =  sinTheta*nodeJOffset[1] + cosTheta*nodeJOffset[0];
+      vb(0) += t35*vg[5];
+      vb(1) -= oneOverL*t45*vg[5];
+  }
+  
+  vb(2) = vb(1) + vg[5] - vg[2];
+  
+  return vb;
 }
 
 
 const Vector &
 LinearShearTransf2d::getBasicTrialAccel()
 {
-    // determine global accelerations
-    const Vector &accel1 = nodeIPtr->getTrialAccel();
-    const Vector &accel2 = nodeJPtr->getTrialAccel();
-    
-    static double ag[6];
-    for (int i = 0; i < 3; i++) {
-        ag[i]   = accel1(i);
-        ag[i+3] = accel2(i);
-    }
-    
-    static Vector ab(3);
-    
-    double oneOverL = 1.0/L;
-    double sl = sinTheta*oneOverL;
-    double cl = cosTheta*oneOverL;
-    
-    ab(0) = -cosTheta*ag[0] - sinTheta*ag[1] +
-        cosTheta*ag[3] + sinTheta*ag[4];
-    
-    ab(1) = -sl*ag[0] + cl*ag[1] + ag[2] +
-        sl*ag[3] - cl*ag[4];
-    
-    if (nodeIOffset != 0) {
-        double t02 = -cosTheta*nodeIOffset[1] + sinTheta*nodeIOffset[0];
-        double t12 =  sinTheta*nodeIOffset[1] + cosTheta*nodeIOffset[0];
-        ab(0) -= t02*ag[2];
-        ab(1) += oneOverL*t12*ag[2];
-    }
-    
-    if (nodeJOffset != 0) {
-        double t35 = -cosTheta*nodeJOffset[1] + sinTheta*nodeJOffset[0];
-        double t45 =  sinTheta*nodeJOffset[1] + cosTheta*nodeJOffset[0];
-        ab(0) += t35*ag[5];
-        ab(1) -= oneOverL*t45*ag[5];
-    }
-    
-    ab(2) = ab(1) + ag[5] - ag[2];
-    
-    return ab;
+  // determine global accelerations
+  const Vector &accel1 = nodeIPtr->getTrialAccel();
+  const Vector &accel2 = nodeJPtr->getTrialAccel();
+  
+  static double ag[6];
+  for (int i = 0; i < 3; i++) {
+      ag[i]   = accel1(i);
+      ag[i+3] = accel2(i);
+  }
+  
+  static Vector ab(3);
+  
+  double oneOverL = 1.0/L;
+  double sl = sinTheta*oneOverL;
+  double cl = cosTheta*oneOverL;
+  
+  ab(0) = -cosTheta*ag[0] - sinTheta*ag[1] +
+      cosTheta*ag[3] + sinTheta*ag[4];
+  
+  ab(1) = -sl*ag[0] + cl*ag[1] + ag[2] +
+      sl*ag[3] - cl*ag[4];
+  
+  if (nodeIOffset != 0) {
+      double t02 = -cosTheta*nodeIOffset[1] + sinTheta*nodeIOffset[0];
+      double t12 =  sinTheta*nodeIOffset[1] + cosTheta*nodeIOffset[0];
+      ab(0) -= t02*ag[2];
+      ab(1) += oneOverL*t12*ag[2];
+  }
+  
+  if (nodeJOffset != 0) {
+      double t35 = -cosTheta*nodeJOffset[1] + sinTheta*nodeJOffset[0];
+      double t45 =  sinTheta*nodeJOffset[1] + cosTheta*nodeJOffset[0];
+      ab(0) += t35*ag[5];
+      ab(1) -= oneOverL*t45*ag[5];
+  }
+  
+  ab(2) = ab(1) + ag[5] - ag[2];
+  
+  return ab;
 }
