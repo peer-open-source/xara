@@ -19,7 +19,6 @@
 // be implemented here.
 //
 #include <set>
-#include <stdio.h>
 #include <assert.h>
 #include <unordered_map>
 
@@ -27,6 +26,7 @@
 #include <Parsing.h>
 #include <ArgumentTracker.h>
 #include "BasicAnalysisBuilder.h"
+#include <runtimeAPI.h>
 
 // Algorithms
 #include <Linear.h>
@@ -57,8 +57,6 @@
 #include <SecantAccelerator3.h>
 #include <MillerAccelerator.h>
 
-
-#include <runtimeAPI.h>
 class G3_Runtime;
 
 extern "C" int OPS_ResetInputNoBuilder(ClientData clientData,
