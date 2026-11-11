@@ -649,8 +649,8 @@ MultiYieldSurfaceClay::revertToStart()
 		committedSurfaces[i].setCenter(devia);
 	}
 
-// AddingSensitivity:BEGIN /////////////////////////////////
-	if (SHVs != 0) 
+
+  if (SHVs != 0) 
 		SHVs->Zero();
 	// .... more .....
 	parameterID = 0;        
@@ -680,8 +680,6 @@ MultiYieldSurfaceClay::revertToStart()
 		for (int i=0; i<myNumGrads; i++)
 			surfacesSensitivityMark[i]=0;
 
-
-// AddingSensitivity:END //////////////////////////////////
 
 	return 0;
 }
