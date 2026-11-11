@@ -74,7 +74,6 @@ Joint2D::Joint2D(int tag, int nd1, int nd2, int nd3, int nd4, int IntNodeTag,
   ExternalNodes(5), InternalConstraints(4),
   TheDomain(0), numDof(0), nodeDbTag(0), dofDbTag(0), theLoadSens(0)
 {
-  int i;
   numDof = 16;
 
   K.Zero();
@@ -95,7 +94,7 @@ Joint2D::Joint2D(int tag, int nd1, int nd2, int nd3, int nd4, int IntNodeTag,
 
 
   // get  the external nodes
-  for (i = 0; i < 4; i++)
+  for (int i = 0; i < 4; i++)
   {
     theNodes[i] = NULL;
     theNodes[i] = TheDomain->getNode(ExternalNodes(i));
@@ -141,8 +140,6 @@ Joint2D::Joint2D(int tag, int nd1, int nd2, int nd3, int nd4, int IntNodeTag,
   Center1 = Center1 - end3Crd;
   Center2 = Center2 - end4Crd;
 
-  double L1 = Center1.Norm();
-  double L2 = Center2.Norm();
 
   if (Center1.Norm() < 1e-12 || Center2.Norm() < 1e-12) {
     opserr << "WARNING Joint2D::(): zero length\n";
@@ -190,7 +187,7 @@ Joint2D::Joint2D(int tag, int nd1, int nd2, int nd3, int nd4, int IntNodeTag,
   if (springModels[4] == NULL) { opserr << "ERROR Joint2D::Joint2D(): The central node does not exist "; exit(-1); }
   else { fixedEnd[4] = 0; theSprings[4] = springModels[4]->getCopy(); }
 
-  for (i = 0; i < 5; i++)
+  for (int i = 0; i < 5; i++)
   {
     if (fixedEnd[i] == 0 && theSprings[i] == NULL) {
       opserr << "ERROR Joint2D::Joint2D(): Can not make copy of uniaxial materials, out of memory ";
@@ -229,7 +226,7 @@ Joint2D::Joint2D(int tag, int nd1, int nd2, int nd3, int nd4, int IntNodeTag,
   }
 
   // Zero the damage models
-  for (i = 0; i < 5; i++)
+  for (int i = 0; i < 5; i++)
     theDamages[i] = NULL;
 }
 
@@ -554,7 +551,8 @@ int Joint2D::revertToLastCommit()
   return result;
 }
 
-int Joint2D::revertToStart()
+int
+Joint2D::revertToStart()
 {
   int result = 0;
 
@@ -586,7 +584,7 @@ Joint2D::getNodePtrs()
   return theNodes;
 }
 
-int Joint2D::getNumDOF(void)
+int Joint2D::getNumDOF()
 {
   return numDof;
 }
@@ -625,7 +623,8 @@ Joint2D::getTangentStiff()
 }
 
 
-const Matrix& Joint2D::getInitialStiff()
+const Matrix& 
+Joint2D::getInitialStiff()
 {
   double Kintial[5];
   for (int i = 0; i < 5; i++)
@@ -950,7 +949,8 @@ Joint2D::getResponse(int responseID, Information& eleInformation)
 }
 
 
-int Joint2D::sendSelf(int commitTag, Channel& theChannel)
+int
+Joint2D::sendSelf(int commitTag, Channel& theChannel)
 {
   int res;
   int i;
