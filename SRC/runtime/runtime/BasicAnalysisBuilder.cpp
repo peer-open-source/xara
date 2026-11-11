@@ -16,7 +16,6 @@
 // Written: Claudio Perez
 //
 #include <cassert>
-#include <stdio.h>
 #include <unordered_map>
 #include "ModelRegistry.h"
 #include "BasicAnalysisBuilder.h"
