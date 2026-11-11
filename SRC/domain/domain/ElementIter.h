@@ -17,13 +17,6 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
-// $Revision: 1.1.1.1 $
-// $Date: 2000-09-15 08:23:18 $
-// $Source: /usr/local/cvs/OpenSees/SRC/domain/domain/ElementIter.h,v $
-                                                                        
-                                                                        
-// File: ~/domain/domain/ElementIter.h
 //
 // Written: fmk 
 // Created: Fri Sep 20 15:27:47: 1996
@@ -34,27 +27,16 @@
 // returning the elements of an object of class  Domain. ElementIters 
 // must be written for each subclass of Domain (this is done for 
 // efficiency reasons), hence the abstract base class.
-
-#ifndef ElementIter_h
-#define ElementIter_h
+//
+#pragma once
 
 class Element;
 
 class ElementIter
 {
-  public:
-    ElementIter() {};
-    virtual ~ElementIter() {};
+public:
+  ElementIter() {};
+  virtual ~ElementIter() {};
 
-    virtual Element *operator()(void) =0;
-
-  private:
-
+  virtual Element *operator()(void) =0;
 };
-
-#endif
-
-
-
-
-
