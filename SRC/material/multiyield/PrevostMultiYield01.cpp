@@ -64,14 +64,6 @@ PrevostMultiYield01::PrevostMultiYield01 (
    PPZPivotCommitted(), PPZCenterCommitted(),
    lockStressCommitted()
 {
-  if (refShearModul <= 0) {
-    opserr << "FATAL:PrevostMultiYield01:: refShearModulus <= 0" << endln;
-    exit(-1);
-  }
-  if (refBulkModul <= 0) {
-    opserr << "FATAL:PrevostMultiYield01:: refBulkModulus <= 0" << endln;
-    exit(-1);
-  }
   if (frictionAng <= 0.) {
     opserr << "FATAL:PrevostMultiYield01:: frictionAngle <= 0" << endln;
     exit(-1);

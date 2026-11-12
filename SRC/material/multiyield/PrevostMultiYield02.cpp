@@ -91,11 +91,11 @@ PrevostMultiYield02::PrevostMultiYield02(int tag,
     cohesi = 0.3;
   }
   if (peakShearStra <= 0) {
-    opserr << "FATAL:PrevostMultiYield02:: peakShearStra <= 0" << endln;
+    opserr << "FATAL:PrevostMultiYield02:: peakShearStra <= 0" << "\n";
     exit(-1);
   }
   if (refPress <= 0) {
-    opserr << "FATAL:PrevostMultiYield02:: refPress <= 0" << endln;
+    opserr << "FATAL:PrevostMultiYield02:: refPress <= 0" << "\n";
     exit(-1);
   }
   if (pressDependCoe < 0) {
@@ -823,7 +823,6 @@ PrevostMultiYield02::getResponse(int responseID, Information &matInfo)
     return -1;
   }
 }
-
 
 
 
