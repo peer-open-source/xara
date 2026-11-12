@@ -4,10 +4,6 @@
 .vscode/
 *.swp
 
-# C artifacts
-*.out
-*.so
-
 #
 # Distribution / packaging
 #
@@ -15,8 +11,6 @@ build/
 build-*/
 bin
 out/
-develop-eggs/
-dist/
 downloads/
 eggs/
 .eggs/
@@ -24,7 +18,10 @@ lib/
 lib64/
 parts/
 var/
+
 # Python
+develop-eggs/
+dist/
 sdist/
 *.whl
 pip-wheel-metadata/
@@ -36,17 +33,17 @@ __pycache__/
 *.py[cod]
 *$py.class
 MANIFEST
-# CMake
-CMakeUserPresets.json
+pip-log.txt
+pip-delete-this-directory.txt
 
 
 # PyInstaller
 *.manifest
 *.spec
 
-# Installer logs
-pip-log.txt
-pip-delete-this-directory.txt
+# CMake
+CMakeUserPresets.json
+
 
 # Unit test / coverage reports
 .tox/
@@ -112,6 +109,7 @@ wheelhouse/
 plantuml-images
 
 archive/
+
 # Prerequisites
 *.d
 
@@ -123,6 +121,8 @@ archive/
 *.lo
 *.o
 *.obj
+*.out
+*.so
 
 # Precompiled Headers
 *.gch
@@ -172,16 +172,7 @@ Damage2p3D.h
 Damage2pThanh.tar
 Damage2ppstress.cpp
 Damage2ppstress.h
-Faria1998.cpp
-Faria1998.h
-Faria1998PlaneStrain.cpp
-Faria1998PlaneStrain.h
-Faria1998PlaneStress.cpp
-Faria1998PlaneStress.h
-Faria1998PlaneStress2d.cpp
-Faria1998PlaneStress2d.h
-Faria1998ThreeDimensional.cpp
-Faria1998ThreeDimensional.h
+
 SRC/interpreter/pythonInterpreter
 SRC/interpreter/tclInterpreter
 SRC/interpreter/openseespy
