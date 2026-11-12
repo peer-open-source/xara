@@ -29,8 +29,10 @@
 
 
 #include <PressureDependentElastic3D.h>
-#include <math.h>
+#include <cmath>
 #include <string.h>
+
+#if 0
 #include <elementAPI.h>
 
 void * 
@@ -76,6 +78,8 @@ OPS_ADD_RUNTIME_VPV(OPS_PressureDependentElastic3D)
   }
   return nullptr;
 }
+#endif 
+
 
 Matrix PressureDependentElastic3D::D(6,6);
 Vector PressureDependentElastic3D::sigma(6);
@@ -136,6 +140,7 @@ PressureDependentElastic3D::getTangent()
   double p = p_n;
   if (p <= p_cutoff)
     p = p_cutoff;
+
   double Eo = E * std::pow(p/p_ref, exp0);
 
   double mu2 = Eo/(1.0+v);
@@ -208,6 +213,7 @@ PressureDependentElastic3D::getStress()
   return sigma;
 }
 
+
 const Vector&
 PressureDependentElastic3D::getStrain()
 {
@@ -215,7 +221,8 @@ PressureDependentElastic3D::getStrain()
 }
 
 
-int PressureDependentElastic3D::commitState()
+int
+PressureDependentElastic3D::commitState()
 {
   Cepsilon = epsilon;
 
@@ -282,7 +289,8 @@ PressureDependentElastic3D::getOrder() const
 
 
 
-void PressureDependentElastic3D::Print(OPS_Stream &s, int flag)
+void
+PressureDependentElastic3D::Print(OPS_Stream &s, int flag)
 {
   if (flag == OPS_PRINT_PRINTMODEL_MATERIAL) {
     s << "PressureDependentElastic3D" << "\n";
@@ -296,7 +304,7 @@ void PressureDependentElastic3D::Print(OPS_Stream &s, int flag)
   }
 
   if (flag == OPS_PRINT_PRINTMODEL_JSON) {
-    s << "\t\t\t{";
+    s << OPS_PRINT_JSON_MATE_INDENT << "{";
     s << "\"name\": \"" << this->getTag() << "\", ";
     s << "\"type\": \"PressureDependentElastic3D\", ";
     s << "\"E\": " << E << ", ";
