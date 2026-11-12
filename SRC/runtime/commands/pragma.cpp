@@ -20,7 +20,7 @@ class Domain;
 
 int
 TclObjCommand_pragma([[maybe_unused]] ClientData clientData, 
-                     Tcl_Interp *interp, Tcl_Size objc, Tcl_Obj *const objv[])
+                     Tcl_Interp *interp, ArgSize objc, Tcl_Obj *const objv[])
 {
   if (objc == 1)
     return TCL_OK;

@@ -353,7 +353,7 @@ TclBasicBuilder_addBeamColumnJoint(ClientData clientData, Tcl_Interp *interp,
 
 
 int
-TclBasicBuilder_addJoint2D(ClientData clientData, Tcl_Interp *interp, Tcl_Size argc,
+TclBasicBuilder_addJoint2D(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
                            TCL_Char ** const argv)
 {
   ModelRegistry* builder = (ModelRegistry*)clientData;

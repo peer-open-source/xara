@@ -40,7 +40,7 @@
 int
 TclBasicBuilder_addDrainMaterial(ClientData clientData, 
                                  Tcl_Interp *interp,
-                                 Tcl_Size argc, 
+                                 ArgSize argc, 
                                  TCL_Char ** const argv)
 {
   assert(clientData != nullptr);

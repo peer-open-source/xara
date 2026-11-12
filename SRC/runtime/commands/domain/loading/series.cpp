@@ -52,7 +52,7 @@ extern "C" int OPS_ResetInputNoBuilder(ClientData clientData,
 static void *
 TclDispatch_newLinearSeries(ClientData clientData, 
                             Tcl_Interp* interp,
-                            Tcl_Size argc, 
+                            ArgSize argc, 
                             TCL_Char ** const argv)
 {
   int numRemainingArgs = argc;
@@ -780,7 +780,7 @@ TclDispatch_newTimeSeries(ClientData clientData, Tcl_Interp *interp, ArgSize arg
         else
         {
           // case b), time in a Tcl list
-          Tcl_Size pathSize;
+          ArgSize pathSize;
           TCL_Char **pathStrings;
 
           if (Tcl_SplitList(interp, argv[endMarker], &pathSize, &pathStrings) !=
@@ -966,7 +966,7 @@ TclSeriesCommand(ClientData clientData, Tcl_Interp *interp, TCL_Char * const arg
 int
 TclCommand_addTimeSeries(ClientData clientData,
                          Tcl_Interp *interp, 
-                         Tcl_Size argc,
+                         ArgSize argc,
                          TCL_Char ** const argv)
 {
   TimeSeries *theSeries = TclDispatch_newTimeSeries(clientData, interp, argc - 1, &argv[1]);

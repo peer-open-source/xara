@@ -51,7 +51,7 @@ using namespace OpenSees;
 
 
 int
-ParseLinkAxes(Tcl_Interp *interp, Tcl_Size argc, TCL_Char ** const argv, 
+ParseLinkAxes(Tcl_Interp *interp, ArgSize argc, TCL_Char ** const argv, 
               int ndm, const Vector3D& dx, Matrix3D& R)
 {
   const Vector3D Ex{1.0, 0.0, 0.0},
@@ -249,7 +249,7 @@ ParseLinkAxes(Tcl_Interp *interp, Tcl_Size argc, TCL_Char ** const argv,
 
 int
 TclCommand_addTwoNodeLink(ClientData clientData, Tcl_Interp *interp,
-                          Tcl_Size argc, TCL_Char ** const argv)
+                          ArgSize argc, TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
   ModelRegistry *builder = (ModelRegistry*)clientData;
@@ -545,7 +545,7 @@ TclCommand_addTwoNodeLink(ClientData clientData, Tcl_Interp *interp,
 
 int
 TclCommand_addTwoNodeLinkSection(ClientData clientData, Tcl_Interp *interp,
-                                  Tcl_Size argc, TCL_Char ** const argv)
+                                  ArgSize argc, TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
   ModelRegistry *builder = (ModelRegistry*)clientData;

@@ -33,7 +33,7 @@
 
 
 int
-sensNodeDisp(ClientData clientData, Tcl_Interp *interp, Tcl_Size argc,
+sensNodeDisp(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
              TCL_Char ** const argv)
 {
   assert(clientData != nullptr);

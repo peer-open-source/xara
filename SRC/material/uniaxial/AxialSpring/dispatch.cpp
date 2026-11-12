@@ -6,7 +6,7 @@
 #include <ModelRegistry.h>
 
 int
-TclCommand_AxialSp(ClientData clientData, Tcl_Interp *interp, Tcl_Size argc,
+TclCommand_AxialSp(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
                    TCL_Char ** const argv)
 {
   // arguments (necessary)

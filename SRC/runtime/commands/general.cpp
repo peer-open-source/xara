@@ -70,7 +70,7 @@ const char *getInterpPWD(Tcl_Interp *interp);
 
 
 int TclObjCommand_pragma([[maybe_unused]] ClientData, 
-                     Tcl_Interp *, Tcl_Size, Tcl_Obj *const objv[]);
+                     Tcl_Interp *, ArgSize, Tcl_Obj *const objv[]);
 
 
 static int
@@ -85,7 +85,7 @@ XaraCmd_removed_warning(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
 // https://wiki.tcl-lang.org/page/timers
 //
 static int
-startTimer(ClientData clientData, Tcl_Interp *interp, Tcl_Size argc, TCL_Char ** const argv)
+startTimer(ClientData clientData, Tcl_Interp *interp, ArgSize argc, TCL_Char ** const argv)
 {
   if (theTimer == nullptr)
     theTimer = new Timer();
@@ -95,7 +95,7 @@ startTimer(ClientData clientData, Tcl_Interp *interp, Tcl_Size argc, TCL_Char **
 }
 
 static int
-stopTimer(ClientData clientData, Tcl_Interp *interp, Tcl_Size argc, TCL_Char ** const argv)
+stopTimer(ClientData clientData, Tcl_Interp *interp, ArgSize argc, TCL_Char ** const argv)
 {
   if (theTimer == nullptr)
     return TCL_OK;
@@ -196,10 +196,10 @@ OpenSees_putsCommand(ClientData dummy, Tcl_Interp *interp, ArgSize objc,
 
 
 static int
-OPS_SetObjCmd(ClientData clientData, 
-              Tcl_Interp *interp, 
-              ArgSize objc,
-              Tcl_Obj *const objv[])
+XaraCmd_pset(ClientData clientData, 
+             Tcl_Interp *interp, 
+             ArgSize objc,
+             Tcl_Obj *const objv[])
 {
 
   Tcl_Obj *varValueObj;
@@ -211,7 +211,8 @@ OPS_SetObjCmd(ClientData clientData,
     }
     Tcl_SetObjResult(interp, varValueObj);
     return TCL_OK;
-  } else if (objc == 3) {
+  }
+  else if (objc == 3) {
     varValueObj =
         Tcl_ObjSetVar2(interp, objv[1], NULL, objv[2], TCL_LEAVE_ERR_MSG);
     if (varValueObj == NULL) {
@@ -219,12 +220,11 @@ OPS_SetObjCmd(ClientData clientData,
     }
     Tcl_SetObjResult(interp, varValueObj);
     return TCL_OK;
-  } else {
+  }
+  else {
     Tcl_WrongNumArgs(interp, 1, objv, "varName ?newValue?");
     return TCL_ERROR;
   }
-
-  return 0;
 }
 
 
@@ -261,8 +261,9 @@ logFile(ClientData clientData, Tcl_Interp *interp, ArgSize argc, TCL_Char ** con
   return TCL_OK;
 }
 
+
 static int
-setPrecision(ClientData clientData, Tcl_Interp *interp, Tcl_Size argc,
+setPrecision(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
              TCL_Char ** const argv)
 {
 
@@ -280,6 +281,7 @@ setPrecision(ClientData clientData, Tcl_Interp *interp, Tcl_Size argc,
 
   return TCL_OK;
 }
+
 
 const char *
 getInterpPWD(Tcl_Interp *interp)
@@ -300,11 +302,12 @@ getInterpPWD(Tcl_Interp *interp)
   return pwd;
 }
 
+
 static int
-XaraCmd_source(ClientData dummy,      /* Not used. */
-              Tcl_Interp *interp,    /* Current interpreter. */
-              int objc,              /* Number of arguments. */
-              Tcl_Obj *CONST objv[]) /* Argument objects. */
+XaraCmd_source(ClientData clientData,
+              Tcl_Interp *interp,
+              ArgSize objc,
+              Tcl_Obj *const objv[])
 {
   Tcl_Obj *fileName;
 
@@ -316,7 +319,7 @@ XaraCmd_source(ClientData dummy,      /* Not used. */
   fileName = objv[objc - 1];
 
   if (objc == 4) {
-    static CONST char *options[] = {"-encoding", NULL};
+    static const char *options[] = {"-encoding", NULL};
     int index;
 
     if (TCL_ERROR == Tcl_GetIndexFromObj(interp, objv[1], options, "option",
@@ -330,8 +333,9 @@ XaraCmd_source(ClientData dummy,      /* Not used. */
   return Tcl_EvalFile(interp, fileN);
 }
 
+
 static int
-OpenSeesExit(ClientData clientData, Tcl_Interp *interp, Tcl_Size argc,
+XaraCmd_exit(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
              TCL_Char ** const argv)
 {
   //  theDomain.clearAll();
@@ -357,7 +361,7 @@ OpenSeesExit(ClientData clientData, Tcl_Interp *interp, Tcl_Size argc,
   int returnCode = 0;
   if (argc > 1) {
     if (Tcl_GetInt(interp, argv[1], &returnCode) != TCL_OK)
-      opserr << "WARNING: OpenSeesExit - failed to read return code\n";
+      opserr << "WARNING: failed to read return code\n";
   }
   Tcl_Exit(returnCode);
 
@@ -365,7 +369,7 @@ OpenSeesExit(ClientData clientData, Tcl_Interp *interp, Tcl_Size argc,
 }
 
 static int
-maxOpenFiles(ClientData clientData, Tcl_Interp *interp, Tcl_Size argc,
+maxOpenFiles(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
              TCL_Char ** const argv)
 {
   int maxOpenFiles;
@@ -418,10 +422,8 @@ XaraInit_InterpreterCommands(Tcl_Interp *interp)
 
   Tcl_CreateCommand(interp, "logFile",             logFile,      nullptr, nullptr);
   Tcl_CreateCommand(interp, "setPrecision",        setPrecision, nullptr, nullptr);
-  Tcl_CreateCommand(interp, "exit",                OpenSeesExit, nullptr, nullptr);
-  Tcl_CreateCommand(interp, "quit",                OpenSeesExit, nullptr, nullptr);
-  // Tcl_CreateCommand(interp, "fault", 
-  //   [](ClientData, Tcl_Interp*, int, G3_Char**)->int{throw 20; return 0;}, nullptr, nullptr);
+  Tcl_CreateCommand(interp, "exit",                XaraCmd_exit, nullptr, nullptr);
+  Tcl_CreateCommand(interp, "quit",                XaraCmd_exit, nullptr, nullptr);
 
   Tcl_CreateCommand(interp, "defaultUnits",        XaraCmd_defaultUnits, nullptr, nullptr);
 
@@ -442,7 +444,7 @@ XaraInit_InterpreterCommands(Tcl_Interp *interp)
 
   
 
-  Tcl_CreateObjCommand(interp, "pset",             OPS_SetObjCmd, nullptr, nullptr);
+  Tcl_CreateObjCommand(interp, "pset",             XaraCmd_pset, nullptr, nullptr);
   Tcl_CreateObjCommand(interp, "source",           XaraCmd_source, nullptr, nullptr);
   Tcl_CreateObjCommand(interp, "pragma",           TclObjCommand_pragma, nullptr, nullptr);
   Tcl_CreateObjCommand(interp, "progress",         TclObjCommand_progress, (ClientData)&progress_bar_ptr, nullptr);

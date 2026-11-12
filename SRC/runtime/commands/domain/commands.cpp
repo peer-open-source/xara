@@ -43,9 +43,7 @@
 #include <ElementalLoadIter.h>
 
 #include <SP_Constraint.h>
-#include <SP_ConstraintIter.h>
 #include <MP_Constraint.h>
-#include <MP_ConstraintIter.h>
 //
 #include <Parameter.h>
 #include <ParameterIter.h>
@@ -79,7 +77,7 @@ Tcl_CmdProc XaraCmd_setCreep;
 namespace {
 static struct {
   const char *name;
-  int (*func)(ClientData, Tcl_Interp *, Tcl_Size, TCL_Char ** const);
+  int (*func)(ClientData, Tcl_Interp *, ArgSize, TCL_Char ** const);
 } domainCommands[] = {
   {"loadConst",           &XaraCmd_setLoadConst},
   {"recorder",            &TclAddRecorder},
@@ -171,8 +169,8 @@ static struct {
 
 static int 
 XaraCmd_BadDomainCommand(ClientData, Tcl_Interp* interp, 
-                            Tcl_Size argc, 
-                            TCL_Char** const argv)
+                          ArgSize argc, 
+                          TCL_Char** const argv)
 {
   opserr << OpenSees::PromptModelError
          << "The model does not exist or has been destroyed."
@@ -294,7 +292,7 @@ XaraCmd_getLoadFactor(ClientData clientData,
 
 // added by C.McGann, U.Washington
 int
-InitialStateAnalysis(ClientData clientData, Tcl_Interp *interp, Tcl_Size argc,
+InitialStateAnalysis(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
                      TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
@@ -390,7 +388,7 @@ XaraCmd_rayleigh(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
 
 
 int
-getEleLoadClassTags(ClientData clientData, Tcl_Interp *interp, Tcl_Size argc,
+getEleLoadClassTags(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
                     TCL_Char ** const argv)
 {
   //
@@ -472,7 +470,7 @@ getEleLoadClassTags(ClientData clientData, Tcl_Interp *interp, Tcl_Size argc,
 }
 
 int
-getEleLoadTags(ClientData clientData, Tcl_Interp *interp, Tcl_Size argc,
+getEleLoadTags(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
                TCL_Char ** const argv)
 {
   //
@@ -545,7 +543,7 @@ getEleLoadTags(ClientData clientData, Tcl_Interp *interp, Tcl_Size argc,
 
 int
 getEleLoadData(ClientData clientData, 
-               Tcl_Interp *interp, Tcl_Size argc,
+               Tcl_Interp *interp, ArgSize argc,
                TCL_Char ** const argv)
 {
   // getLoadData <patternTag?>

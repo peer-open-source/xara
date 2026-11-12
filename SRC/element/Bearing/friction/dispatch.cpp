@@ -54,7 +54,7 @@
 
 int
 TclCommand_addFlatSliderBearing(ClientData clientData, Tcl_Interp *interp,
-                                Tcl_Size argc, TCL_Char **const argv)
+                                ArgSize argc, TCL_Char **const argv)
 {
   assert(clientData != nullptr);
   ModelRegistry *builder = (ModelRegistry*)clientData;

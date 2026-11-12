@@ -5,7 +5,7 @@
 //
 //===----------------------------------------------------------------------===//
 //
-// Copyright (c) 2025, OpenSees/Xara Developers
+// Copyright (c) 2026, Claudio M. Perez
 // All rights reserved.  No warranty, explicit or implicit, is provided.
 //
 // This source code is licensed under the BSD 2-Clause License.
@@ -244,7 +244,7 @@ int
 XaraCmd_setIsotropicParameters(
   ClientData clientData,
   Tcl_Interp *interp,
-  Tcl_Size argc,
+  ArgSize argc,
   TCL_Char ** const argv)
 {
   // We expect the syntax:

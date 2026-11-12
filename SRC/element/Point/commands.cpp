@@ -39,11 +39,11 @@
 using namespace OpenSees;
 
 int
-ParseLinkAxes(Tcl_Interp *interp, Tcl_Size argc, TCL_Char ** const argv, 
+ParseLinkAxes(Tcl_Interp *interp, ArgSize argc, TCL_Char ** const argv, 
               int ndm, const Vector3D& dx, Matrix3D& R);
             
 int
-TclCommand_addZeroLength(ClientData clientData, Tcl_Interp *interp, Tcl_Size argc,
+TclCommand_addZeroLength(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
                               TCL_Char ** const argv)
 {
   ModelRegistry* builder = (ModelRegistry*)clientData;

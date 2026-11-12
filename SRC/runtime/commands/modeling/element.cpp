@@ -181,8 +181,8 @@ XaraCmd_element(ClientData clientData, Tcl_Interp *interp, ArgSize argc, TCL_Cha
              << " to the Domain\n";
       delete theElement;
       return TCL_ERROR;
-    } else
-      return TCL_OK;
+    }
+    return TCL_OK;
   }
 
   //
@@ -472,12 +472,12 @@ errDetected(bool ifNoError, const char *msg)
   }
   opserr << "  " << msg << OpenSees::SignalMessageEnd;
   return false;
-};
+}
 
 
 static int
 TclBasicBuilder_addMultipleNormalSpring(ClientData clientData, Tcl_Interp *interp,
-                                        Tcl_Size argc, TCL_Char ** const argv)
+                                        ArgSize argc, TCL_Char ** const argv)
 {
 
   assert(clientData != nullptr);
@@ -755,7 +755,7 @@ error:
 
 int
 TclBasicBuilder_addKikuchiBearing(ClientData clientData, Tcl_Interp *interp,
-                                  Tcl_Size argc, TCL_Char ** const argv)
+                                  ArgSize argc, TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
   ModelRegistry *builder = static_cast<ModelRegistry*>(clientData);
@@ -1245,7 +1245,7 @@ TclBasicBuilder_addKikuchiBearing(ClientData clientData, Tcl_Interp *interp,
 
 int
 TclBasicBuilder_addYamamotoBiaxialHDR(ClientData clientData, Tcl_Interp *interp,
-                                      Tcl_Size argc, TCL_Char ** const argv)
+                                      ArgSize argc, TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
   ModelRegistry *builder = static_cast<ModelRegistry*>(clientData);

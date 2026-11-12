@@ -39,7 +39,7 @@ using namespace Xara;
 
 int
 TclCommand_wipeNodes(ClientData context, Tcl_Interp *interp,
-                    Tcl_Size argc, TCL_Char ** const argv)
+                    ArgSize argc, TCL_Char ** const argv)
 {
   // TODO: Check that all nodes are deleted from the domain
   // assert(context != nullptr);

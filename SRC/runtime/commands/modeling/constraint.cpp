@@ -462,7 +462,7 @@ TclCommand_addSP(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
 
 int
 TclCommand_addEqualDOF_MP(ClientData clientData, Tcl_Interp *interp,
-                                Tcl_Size argc, TCL_Char ** const argv)
+                                ArgSize argc, TCL_Char ** const argv)
 {
     ModelRegistry *builder = static_cast<ModelRegistry*>(clientData);
     Domain     *theTclDomain   = builder->getDomain();
@@ -534,7 +534,7 @@ TclCommand_addEqualDOF_MP(ClientData clientData, Tcl_Interp *interp,
 
 int
 TclCommand_constrain(ClientData clientData, Tcl_Interp *interp,
-                     Tcl_Size argc, TCL_Char ** const argv)
+                     ArgSize argc, TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
   ModelRegistry *builder = static_cast<ModelRegistry*>(clientData);
@@ -546,7 +546,7 @@ TclCommand_constrain(ClientData clientData, Tcl_Interp *interp,
   // where v is a rotation vector (axis * angle in radians), R = Exp(Hat(v)),
   // and the enforced relation is Uc = R * Ur on the selected DOFs.
 
-  Tcl_Size argi = 1;
+  ArgSize argi = 1;
 
   if (argc < 3) {
     opserr << OpenSees::PromptValueError
@@ -602,7 +602,7 @@ TclCommand_constrain(ClientData clientData, Tcl_Interp *interp,
   bool doRotate = false;
   Vector3D v{}; // rotation vector
 
-  for (Tcl_Size a = argi + 2; a < argc; ++a) {
+  for (ArgSize a = argi + 2; a < argc; ++a) {
     if (strcmp(argv[a], "-rotate") == 0) {
       if (a + 1 >= argc) {
         opserr << OpenSees::PromptValueError
@@ -615,7 +615,7 @@ TclCommand_constrain(ClientData clientData, Tcl_Interp *interp,
         continue; // no rotation
       }
 
-      Tcl_Size nvec = 0;
+      ArgSize nvec = 0;
       const char **vec = nullptr;
       if (Tcl_SplitList(interp, argv[a + 1], &nvec, &vec) != TCL_OK) {
         opserr << OpenSees::PromptValueError
@@ -708,7 +708,7 @@ TclCommand_constrain(ClientData clientData, Tcl_Interp *interp,
 #if 0
 int
 TclCommand_addEqualDOF_MP_Mixed(ClientData clientData, Tcl_Interp *interp,
-                                Tcl_Size argc, TCL_Char ** const argv)
+                                ArgSize argc, TCL_Char ** const argv)
 {
   // Ensure the destructor has not been called
   ModelRegistry *builder = static_cast<ModelRegistry*>(clientData);
@@ -799,7 +799,7 @@ TclCommand_addEqualDOF_MP_Mixed(ClientData clientData, Tcl_Interp *interp,
 
 int
 TclCommand_addImposedMotionSP(ClientData clientData, Tcl_Interp *interp,
-                              Tcl_Size argc, TCL_Char ** const argv)
+                              ArgSize argc, TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
   ModelRegistry *builder = static_cast<ModelRegistry*>(clientData);

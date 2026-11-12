@@ -87,7 +87,7 @@ PrevostMultiYield02::PrevostMultiYield02(int tag,
 
   if (cohesi < 0) {
     opserr << "WARNING:PrevostMultiYield02:: cohesion < 0" << endln;
-    opserr << "Will reset cohesion to 0.3." << endln;
+    opserr << "Will reset cohesion to 0.3." << "\n";
     cohesi = 0.3;
   }
   if (peakShearStra <= 0) {

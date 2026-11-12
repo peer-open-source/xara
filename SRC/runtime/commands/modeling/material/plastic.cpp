@@ -69,7 +69,7 @@ using namespace OpenSees;
 template <typename Position>
 static inline int
 ParsePlasticity(ClientData clientData, Tcl_Interp *interp,
-                Tcl_Size argc, TCL_Char ** const argv)
+                ArgSize argc, TCL_Char ** const argv)
 {
 
   assert(clientData != nullptr);

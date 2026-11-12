@@ -418,14 +418,14 @@ TclCommand_addASDConcrete1D(ClientData clientData, Tcl_Interp* interp, int argc,
         Tcl_ResetResult(interp);
 
         TCL_Char** listArgv = nullptr;
-        Tcl_Size listArgc = 0;
+        ArgSize listArgc = 0;
 
         if (Tcl_SplitList(interp, argv[i], &listArgc, &listArgv) != TCL_OK) {
           opserr << OpenSees::PromptValueError << "cannot parse the '" << list_name << "' list.\n";
           return TCL_ERROR;
         }
 
-        for (Tcl_Size j = 0; j < listArgc; j++) {
+        for (ArgSize j = 0; j < listArgc; j++) {
           if (Tcl_GetDouble(interp, listArgv[j], &item) != TCL_OK) {
             opserr << OpenSees::PromptValueError << "cannot parse the '" << list_name << "' list.\n";
             Tcl_Free((char*)listArgv);
@@ -879,14 +879,14 @@ TclCommand_addASDConcrete3D(ClientData clientData, Tcl_Interp* interp, int argc,
         Tcl_ResetResult(interp);
 
         TCL_Char** listArgv = nullptr;
-        Tcl_Size listArgc = 0;
+        ArgSize listArgc = 0;
 
         if (Tcl_SplitList(interp, argv[i], &listArgc, &listArgv) != TCL_OK) {
           opserr << OpenSees::PromptValueError << "cannot parse the '" << list_name << "' list.\n";
           return TCL_ERROR;
         }
 
-        for (Tcl_Size j = 0; j < listArgc; j++) {
+        for (ArgSize j = 0; j < listArgc; j++) {
           if (Tcl_GetDouble(interp, listArgv[j], &item) != TCL_OK) {
             opserr << OpenSees::PromptValueError << "cannot parse the '" << list_name << "' list.\n";
             Tcl_Free((char*)listArgv);

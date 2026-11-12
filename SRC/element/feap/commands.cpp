@@ -54,7 +54,7 @@ extern "C" int elmt05_(double *d, double *ul, double *xl, int *ix, double *tl,
 
 
 int
-TclBasicBuilder_addFeapTruss(ClientData clientData, Tcl_Interp *interp, Tcl_Size argc,
+TclBasicBuilder_addFeapTruss(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
                              TCL_Char ** const argv, int eleArgStart)
 {
   // Ensure the destructor has not been called -

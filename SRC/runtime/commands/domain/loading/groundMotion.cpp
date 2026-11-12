@@ -41,14 +41,14 @@ extern TimeSeriesIntegrator *TclDispatch_newSeriesIntegrator(ClientData clientDa
 
 static int
 TclCommand_newGroundMotion(ClientData, Tcl_Interp*,
-                            Tcl_Size argc,
+                            ArgSize argc,
                             TCL_Char ** const argv,
                             MultiSupportPattern *thePattern);
 
 int
 TclCommand_addGroundMotion(ClientData clientData, 
                            Tcl_Interp *interp,
-                           Tcl_Size argc, 
+                           ArgSize argc, 
                            TCL_Char ** const argv)
 
 {
@@ -66,7 +66,7 @@ TclCommand_addGroundMotion(ClientData clientData,
 static int
 TclCommand_newGroundMotion(ClientData clientData, 
                            Tcl_Interp* interp, 
-                           Tcl_Size argc,
+                           ArgSize argc,
                            TCL_Char ** const argv, 
                            MultiSupportPattern *thePattern)
 {

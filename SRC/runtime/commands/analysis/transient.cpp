@@ -27,7 +27,7 @@
 TransientIntegrator*
 TclCommand_newNewmarkIntegrator(ClientData clientData,
                                 Tcl_Interp* interp, 
-                                Tcl_Size argc, G3_Char ** const argv)
+                                ArgSize argc, G3_Char ** const argv)
 {
 
   if (argc < 4) {

@@ -14,7 +14,7 @@
 int 
 Create_OOHystereticMaterial(ClientData clientData,
                                    Tcl_Interp *interp, 
-                                   Tcl_Size argc,
+                                   ArgSize argc,
                                    TCL_Char ** const argv)
 {
   ModelRegistry *builder = static_cast<ModelRegistry *>(clientData);

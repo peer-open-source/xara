@@ -38,7 +38,7 @@
 
 
 static Response*
-setElementResponse(Domain& domain, int eleTag, const char **argv, Tcl_Size argc)
+setElementResponse(Domain& domain, int eleTag, const char **argv, ArgSize argc)
 {
   Element *theEle = domain.getElement(eleTag);
 

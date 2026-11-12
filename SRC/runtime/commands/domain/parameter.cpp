@@ -40,7 +40,7 @@
 int
 TclCommand_parameter(ClientData clientData,
                      Tcl_Interp *interp,
-                     Tcl_Size argc,
+                     ArgSize argc,
                      TCL_Char ** const argv)
 {
 //  parameter tag <specific parameter args>
@@ -329,7 +329,7 @@ TclCommand_parameter(ClientData clientData,
 }
 
 int
-getParamTags(ClientData clientData, Tcl_Interp *interp, Tcl_Size argc,
+getParamTags(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
              TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
@@ -351,7 +351,7 @@ getParamTags(ClientData clientData, Tcl_Interp *interp, Tcl_Size argc,
 
 
 int
-getParamValue(ClientData clientData, Tcl_Interp *interp, Tcl_Size argc,
+getParamValue(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
               TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
@@ -379,7 +379,7 @@ getParamValue(ClientData clientData, Tcl_Interp *interp, Tcl_Size argc,
 int
 TclCommand_setParameter(ClientData clientData,
                         Tcl_Interp *interp,
-                        Tcl_Size argc,
+                        ArgSize argc,
                         TCL_Char ** const argv)
 {
   Domain *theDomain = static_cast<Domain*>(clientData);

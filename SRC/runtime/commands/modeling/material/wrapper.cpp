@@ -567,10 +567,10 @@ TclCommand_addParallel3DMaterial(ClientData clientData, Tcl_Interp* interp, ArgS
   bool freeWeightArgv = false;
 
   TCL_Char** matArgv = nullptr;
-  Tcl_Size matArgc = 0;
+  ArgSize matArgc = 0;
 
   TCL_Char** weightArgv = nullptr;
-  Tcl_Size weightArgc = 0;
+  ArgSize weightArgc = 0;
 
   int result = TCL_ERROR;
 
@@ -597,7 +597,7 @@ TclCommand_addParallel3DMaterial(ClientData clientData, Tcl_Interp* interp, ArgS
 
   materials.reserve(static_cast<std::size_t>(matArgc));
 
-  for (Tcl_Size i = 0; i < matArgc; i++) {
+  for (ArgSize i = 0; i < matArgc; i++) {
     int matTag;
 
     if (Tcl_GetInt(interp, matArgv[i], &matTag) != TCL_OK) {
@@ -656,7 +656,7 @@ TclCommand_addParallel3DMaterial(ClientData clientData, Tcl_Interp* interp, ArgS
 
     weights.reserve(static_cast<std::size_t>(weightArgc));
 
-    for (Tcl_Size i = 0; i < weightArgc; i++) {
+    for (ArgSize i = 0; i < weightArgc; i++) {
       double weight;
 
       if (Tcl_GetDouble(interp, weightArgv[i], &weight) != TCL_OK) {
@@ -695,7 +695,7 @@ cleanup:
 
 
 int 
-TclCommand_addOrthotropicWrapper(ClientData clientData, Tcl_Interp* interp, Tcl_Size argc, TCL_Char** const argv)
+TclCommand_addOrthotropicWrapper(ClientData clientData, Tcl_Interp* interp, ArgSize argc, TCL_Char** const argv)
 {
   // nDMaterial Orthotropic $tag $theIsoMat $Ex $Ey $Ez $Gxy $Gyz $Gzx $vxy $vyz $vzx $Asigmaxx $Asigmayy $Asigmazz $Asigmaxyxy $Asigmayzyz $Asigmaxzxz.
   assert(clientData != nullptr);

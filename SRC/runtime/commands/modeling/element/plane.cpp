@@ -417,7 +417,7 @@ TclBasicBuilder_addFourNodeQuad(ClientData clientData,
       else if (strcmp(argv[i], "-b") == 0) {
         i++;
         TCL_Char **b_argv = nullptr;
-        Tcl_Size b_argc;
+        ArgSize b_argc;
         if (i == argc) {
           opserr << OpenSees::PromptValueError 
                  << "-b requires arguments"
@@ -738,7 +738,7 @@ TclBasicBuilder_addFourNodeQuad(ClientData clientData,
 int
 TclBasicBuilder_addConstantPressureVolumeQuad(ClientData clientData,
                                               Tcl_Interp *interp, 
-                                              Tcl_Size argc,
+                                              ArgSize argc,
                                               TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
