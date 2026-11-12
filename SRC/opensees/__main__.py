@@ -57,11 +57,13 @@ def parse_args(args):
         "verbose":   False,
         "interact":  False,
         "enable_tk": False,
+        "compatibility": None,
         "cargv":     True, # shift argv by one
         "commands":  [],
     }
-    if args[0] == "opensees":
+    if "opensees" in args[0]:
         opts["cargv"] = False
+        opts["compatibility"] = "O3"
 
     file = None
     argi = iter(args[1:])
@@ -113,6 +115,9 @@ def parse_args(args):
 def main():
 
     file, opts, argi = parse_args(sys.argv)
+
+    if "XARA_COMPATIBILITY_VERSION" not in os.environ and opts["compatibility"] is not None:
+        os.environ["XARA_COMPATIBILITY_VERSION"] = opts["compatibility"]
 
     tcl = opensees.tcl.TclRuntime(verbose=opts["verbose"],
                                   preload=opts["preload"],
