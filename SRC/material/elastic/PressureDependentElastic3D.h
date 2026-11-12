@@ -40,7 +40,7 @@ class PressureDependentElastic3D : public ElasticIsotropicMaterial
                                 double pr = 100.0,
                                 double pop = 0.5);
     PressureDependentElastic3D();
-    ~PressureDependentElastic3D ();
+    ~PressureDependentElastic3D();
 
     const char *getClassType() const {return "PressureDependentElastic";}
 
