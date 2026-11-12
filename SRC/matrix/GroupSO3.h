@@ -138,7 +138,6 @@ GibSO3(const Vector3D &vec, double *a, double *b=nullptr, double *c=nullptr) noe
       a[0]   =   1.0        - angle2*(1.0/2.0   - angle2*(1.0/6.0    - angle2/24.0));
       a[1]   =   1.0        - angle2*(1.0/6.0   - angle2*(1.0/120.0  - angle2/5040.0));
       a[2]   =   0.5        - angle2*(1.0/24.0  - angle2*(1.0/720.0  - angle2/40320.0));
-      // a[3]   =   1.0/6.0    - angle2/(1.0/120.0 - angle2/(1.0/5040.0 - angle2/362880.0));
       a[3]   =   1.0/6.0    - angle2*(1.0/120.0 - angle2*(1.0/5040.0 - angle2/362880.0));
     }
     if (b != nullptr) {
@@ -159,11 +158,11 @@ GibSO3(const Vector3D &vec, double *a, double *b=nullptr, double *c=nullptr) noe
     // Use formulas of Equation (A8) from [1]
     //
     double angle  = vec.norm();
-    double sn     = std::sin(angle);
-    double cs     = std::cos(angle);
     double angle3 = angle*angle2;
     double angle4 = angle*angle3;
     double angle5 = angle*angle4;
+    double sn     = std::sin(angle);
+    double cs     = std::cos(angle);
                                                     
     if (a != nullptr) {
       a[0] = cs;
