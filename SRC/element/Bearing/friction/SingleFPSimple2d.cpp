@@ -740,7 +740,7 @@ void SingleFPSimple2d::Print(OPS_Stream &s, int flag)
     }
     
     if (flag == OPS_PRINT_PRINTMODEL_JSON) {
-        s << "\t\t\t{";
+        s << OPS_PRINT_JSON_MATE_INDENT << "{";
         s << "\"name\": " << this->getTag() << ", ";
         s << "\"type\": \"SingleFPSimple2d\", ";
         s << "\"nodes\": [" << connectedExternalNodes(0) << ", " << connectedExternalNodes(1) << "], ";

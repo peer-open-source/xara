@@ -403,7 +403,7 @@ const Matrix&  BbarBrickWithSensitivity::getInitialStiff( )
         for ( p = 0; p < ndf; p++ )  {
           for ( q = 0; q < ndf; q++ )
             stiff( jj+p, kk+q ) += stiffJK( p, q ) ;
-        } //end for p
+        }
 
         kk += ndf ;
       } // end for k loop
@@ -863,7 +863,7 @@ if (tang_flag ==0) {// stress only
 	  for (p=0; p<ndf; p++) {
 	for (q=0; q<nstress; q++)
 	  BJtran(p,q) = BJ(q,p) ;
-	  }//end for p
+	  }
 
 
 	  //residual
@@ -1075,7 +1075,7 @@ if (tang_flag ==0) {// stress only
 		  for (p=0; p<ndf; p++) {
 		for (q=0; q<nstress; q++)
 		  BJtran(p,q) = BJ(q,p) ;
-		  }//end for p
+		  }
 
 
 		  //residual
@@ -1105,7 +1105,7 @@ if (tang_flag ==0) {// stress only
 				for ( p = 0; p < ndf; p++ )  {
 				   for ( q = 0; q < ndf; q++ )
 					  stiff( jj+p, kk+q ) += stiffJK( p, q ) ;
-				} //end for p
+				} 
 
 				kk += ndf ;
 			  } // end for k loop

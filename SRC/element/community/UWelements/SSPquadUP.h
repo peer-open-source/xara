@@ -17,10 +17,7 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                       
-#ifndef SSPquadUP_h
-#define SSPquadUP_h
-
+//
 //
 // Adapted: Luis Miranda, LNEC, Andre Barbosa, OSU; July 2015 - added boundary tractions (see LM changes)
 //
@@ -34,7 +31,7 @@
 //                saturated porous media; the generalized Biot formulation and 
 //                its numerical solution." International Journal for Numerical 
 //                Methods in Geomechanics, 8, 71-96.
-
+#pragma once
 #include <Element.h>
 #include <Node.h>
 #include <Vector.h>
@@ -62,14 +59,14 @@ class SSPquadUP : public Element
   public:
     // LM change
     SSPquadUP(int tag, int Nd1, int Nd2, int Nd3, int Nd4, NDMaterial &theMat,
-                       double thick, double Kf, double Rf, double k1, double k2,
-                       double eVoid, double alpha, double b1 = 0.0, double b2 = 0.0,
-					   double Pup = 0.0, double Plow = 0.0, double Pleft = 0.0, double Pright = 0.0);
+             double thick, double Kf, double Rf, double k1, double k2,
+             double eVoid, double alpha, double b1 = 0.0, double b2 = 0.0,
+             double Pup = 0.0, double Plow = 0.0, double Pleft = 0.0, double Pright = 0.0);
     SSPquadUP();
     ~SSPquadUP();
 
     const char* getClassType()  const { return "SSPquadUP"; }
-    // LM change
+
 
     // public methods to obtain information about dof and connectivity
     int getNumExternalNodes() const; 
@@ -111,7 +108,7 @@ class SSPquadUP : public Element
     // allow PyLiq1 and TzLiq1 classes to get stresses from SSPquadUP class
     friend class PyLiq1;
     friend class TzLiq1;
-    friend class QzLiq1; // Sumeet
+    friend class QzLiq1;
 
   private:
 
@@ -133,9 +130,7 @@ class SSPquadUP : public Element
     Vector Q;                                  // vector of applied nodal forces
     Matrix mDamp;                              // damping matrix
     Matrix mMass;                              // mass matrix
-    // LM change
-	Vector pressureLoad;                       // Pressure load at nodes 
-    // LM change
+	Vector pressureLoad;                       // Pressure load at nodes
 		
     Node *theNodes[4];
 
@@ -176,6 +171,3 @@ class SSPquadUP : public Element
 };
 
 } // namespace OpenSees
-
-#endif
- 

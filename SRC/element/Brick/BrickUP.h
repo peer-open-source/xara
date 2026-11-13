@@ -38,8 +38,6 @@
 // Eight node BrickUP element
 //
 #pragma once
-#include <stdlib.h>
-#include <cmath>
 
 #include <ID.h>
 #include <Vector.h>
@@ -117,12 +115,9 @@ class BrickUP : public Element {
     // RWB; PyLiq1 & TzLiq1 need to see the excess pore pressure and initial stresses.
     friend class PyLiq1;
     friend class TzLiq1;
-    friend class QzLiq1; // Sumeet
+    friend class QzLiq1;
 
   private:
-
-    //static data
-    
 
     static Matrix stiff ;
     static Vector resid ;

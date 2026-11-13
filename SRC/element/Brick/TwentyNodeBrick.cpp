@@ -3765,11 +3765,6 @@ TwentyNodeBrick::getWeightofGP()
 // return K;
 //}
 
-//const Matrix&
-//TwentyNodeBrick::getSecantStiff ()
-//{
-// return K;
-//}
 
 //Commented by Xiaoyan     Use the form like Brick3d
 //const Matrix & TwentyNodeBrick::getDamp ()
