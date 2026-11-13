@@ -36,7 +36,6 @@
 #include <CompositeResponse.h>
 #include <ConcretewBeta.h>
 
-//#include <fstream>
 
 // initialise the class wide variables
 Matrix N4BiaxialTruss::trussM2(2,2);
@@ -1073,7 +1072,8 @@ N4BiaxialTruss::Print(OPS_Stream &s, int flag)
 		s << endln;
 		s << this->getTag()+1 << "  " << strain2 << "  ";
 		s << force2 << endln;
-	} else if (flag == OPS_PRINT_PRINTMODEL_JSON) {
+	}
+	else if (flag == OPS_PRINT_PRINTMODEL_JSON) {
 		s << "\t\t\t{";
 		s << "\"name\": " << this->getTag() << ", ";
 		s << "\"type\": \"N4BiaxialTruss\", ";

@@ -86,10 +86,6 @@ public:
   const Vector &getResistingForce();
   const Vector &getResistingForceIncInertia();
 
-  // Interface for MovableObject
-  int sendSelf(int commitTag, Channel &);
-  int recvSelf(int commitTag, Channel &, FEM_ObjectBroker &);
-
   // Interface for TaggedObject
   void Print(OPS_Stream &s, int flag);
 
@@ -100,11 +96,10 @@ public:
   int setParameter(const char **argv, int argc, Parameter &);
   int updateParameter(int parameterID, Information &);
 
-  // RWB; PyLiq1 & TzLiq1 need to see the excess pore pressure and initial
-  // stresses.
+  // These need to see the excess pore pressure and initial stresses.
   friend class PyLiq1;
   friend class TzLiq1;
-  friend class QzLiq1; // Sumeet
+  friend class QzLiq1;
 
 private:
   // private attributes - a copy for each object of the class

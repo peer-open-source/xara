@@ -661,7 +661,7 @@ const Matrix& IGAShellMITC9::getInitialStiff()
             for (p = 0; p < nstress; p++) {
                 for (q = 0; q < ndf; q++)
                     saveB[p][q][j] = BJ(p, q);
-            }//end for p
+            }
 
             //drilling B matrix
             drillPointer = computeBdrill(j, shp);
@@ -669,7 +669,7 @@ const Matrix& IGAShellMITC9::getInitialStiff()
                 //BdrillJ[p] = *drillPointer++ ;
                 BdrillJ[p] = *drillPointer; //set p-th component
                 drillPointer++;             //pointer arithmetic
-            }//end for p
+            }
         } // end for j
 
 
@@ -685,14 +685,14 @@ const Matrix& IGAShellMITC9::getInitialStiff()
             for (p = 0; p < nstress; p++) {
                 for (q = 0; q < ndf; q++)
                     BJ(p, q) = saveB[p][q][j];
-            }//end for p
+            }
 
             //multiply bending terms by (-1.0) for correct statement
             // of equilibrium  
             for (p = 3; p < 6; p++) {
                 for (q = 3; q < 6; q++)
                     BJ(p, q) *= (-1.0);
-            } //end for p
+            } 
 
 
             //transpose 
@@ -700,14 +700,14 @@ const Matrix& IGAShellMITC9::getInitialStiff()
             for (p = 0; p < ndf; p++) {
                 for (q = 0; q < nstress; q++)
                     BJtran(p, q) = BJ(q, p);
-            }//end for p
+            }
 
             //drilling B matrix
             drillPointer = computeBdrill(j, shp);
             for (p = 0; p < ndf; p++) {
                 BdrillJ[p] = *drillPointer;
                 drillPointer++;
-            }//end for p
+            }
 
             //BJtranD = BJtran * dd ;
             BJtranD.addMatrixProduct(0.0, BJtran, dd, 1.0);
@@ -724,14 +724,14 @@ const Matrix& IGAShellMITC9::getInitialStiff()
                 for (p = 0; p < nstress; p++) {
                     for (q = 0; q < ndf; q++)
                         BK(p, q) = saveB[p][q][k];
-                }//end for p
+                }
 
                 //drilling B matrix
                 drillPointer = computeBdrill(k, shp);
                 for (p = 0; p < ndf; p++) {
                     BdrillK[p] = *drillPointer;
                     drillPointer++;
-                }//end for p
+                }
 
                 //stiffJK = BJtranD * BK  ;
                 // +  transpose( 1,ndf,BdrillJ ) * BdrillK ; 
@@ -742,7 +742,7 @@ const Matrix& IGAShellMITC9::getInitialStiff()
                         stiff(jj + p, kk + q) += stiffJK(p, q)
                             + (BdrillJ[p] * BdrillK[q]);
                     }//end for q
-                }//end for p
+                }
                 kk += ndf;
             } // end for k loop
             jj += ndf;
@@ -1099,7 +1099,7 @@ IGAShellMITC9::formResidAndTangent( int tang_flag )
         for (q=0; q<ndf; q++ ) {
           saveB[p][q][j] = BJ(p,q) ;
         }//end for q
-      }//end for p
+      }
 
       //nodal "displacements" 
       const Vector &ul = nodePointers[j]->getTrialDisp( ) ;
@@ -1114,7 +1114,7 @@ IGAShellMITC9::formResidAndTangent( int tang_flag )
         //BdrillJ[p] = *drillPointer++ ;
         BdrillJ[p] = *drillPointer ; //set p-th component
         drillPointer++ ;             //pointer arithmetic
-      }//end for p
+      }
 
       //drilling "strain" 
       for ( p = 0; p < ndf; p++ )
@@ -1149,21 +1149,21 @@ IGAShellMITC9::formResidAndTangent( int tang_flag )
       for (p=0; p<nstress; p++) {
         for (q=0; q<ndf; q++ )
           BJ(p,q) = saveB[p][q][j]   ;
-      }//end for p
+      }
 
       //multiply bending terms by (-1.0) for correct statement
       // of equilibrium  
       for ( p = 3; p < 6; p++ ) {
         for ( q = 3; q < 6; q++ ) 
           BJ(p,q) *= (-1.0) ;
-      } //end for p
+      } 
 
       //transpose 
       //BJtran = transpose( 8, ndf, BJ ) ;
       for (p=0; p<ndf; p++) {
         for (q=0; q<nstress; q++) 
           BJtran(p,q) = BJ(q,p) ;
-      }//end for p
+      }
 
       //residJ = BJtran * stress ;
       residJ.addMatrixVector(0.0, BJtran,stress,1.0 ) ;
@@ -1173,7 +1173,7 @@ IGAShellMITC9::formResidAndTangent( int tang_flag )
       for (p=0; p<ndf; p++ ) {
         BdrillJ[p] = *drillPointer ;
         drillPointer++ ;
-      }//end for p
+      }
 
       //residual including drill
       for ( p = 0; p < ndf; p++ )
@@ -1186,7 +1186,7 @@ IGAShellMITC9::formResidAndTangent( int tang_flag )
         
         for (p=0; p<ndf; p++) {
           BdrillJ[p] *= ( Ktt*dvol[i] ) ;
-        }//end for p
+        }
 
         kk = 0 ;
         for ( k = 0; k < numnodes; k++ ) {
@@ -1196,14 +1196,14 @@ IGAShellMITC9::formResidAndTangent( int tang_flag )
               BK(p,q) = saveB[p][q][k];
               
             }//end for q
-          }//end for p
+          }
       
           //drilling B matrix
           drillPointer = computeBdrill( k, shp ) ;
           for (p=0; p<ndf; p++ ) {
             BdrillK[p] = *drillPointer ;
             drillPointer++ ;
-          }//end for p
+          }
   
           //stiffJK = BJtranD * BK  ;
           // +  transpose( 1,ndf,BdrillJ ) * BdrillK ; 
@@ -1214,7 +1214,7 @@ IGAShellMITC9::formResidAndTangent( int tang_flag )
                stiff( jj+p, kk+q ) += stiffJK(p,q)
                          + ( BdrillJ[p]*BdrillK[q] ) ;
             }//end for q
-          }//end for p
+          }
           kk += ndf ;
         } // end for k loop
       } // end if tang_flag 
@@ -1408,7 +1408,7 @@ IGAShellMITC9::assembleB( const Matrix &Bmembrane,
   for ( p = 0; p < 3; p++ ) {
     for ( q = 0; q < 3; q++ ) 
       B(p,q) = BmembraneShell(p,q) ;
-  } //end for p
+  } 
 
   //bending terms
   for ( p = 3; p < 6; p++ ) {
@@ -1423,7 +1423,7 @@ IGAShellMITC9::assembleB( const Matrix &Bmembrane,
       for ( q = 0; q < 6; q++ ) {
           B(pp,q) = BshearShell(p,q) ; 
       } // end for q
-  } //end for p
+  } 
 
   return B ;
 }

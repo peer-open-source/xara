@@ -601,7 +601,7 @@ const Matrix &ShellNLDKGQ::getInitialStiff()
     for (q1 = 0; q1 < 6; q1++) {
       PmatTran(p1, q1) = Pmat(q1, p1);
     }
-  } //end for p1
+  } 
 
   //define Tmat xl=Tmat * x from global to local coordinates
   Tmat.Zero();
@@ -1221,7 +1221,7 @@ void ShellNLDKGQ::formResidAndTangent(int tang_flag)
     for (q1 = 0; q1 < 6; q1++) {
       PmatTran(p1, q1) = Pmat(q1, p1);
     }
-  } //end for p1
+  }
 
   //define Tmat xl=Tmat * x from global to local coordinates
   Tmat.Zero();
@@ -1679,14 +1679,14 @@ const Matrix &ShellNLDKGQ::assembleB(const Matrix &Bmembrane,
   for (int p = 0; p < 3; p++) {
     for (int q = 0; q < 3; q++)
       B(p, q) = Bmembrane(p, q);
-  } //end for p
+  } 
 
   //bending parts
   for (int p = 3; p < 6; p++) {
     int pp = p - 3;
     for (int q = 3; q < 6; q++)
       B(p, q) = Bbend(pp, q - 3);
-  } //end for p
+  } 
 
   //shear parts
   for (int p = 0; p < 2; p++) {
@@ -1694,7 +1694,7 @@ const Matrix &ShellNLDKGQ::assembleB(const Matrix &Bmembrane,
 
     for (int q = 3; q < 6; q++)
       B(pp, q) = Bshear(p, q - 3);
-  } //end for p
+  } 
 
   return B;
 }
