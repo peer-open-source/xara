@@ -5,7 +5,7 @@
 //
 //===----------------------------------------------------------------------===//
 //
-// Copyright (c) 2025, OpenSees/Xara Developers
+// Copyright (c) 2026, OpenSees/Xara Developers
 // All rights reserved.  No warranty, explicit or implicit, is provided.
 //
 // This source code is licensed under the BSD 2-Clause License.
@@ -13,7 +13,7 @@
 //
 //===----------------------------------------------------------------------===//
 //
-#pragma once 
+#pragma once
 namespace Xara {
 
 typedef int ArgSize;
