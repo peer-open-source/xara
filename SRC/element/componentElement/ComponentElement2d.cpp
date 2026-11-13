@@ -200,7 +200,7 @@ ComponentElement2d::ComponentElement2d(int tag, double a, double e, double i,
 				       int Nd1, int Nd2, CrdTransf &coordTransf,
 				       double kI, double kJ,
 				       double r, int cm)
-  :Element(tag,ELE_TAG_ComponentElement2d), 
+  : Element(tag,ELE_TAG_ComponentElement2d), 
    A(a), E(e), I(i), rho(r), cMass(cm),
    Q(6), q(3),
    connectedExternalNodes(2), theCoordTransf(0), end1Hinge(0), end2Hinge(0),
@@ -269,7 +269,7 @@ ComponentElement2d::getNodePtrs()
 int
 ComponentElement2d::getNumDOF()
 {
-    return 6;
+  return 6;
 }
 
 void
@@ -619,32 +619,32 @@ ComponentElement2d::getMass()
   if (rho > 0.0)  {
     // get initial element length
     double L = theCoordTransf->getInitialLength();
-    
-        if (cMass == 0)  {
 
-            // lumped mass matrix
-            double m = 0.5*rho*L;
-            K(0,0) = K(1,1) = K(3,3) = K(4,4) = m;
+    if (cMass == 0)  {
 
-        } else  {
-            // consistent mass matrix
-            static Matrix ml(6,6);
-            double m = rho*L/420.0;
-            ml(0,0) = ml(3,3) = m*140.0;
-            ml(0,3) = ml(3,0) = m*70.0;
+      // lumped mass matrix
+      double m = 0.5*rho*L;
+      K(0,0) = K(1,1) = K(3,3) = K(4,4) = m;
 
-            ml(1,1) = ml(4,4) = m*156.0;
-            ml(1,4) = ml(4,1) = m*54.0;
-            ml(2,2) = ml(5,5) = m*4.0*L*L;
-            ml(2,5) = ml(5,2) = -m*3.0*L*L;
-            ml(1,2) = ml(2,1) = m*22.0*L;
-            ml(4,5) = ml(5,4) = -ml(1,2);
-            ml(1,5) = ml(5,1) = -m*13.0*L;
-            ml(2,4) = ml(4,2) = -ml(1,5);
-            
-            // transform local mass matrix to global system
-            K = theCoordTransf->getGlobalMatrixFromLocal(ml);
-        }
+    } else  {
+      // consistent mass matrix
+      static Matrix ml(6,6);
+      double m = rho*L/420.0;
+      ml(0,0) = ml(3,3) = m*140.0;
+      ml(0,3) = ml(3,0) = m*70.0;
+
+      ml(1,1) = ml(4,4) = m*156.0;
+      ml(1,4) = ml(4,1) = m*54.0;
+      ml(2,2) = ml(5,5) = m*4.0*L*L;
+      ml(2,5) = ml(5,2) = -m*3.0*L*L;
+      ml(1,2) = ml(2,1) = m*22.0*L;
+      ml(4,5) = ml(5,4) = -ml(1,2);
+      ml(1,5) = ml(5,1) = -m*13.0*L;
+      ml(2,4) = ml(4,2) = -ml(1,5);
+      
+      // transform local mass matrix to global system
+      K = theCoordTransf->getGlobalMatrixFromLocal(ml);
+    }
   }
 
   return K;
@@ -883,128 +883,128 @@ ComponentElement2d::sendSelf(int cTag, Channel &theChannel)
 int
 ComponentElement2d::recvSelf(int cTag, Channel &theChannel, FEM_ObjectBroker &theBroker)
 {
-    int res = 0;
-	
-    static Vector data(24);
+  int res = 0;
 
-    res += theChannel.recvVector(this->getDbTag(), cTag, data);
-    if (res < 0) {
-      opserr << "ComponentElement2d::recvSelf -- could not receive data Vector\n";
-      return res;
-    }
+  static Vector data(24);
 
-    A = data(0);
-    E = data(1); 
-    I = data(2); 
-
-    //    alpha = data(10);
-    //    d = data(11);
-
-    alphaM = data(12);
-    betaK  = data(13);
-    betaK0 = data(14);
-    betaKc = data(15);
-
-    rho = data(3);
-    cMass = (int)data(4);
-    this->setTag((int)data(5));
-    connectedExternalNodes(0) = (int)data(6);
-    connectedExternalNodes(1) = (int)data(7);
-
-    for (int i = 0; i < 4; i++)
-      uCommit(i) = data(20+i);
-
-    // Check if the CoordTransf is null; if so, get a new one
-    int crdTag = (int)data(8);
-    if (theCoordTransf == 0) {
-      theCoordTransf = theBroker.getNewCrdTransf(crdTag);
-      if (theCoordTransf == 0) {
-	opserr << "ComponentElement2d::recvSelf -- could not get a CrdTransf2d\n";
-	exit(-1);
-      }
-    }
-    
-    // Check that the CoordTransf is of the right type; if not, delete
-    // the current one and get a new one of the right type
-    if (theCoordTransf->getClassTag() != crdTag) {
-      delete theCoordTransf;
-      theCoordTransf = theBroker.getNewCrdTransf(crdTag);
-      if (theCoordTransf == 0) {
-	opserr << "ComponentElement2d::recvSelf -- could not get a CrdTransf2d\n";
-	exit(-1);
-      }
-    }
-	
-    // Now, receive the CoordTransf
-    theCoordTransf->setDbTag((int)data(9));
-    res += theCoordTransf->recvSelf(cTag, theChannel, theBroker);
-    if (res < 0) {
-      opserr << "ComponentElement2d::recvSelf -- could not receive CoordTransf\n";
-      return res;
-    }
-
-    // Check if hinge 1 is null; if so, get a new one
-    int hinge1Tag = (int)data(16);
-    if (end1Hinge == 0) {
-      end1Hinge = theBroker.getNewUniaxialMaterial(hinge1Tag);
-      if (end1Hinge == 0) {
-	opserr << "ComponentElement2d::recvSelf -- could not get hinge 1 UniaxialMaterial" << endln;
-	exit(-1);
-      }
-    }
-
-    // Check that hinge 1 is of the right type; if not, delete
-    // the current one and get a new one of the right type
-    if (end1Hinge->getClassTag() != hinge1Tag) {
-      delete end1Hinge;
-      end1Hinge = theBroker.getNewUniaxialMaterial(hinge1Tag);
-      if (end1Hinge == 0) {
-	opserr << "ComponentElement2d::recvSelf -- could not get hinge 1 UniaxialMaterial" << endln;
-	exit(-1);
-      }
-    }
-
-    // Now, receive hinge 1
-    end1Hinge->setDbTag((int)data(17));
-    res += end1Hinge->recvSelf(cTag, theChannel, theBroker);
-    if (res < 0) {
-      opserr << "ComponentElement2d::recvSelf -- could not receive hinge 1" << endln;
-      return res;
-    }
-
-
-    // Check if hinge 2 is null; if so, get a new one
-    int hinge2Tag = (int)data(18);
-    if (end2Hinge == 0) {
-      end2Hinge = theBroker.getNewUniaxialMaterial(hinge2Tag);
-      if (end2Hinge == 0) {
-	opserr << "ComponentElement2d::recvSelf -- could not get hinge 2 UniaxialMaterial" << endln;
-	exit(-1);
-      }
-    }
-
-    // Check that hinge 2 is of the right type; if not, delete
-    // the current one and get a new one of the right type
-    if (end2Hinge->getClassTag() != hinge2Tag) {
-      delete end2Hinge;
-      end2Hinge = theBroker.getNewUniaxialMaterial(hinge2Tag);
-      if (end2Hinge == 0) {
-	opserr << "ComponentElement2d::recvSelf -- could not get hinge 2 UniaxialMaterial" << endln;
-	exit(-1);
-      }
-    }
-
-    // Now, receive hinge 2
-    end2Hinge->setDbTag((int)data(19));
-    res += end2Hinge->recvSelf(cTag, theChannel, theBroker);
-    if (res < 0) {
-      opserr << "ComponentElement2d::recvSelf -- could not receive hinge 2" << endln;
-      return res;
-    }
-
-    this->revertToLastCommit();
-    
+  res += theChannel.recvVector(this->getDbTag(), cTag, data);
+  if (res < 0) {
+    opserr << "ComponentElement2d::recvSelf -- could not receive data Vector\n";
     return res;
+  }
+
+  A = data(0);
+  E = data(1); 
+  I = data(2); 
+
+  //    alpha = data(10);
+  //    d = data(11);
+
+  alphaM = data(12);
+  betaK  = data(13);
+  betaK0 = data(14);
+  betaKc = data(15);
+
+  rho = data(3);
+  cMass = (int)data(4);
+  this->setTag((int)data(5));
+  connectedExternalNodes(0) = (int)data(6);
+  connectedExternalNodes(1) = (int)data(7);
+
+  for (int i = 0; i < 4; i++)
+    uCommit(i) = data(20+i);
+
+  // Check if the CoordTransf is null; if so, get a new one
+  int crdTag = (int)data(8);
+  if (theCoordTransf == 0) {
+    theCoordTransf = theBroker.getNewCrdTransf(crdTag);
+    if (theCoordTransf == 0) {
+      opserr << "ComponentElement2d::recvSelf -- could not get a CrdTransf2d\n";
+      exit(-1);
+    }
+  }
+  
+  // Check that the CoordTransf is of the right type; if not, delete
+  // the current one and get a new one of the right type
+  if (theCoordTransf->getClassTag() != crdTag) {
+    delete theCoordTransf;
+    theCoordTransf = theBroker.getNewCrdTransf(crdTag);
+    if (theCoordTransf == 0) {
+      opserr << "ComponentElement2d::recvSelf -- could not get a CrdTransf2d\n";
+      exit(-1);
+    }
+  }
+
+  // Now, receive the CoordTransf
+  theCoordTransf->setDbTag((int)data(9));
+  res += theCoordTransf->recvSelf(cTag, theChannel, theBroker);
+  if (res < 0) {
+    opserr << "ComponentElement2d::recvSelf -- could not receive CoordTransf\n";
+    return res;
+  }
+
+  // Check if hinge 1 is null; if so, get a new one
+  int hinge1Tag = (int)data(16);
+  if (end1Hinge == 0) {
+    end1Hinge = theBroker.getNewUniaxialMaterial(hinge1Tag);
+    if (end1Hinge == 0) {
+      opserr << "ComponentElement2d::recvSelf -- could not get hinge 1 UniaxialMaterial" << endln;
+      exit(-1);
+    }
+  }
+
+  // Check that hinge 1 is of the right type; if not, delete
+  // the current one and get a new one of the right type
+  if (end1Hinge->getClassTag() != hinge1Tag) {
+    delete end1Hinge;
+    end1Hinge = theBroker.getNewUniaxialMaterial(hinge1Tag);
+    if (end1Hinge == 0) {
+      opserr << "ComponentElement2d::recvSelf -- could not get hinge 1 UniaxialMaterial" << endln;
+      exit(-1);
+    }
+  }
+
+  // Now, receive hinge 1
+  end1Hinge->setDbTag((int)data(17));
+  res += end1Hinge->recvSelf(cTag, theChannel, theBroker);
+  if (res < 0) {
+    opserr << "ComponentElement2d::recvSelf -- could not receive hinge 1" << endln;
+    return res;
+  }
+
+
+  // Check if hinge 2 is null; if so, get a new one
+  int hinge2Tag = (int)data(18);
+  if (end2Hinge == 0) {
+    end2Hinge = theBroker.getNewUniaxialMaterial(hinge2Tag);
+    if (end2Hinge == 0) {
+      opserr << "ComponentElement2d::recvSelf -- could not get hinge 2 UniaxialMaterial" << endln;
+      exit(-1);
+    }
+  }
+
+  // Check that hinge 2 is of the right type; if not, delete
+  // the current one and get a new one of the right type
+  if (end2Hinge->getClassTag() != hinge2Tag) {
+    delete end2Hinge;
+    end2Hinge = theBroker.getNewUniaxialMaterial(hinge2Tag);
+    if (end2Hinge == 0) {
+      opserr << "ComponentElement2d::recvSelf -- could not get hinge 2 UniaxialMaterial" << endln;
+      exit(-1);
+    }
+  }
+
+  // Now, receive hinge 2
+  end2Hinge->setDbTag((int)data(19));
+  res += end2Hinge->recvSelf(cTag, theChannel, theBroker);
+  if (res < 0) {
+    opserr << "ComponentElement2d::recvSelf -- could not receive hinge 2" << endln;
+    return res;
+  }
+
+  this->revertToLastCommit();
+  
+  return res;
 }
 
 void
@@ -1014,48 +1014,48 @@ ComponentElement2d::Print(OPS_Stream &s, int flag)
   this->getResistingForce();
 
   if (flag == -1) {
-      int eleTag = this->getTag();
-      s << "EL_BEAM\t" << eleTag << "\t";
-      s << 0 << "\t" << 0 << "\t" << connectedExternalNodes(0) << "\t" << connectedExternalNodes(1);
-      s << "0\t0.0000000\n";
+    int eleTag = this->getTag();
+    s << "EL_BEAM\t" << eleTag << "\t";
+    s << 0 << "\t" << 0 << "\t" << connectedExternalNodes(0) << "\t" << connectedExternalNodes(1);
+    s << "0\t0.0000000\n";
   }
 
   if (flag == OPS_PRINT_CURRENTSTATE) {
-      this->getResistingForce();
-      s << "\nComponentElement2d: " << this->getTag() << endln;
-      s << "\tConnected Nodes: " << connectedExternalNodes;
-      s << "\tCoordTransf: " << theCoordTransf->getTag() << endln;
-      s << "\tmass density:  " << rho << endln;
-      double P = q(0);
-      double M1 = q(1);
-      double M2 = q(2);
-      double L = theCoordTransf->getInitialLength();
-      double V = (M1 + M2) / L;
-      s << "\tEnd 1 Forces (P V M): " << -P + p0[0]
-          << " " << V + p0[1] << " " << M1 << endln;
-      s << "\tEnd 2 Forces (P V M): " << P
-          << " " << -V + p0[2] << " " << M2 << endln;
+    this->getResistingForce();
+    s << "\nComponentElement2d: " << this->getTag() << endln;
+    s << "\tConnected Nodes: " << connectedExternalNodes;
+    s << "\tCoordTransf: " << theCoordTransf->getTag() << endln;
+    s << "\tmass density:  " << rho << endln;
+    double P = q(0);
+    double M1 = q(1);
+    double M2 = q(2);
+    double L = theCoordTransf->getInitialLength();
+    double V = (M1 + M2) / L;
+    s << "\tEnd 1 Forces (P V M): " << -P + p0[0]
+        << " " << V + p0[1] << " " << M1 << endln;
+    s << "\tEnd 2 Forces (P V M): " << P
+        << " " << -V + p0[2] << " " << M2 << endln;
   }
 
   if (flag == OPS_PRINT_PRINTMODEL_JSON) {
-      s << "\t\t\t{";
-      s << "\"name\": " << this->getTag() << ", ";
-      s << "\"type\": \"ComponentElement2d\", ";
-      s << "\"nodes\": [" << connectedExternalNodes(0) << ", " << connectedExternalNodes(1) << "], ";
-      s << "\"E\": " << E << ", ";
-      s << "\"A\": " << A << ", ";
-      s << "\"Iz\": " << I << ", ";
-      s << "\"massperlength\": " << rho << ", ";
-      s << "\"materials\": [" ;
-      if (end1Hinge) 
-        s << "\"" << end1Hinge->getTag() << "\", ";
-      else
-        s << "null, ";
-      if (end2Hinge) 
-        s << "\"" << end2Hinge->getTag() << "\"], ";
-      else
-        s << "null], ";
-      s << "\"crdTransformation\": \"" << theCoordTransf->getTag() << "\"}";
+    s << "\t\t\t{";
+    s << "\"name\": " << this->getTag() << ", ";
+    s << "\"type\": \"ComponentElement2d\", ";
+    s << "\"nodes\": [" << connectedExternalNodes(0) << ", " << connectedExternalNodes(1) << "], ";
+    s << "\"E\": " << E << ", ";
+    s << "\"A\": " << A << ", ";
+    s << "\"Iz\": " << I << ", ";
+    s << "\"massperlength\": " << rho << ", ";
+    s << "\"materials\": [" ;
+    if (end1Hinge) 
+      s << "\"" << end1Hinge->getTag() << "\", ";
+    else
+      s << "null, ";
+    if (end2Hinge) 
+      s << "\"" << end2Hinge->getTag() << "\"], ";
+    else
+      s << "null], ";
+    s << "\"crdTransformation\": \"" << theCoordTransf->getTag() << "\"}";
   }
 }
 
@@ -1086,7 +1086,8 @@ ComponentElement2d::setResponse(const char **argv, int argc, OPS_Stream &output)
     theResponse =  new ElementResponse(this, 2, P);
   
   // local forces
-  }    else if (strcmp(argv[0],"localForce") == 0 || strcmp(argv[0],"localForces") == 0) {
+  }
+  else if (strcmp(argv[0],"localForce") == 0 || strcmp(argv[0],"localForces") == 0) {
 
     output.tag("ResponseType","N_1");
     output.tag("ResponseType","V_1");
@@ -1098,16 +1099,16 @@ ComponentElement2d::setResponse(const char **argv, int argc, OPS_Stream &output)
     theResponse = new ElementResponse(this, 3, P);
 
   // basic forces
-  }    else if (strcmp(argv[0],"basicForce") == 0 || strcmp(argv[0],"basicForces") == 0) {
+  }
+  else if (strcmp(argv[0],"basicForce") == 0 || strcmp(argv[0],"basicForces") == 0) {
 
     output.tag("ResponseType","N");
     output.tag("ResponseType","M_1");
     output.tag("ResponseType","M_2");
     
     theResponse = new ElementResponse(this, 4, Vector(3));
-    
-  
-  } else if (strcmp(argv[0],"hingeDefoAndForce") == 0) {
+  }
+  else if (strcmp(argv[0],"hingeDefoAndForce") == 0) {
 
     output.tag("ResponseType","end1_Defo");
     output.tag("ResponseType","end1_Force");
@@ -1115,8 +1116,8 @@ ComponentElement2d::setResponse(const char **argv, int argc, OPS_Stream &output)
     output.tag("ResponseType","end2_Force");
     
     theResponse = new ElementResponse(this, 5, Vector(4));
-
-  } else if (strcmp(argv[0],"hingeTangent") == 0) {
+  }
+  else if (strcmp(argv[0],"hingeTangent") == 0) {
 
     output.tag("ResponseType","end1_Tangent");
     output.tag("ResponseType","end1_Tangent");

@@ -70,7 +70,7 @@ extern "C" int OPS_ResetInputNoBuilder(ClientData,
                                        Tcl_Interp *, int cArg, int mArg,
                                        TCL_Char ** const argv, Domain *);
 
-Tcl_CmdProc TclCommand_record;
+
 Tcl_CmdProc XaraCmd_setLoadConst;
 Tcl_CmdProc XaraCmd_setCreep;
 
@@ -95,9 +95,9 @@ static struct {
   {"getLoadFactor",       &XaraCmd_getLoadFactor},
 
   //
-  {"basicDeformation",    &basicDeformation},
-  {"basicForce",          &basicForce},
-  {"basicStiffness",      &basicStiffness},
+  {"basicDeformation",    &XaraCmd_basicDeformation},
+  {"basicForce",          &XaraCmd_basicForce},
+  {"basicStiffness",      &XaraCmd_basicStiffness},
 
 
   {"nodeDOFs",            &XaraCmd_nodeDOFs},
@@ -149,18 +149,18 @@ static struct {
   {"eleDynamicalForce",   &OpenSees::DomainCommands::eleDynamicalForce, },
   {"updateElementDomain", &OpenSees::DomainCommands::updateElementDomain},
 
-  {"sectionForce",        &sectionForce},
-  {"sectionTag",          &sectionTag},
-  {"sectionDisplacement", &sectionDisplacement},
-  {"sectionDeformation",  &sectionDeformation},
-  {"sectionStiffness",    &sectionStiffness},
-  {"sectionFlexibility",  &sectionFlexibility},
-  {"sectionLocation",     &sectionLocation},
-  {"sectionWeight",       &sectionWeight},
+  {"sectionForce",        &XaraCmd_sectionForce},
+  {"sectionTag",          &XaraCmd_sectionTag},
+  {"sectionDisplacement", &XaraCmd_sectionDisplacement},
+  {"sectionDeformation",  &XaraCmd_sectionDeformation},
+  {"sectionStiffness",    &XaraCmd_sectionStiffness},
+  {"sectionFlexibility",  &XaraCmd_sectionFlexibility},
+  {"sectionLocation",     &XaraCmd_sectionLocation},
+  {"sectionWeight",       &XaraCmd_sectionWeight},
 
   // Recorders
-  {"recorderValue",       &OPS_recorderValue},
-  {"record",              &TclCommand_record},
+  {"recorderValue",        &XaraCmd_recorderValue},
+  {"record",               &XaraCmd_record},
 
   {"InitialStateAnalysis", &InitialStateAnalysis},
 };
@@ -168,9 +168,10 @@ static struct {
 
 
 static int 
-XaraCmd_BadDomainCommand(ClientData, Tcl_Interp* interp, 
-                          ArgSize argc, 
-                          TCL_Char** const argv)
+XaraCmd_BadDomainCommand(ClientData,
+                         Tcl_Interp* interp, 
+                         ArgSize argc, 
+                         TCL_Char** const argv)
 {
   opserr << OpenSees::PromptModelError
          << "The model does not exist or has been destroyed."
@@ -541,9 +542,11 @@ getEleLoadTags(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
   return TCL_OK;
 }
 
+
 int
 getEleLoadData(ClientData clientData, 
-               Tcl_Interp *interp, ArgSize argc,
+               Tcl_Interp *interp,
+               ArgSize argc,
                TCL_Char ** const argv)
 {
   // getLoadData <patternTag?>
@@ -616,7 +619,8 @@ getEleLoadData(ClientData clientData,
 
   } else {
     opserr << OpenSees::PromptValueError 
-           << "want - getEleLoadTags <patternTag?>" << "\n";
+           << "want - getEleLoadTags <patternTag?>" 
+           << "\n";
     return TCL_ERROR;
   }
 

@@ -30,8 +30,6 @@
 #include <Node.h>
 #include <ErrorHandler.h>
 #include <ElementResponse.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <elementAPI.h>
 #include <Parameter.h>
 
@@ -39,7 +37,6 @@
 #include <cmath>
 #include <algorithm>
 #include <string>
-#include <stdio.h>
 #include <stdlib.h>
 
 void*
@@ -92,6 +89,7 @@ OPS_ADD_RUNTIME_VPV(OPS_FSIFluidElement2D)
         dData[0],
         thickness);
 }
+
 
 FSIFluidElement2D::FSIFluidElement2D()
     : Element(0, ELE_TAG_FSIFluidElement2D)
@@ -251,12 +249,14 @@ const Matrix& FSIFluidElement2D::getTangentStiff(void)
     return K;
 }
 
-const Matrix& FSIFluidElement2D::getInitialStiff(void)
+const Matrix&
+FSIFluidElement2D::getInitialStiff()
 {
     return getTangentStiff();
 }
 
-const Matrix& FSIFluidElement2D::getDamp(void)
+const Matrix&
+FSIFluidElement2D::getDamp()
 {
     // initialize matrix
     static Matrix C(4, 4);
@@ -264,7 +264,8 @@ const Matrix& FSIFluidElement2D::getDamp(void)
     return C;
 }
 
-const Matrix& FSIFluidElement2D::getMass(void)
+const Matrix&
+FSIFluidElement2D::getMass()
 {
     // fluid mass
     static Matrix M(4, 4);
@@ -376,123 +377,9 @@ FSIFluidElement2D::getResistingForceIncInertia()
     return R;
 }
 
-int FSIFluidElement2D::sendSelf(int commitTag, Channel& theChannel)
-{
-    int res = 0;
 
-    // note: we don't check for dataTag == 0 for Element
-    // objects as that is taken care of in a commit by the Domain
-    // object - don't want to have to do the check if sending data
-    int dataTag = this->getDbTag();
-
-    // a counter
-    int counter;
-
-    // has load flag
-    bool has_load = m_load != nullptr;
-
-    // INT data
-    // 1 tag +
-    // 4 node tags +
-    // 1 has_load_flag
-    static ID idData(6);
-    counter = 0;
-    idData(counter++) = getTag();
-    for (int i = 0; i < 4; ++i)
-        idData(counter++) = m_node_ids(i);
-    idData(counter++) = static_cast<int>(has_load);
-    res = theChannel.sendID(dataTag, commitTag, idData);
-    if (res < 0) {
-        opserr << "WARNING FSIFluidElement2D::sendSelf() - " << this->getTag() << " failed to send ID\n";
-        return res;
-    }
-
-    // DOUBLE data
-    // 1 c +
-    // 1 thickness +
-    // 4 if has_load else 0
-    int NLoad = has_load ? 4 : 0;
-    Vector vectData(1 + 1 + NLoad);
-    counter = 0;
-    vectData(counter++) = m_c;
-    vectData(counter++) = m_thickness;
-    if (has_load) {
-        for (int i = 0; i < 4; ++i)
-            vectData(counter++) = (*m_load)(i);
-    }
-    res = theChannel.sendVector(dataTag, commitTag, vectData);
-    if (res < 0) {
-        opserr << "WARNING FSIFluidElement2D::sendSelf() - " << this->getTag() << " failed to send Vector\n";
-        return res;
-    }
-
-    // done
-    return res;
-}
-
-int FSIFluidElement2D::recvSelf(int commitTag, Channel& theChannel, FEM_ObjectBroker& theBroker)
-{
-    int res = 0;
-
-    int dataTag = this->getDbTag();
-
-    // a counter
-    int counter;
-
-    // INT data
-    // 1 tag +
-    // 4 node tags +
-    // 1 has_load_flag
-    static ID idData(6);
-    res = theChannel.recvID(dataTag, commitTag, idData);
-    if (res < 0) {
-        opserr << "WARNING FSIFluidElement2D::recvSelf() - " << this->getTag() << " failed to receive ID\n";
-        return res;
-    }
-
-    counter = 0;
-    setTag(idData(counter++));
-    for (int i = 0; i < 4; ++i)
-        m_node_ids(i) = idData(counter++);
-    bool has_load = static_cast<bool>(idData(counter++));
-
-    // create load
-    if (has_load) {
-        if (m_load == nullptr)
-            m_load = new Vector(4);
-    }
-    else {
-        if (m_load) {
-            delete m_load;
-            m_load = nullptr;
-        }
-    }
-
-    // DOUBLE data
-    // 1 c +
-    // 1 thickness +
-    // 4 if has_load else 0
-    int NLoad = has_load ? 4 : 0;
-    Vector vectData(1 + 1 + NLoad);
-    res = theChannel.recvVector(dataTag, commitTag, vectData);
-    if (res < 0) {
-        opserr << "WARNING FSIFluidElement2D::recvSelf() - " << this->getTag() << " failed to receive Vector\n";
-        return res;
-    }
-
-    counter = 0;
-    m_c = vectData(counter++);
-    m_thickness = vectData(counter++);
-    if (has_load) {
-        for (int i = 0; i < 4; ++i)
-            (*m_load)(i) = vectData(counter++);
-    }
-
-    // done
-    return res;
-}
-
-const Vector& FSIFluidElement2D::getU() const
+const Vector&
+FSIFluidElement2D::getU() const
 {
     static Vector U(4);
     for (int j = 0; j < 4; ++j) {
@@ -502,7 +389,8 @@ const Vector& FSIFluidElement2D::getU() const
     return U;
 }
 
-const Vector& FSIFluidElement2D::getV() const
+const Vector& 
+FSIFluidElement2D::getV() const
 {
     static Vector U(4);
     for (int j = 0; j < 4; ++j) {

@@ -46,18 +46,22 @@ Tcl_CmdProc XaraCmd_getNodeTags;
 Tcl_CmdProc XaraCmd_region;
 
 // domain/recorder.cpp
-Tcl_CmdProc OPS_recorderValue;
+Tcl_CmdProc XaraCmd_record;
+Tcl_CmdProc XaraCmd_recorderValue;
 
 
-// domain/section.cpp
-Tcl_CmdProc sectionForce;
-Tcl_CmdProc sectionDeformation;
-Tcl_CmdProc sectionStiffness;
-Tcl_CmdProc sectionFlexibility;
-Tcl_CmdProc sectionLocation;
-Tcl_CmdProc sectionWeight;
-Tcl_CmdProc sectionTag;
-Tcl_CmdProc sectionDisplacement;
+// domain/response.cpp
+Tcl_CmdProc XaraCmd_basicDeformation;
+Tcl_CmdProc XaraCmd_basicForce;
+Tcl_CmdProc XaraCmd_basicStiffness;
+Tcl_CmdProc XaraCmd_sectionForce;
+Tcl_CmdProc XaraCmd_sectionDeformation;
+Tcl_CmdProc XaraCmd_sectionStiffness;
+Tcl_CmdProc XaraCmd_sectionFlexibility;
+Tcl_CmdProc XaraCmd_sectionLocation;
+Tcl_CmdProc XaraCmd_sectionWeight;
+Tcl_CmdProc XaraCmd_sectionTag;
+Tcl_CmdProc XaraCmd_sectionDisplacement;
 
 
 
@@ -123,11 +127,6 @@ Tcl_CmdProc modalDamping;
 
 Tcl_CmdProc modalDampingQ;
 
-Tcl_CmdProc basicDeformation;
-
-Tcl_CmdProc basicForce;
-
-Tcl_CmdProc basicStiffness;
 
 // added: Chris McGann, U.Washington for initial state analysis of nDMaterials
 Tcl_CmdProc InitialStateAnalysis;

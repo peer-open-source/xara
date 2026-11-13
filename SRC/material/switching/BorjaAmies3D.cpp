@@ -78,7 +78,7 @@ int
 BorjaAmies3D::setTrialStrain(const Vector &strain_from_element)
 {
   for (int i = 0; i < 6; ++i)
-      m_strain_np1(i) = strain_from_element(i);
+    m_strain_np1(i) = strain_from_element(i);
 
   return this->integrate();
 }
