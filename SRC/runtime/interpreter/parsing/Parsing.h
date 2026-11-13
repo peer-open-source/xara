@@ -22,11 +22,12 @@
 #include <string.h>
 #include <logging/Logging.h>
 #ifndef TCL_Char
-typedef const char TCL_Char;
+  typedef const char TCL_Char;
 #endif
 #ifndef G3_Char
-typedef const char G3_Char;
+  typedef const char G3_Char;
 #endif
+typedef const char ** const CharArgs;
 
 // As suggested by https://core.tcl-lang.org/tcl/wiki?name=Migrating+C+extensions+to+Tcl+9
 #ifndef TCL_SIZE_MAX
@@ -84,7 +85,6 @@ int
 GetDoubleParam(Tcl_Interp*, Domain&, const char* arg, double* value, Parameter*&);
 
 } // namespace Parsing
-
 
 } // namespace OpenSees
 
@@ -151,3 +151,10 @@ GetNodeTags(Tcl_Interp* interp,
 }
 
 } // namespace Xara
+
+
+#define XARA_CMD(fn, cd, it, ac, av) \
+  int XaraCmd_##fn(ClientData cd, \
+                    Tcl_Interp *it, \
+                    ArgSize ac, \
+                    TCL_Char ** const av)
