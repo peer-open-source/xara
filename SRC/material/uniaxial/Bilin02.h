@@ -18,7 +18,7 @@
 **                                                                    **
 ** ****************************************************************** */
 
-//Modified Ibarra-Medina-Krawinkler with Bilinear hysteretic response
+// Modified Ibarra-Medina-Krawinkler with Bilinear hysteretic response
 
 //**********************************************************************                                                                    
 // Code Developed by: Dimitrios G. Lignos
@@ -32,9 +32,7 @@
 // Oregon State University, OR, USA
 //**********************************************************************
 
-#ifndef Bilin02_h
-#define Bilin02_h
-
+#pragma once
 #include <UniaxialMaterial.h>
 
 class Bilin02 : public UniaxialMaterial
@@ -58,7 +56,7 @@ class Bilin02 : public UniaxialMaterial
   Bilin02();
   ~Bilin02();
 
-  const char *getClassType(void) const {return "Bilin02";};
+  const char *getClassType() const override {return "Bilin02";}
   int setTrialStrain(double strain, double strainRate = 0.0);
   double getStrain(void);
   double getStress(void);
@@ -67,12 +65,9 @@ class Bilin02 : public UniaxialMaterial
   int commitState(void);
   int revertToLastCommit(void);    
   int revertToStart(void);        
-  UniaxialMaterial *getCopy(void);
-  int sendSelf(int commitTag, Channel &theChannel);  
-  int recvSelf(int commitTag, Channel &theChannel,
-               FEM_ObjectBroker &theBroker);    
+  UniaxialMaterial *getCopy();
  
-  void Print(OPS_Stream &s, int flag =0);
+  void Print(OPS_Stream &s, int flag);
  
  private:
   //my functions
@@ -192,7 +187,3 @@ class Bilin02 : public UniaxialMaterial
   
   int commitCalledOnce;
 };
-
-
-#endif
-  

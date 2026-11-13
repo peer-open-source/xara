@@ -4412,11 +4412,6 @@ Vector TwentySevenNodeBrick::getWeightofGP()
 //  return K;
 //}
 
-//const Matrix&
-//TwentySevenNodeBrick::getSecantStiff ()
-//{
-//  return K;
-//}
 
 //Commented by Xiaoyan     Use the form like Brick3d
 //const Matrix & TwentySevenNodeBrick::getDamp ()
