@@ -873,7 +873,7 @@ SteelDRC::Print(OPS_Stream &s, int flag)
 	if (flag == OPS_PRINT_PRINTMODEL_JSON) {
  		double aux0[3] = {euN, fuN, fuN};
  		natural2eng(aux0,1);
- 		s << "\t\t\t{";
+ 		s << OPS_PRINT_JSON_MATE_INDENT << "{";
  		s << "\"name\": \"" << this->getTag() << "\", ";
  		s << "\"type\": \"SteelDRC\", ";
  		s << "\"E\": " << E << ", ";

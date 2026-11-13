@@ -31,7 +31,7 @@
 #include <QzSimple2.h>
 #include <PyLiq1.h> // RWB
 #include <TzLiq1.h> // RWB
-#include <QzLiq1.h> // Sumeet
+#include <QzLiq1.h>
 #include <PySimple1Gen.h>
 #include <TzSimple1Gen.h>
 #include <TimeSeries.h>
@@ -41,6 +41,12 @@
 #include <Vector.h>
 #include <string.h>
 
+#if defined(_MSC_VER) && !defined(strcasecmp)
+#  include <string.h>
+#  define strcasecmp _stricmp
+#else
+#  include <strings.h>
+#endif
 
 int seriesTag;
 
@@ -68,8 +74,8 @@ TclBasicBuilder_addPyTzQzMaterial(ClientData clientData, Tcl_Interp *interp,
   //  INSERTING THE EXTRA LINES FOR PySimple1 //////////////////////////
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
-  if ((strcmp(argv[1], "PySimple1") == 0) ||
-      (strcmp(argv[1], "PySimple2") == 0)) {
+  if ((strcasecmp(argv[1], "PySimple1") == 0) ||
+      (strcasecmp(argv[1], "PySimple2") == 0)) {
     if (argc < 7) {
       opserr << "WARNING insufficient arguments\n";
       opserr << "Want: uniaxialMaterial PySimple1 tag? soilType? pult? y50? "
@@ -129,7 +135,7 @@ TclBasicBuilder_addPyTzQzMaterial(ClientData clientData, Tcl_Interp *interp,
   //  INSERTING THE EXTRA LINES FOR PyLiq1 //////////////////////////
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
-  else if (strcmp(argv[1], "PyLiq1") == 0) {
+  else if (strcasecmp(argv[1], "PyLiq1") == 0) {
     if (argc < 11) {
       opserr << "WARNING insufficient arguments\n";
       opserr << "Want: uniaxialMaterial PyLiq1 tag? soilType? pult? y50? drag? "
@@ -211,8 +217,8 @@ TclBasicBuilder_addPyTzQzMaterial(ClientData clientData, Tcl_Interp *interp,
 
   //  INSERTING THE EXTRA LINES FOR QzSimple1   //
 
-  else if ((strcmp(argv[1], "QzSimple1") == 0) ||
-           (strcmp(argv[1], "QzSimple2") == 0)) {
+  else if ((strcasecmp(argv[1], "QzSimple1") == 0) ||
+           (strcasecmp(argv[1], "QzSimple2") == 0)) {
 
     if (argc < 6) {
       opserr << "WARNING insufficient arguments\n";
@@ -271,7 +277,7 @@ TclBasicBuilder_addPyTzQzMaterial(ClientData clientData, Tcl_Interp *interp,
   //  INSERTING THE EXTRA LINES FOR QzLiq1 //////////////////////////
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
-  else if (strcmp(argv[1], "QzLiq1") == 0) {
+  else if (strcasecmp(argv[1], "QzLiq1") == 0) {
     if (argc < 11) {
       opserr << "WARNING insufficient arguments\n";
       opserr << "Want: uniaxialMaterial QzLiq1 tag? qzType? qult? z50? "
@@ -285,7 +291,6 @@ TclBasicBuilder_addPyTzQzMaterial(ClientData clientData, Tcl_Interp *interp,
 
     int tag, qzType, solidElem1, solidElem2, seriesTag;
     double qult, z50, suction, dashpot, alpha;
-
     if (Tcl_GetInt(interp, argv[2], &tag) != TCL_OK) {
       opserr << "WARNING invalid uniaxialMaterial QzLiq1 tag" << OpenSees::SignalMessageEnd;
       return 0;
@@ -335,7 +340,8 @@ TclBasicBuilder_addPyTzQzMaterial(ClientData clientData, Tcl_Interp *interp,
       // Parsing was successful, allocate the material
       theMaterial = new QzLiq1(tag, qzType, qult, z50, suction, dashpot, alpha,
                                solidElem1, solidElem2, theDomain);
-    } else {
+    }
+    else {
       if (Tcl_GetInt(interp, argv[10], &seriesTag) != TCL_OK) {
         opserr << "WARNING time Series" << OpenSees::SignalMessageEnd;
         return 0;
@@ -349,14 +355,13 @@ TclBasicBuilder_addPyTzQzMaterial(ClientData clientData, Tcl_Interp *interp,
       theMaterial = new QzLiq1(tag, qzType, qult, z50, suction, dashpot, alpha,
                                theDomain, theSeries);
     }
-
   }
 
   //  INSERTING THE EXTRA LINES FOR TzSimple1 //////////////////////////
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
-  else if ((strcmp(argv[1], "TzSimple1") == 0) ||
-           (strcmp(argv[1], "TzSimple2") == 0)) {
+  else if ((strcasecmp(argv[1], "TzSimple1") == 0) ||
+           (strcasecmp(argv[1], "TzSimple2") == 0)) {
     if (argc < 6) {
       opserr << "WARNING insufficient arguments\n";
       opserr << "Want: uniaxialMaterial TzSimple1 tag? tzType? tult? z50? "
@@ -367,7 +372,6 @@ TclBasicBuilder_addPyTzQzMaterial(ClientData clientData, Tcl_Interp *interp,
 
     int tag, tzType;
     double tult, z50, dashpot;
-
     if (Tcl_GetInt(interp, argv[2], &tag) != TCL_OK) {
       opserr << "WARNING invalid uniaxialMaterial TzSimple1 tag" << OpenSees::SignalMessageEnd;
       return 0;
@@ -410,7 +414,7 @@ TclBasicBuilder_addPyTzQzMaterial(ClientData clientData, Tcl_Interp *interp,
   //  INSERTING THE EXTRA LINES FOR TzLiq1 //////////////////////////
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
-  else if (strcmp(argv[1], "TzLiq1") == 0) {
+  else if (strcasecmp(argv[1], "TzLiq1") == 0) {
     if (argc < 9) {
       opserr << "WARNING insufficient arguments\n";
       opserr << "Want: uniaxialMaterial TzLiq1 tag? tzType? tult? z50? "
@@ -476,8 +480,6 @@ TclBasicBuilder_addPyTzQzMaterial(ClientData clientData, Tcl_Interp *interp,
                                theDomain, theSeries);
     }
   }
-
-  //////////////////////////////////////////////////////////////////////
 
   return theMaterial;
 }
