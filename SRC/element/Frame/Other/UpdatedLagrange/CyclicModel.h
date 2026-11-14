@@ -1,3 +1,12 @@
+//===----------------------------------------------------------------------===//
+//
+//        OpenSees - Open System for Earthquake Engineering Simulation
+//
+//===----------------------------------------------------------------------===//
+//
+//  Rohit Kaul       (rkaul@stanford.edu)
+//  Greg Deierlein   (ggd@stanford.edu)
+//
 #ifndef CyclicModel_H
 #define CyclicModel_H
 
@@ -39,28 +48,28 @@ private:
 	int initNewTask();
 
 protected:
-double resFactor;
-double cycFactor, cycFactor_hist;
-double f_hist, d_hist;
-double f_curr, d_curr;
-double delT_curr, delT_hist;
-double f_bgn, d_bgn;
-double f_end, d_end;
+	double resFactor;
+	double cycFactor, cycFactor_hist;
+	double f_hist, d_hist;
+	double f_curr, d_curr;
+	double delT_curr, delT_hist;
+	double f_bgn, d_bgn;
+	double f_end, d_end;
 
-bool   initYieldPos, initYieldNeg;
-bool   initCyc;
-bool   yielding, yielding_hist;
-double initFpos,initDpos;
-double initFneg,initDneg;
-double initFMag,initDMag;
-double k_init;
-double k_hist, k_curr;
-double fpeakPos, fpeakNeg;
-double dpeakPos, dpeakNeg;
-int    state_hist, state_curr;
+	bool   initYieldPos, initYieldNeg;
+	bool   initCyc;
+	bool   yielding, yielding_hist;
+	double initFpos,initDpos;
+	double initFneg,initDneg;
+	double initFMag,initDMag;
+	double k_init;
+	double k_hist, k_curr;
+	double fpeakPos, fpeakNeg;
+	double dpeakPos, dpeakNeg;
+	int    state_hist, state_curr;
 
-const static int Loading,Unloading, Crossover;
-const static double Tol, delK;
+	const static int Loading,Unloading, Crossover;
+	const static double Tol, delK;
 };
 
 #endif

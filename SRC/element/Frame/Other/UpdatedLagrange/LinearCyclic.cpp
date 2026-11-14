@@ -14,10 +14,10 @@ LinearCyclic::~LinearCyclic()
 }
 
 
-CyclicModel *LinearCyclic::getCopy()
+CyclicModel *
+LinearCyclic::getCopy()
 {
-CyclicModel *newModel = new LinearCyclic(getTag());	
-	return newModel;
+	return new LinearCyclic(getTag());
 }
 
 double LinearCyclic::getTaskFactor()

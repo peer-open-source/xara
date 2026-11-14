@@ -1,6 +1,13 @@
-#ifndef LinearCyclic_H
-#define LinearCyclic_H
-
+//===----------------------------------------------------------------------===//
+//
+//        OpenSees - Open System for Earthquake Engineering Simulation
+//
+//===----------------------------------------------------------------------===//
+//
+//  Rohit Kaul       (rkaul@stanford.edu)
+//  Greg Deierlein   (ggd@stanford.edu)
+//
+#pragma once
 #include <CyclicModel.h>
 
 class LinearCyclic : public CyclicModel
@@ -14,6 +21,3 @@ public:
 protected:
 	double getTaskFactor();
 };
-
-#endif
-

@@ -39,7 +39,7 @@ InelasticYS2DGNL::InelasticYS2DGNL(int tag, // double a, double e, double i,
 				   YieldSurface_BC *ysEnd1,
 				   YieldSurface_BC *ysEnd2,
 				   int rf_algo, bool islinear, double rho)
-  :UpdatedLagrangianBeam2D(tag, TAG_InelasticYS2DGNL, Nd1, Nd2, islinear),
+  : UpdatedLagrangianBeam2D(tag, TAG_InelasticYS2DGNL, Nd1, Nd2, islinear),
    end1G(6,1), end2G(6,1), Stiff(6,6),
    forceRecoveryAlgo(rf_algo), forceRecoveryAlgo_orig(rf_algo),
    end1Damage(false), end2Damage(false), split_step(false)

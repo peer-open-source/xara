@@ -20,11 +20,8 @@
 ** ****************************************************************** **/
 
 #include <Domain.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <math.h>
 #include <stdlib.h>
-#include <elementAPI.h>
 
 #include "Elastic2DGNL.h"
 
@@ -34,14 +31,15 @@
 // Construction/Destruction
 //////////////////////////////////////////////////////////////////////
 
+#include <elementAPI.h>
 void * OPS_ADD_RUNTIME_VPV(OPS_Elastic2DGNL)
 {
     if (OPS_GetNumRemainingInputArgs() < 6)
     {
-	opserr << "WARNING insufficient arguments\n";
-	opserr << "element element2dGNL int tag, int Nd1, int Nd2, double A, double E, double Iz, <int linear>\n";
+        opserr << "WARNING insufficient arguments\n";
+        opserr << "element element2dGNL int tag, int Nd1, int Nd2, double A, double E, double Iz, <int linear>\n";
 
-	return 0;
+        return 0;
     }
 
     int idata[3];
@@ -149,18 +147,3 @@ void Elastic2dGNL::Print(OPS_Stream &s, int flag)
 	if(isLinear) s << "(1st-Order):\n";
 	else		 s << "(2nd-Order):\n";
 }
-
-int Elastic2dGNL::sendSelf(int commitTag, Channel &theChannel)
-{
-	opserr << "WARNING (W_C_10) - Elastic2dGNL::sendSelf(..) [" << getTag() <<"]\n";
-	opserr << "method not implemented\n";
-	return -1;
-}
-
-int Elastic2dGNL::recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker)
-{
-        opserr << "WARNING (W_C_20) - Elastic2dGNL::recvSelf(..) [" << getTag() <<"]\n";
-        opserr << "method not implemented\n";
-	return -1;
-}
-
