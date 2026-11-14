@@ -76,6 +76,7 @@ PRIVATE
   G3 
   # Xara::FastMath commented for git push
   Xara_InterpreterCore
+  Xara_Parsing
   ${TCL_STUB_LIBRARY}
 )
 
@@ -91,6 +92,7 @@ PUBLIC
   G3 
   # Xara::FastMath commented for git push
   Xara_InterpreterCore
+  Xara_Parsing
 )
 
 
@@ -107,6 +109,7 @@ PUBLIC
   G3 
   # Xara::FastMath commented for git push
   Xara_InterpreterCore
+  Xara_Parsing
 )
 
 target_link_libraries(XaraSharedMP
@@ -122,6 +125,7 @@ PUBLIC
   G3
   # Xara::FastMath commented for git push
   Xara_InterpreterCore
+  Xara_Parsing
 )
 
 

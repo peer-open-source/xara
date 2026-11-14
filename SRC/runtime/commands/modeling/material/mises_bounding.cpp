@@ -18,7 +18,8 @@
 //
 #include <set>
 #include <string.h>
-#ifdef _MSC_VER 
+
+#if defined(_MSC_VER) && !defined(strcasecmp)
 #  include <string.h>
 #  define strcasecmp _stricmp
 #else
