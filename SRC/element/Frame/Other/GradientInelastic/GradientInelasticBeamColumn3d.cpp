@@ -42,13 +42,7 @@
 #include <Information.h>
 #include <ElementResponse.h>
 
-#include <NewtonCotesBeamIntegration.h>
-#include <TrapezoidalBeamIntegration.h>
-#include <SimpsonBeamIntegration.h>
-#include <LobattoBeamIntegration.h>
-#include <LegendreBeamIntegration.h>
 
-#include <iostream>
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -699,22 +693,22 @@ GradientInelasticBeamColumn3d::revertToStart()
 
 
 void
-GradientInelasticBeamColumn3d::assembleMatrix(Matrix &A, const Matrix &B, int rowStart, int rowEnd, int colStart, int colEnd, double fact)
+GradientInelasticBeamColumn3d::assembleMatrix(Matrix &A, const Matrix &B, int rowStart, int rowEnd, int colStart, int colEnd, double fact) const
 {
 	int rowsNo = rowEnd - rowStart + 1;
 	int colsNo = colEnd - colStart + 1;
 
 	if (B.noRows() != rowsNo)
-		opserr << "ERROR! GradientInelasticBeamColumn3d::assembleMatrix() - element: " << this->getTag() << " - incompatible number of rows to assemble\n";
+		opserr << "ERROR! element: " << this->getTag() << " - incompatible number of rows to assemble\n";
 
 	if (B.noCols() != colsNo)
-		opserr << "ERROR! GradientInelasticBeamColumn3d::assembleMatrix() - element: " << this->getTag() << " - incompatible number of columns to assemble\n";
+		opserr << "ERROR! element: " << this->getTag() << " - incompatible number of columns to assemble\n";
 
 	if ((A.noRows() - 1) < rowEnd)
-		opserr << "ERROR! GradientInelasticBeamColumn3d::assembleMatrix() - element: " << this->getTag() << " - receiving matrix has less rows than needed\n";
+		opserr << "ERROR! element: " << this->getTag() << " - receiving matrix has less rows than needed\n";
 
 	if ((A.noCols() - 1) < colEnd)
-		opserr << "ERROR! GradientInelasticBeamColumn3d::assembleMatrix() - element: " << this->getTag() << " - receiving matrix has less columns than needed\n";
+		opserr << "ERROR! element: " << this->getTag() << " - receiving matrix has less columns than needed\n";
 
 	int i = 0;
 	int j = 0;
