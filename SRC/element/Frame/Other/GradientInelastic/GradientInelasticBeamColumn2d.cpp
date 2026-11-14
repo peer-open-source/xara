@@ -41,13 +41,7 @@
 #include <Information.h>
 #include <ElementResponse.h>
 
-#include <NewtonCotesBeamIntegration.h>
-#include <TrapezoidalBeamIntegration.h>
-#include <SimpsonBeamIntegration.h>
-#include <LobattoBeamIntegration.h>
-#include <LegendreBeamIntegration.h>
 
-#include <iostream>
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -1124,7 +1118,7 @@ GradientInelasticBeamColumn2d::fConvergence(const int &iter, const Vector &Qt, V
 
 // Definition of Methods Used to Determine Stiffness Matrices and Mass Matrix
 const Matrix &
-GradientInelasticBeamColumn2d::getBasicStiff(void)
+GradientInelasticBeamColumn2d::getBasicStiff()
 {
 	// Determine Element Stiffness Matrix in Basic System
 	Matrix K_ms(numSections * secOrder, numSections * secOrder);
@@ -1151,14 +1145,14 @@ GradientInelasticBeamColumn2d::getBasicStiff(void)
 }
 
 const Matrix &
-GradientInelasticBeamColumn2d::getTangentStiff(void)
+GradientInelasticBeamColumn2d::getTangentStiff()
 {
 	crdTransf->update();
 	return crdTransf->getGlobalStiffMatrix(this->getBasicStiff(), Q);
 }
 
 const Matrix &
-GradientInelasticBeamColumn2d::getInitialBasicStiff(void)
+GradientInelasticBeamColumn2d::getInitialBasicStiff()
 {
 	// Determine Sections Initial Stiffness Matrices
 	Matrix K_ms_init(numSections * secOrder, numSections * secOrder);
@@ -1182,7 +1176,7 @@ GradientInelasticBeamColumn2d::getInitialBasicStiff(void)
 }
 
 const Matrix &
-GradientInelasticBeamColumn2d::getInitialStiff(void)
+GradientInelasticBeamColumn2d::getInitialStiff()
 {
 	// Check for Quick Return
 	if (K0 != 0)
@@ -1195,7 +1189,7 @@ GradientInelasticBeamColumn2d::getInitialStiff(void)
 }
 
 const Matrix &
-GradientInelasticBeamColumn2d::getMass(void)
+GradientInelasticBeamColumn2d::getMass()
 {
 	theMatrix.Zero();
 
@@ -1204,7 +1198,7 @@ GradientInelasticBeamColumn2d::getMass(void)
 
 // Definition of Methods to Get Forces
 const Vector &
-GradientInelasticBeamColumn2d::getResistingForce(void)
+GradientInelasticBeamColumn2d::getResistingForce()
 {
 	double Q0[3];
 	Vector Q0Vec(Q0, 3);
