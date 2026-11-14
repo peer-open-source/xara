@@ -141,7 +141,7 @@ Tcl_CmdProc TclBasicBuilder_addNineFourNodeQuadUP;
 Tcl_CmdProc TclBasicBuilder_addBBarFourNodeQuadUP;
 // Frame
 Tcl_CmdProc TclBasicBuilder_addElasticBeam;
-Tcl_CmdProc TclBasicBuilder_addGradientInelasticBeamColumn;
+Tcl_CmdProc XaraElemCmd_GradientInelasticBeamColumn;
 Tcl_CmdProc TclBasicBuilder_addForceBeamColumn;
 Tcl_CmdProc TclBasicBuilder_addBeamWithHinges;
 Tcl_CmdProc TclBasicBuilder_addDispBeamColumnInt;
@@ -266,7 +266,7 @@ ElementLibrary = {
   // Nonlinear, nonstandard
   {"BeamWithHinges",               TclBasicBuilder_addBeamWithHinges},
   {"dispBeamColumnInt",            TclBasicBuilder_addDispBeamColumnInt},
-  {"gradientInelasticBeamColumn",  TclBasicBuilder_addGradientInelasticBeamColumn},
+  {"gradientInelasticBeamColumn",  XaraElemCmd_GradientInelasticBeamColumn},
   // Nonlinear
   {"DisplFrame",                   TclBasicBuilder_addForceBeamColumn},
   {"CubicFrame",                   TclBasicBuilder_addForceBeamColumn},
