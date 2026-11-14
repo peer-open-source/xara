@@ -65,27 +65,27 @@ public:
 	~GradientInelasticBeamColumn2d();
 
 	// Method to Get Class Type
-	const char *getClassType() const { return "GradientInelasticBeamColumn2d"; };
+	const char *getClassType() const { return "GradientInelasticBeamColumn2d"; }
 
 	// Method to Initialize the Domain; base class: DomainComponent
 	void setDomain(Domain *theDomain);
 
 	// Methods to Obtain Information about DOFs and Connectivity; base class: Element
-	int getNumExternalNodes(void) const;
-	const ID &getExternalNodes(void);
-	Node **getNodePtrs(void);
-	int getNumDOF(void);
+	int getNumExternalNodes() const;
+	const ID &getExternalNodes();
+	Node **getNodePtrs();
+	int getNumDOF();
 
 	// Methods to Set the State of Element; base class: Element
-	int commitState(void);
-	int revertToLastCommit(void);
-	int revertToStart(void);
-	int update(void);
+	int commitState();
+	int revertToLastCommit();
+	int revertToStart();
+	int update();
 
 	// Methods to Obtain Stiffness Matrices; base class: Element
 	const Matrix &getTangentStiff();
-	const Matrix &getInitialStiff(void);
-	const Matrix &getMass(void);
+	const Matrix &getInitialStiff();
+	const Matrix &getMass();
 
 	// Methods to Obtain Resisting Forces; base class: Element
 	const Vector &getResistingForce();
