@@ -24,8 +24,9 @@
 
 int
 XaraCmd_basicDeformation(ClientData clientData,
-                         Tcl_Interp *interp, ArgSize argc,
-                         TCL_Char ** const argv)
+                         Tcl_Interp *interp,
+                         ArgSize  argc,
+                         CharArgs argv)
 {
   assert(clientData != nullptr);
   Domain *the_domain = (Domain*)clientData;
@@ -210,8 +211,10 @@ XaraCmd_basicStiffness(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
 }
 
 int
-XaraCmd_sectionForce(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
-             TCL_Char ** const argv)
+XaraCmd_sectionForce(ClientData clientData,
+                     Tcl_Interp *interp,
+                     ArgSize argc,
+                     TCL_Char ** const argv)
 {
   // sectionForce eleTag? secNum? dof?
   assert(clientData != nullptr);
@@ -407,7 +410,8 @@ XaraCmd_sectionLocation(ClientData clientData,
 
 
 int
-XaraCmd_sectionWeight(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
+XaraCmd_sectionWeight(ClientData clientData,
+                      Tcl_Interp *interp, ArgSize argc,
                       TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
@@ -422,13 +426,11 @@ XaraCmd_sectionWeight(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
   int tag, secNum;
 
   if (Tcl_GetInt(interp, argv[1], &tag) != TCL_OK) {
-    opserr
-        << OpenSees::PromptValueError << "could not read eleTag? \n";
+    opserr << OpenSees::PromptValueError << "could not read eleTag? \n";
     return TCL_ERROR;
   }
   if (Tcl_GetInt(interp, argv[2], &secNum) != TCL_OK) {
-    opserr
-        << OpenSees::PromptValueError << "could not read secNum? \n";
+    opserr << OpenSees::PromptValueError << "could not read secNum? \n";
     return TCL_ERROR;
   }
 
@@ -464,8 +466,10 @@ XaraCmd_sectionWeight(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
 }
 
 int
-XaraCmd_sectionStiffness(ClientData clientData, Tcl_Interp *interp, int argc,
-                 TCL_Char ** const argv)
+XaraCmd_sectionStiffness(ClientData clientData,
+                         Tcl_Interp *interp, 
+                         ArgSize argc,
+                         TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
   Domain *the_domain = (Domain*)clientData;
@@ -532,9 +536,12 @@ XaraCmd_sectionStiffness(ClientData clientData, Tcl_Interp *interp, int argc,
   return TCL_OK;
 }
 
+
 int
-XaraCmd_sectionFlexibility(ClientData clientData, Tcl_Interp *interp, int argc,
-                   TCL_Char ** const argv)
+XaraCmd_sectionFlexibility(ClientData clientData,
+                           Tcl_Interp *interp,
+                           ArgSize argc,
+                           TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
   Domain *the_domain = (Domain*)clientData;
@@ -644,7 +651,7 @@ XaraCmd_sectionTag(ClientData clientData,
 
   Response *theResponse = theElement->setResponse(argvv, argcc, dummy);
   if (theResponse == nullptr) {
-      return TCL_ERROR;
+    return TCL_ERROR;
   }
 
   theResponse->getResponse();
@@ -653,11 +660,12 @@ XaraCmd_sectionTag(ClientData clientData,
   const ID &theID = *(info.theID);
   int Np = theID.Size();
 
-  if (secNum > 0 && secNum <= Np) { // One IP
+  if (secNum > 0 && secNum <= Np) {
+    // One IP
     int value = theID(secNum-1);
     Tcl_SetObjResult(interp, Tcl_NewIntObj(value));
-
-  } else {
+  }
+  else {
     // All IPs in a list
     Tcl_Obj* list = Tcl_NewListObj(Np, nullptr);
 
@@ -678,6 +686,7 @@ XaraCmd_sectionDisplacement(ClientData clientData,
                             Tcl_Interp *interp,
                             ArgSize argc,
                             TCL_Char ** const argv)
+// XARA_CMD(sectionDisplacement, clientData, interp, argc, argv)
 {
   // sectionLocation eleTag? secNum?
   assert(clientData != nullptr);
@@ -710,8 +719,8 @@ XaraCmd_sectionDisplacement(ClientData clientData,
 
   Element *theElement = theDomain->getElement(tag);
   if (theElement == nullptr) {
-      opserr << "WARNING element with tag " << tag << " not found in domain \n";
-      return TCL_ERROR;
+    opserr << "WARNING element with tag " << tag << " not found in domain \n";
+    return TCL_ERROR;
   }
 
   int argcc = 2;
@@ -727,7 +736,7 @@ XaraCmd_sectionDisplacement(ClientData clientData,
 
   Response *theResponse = theElement->setResponse(argvv, argcc, dummy);
   if (theResponse == nullptr) {
-      return TCL_ERROR;
+    return TCL_ERROR;
   }
 
   theResponse->getResponse();
@@ -735,11 +744,10 @@ XaraCmd_sectionDisplacement(ClientData clientData,
 
   const Matrix &theMatrix = *(info.theMatrix);
   if (secNum <= 0 || secNum > theMatrix.noRows()) {
-      opserr << "WARNING invalid secNum\n";
-      delete theResponse;
-      return TCL_ERROR;
+    opserr << "WARNING invalid secNum\n";
+    delete theResponse;
+    return TCL_ERROR;
   }
-
 
   const int nc = theMatrix.noCols();
   Tcl_Obj* list = Tcl_NewListObj(nc, nullptr);
