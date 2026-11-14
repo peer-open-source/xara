@@ -20,8 +20,6 @@
 #include <MaterialResponse.h>
 #include <Parameter.h>
 
-#include <Hash.h>
-using namespace OpenSees::Hash::literals;
 // #include <classTags.h>
 #define ND_TAG_PlaneStress   3452
 
@@ -247,7 +245,8 @@ PlaneStressSimplifiedJ2::getCopy()
     return theJ2;
 }
 
-NDMaterial * PlaneStressSimplifiedJ2::getCopy (const char *type){
+NDMaterial * PlaneStressSimplifiedJ2::getCopy (const char *type)
+{
   if (strcmp(type,"PlaneStress") == 0) {
     PlaneStressSimplifiedJ2 * theJ2 = new PlaneStressSimplifiedJ2(this->getTag(),this->ndm, *the3DMaterial);
     return theJ2;
@@ -258,22 +257,10 @@ NDMaterial * PlaneStressSimplifiedJ2::getCopy (const char *type){
  
 
 
-int
-PlaneStressSimplifiedJ2::sendSelf(int commitTag, Channel &theChannel){
-	// -- to be implemented.
-
-
-	return 0;
-}
-
-int PlaneStressSimplifiedJ2::recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker){
-	// -- to be implemented.
-	return 0;
-}
-  
      
-Response * PlaneStressSimplifiedJ2::setResponse (const char **argv, int argc, OPS_Stream &s){
-
+Response * 
+PlaneStressSimplifiedJ2::setResponse (const char **argv, int argc, OPS_Stream &s)
+{
 
   if (strcmp(argv[0],"stress") == 0 || strcmp(argv[0],"stresses") == 0)
 		return new MaterialResponse(this, 1, stress);
@@ -322,7 +309,8 @@ PlaneStressSimplifiedJ2::getResponse(int responseID, Information &matInfo)
 	return 0;
 }
 
-void PlaneStressSimplifiedJ2::Print(OPS_Stream &s, int flag)
+void
+PlaneStressSimplifiedJ2::Print(OPS_Stream &s, int flag)
 {
   the3DMaterial->Print(s,flag);
 	// if (flag == OPS_PRINT_PRINTMODEL_JSON) {
