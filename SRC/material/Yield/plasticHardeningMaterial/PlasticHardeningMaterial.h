@@ -8,7 +8,7 @@
 class Information;
 class Response;
 
-class PlasticHardeningMaterial : public TaggedObject, public MovableObject // public Material
+class PlasticHardeningMaterial : public TaggedObject, public MovableObject
 {
   public:
     PlasticHardeningMaterial (int tag, int classTag);
