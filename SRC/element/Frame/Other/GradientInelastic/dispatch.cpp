@@ -17,11 +17,20 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
+/*
+gradientInelasticBeamColumn eleTag? iNode? jNode? 
+    numIntgrPts? endSecTag1? intSecTag? endSecTag2? secLR1? 
+    secLR2? lc? transfTag? 
+    <-constH> 
+    <-integration integrType?> 
+    <-iter maxIter? minTol? maxTol?> 
+    <-corControl auto/maxEpsInc? maxPhiInc?>
+*/
 
 /* Written by: Mohammad Salehi (mohammad.salehi@tamu.edu)
 ** Created: 07/19
 ** Description: The source code for the Tcl commands of gradient inelastic (GI)
-*force-based beam-column element formulation
+*  force-based beam-column element formulation
 */
 
 #include <string.h>
@@ -39,7 +48,6 @@
 #include <SimpsonBeamIntegration.h>
 #include <LobattoBeamIntegration.h>
 #include <LegendreBeamIntegration.h>
-
 
 int
 XaraElemCmd_GradientInelasticBeamColumn(ClientData clientData,
@@ -61,7 +69,7 @@ XaraElemCmd_GradientInelasticBeamColumn(ClientData clientData,
     // check plane frame problem has 3 dof per node
     if (ndf != 3) {
       opserr << "WARNING invalid ndf: " << ndf;
-      opserr << ", for plane problem need 3 - gradientInelasticBeamColumn\n";
+      opserr << ", need 3\n";
       return TCL_ERROR;
     }
 
@@ -87,7 +95,7 @@ XaraElemCmd_GradientInelasticBeamColumn(ClientData clientData,
     double maxEpsInc = 0.0, maxPhiInc = 0.0;
 
     if (Tcl_GetInt(interp, argv[1 + eleArgStart], &tag) != TCL_OK) {
-      opserr << "WARNING invalid gradientInelasticBeamColumn eleTag\n";
+      opserr << "WARNING invalid eleTag\n";
       return TCL_ERROR;
     }
 
@@ -193,7 +201,8 @@ XaraElemCmd_GradientInelasticBeamColumn(ClientData clientData,
           }
 
           beamIntegr = new SimpsonBeamIntegration();
-        } else if (strcmp(argv[i + 1], "Trapezoidal") == 0)
+        }
+        else if (strcmp(argv[i + 1], "Trapezoidal") == 0)
           beamIntegr = new TrapezoidalBeamIntegration();
         else if (strcmp(argv[i + 1], "Lobatto") == 0)
           beamIntegr = new LobattoBeamIntegration();
@@ -266,11 +275,6 @@ XaraElemCmd_GradientInelasticBeamColumn(ClientData clientData,
         &endSection2, secLR1, secLR2, *beamIntegr, *theTransf2d, lc, minTol,
         maxTol, maxIter, constH, correctionControl, maxEpsInc, maxPhiInc);
 
-    if (!theElement) {
-      opserr << "WARNING ran out of memory creating element";
-      return TCL_ERROR;
-    }
-
     // then add the NonlocalBeamColumn to the domain
     if (builder->getDomain()->addElement(theElement) == false) {
       opserr << "WARNING could not add element to the domain";
@@ -279,10 +283,10 @@ XaraElemCmd_GradientInelasticBeamColumn(ClientData clientData,
     }
   }
   else if (ndm == 3) {
-    // check plane frame problem has 6 dof per node
+    // check problem has 6 dof per node
     if (ndf != 6) {
       opserr << "WARNING invalid ndf: " << ndf;
-      opserr << ", for plane problem need 6 - gradientInelasticBeamColumn\n";
+      opserr << ", need 6 - gradientInelasticBeamColumn\n";
       return TCL_ERROR;
     }
 
@@ -308,7 +312,7 @@ XaraElemCmd_GradientInelasticBeamColumn(ClientData clientData,
     double maxEpsInc = 0.0, maxPhiInc = 0.0;
 
     if (Tcl_GetInt(interp, argv[1 + eleArgStart], &tag) != TCL_OK) {
-      opserr << "WARNING invalid gradientInelasticBeamColumn eleTag\n";
+      opserr << "WARNING invalid eleTag\n";
       return TCL_ERROR;
     }
 
@@ -497,7 +501,5 @@ XaraElemCmd_GradientInelasticBeamColumn(ClientData clientData,
     return TCL_ERROR;
   }
 
-  // if get here we have sucessfully created the NonlocalBeamColumn and added it
-  // to the domain
   return TCL_OK;
 }
