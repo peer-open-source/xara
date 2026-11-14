@@ -161,9 +161,6 @@ double a = 5;//10.277; //3.043;//4.29293; --> effects convergence
 	}
 
 	double drift = phi - 1;
-
-//	opserr << "Eltawil2D - x = " << x << ", y = " << y << ", drift = " << drift << endln;
-
 	return drift;
 }
 
@@ -183,12 +180,10 @@ void ElTawil2D::customizeInterpolate(double &xi, double &yi, double &xj, double 
 		yi = 0;
 	}
 	else {;} // values are okay
-
-
 }
 
 
-YieldSurface_BC *ElTawil2D::getCopy(void)
+YieldSurface_BC *ElTawil2D::getCopy()
 {
     ElTawil2D *theCopy = new ElTawil2D(this->getTag(), xBal, yBal, yPosCap_orig, yNegCap_orig, *hModel,
                                        cz, ty);

@@ -3,6 +3,10 @@
 //        OpenSees - Open System for Earthquake Engineering Simulation    
 //
 //===----------------------------------------------------------------------===//
+
+//  Rohit Kaul       (rkaul@stanford.edu)
+//  Greg Deierlein   (ggd@stanford.edu)
+//  S.Gajan          <sgajan@ucdavis.edu>
 //
 #include <Logging.h>
 #include <Parsing.h>
@@ -21,7 +25,7 @@
 
 int
 TclCommand_addYieldSurface_BC(ClientData clientData, Tcl_Interp *interp,
-                                      int argc, TCL_Char ** const argv)
+                              ArgSize argc, TCL_Char ** const argv)
 {
   int tag;
   ModelRegistry* builder = (ModelRegistry*)clientData;
@@ -49,7 +53,7 @@ TclCommand_addYieldSurface_BC(ClientData clientData, Tcl_Interp *interp,
       return TCL_ERROR;
     }
     if (Tcl_GetInt(interp, argv[3], &dim) != TCL_OK) {
-      opserr << "WARNING invalid yieldSurfaceBC null dimensions" << "\n";
+      opserr << "WARNING invalid null dimensions" << "\n";
       return TCL_ERROR;
     }
 
@@ -388,12 +392,14 @@ TclCommand_addYieldSurface_BC(ClientData clientData, Tcl_Interp *interp,
   if (builder->addTaggedObject<YieldSurface_BC>(*theYS) < 0) {
     opserr << "WARNING could not add YieldSurfaceBC to the domain\n";
     opserr << *theYS << "\n";
-    delete theYS; // invoke the material objects destructor, otherwise mem leak
+    delete theYS;
     return TCL_ERROR;
   }
 
   return TCL_OK;
 }
+
+
 #include "YieldSurface_BC.h"
 #include <string.h>
 #include <Vector.h>
@@ -421,8 +427,7 @@ addTclYS_Evolution(ModelRegistry *theBuilder, YS_Evolution *theModel)
   if (theBuilder->addTaggedObject<YS_Evolution>(*theModel) < 0) {
     opserr << "WARNING could not add hardening model to the domain\n";
     opserr << *theModel << "\n";
-    delete theModel; // invoke the material objects destructor, otherwise mem
-                     // leak
+    delete theModel;
     return TCL_ERROR;
   }
 
@@ -446,7 +451,8 @@ getTclPlasticMaterial(Tcl_Interp *interp, TCL_Char *arg,
               "PlasticHardeningMaterial with id = "
            << id << " exists\n";
     return 0;
-  } else
+  }
+  else
     return theMat;
 }
 
@@ -463,7 +469,7 @@ getTclYieldSurface_BC(Tcl_Interp *interp, TCL_Char *arg,
 
   YieldSurface_BC *theYS = builder->getTypedObject<YieldSurface_BC>(id);
   if (theYS == 0) {
-    opserr << "WARNING: TclModelYS_EvolutionCommand - no YieldSurface_BC with "
+    opserr << "WARNING:  no YieldSurface_BC with "
               "id = "
            << id << " exists\n";
     return 0;
@@ -476,7 +482,7 @@ getTclYieldSurface_BC(Tcl_Interp *interp, TCL_Char *arg,
 //////////////////////////////////////////////////////////////////////////////////////////////
 
 static int
-TclNullEvolutionCommand(ClientData clientData, Tcl_Interp *interp, int argc,
+TclNullEvolutionCommand(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
                         TCL_Char ** const argv)
 {
   ModelRegistry* builder = (ModelRegistry*)clientData;
@@ -506,9 +512,6 @@ TclNullEvolutionCommand(ClientData clientData, Tcl_Interp *interp, int argc,
     dim++;
   }
 
-  //		opserr << "Dim = " << dim << "\n";
-  //		opserr << "\a";
-
   // Parsing was successful, allocate the material
   if (dim == 1)
     theModel = new NullEvolution(tag, isox);
@@ -523,7 +526,7 @@ TclNullEvolutionCommand(ClientData clientData, Tcl_Interp *interp, int argc,
 }
 
 static int
-TclKinematic2D01Command(ClientData clientData, Tcl_Interp *interp, int argc,
+TclKinematic2D01Command(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
                         TCL_Char ** const argv)
 {
   ModelRegistry* builder = (ModelRegistry*)clientData;
@@ -556,7 +559,7 @@ TclKinematic2D01Command(ClientData clientData, Tcl_Interp *interp, int argc,
 }
 
 static int
-TclIsotropic2D01Command(ClientData clientData, Tcl_Interp *interp, int argc,
+TclIsotropic2D01Command(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
                         TCL_Char ** const argv)
 {
   ModelRegistry* builder = (ModelRegistry*)clientData;
@@ -571,13 +574,11 @@ TclIsotropic2D01Command(ClientData clientData, Tcl_Interp *interp, int argc,
   if (Tcl_GetDouble(interp, argv[3], &minIsoFactor) != TCL_OK)
     return TCL_ERROR;
 
-  PlasticHardeningMaterial *theMatX =
-      getTclPlasticMaterial(interp, argv[4], builder);
+  PlasticHardeningMaterial *theMatX = getTclPlasticMaterial(interp, argv[4], builder);
   if (theMatX == 0)
     return TCL_ERROR;
 
-  PlasticHardeningMaterial *theMatY =
-      getTclPlasticMaterial(interp, argv[5], builder);
+  PlasticHardeningMaterial *theMatY = getTclPlasticMaterial(interp, argv[5], builder);
   if (theMatY == 0)
     return TCL_ERROR;
 
@@ -588,7 +589,7 @@ TclIsotropic2D01Command(ClientData clientData, Tcl_Interp *interp, int argc,
 }
 
 static int
-TclPeakOriented2D01Command(ClientData clientData, Tcl_Interp *interp, int argc,
+TclPeakOriented2D01Command(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
                            TCL_Char ** const argv)
 {
   ModelRegistry* builder = (ModelRegistry*)clientData;
@@ -619,7 +620,8 @@ TclPeakOriented2D01Command(ClientData clientData, Tcl_Interp *interp, int argc,
 }
 
 int
-TclCombinedIsoKin2D01Command(ClientData clientData, Tcl_Interp *interp, int argc,
+TclCombinedIsoKin2D01Command(ClientData clientData, Tcl_Interp *interp, 
+                             ArgSize argc,
                              TCL_Char ** const argv)
 {
   ModelRegistry* builder = (ModelRegistry*)clientData;
@@ -683,7 +685,7 @@ TclCombinedIsoKin2D01Command(ClientData clientData, Tcl_Interp *interp, int argc
 
 ////////////////////////////////////////////////////////////////////////////////////////
 static int
-TclKinematic2D02Command(ClientData clientData, Tcl_Interp *interp, int argc,
+TclKinematic2D02Command(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
                         TCL_Char ** const argv)
 {
   ModelRegistry* builder = (ModelRegistry*)clientData;
@@ -734,7 +736,7 @@ TclKinematic2D02Command(ClientData clientData, Tcl_Interp *interp, int argc,
 }
 
 int
-TclPeakOriented2D02Command(ClientData clientData, Tcl_Interp *interp, int argc,
+TclPeakOriented2D02Command(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
                            TCL_Char ** const argv)
 {
   ModelRegistry* builder = (ModelRegistry*)clientData;
@@ -768,8 +770,7 @@ TclPeakOriented2D02Command(ClientData clientData, Tcl_Interp *interp, int argc,
   if (isoX == 0)
     return TCL_ERROR;
 
-  PlasticHardeningMaterial *isoY =
-      getTclPlasticMaterial(interp, argv[8], builder);
+  PlasticHardeningMaterial *isoY = getTclPlasticMaterial(interp, argv[8], builder);
   if (isoY == 0)
     return TCL_ERROR;
   int algo;
@@ -784,7 +785,7 @@ TclPeakOriented2D02Command(ClientData clientData, Tcl_Interp *interp, int argc,
 }
 
 static int
-TclCombinedIsoKin2D02Command(ClientData clientData, Tcl_Interp *interp, int argc,
+TclCombinedIsoKin2D02Command(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
                              TCL_Char ** const argv)
 {
   ModelRegistry* builder = (ModelRegistry*)clientData;
@@ -869,8 +870,9 @@ TclCombinedIsoKin2D02Command(ClientData clientData, Tcl_Interp *interp, int argc
 
 int
 TclCommand_addYS_EvolutionModel(ClientData clientData,
-                                        Tcl_Interp *interp, int argc,
-                                        TCL_Char ** const argv)
+                                Tcl_Interp *interp, 
+                                ArgSize argc,
+                                TCL_Char ** const argv)
 {
   // TODO: ModelRegistry* theBuilder = (ModelRegistry*)clientData;
 
@@ -906,7 +908,7 @@ TclCommand_addYS_EvolutionModel(ClientData clientData,
 
 
 static int
-TclMultiLinearCommand(ClientData clientData, Tcl_Interp *interp, int argc, TCL_Char ** const argv)
+TclMultiLinearCommand(ClientData clientData, Tcl_Interp *interp, ArgSize argc, TCL_Char ** const argv)
 {
   ModelRegistry* builder = (ModelRegistry*)clientData;
   // Pointer to a uniaxial material that will be added to the model builder
@@ -924,7 +926,7 @@ TclMultiLinearCommand(ClientData clientData, Tcl_Interp *interp, int argc, TCL_C
     }
 
     if (Tcl_GetInt(interp, argv[2], &tag) != TCL_OK) {
-      opserr << "WARNING invalid uniaxialMaterial MultilinearUniaxial tag"
+      opserr << "WARNING invalid  tag"
              << "\n";
       return TCL_ERROR;
     }
@@ -938,7 +940,6 @@ TclMultiLinearCommand(ClientData clientData, Tcl_Interp *interp, int argc, TCL_C
     for (j1 = 0; j1 < numPoints; j1++) {
       if (Tcl_GetDouble(interp, argv[indx], &temp) != TCL_OK) {
         opserr << "WARNING invalid input, data " << temp << '\n';
-        opserr << "MultilinearUniaxial material: " << tag << "\n";
         return TCL_ERROR;
       }
 
@@ -949,7 +950,6 @@ TclMultiLinearCommand(ClientData clientData, Tcl_Interp *interp, int argc, TCL_C
     for (j2 = 0; j2 < numPoints; j2++) {
       if (Tcl_GetDouble(interp, argv[indx], &temp) != TCL_OK) {
         opserr << "WARNING invalid input, data " << temp << '\n';
-        opserr << "MultilinearUniaxial material: " << tag << "\n";
         return TCL_ERROR;
       }
 
@@ -965,8 +965,7 @@ TclMultiLinearCommand(ClientData clientData, Tcl_Interp *interp, int argc, TCL_C
   if (builder->addTaggedObject<PlasticHardeningMaterial>(*theMaterial) < 0) {
     opserr << "WARNING could not add uniaxialMaterial to the domain\n";
     opserr << *theMaterial << "\n";
-    delete theMaterial; // invoke the material objects destructor, otherwise mem
-                        // leak
+    delete theMaterial;
     return TCL_ERROR;
   }
 
@@ -974,46 +973,51 @@ TclMultiLinearCommand(ClientData clientData, Tcl_Interp *interp, int argc, TCL_C
 }
 
 // QuadrReducing(int tag, double kp0, double kp_half);
-/*int TclQuadrReducingCommand(ClientData clientData, Tcl_Interp *interp, int
-argc, char **argv, TclBasicBuilder *theTclBuilder)
+/*
+int 
+TclQuadrReducingCommand(ClientData clientData, Tcl_Interp *interp, 
+                        ArgSize argc, 
+                        char **argv, TclBasicBuilder *theTclBuilder)
 {
     // Pointer to a uniaxial material that will be added to the model builder
     PlasticHardeningMaterial *theMaterial = 0;
 
-        int tag;
-        double kp_0;
-        double kp_half;
+    int tag;
+    double kp_0;
+    double kp_half;
 
-        if (Tcl_GetInt(interp, argv[2], &tag) != TCL_OK)
-        {
-                opserr << "WARNING invalid  PlaticHardening quadrReducing tag"
-<< "\n"; return TCL_ERROR;
-        }
-        if (Tcl_GetDouble(interp, argv[3], &kp_0) != TCL_OK)
-        {
-                opserr << "WARNING invalid  PlaticHardening quadrReducing kp_0"
-<< "\n"; return TCL_ERROR;
-        }
-        if (Tcl_GetDouble(interp, argv[4], &kp_half) != TCL_OK)
-        {
-                opserr << "WARNING invalid  PlaticHardening quadrReducing
-kp_half" << "\n"; return TCL_ERROR;
-        }
-
-        theMaterial = new QuadrReducing(tag, kp_0, kp_half);
-    if (builder->addRegistryObject("YS_PlasticMaterial", tag, (void*)theMaterial) < 0)
-        {
-                opserr << "WARNING could not add uniaxialMaterial to the
-domain\n"; opserr << *theMaterial << "\n"; delete theMaterial; // invoke the
-material objects destructor, otherwise mem leak return TCL_ERROR;
+    if (Tcl_GetInt(interp, argv[2], &tag) != TCL_OK)
+    {
+      opserr << "WARNING invalid  PlaticHardening quadrReducing tag" << "\n"; r
+      eturn TCL_ERROR;
+    }
+    if (Tcl_GetDouble(interp, argv[3], &kp_0) != TCL_OK)
+    {
+      opserr << "WARNING invalid  PlaticHardening quadrReducing kp_0"
+              << "\n"; 
+      return TCL_ERROR;
+    }
+    if (Tcl_GetDouble(interp, argv[4], &kp_half) != TCL_OK)
+    {
+      opserr << "WARNING invalid  PlaticHardening quadrReducing kp_half" << "\n"; 
+      return TCL_ERROR;
     }
 
-        return TCL_OK;
+    theMaterial = new QuadrReducing(tag, kp_0, kp_half);
+    if (builder->addRegistryObject("YS_PlasticMaterial", tag, (void*)theMaterial) < 0)
+    {
+      opserr << "WARNING could not add uniaxialMaterial to the domain\n"; 
+      opserr << *theMaterial << "\n"; 
+      delete theMaterial;
+      return TCL_ERROR;
+    }
+
+    return TCL_OK;
 }
 */
 
 int
-TclExponReducingCommand(ClientData clientData, Tcl_Interp *interp, int argc,
+TclExponReducingCommand(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
                         TCL_Char ** const argv)
 {
   ModelRegistry* builder = (ModelRegistry*)clientData;
@@ -1060,8 +1064,7 @@ TclExponReducingCommand(ClientData clientData, Tcl_Interp *interp, int argc,
   if (builder->addTaggedObject<PlasticHardeningMaterial>(*theMaterial) < 0) {
     opserr << "WARNING could not add uniaxialMaterial to the domain\n";
     opserr << *theMaterial << "\n";
-    delete theMaterial; // invoke the material objects destructor, otherwise mem
-                        // leak
+    delete theMaterial;
     return TCL_ERROR;
   }
 
@@ -1070,7 +1073,7 @@ TclExponReducingCommand(ClientData clientData, Tcl_Interp *interp, int argc,
 
 static int
 TclNullPlasticMaterialCommand(ClientData clientData, Tcl_Interp *interp,
-                              int argc, TCL_Char ** const argv)
+                              ArgSize argc, TCL_Char ** const argv)
 {
   ModelRegistry* builder = (ModelRegistry*)clientData;
   PlasticHardeningMaterial *theMaterial = 0;
@@ -1086,8 +1089,7 @@ TclNullPlasticMaterialCommand(ClientData clientData, Tcl_Interp *interp,
   if (builder->addTaggedObject<PlasticHardeningMaterial>(*theMaterial) < 0) {
     opserr << "WARNING could not add uniaxialMaterial to the domain\n";
     opserr << *theMaterial << "\n";
-    delete theMaterial; // invoke the material objects destructor, otherwise mem
-                        // leak
+    delete theMaterial;
     return TCL_ERROR;
   }
 
@@ -1098,7 +1100,7 @@ TclNullPlasticMaterialCommand(ClientData clientData, Tcl_Interp *interp,
 
 int
 TclCommand_addYS_PlasticMaterial(ClientData clientData, Tcl_Interp *interp,
-                                      int argc, TCL_Char ** const argv)
+                                  ArgSize argc, TCL_Char ** const argv)
 {
 
   if (strcmp(argv[1], "multiLinearKp") == 0) {
@@ -1136,7 +1138,7 @@ TclCommand_addYS_PlasticMaterial(ClientData clientData, Tcl_Interp *interp,
 
 SectionForceDeformation *
 TclBasicBuilderYS_SectionCommand(ClientData clientData, Tcl_Interp *interp,
-                                 int argc, TCL_Char ** const argv)
+                                 ArgSize argc, TCL_Char ** const argv)
 {
   ModelRegistry* builder = (ModelRegistry*) clientData;
 
@@ -1169,25 +1171,21 @@ TclBasicBuilderYS_SectionCommand(ClientData clientData, Tcl_Interp *interp,
 
     if (Tcl_GetDouble(interp, argv[indx++], &E) != TCL_OK) {
       opserr << "WARNING invalid E" << "\n";
-      opserr << " section: " << tag << "\n";
       return 0;
     }
 
     if (Tcl_GetDouble(interp, argv[indx++], &A) != TCL_OK) {
       opserr << "WARNING invalid A" << "\n";
-      opserr << " section: " << tag << "\n";
       return 0;
     }
 
     if (Tcl_GetDouble(interp, argv[indx++], &Iz) != TCL_OK) {
       opserr << "WARNING invalid Iz" << "\n";
-      opserr << " section: " << tag << "\n";
       return 0;
     }
 
     if (Tcl_GetInt(interp, argv[indx++], &ysTag) != TCL_OK) {
       opserr << "WARNING invalid ysTag" << "\n";
-      opserr << " section: " << tag << "\n";
       return 0;
     }
 
@@ -1196,7 +1194,6 @@ TclBasicBuilderYS_SectionCommand(ClientData clientData, Tcl_Interp *interp,
     if (ys == 0) {
       opserr << "WARNING yield surface does not exist\n";
       opserr << "yieldSurface: " << ysTag;
-      opserr << "\nsection YieldSurface: " << tag << "\n";
       return 0;
     }
 
@@ -1204,7 +1201,6 @@ TclBasicBuilderYS_SectionCommand(ClientData clientData, Tcl_Interp *interp,
     if (argc > indx) {
       if (Tcl_GetInt(interp, argv[indx++], &algo) != TCL_OK) {
         opserr << "WARNING invalid algo" << "\n";
-        opserr << " section: " << tag << "\n";
         return 0;
       }
       if (algo == 0)
@@ -1231,31 +1227,26 @@ TclBasicBuilderYS_SectionCommand(ClientData clientData, Tcl_Interp *interp,
 
     if (Tcl_GetDouble(interp, argv[indx++], &E) != TCL_OK) {
       opserr << "WARNING invalid E" << "\n";
-      opserr << " section: " << tag << "\n";
       return 0;
     }
 
     if (Tcl_GetDouble(interp, argv[indx++], &A) != TCL_OK) {
       opserr << "WARNING invalid A" << "\n";
-      opserr << " section: " << tag << "\n";
       return 0;
     }
 
     if (Tcl_GetDouble(interp, argv[indx++], &Iz) != TCL_OK) {
       opserr << "WARNING invalid Iz" << "\n";
-      opserr << " section: " << tag << "\n";
       return 0;
     }
 
     if (Tcl_GetDouble(interp, argv[indx++], &maxPlstkRot) != TCL_OK) {
       opserr << "WARNING maxPlstkRot " << "\n";
-      opserr << " section: " << tag << "\n";
       return 0;
     }
 
     if (Tcl_GetInt(interp, argv[indx++], &ysTag) != TCL_OK) {
       opserr << "WARNING invalid ysTag" << "\n";
-      opserr << " section: " << tag << "\n";
       return 0;
     }
 
@@ -1299,43 +1290,36 @@ TclBasicBuilderYS_SectionCommand(ClientData clientData, Tcl_Interp *interp,
 
     if (Tcl_GetDouble(interp, argv[indx++], &FS) != TCL_OK) {
       opserr << "WARNING invalid FS" << "\n";
-      opserr << " section: " << tag << "\n";
       return 0;
     }
 
     if (Tcl_GetDouble(interp, argv[indx++], &Vult) != TCL_OK) {
       opserr << "WARNING invalid Vult" << "\n";
-      opserr << " section: " << tag << "\n";
       return 0;
     }
 
     if (Tcl_GetDouble(interp, argv[indx++], &L) != TCL_OK) {
       opserr << "WARNING invalid L" << "\n";
-      opserr << " section: " << tag << "\n";
       return 0;
     }
 
     if (Tcl_GetDouble(interp, argv[indx++], &Kv) != TCL_OK) {
       opserr << "WARNING invalid Kv" << "\n";
-      opserr << " section: " << tag << "\n";
       return 0;
     }
 
     if (Tcl_GetDouble(interp, argv[indx++], &Kh) != TCL_OK) {
       opserr << "WARNING invalid Kh" << "\n";
-      opserr << " section: " << tag << "\n";
       return 0;
     }
 
     if (Tcl_GetDouble(interp, argv[indx++], &Rv) != TCL_OK) {
       opserr << "WARNING invalid Rv" << "\n";
-      opserr << " section: " << tag << "\n";
       return 0;
     }
 
     if (Tcl_GetDouble(interp, argv[indx++], &deltaL) != TCL_OK) {
       opserr << "WARNING invalid Kv" << "\n";
-      opserr << " section: " << tag << "\n";
       return 0;
     }
 

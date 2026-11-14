@@ -27,9 +27,7 @@ YieldSurface_BC::YieldSurface_BC(int tag, int classtag, YS_Evolution &model,
 {
    dimension = 1;
    hModel = model.getCopy();
-#ifdef _GRAPHICS
-   theView = nullptr;
-#endif
+
    T = 0;
    S = 0;
    capX_orig = capx;
@@ -51,9 +49,7 @@ isLoading(true), ele_Tag(-1), ele_Location(-1)
 {
    dimension = 2;
    hModel = model.getCopy();
-#ifdef _GRAPHICS
-   theView = nullptr;
-#endif
+
    T = 0;
    S = 0;
    capX_orig = capx;
@@ -72,9 +68,7 @@ YieldSurface_BC::YieldSurface_BC(int tag, int classtag, YS_Evolution &model,
 {
    dimension = 3;
    hModel = model.getCopy();
-#ifdef _GRAPHICS
-   theView = nullptr;
-#endif
+
    T = 0;
    S = 0;
    capX_orig = capX;
@@ -214,8 +208,6 @@ void YieldSurface_BC::setTransformation(int xDof, int yDof, int xFact, int yFact
     S = new ID(2);
     (*S)(0) = xFact;
     (*S)(1) = yFact;
-
-//	opserr << " T = " << *T << "\n, S = " << *S;
 }
 
 void YieldSurface_BC::setTransformation(int xDof, int yDof, int zDof,
@@ -244,7 +236,7 @@ void YieldSurface_BC::setTransformation(int xDof, int yDof, int zDof,
 //////////////////////////////////////////////////////////////////////
 
 
-void YieldSurface_BC::toLocalSystem (Vector &eleVector, double &x, bool nonDimensionalize, bool signMult)
+void YieldSurface_BC::toLocalSystem(Vector &eleVector, double &x, bool nonDimensionalize, bool signMult)
 {
     if(!T)
     {
@@ -252,13 +244,6 @@ void YieldSurface_BC::toLocalSystem (Vector &eleVector, double &x, bool nonDimen
         return;
     }
 
-#ifdef _G3DEBUG
-    if(T->Size() != 1)
-    {
-        opserr << "WARNING: YieldSurface_BC::toLocalSystem (Vector &eleVector, double &x)\n";
-        opserr << "T size may not be correct\n";
-    }
-#endif
 	if(signMult==false)
 		x = eleVector((*T)(0));
 	else
@@ -276,13 +261,6 @@ void YieldSurface_BC::toLocalSystem (Vector &eleVector, double &x, double &y,
         return;
     }
 
-#ifdef _G3DEBUG
-    if(T->Size() != 2)
-    {
-        opserr << "WARNING: YieldSurface_BC::toLocalSystem (Vector &eleVector, double &x, double &y)\n";
-        opserr << "T size may not be correct\n";
-    }
-#endif
 
 	if(signMult==false)
 	{
@@ -311,13 +289,6 @@ void YieldSurface_BC::toLocalSystem (Vector &eleVector, double &x, double &y, do
         return;
     }
 
-#ifdef _G3DEBUG
-    if(T->Size() != 3)
-    {
-        opserr << "WARNING: YieldSurface_BC::toLocalSystem (Vector &eleVector, double &x, double &y, double &z)\n";
-        opserr << "T size may not be correct\n";
-    }
-#endif
 
 	if(signMult==false)
 	{
@@ -348,19 +319,6 @@ void YieldSurface_BC::toLocalSystem (Matrix &eleMatrix, double &x, bool nonDimen
         return;
     }
 
-#ifdef _G3DEBUG
-    if(T->Size() != 1)
-    {
-        opserr << "WARNING: YieldSurface_BC::toLocalSystem (Matrix &eleMatrix, double &x)\n";
-        opserr << "T size may not be correct\n";
-    }
-    if(eleMatrix.noCols() !=1)
-    {
-        opserr << "WARNING: YieldSurface_BC::toLocalSystem (Matrix &eleMatrix, ..)\n";
-        opserr << "Matrix columns should be = 1\n";
-    }
-#endif
-
 	if(signMult==false)
 	{
 		x = eleMatrix((*T)(0),0);
@@ -384,18 +342,6 @@ void YieldSurface_BC::toLocalSystem (Matrix &eleMatrix, double &x, double &y,
         return;
     }
 
-#ifdef _G3DEBUG
-    if(T->Size() != 2)
-    {
-        opserr << "WARNING: YieldSurface_BC::toLocalSystem (Vector &eleVector, double &x, double &y)\n";
-        opserr << "T size may not be correct\n";
-    }
-    if(eleMatrix.noCols() !=1)
-    {
-        opserr << "WARNING: YieldSurface_BC::toLocalSystem (Matrix &eleMatrix, ..)\n";
-        opserr << "Matrix columns should be = 1\n";
-    }
-#endif
 
 	if(signMult==false)
 	{
@@ -424,18 +370,6 @@ void YieldSurface_BC::toLocalSystem (Matrix &eleMatrix, double &x, double &y, do
         return;
     }
 
-#ifdef _G3DEBUG
-    if(T->Size() != 3)
-    {
-        opserr << "WARNING: YieldSurface_BC::toLocalSystem (Vector &eleVector, double &x, double &y, double &z)\n";
-        opserr << "T size may not be correct\n";
-    }
-    if(eleMatrix.noCols() !=1)
-    {
-        opserr << "WARNING: YieldSurface_BC::toLocalSystem (Matrix &eleMatrix, ..)\n";
-        opserr << "Matrix columns should be = 1\n";
-    }
-#endif
 
 	if(signMult==false)
 	{
@@ -470,15 +404,8 @@ void YieldSurface_BC::toElementSystem(Vector &eleVector, double &x, bool dimensi
         return;
     }
 
-#ifdef _G3DEBUG
-    if(T->Size() != 1)
-    {
-        opserr << "WARNING: YieldSurface_BC::toElementSystem (Vector &eleVector, .. \n";
-        opserr << "T size may not be correct\n";
-    }
-#endif
 
-double x1 = x;
+    double x1 = x;
 	if(dimensionalize)
 	{
 	 	x1 = x*capX;
@@ -501,15 +428,7 @@ void YieldSurface_BC::toElementSystem(Vector &eleVector, double &x, double &y,
         return;
     }
 
-#ifdef _G3DEBUG
-    if(T->Size() != 2)
-    {
-        opserr << "WARNING: YieldSurface_BC::toElementSystem (Vector &eleVector, .. \n";
-        opserr << "T size may not be correct\n";
-    }
-#endif
-
-double x1 = x, y1 = y;
+    double x1 = x, y1 = y;
 	if(dimensionalize)
 	{
 		x1 = x*capX;
@@ -531,21 +450,12 @@ double x1 = x, y1 = y;
 void YieldSurface_BC::toElementSystem(Vector &eleVector, double &x, double &y, double &z,
                                      bool dimensionalize, bool signMult)
 {
-    if(!T)
-    {
+    if(!T) {
         checkT();
         return;
     }
 
-#ifdef _G3DEBUG
-    if(T->Size() != 3)
-    {
-        opserr << "WARNING: YieldSurface_BC::toElementSystem (Vector &eleVector, .. \n";
-        opserr << "T size may not be correct\n";
-    }
-#endif
-
-double x1 = x, y1 = y, z1= z;
+    double x1 = x, y1 = y, z1= z;
 	if(dimensionalize)
 	{
 		x1 = x*capX;
@@ -574,20 +484,8 @@ void YieldSurface_BC::toElementSystem(Matrix &eleMatrix, double &x, bool dimensi
         return;
     }
 
-#ifdef _G3DEBUG
-    if(T->Size() != 1)
-    {
-        opserr << "WARNING: YieldSurface_BC::toElementSystem (Matrix &eleMatrix, .. \n";
-        opserr << "T size may not be correct\n";
-    }
-    if(eleMatrix.noCols() != 1)
-    {
-        opserr << "WARNING: YieldSurface_BC::toElementSystem (Matrix &eleMatrix, .. \n";
-        opserr << "eleMatrix columns not equal to 1\n";
-    }
-#endif
 
-double x1 = x;
+    double x1 = x;
 	if(dimensionalize)
 	{
 		x1 = x*capX;
@@ -613,20 +511,7 @@ void YieldSurface_BC::toElementSystem(Matrix &eleMatrix, double &x, double &y,
         return;
     }
 
-#ifdef _G3DEBUG
-    if(T->Size() != 2)
-    {
-        opserr << "WARNING: YieldSurface_BC::toElementSystem (Matrix &eleMatrix, .. \n";
-        opserr << "T size may not be correct\n";
-    }
-    if(eleMatrix.noCols() != 1)
-    {
-        opserr << "WARNING: YieldSurface_BC::toElementSystem (Matrix &eleMatrix, .. \n";
-        opserr << "eleMatrix columns not equal to 1\n";
-    }
-#endif
-
-double x1 = x, y1 = y;
+    double x1 = x, y1 = y;
 	if(dimensionalize)
 	{
 		x1 = x*capX;
@@ -656,20 +541,8 @@ void YieldSurface_BC::toElementSystem(Matrix &eleMatrix, double &x, double &y, d
         return;
     }
 
-#ifdef _G3DEBUG
-    if(T->Size() != 3)
-    {
-        opserr << "WARNING: YieldSurface_BC::toElementSystem (Matrix &eleMatrix, .. \n";
-        opserr << "T size may not be correct\n";
-    }
-    if(eleMatrix.noCols() != 1)
-    {
-        opserr << "WARNING: YieldSurface_BC::toElementSystem (Matrix &eleMatrix, .. \n";
-        opserr << "eleMatrix columns not equal to 1\n";
-    }
-#endif
 
-double x1 = x, y1 = y, z1 = z;
+    double x1 = x, y1 = y, z1 = z;
 	if(dimensionalize)
 	{
 		x1 = x*capX;
@@ -691,7 +564,7 @@ double x1 = x, y1 = y, z1 = z;
 
 }
 
-int YieldSurface_BC::checkT(void)
+int YieldSurface_BC::checkT()
 {
     if(!T)
     {
@@ -725,13 +598,3 @@ void YieldSurface_BC::Print(OPS_Stream &s, int flag)
 	s << "Element Tag = " << ele_Tag << "\t Location = " << ele_Location << endln;
 	s << "-----------------------------------------" << endln;
 }
-
-// friend OPS_Stream &operator<<(OPS_Stream &s, const YieldSurface_BC &ys)
-//      A function is defined to allow user to print the vectors using OPS_Streams.
-/* // Already defined in TaggedObject
-OPS_Stream &operator<<(OPS_Stream &s, const YieldSurface_BC &ys)
-{
-	ys.Print(s);
-  return s;
-}
-*/
