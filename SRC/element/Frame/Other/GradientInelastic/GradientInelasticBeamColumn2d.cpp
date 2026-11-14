@@ -306,7 +306,7 @@ GradientInelasticBeamColumn2d::setDomain(Domain *theDomain)
 		theNodes[0] = 0;
 		theNodes[1] = 0;
 
-		opserr << "ERROR! GradientInelasticBeamColumn2d::setDomain() - element: " << this->getTag() << " - the domain is null\n";
+		opserr << "ERROR! element: " << this->getTag() << " - the domain is null\n";
 		exit(0);
 	}
 
@@ -318,12 +318,12 @@ GradientInelasticBeamColumn2d::setDomain(Domain *theDomain)
 	theNodes[1] = theDomain->getNode(Nd2);
 
 	if (!theNodes[0]) {
-		opserr << "ERROR! GradientInelasticBeamColumn2d::setDomain() - element: " << this->getTag() << " - node " << Nd1 << " does not exist in the domain\n";
+		opserr << "ERROR! element: " << this->getTag() << " - node " << Nd1 << " does not exist in the domain\n";
 		exit(0);
 	}
 
 	if (!theNodes[1]) {
-		opserr << "ERROR! GradientInelasticBeamColumn2d::setDomain() - element: " << this->getTag() << " - node " << Nd2 << " does not exist in the domain\n";
+		opserr << "ERROR! element: " << this->getTag() << " - node " << Nd2 << " does not exist in the domain\n";
 		exit(0);
 	}
 
@@ -336,12 +336,12 @@ GradientInelasticBeamColumn2d::setDomain(Domain *theDomain)
 	int dofNd2 = theNodes[1]->getNumberDOF();
 
 	if (dofNd1 != 3) {
-		opserr << "ERROR! GradientInelasticBeamColumn2d::setDomain() - element: " << this->getTag() << " - node " << Nd1 << " has incorrect number of DOFs (not 3)\n";
+		opserr << "ERROR! element: " << this->getTag() << " - node " << Nd1 << " has incorrect number of DOFs (not 3)\n";
 		exit(0);
 	}
 
 	if (dofNd2 != 3) {
-		opserr << "ERROR! GradientInelasticBeamColumn2d::setDomain() - element: " << this->getTag() << " - node " << Nd2 << " has incorrect number of DOFs (not 3)\n";
+		opserr << "ERROR! element: " << this->getTag() << " - node " << Nd2 << " has incorrect number of DOFs (not 3)\n";
 		exit(0);
 	}
 
@@ -586,32 +586,32 @@ GradientInelasticBeamColumn2d::setDomain(Domain *theDomain)
 
 // Definition of Methods Dealing with Nodes Information
 int
-GradientInelasticBeamColumn2d::getNumExternalNodes(void) const
+GradientInelasticBeamColumn2d::getNumExternalNodes() const
 {
 	return 2;
 }
 
 const ID &
-GradientInelasticBeamColumn2d::getExternalNodes(void)
+GradientInelasticBeamColumn2d::getExternalNodes()
 {
 	return connectedExternalNodes;
 }
 
 Node **
-GradientInelasticBeamColumn2d::getNodePtrs(void)
+GradientInelasticBeamColumn2d::getNodePtrs()
 {
 	return theNodes;
 }
 
 int
-GradientInelasticBeamColumn2d::getNumDOF(void)
+GradientInelasticBeamColumn2d::getNumDOF()
 {
 	return 6;
 }
 
 // Definition of Methods Dealing with Element's State
 int
-GradientInelasticBeamColumn2d::commitState(void)
+GradientInelasticBeamColumn2d::commitState()
 {
 	int err = 0;
 
@@ -667,7 +667,7 @@ GradientInelasticBeamColumn2d::commitState(void)
 }
 
 int
-GradientInelasticBeamColumn2d::revertToLastCommit(void)
+GradientInelasticBeamColumn2d::revertToLastCommit()
 {
 	int err = 0;
 
@@ -701,7 +701,7 @@ GradientInelasticBeamColumn2d::revertToLastCommit(void)
 }
 
 int
-GradientInelasticBeamColumn2d::revertToStart(void)
+GradientInelasticBeamColumn2d::revertToStart()
 {
 	int err = 0;
 
@@ -800,7 +800,7 @@ GradientInelasticBeamColumn2d::assembleVector(Vector &A, const Vector &B, int ro
 
 // Definition of Method to Solve for Nodal Forces
 int
-GradientInelasticBeamColumn2d::update(void)
+GradientInelasticBeamColumn2d::update()
 {
 	totStrIterNo++;
 

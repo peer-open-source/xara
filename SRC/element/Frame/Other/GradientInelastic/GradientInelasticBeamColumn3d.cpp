@@ -198,21 +198,6 @@ GradientInelasticBeamColumn3d::GradientInelasticBeamColumn3d(int tag, int nodeI,
 	}
 }
 
-// Constructor 2 (for parallel processing)
-GradientInelasticBeamColumn3d::GradientInelasticBeamColumn3d()
-	: Element(0, ELE_TAG_GradientInelasticBeamColumn3d), connectedExternalNodes(2),
-	numSections(0), sections(0),
-	beamIntegr(0), crdTransf(0), lc(0.0),
-	maxIters(0), minTol(0.0), maxTol(0.0), F_tol_q(0.0), F_tol_f_ms(0.0), correctionControl(0),
-	L(0.0), secOrder(0),
-	initialFlag(0), Q(6), Q_commit(6),
-	d_sec(0), d_sec_commit(0)
-	// complete
-{
-	// Set Node Pointers to 0
-	theNodes[0] = 0;
-	theNodes[1] = 0;
-}
 
 // Destructor
 GradientInelasticBeamColumn3d::~GradientInelasticBeamColumn3d()
@@ -427,7 +412,7 @@ GradientInelasticBeamColumn3d::setDomain(Domain *theDomain)
 	// Form H Matrix
 	H_init->Zero();
 
-	/// 2nd Order PDE, Dirichlet BCs
+	// 2nd Order PDE, Dirichlet BCs
 	for (int i = 0; i < secOrder; i++) {
 		(*H_init)(i, i) = 1.0;
 		(*H_init)(secOrder * numSections - i - 1, secOrder * numSections - i - 1) = 1.0;
@@ -462,7 +447,7 @@ GradientInelasticBeamColumn3d::setDomain(Domain *theDomain)
 
 		// Compute H_inv and B_q_H_inv
 		if (H_init->Invert(*H_inv) < 0) {
-			opserr << "WARNING! GradientInelasticBeamColumn3d::setDomain() - element: " << this->getTag() << " - could not invert H matrix\n";
+			opserr << "WARNING!  element: " << this->getTag() << " - could not invert H matrix\n";
 			exit(0);
 		}
 
@@ -659,7 +644,7 @@ GradientInelasticBeamColumn3d::revertToLastCommit()
 
 	// Revert Coordinate Transformation Object to Last Committed State
 	if ((err = crdTransf->revertToLastCommit()))
-		opserr << "WARNING! GradientInelasticBeamColumn3d::revertToLastCommit() - element: " << this->getTag() << " - coordinate transformation object failed to revert to last committed state\n";
+		opserr << "WARNING! element: " << this->getTag() << " - coordinate transformation object failed to revert to last committed state\n";
 
 	// Revert Element State Variables to Last Committed State
 	Q = Q_commit;
@@ -696,7 +681,7 @@ GradientInelasticBeamColumn3d::revertToStart()
 
 	// Revert Coordinate Transformation Object to Start
 	if ((err = crdTransf->revertToStart()))
-		opserr << "WARNING! GradientInelasticBeamColumn3d::revertToStart() - element: " << this->getTag() << " - coordinate transformation object failed to revert to start\n";
+		opserr << "WARNING! element: " << this->getTag() << " - coordinate transformation object failed to revert to start\n";
 
 	// Revert Element State Variables to Start
 	Q.Zero();
@@ -711,6 +696,7 @@ GradientInelasticBeamColumn3d::revertToStart()
 	initialFlag = 0;
 	return err;
 }
+
 
 void
 GradientInelasticBeamColumn3d::assembleMatrix(Matrix &A, const Matrix &B, int rowStart, int rowEnd, int colStart, int colEnd, double fact)
@@ -745,17 +731,17 @@ GradientInelasticBeamColumn3d::assembleMatrix(Matrix &A, const Matrix &B, int ro
 }
 
 void
-GradientInelasticBeamColumn3d::assembleMatrix(Matrix &A, const Vector &B, int col, double fact)
+GradientInelasticBeamColumn3d::assembleMatrix(Matrix &A, const Vector &B, int col, double fact) const
 {
 	if (A.noRows() != B.Size())
-		opserr << "ERROR! NonlocalBeamColumn2d::assembleMatrix - element: " << this->getTag() << " - incompatible matrix column number and vector size\n";
+		opserr << "ERROR! element: " << this->getTag() << " - incompatible matrix column number and vector size\n";
 
 	for (int row = 0; row < B.Size(); row++)
 		A(row, col) = fact * B(row);
 }
 
 void
-GradientInelasticBeamColumn3d::assembleVector(Vector &A, const Vector &B, int rowStart, int rowEnd, double fact)
+GradientInelasticBeamColumn3d::assembleVector(Vector &A, const Vector &B, int rowStart, int rowEnd, double fact) const
 {
 	int rowsNo = rowEnd - rowStart + 1;
 
@@ -1048,7 +1034,7 @@ double
 GradientInelasticBeamColumn3d::weightedNorm(const Vector &W, const Vector &V, bool sqRt)
 {
 	if (W.Size() != V.Size())
-		opserr << "WARNING! GradientInelasticBeamColumnPF3d::weightedNorm() - element: " << this->getTag() << " - inequal number of elements in vectors\n";
+		opserr << "WARNING! element: " << this->getTag() << " - inequal number of elements in vectors\n";
 
 	double sqSum = 0.0;
 	for (int i = 0; i < V.Size(); i++)
@@ -1100,7 +1086,7 @@ GradientInelasticBeamColumn3d::fConvergence(const int &iter, const Vector &Qt, V
 
 // Definition of Methods Used to Determine Stiffness Matrices and Mass Matrix
 const Matrix &
-GradientInelasticBeamColumn3d::getBasicStiff(void)
+GradientInelasticBeamColumn3d::getBasicStiff()
 {
 	// Determine Element Stiffness Matrix in Basic System
 	Matrix K_ms(numSections * secOrder, numSections * secOrder);
@@ -1127,14 +1113,14 @@ GradientInelasticBeamColumn3d::getBasicStiff(void)
 }
 
 const Matrix &
-GradientInelasticBeamColumn3d::getTangentStiff(void)
+GradientInelasticBeamColumn3d::getTangentStiff()
 {
 	crdTransf->update();
 	return crdTransf->getGlobalStiffMatrix(this->getBasicStiff(), Q);
 }
 
 const Matrix &
-GradientInelasticBeamColumn3d::getInitialBasicStiff(void)
+GradientInelasticBeamColumn3d::getInitialBasicStiff()
 {
 	// Determine Sections Initial Stiffness Matrices
 	Matrix K_ms_init(numSections * secOrder, numSections * secOrder);
@@ -1162,7 +1148,7 @@ GradientInelasticBeamColumn3d::getInitialBasicStiff(void)
 }
 
 const Matrix &
-GradientInelasticBeamColumn3d::getInitialStiff(void)
+GradientInelasticBeamColumn3d::getInitialStiff()
 {
 	// Check for Quick Return
 	if (K0 != 0)
@@ -1175,7 +1161,7 @@ GradientInelasticBeamColumn3d::getInitialStiff(void)
 }
 
 const Matrix &
-GradientInelasticBeamColumn3d::getMass(void)
+GradientInelasticBeamColumn3d::getMass()
 {
 	theMatrix.Zero();
 
@@ -1184,7 +1170,7 @@ GradientInelasticBeamColumn3d::getMass(void)
 
 // Definition of Methods to Get Forces
 const Vector &
-GradientInelasticBeamColumn3d::getResistingForce(void)
+GradientInelasticBeamColumn3d::getResistingForce()
 {
 	double Q0[6];
 	Vector Q0Vec(Q0, 6);
