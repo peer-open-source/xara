@@ -652,16 +652,13 @@ NineNodeMixedQuad::formInertiaTerms( int tangFlag )
 
     
     count++ ;
-    }//end for q gauss loop
-  } //end for p gauss loop 
-
+    }
+  }
 }
 
-//*********************************************************************
-//form residual and tangent
 
 void  
-NineNodeMixedQuad::formResidAndTangent( int tang_flag ) 
+NineNodeMixedQuad::formResidAndTangent(int tang_flag ) 
 {
 
   // strains ordered : eps11, eps22, eps33, 2*eps12 
