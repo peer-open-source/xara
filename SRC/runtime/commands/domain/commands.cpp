@@ -71,8 +71,6 @@ extern "C" int OPS_ResetInputNoBuilder(ClientData,
                                        TCL_Char ** const argv, Domain *);
 
 
-Tcl_CmdProc XaraCmd_setLoadConst;
-Tcl_CmdProc XaraCmd_setCreep;
 
 namespace {
 static struct {
@@ -80,7 +78,6 @@ static struct {
   int (*func)(ClientData, Tcl_Interp *, ArgSize, TCL_Char ** const);
 } domainCommands[] = {
   {"loadConst",           &XaraCmd_setLoadConst},
-  {"recorder",            &TclAddRecorder},
   {"region",              &XaraCmd_region},
 
   {"printGID",            &printModelGID},
@@ -159,6 +156,7 @@ static struct {
   {"sectionWeight",       &XaraCmd_sectionWeight},
 
   // Recorders
+  {"recorder",             &XaraCmd_recorder},
   {"recorderValue",        &XaraCmd_recorderValue},
   {"record",               &XaraCmd_record},
 
