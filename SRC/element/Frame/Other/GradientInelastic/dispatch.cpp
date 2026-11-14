@@ -23,11 +23,12 @@
 ** Description: The source code for the Tcl commands of gradient inelastic (GI)
 *force-based beam-column element formulation
 */
-#include <stdlib.h>
+
 #include <string.h>
 #include <Domain.h>
 #include <Logging.h>
 #include <Parsing.h>
+#include <FrameSection.h>
 #include <ModelRegistry.h>
 
 #include "Frame/Other/GradientInelastic/GradientInelasticBeamColumn2d.h"
@@ -41,9 +42,10 @@
 
 
 int
-TclBasicBuilder_addGradientInelasticBeamColumn(ClientData clientData,
-                                               Tcl_Interp *interp, int argc,
-                                               TCL_Char ** const argv)
+XaraElemCmd_GradientInelasticBeamColumn(ClientData clientData,
+                                        Tcl_Interp *interp, 
+                                        ArgSize argc,
+                                        TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
   ModelRegistry *builder = (ModelRegistry*)clientData;
@@ -120,7 +122,7 @@ TclBasicBuilder_addGradientInelasticBeamColumn(ClientData clientData,
     }
 
     SectionForceDeformation *endSection1 =
-        builder->getTypedObject<SectionForceDeformation>(endSecTag1);
+        builder->getTypedObject<FrameSection>(endSecTag1);
 
     if (!endSection1) {
       opserr << "WARNING end section not found";
@@ -128,7 +130,7 @@ TclBasicBuilder_addGradientInelasticBeamColumn(ClientData clientData,
       return TCL_ERROR;
     }
 
-    SectionForceDeformation *intSection = builder->getTypedObject<SectionForceDeformation>(intSecTag);
+    SectionForceDeformation *intSection = builder->getTypedObject<FrameSection>(intSecTag);
 
     if (!intSection) {
       opserr << "WARNING intermediate section not found";
@@ -137,7 +139,7 @@ TclBasicBuilder_addGradientInelasticBeamColumn(ClientData clientData,
     }
 
     SectionForceDeformation *endSection2 =
-        builder->getTypedObject<SectionForceDeformation>(endSecTag2);
+        builder->getTypedObject<FrameSection>(endSecTag2);
 
     if (!endSection2) {
       opserr << "WARNING end section not found";
@@ -275,7 +277,8 @@ TclBasicBuilder_addGradientInelasticBeamColumn(ClientData clientData,
       delete theElement;
       return TCL_ERROR;
     }
-  } else if (ndm == 3) {
+  }
+  else if (ndm == 3) {
     // check plane frame problem has 6 dof per node
     if (ndf != 6) {
       opserr << "WARNING invalid ndf: " << ndf;
@@ -339,7 +342,7 @@ TclBasicBuilder_addGradientInelasticBeamColumn(ClientData clientData,
       return TCL_ERROR;
     }
 
-    SectionForceDeformation *endSection1 = builder->getTypedObject<SectionForceDeformation>(endSecTag1);
+    SectionForceDeformation *endSection1 = builder->getTypedObject<FrameSection>(endSecTag1);
 
     if (!endSection1) {
       opserr << "WARNING end section not found";
@@ -347,7 +350,7 @@ TclBasicBuilder_addGradientInelasticBeamColumn(ClientData clientData,
       return TCL_ERROR;
     }
 
-    SectionForceDeformation *intSection = builder->getTypedObject<SectionForceDeformation>(intSecTag);
+    SectionForceDeformation *intSection = builder->getTypedObject<FrameSection>(intSecTag);
 
     if (!intSection) {
       opserr << "WARNING intermediate section not found";
@@ -356,7 +359,7 @@ TclBasicBuilder_addGradientInelasticBeamColumn(ClientData clientData,
     }
 
     SectionForceDeformation *endSection2 =
-        builder->getTypedObject<SectionForceDeformation>(endSecTag2);
+        builder->getTypedObject<FrameSection>(endSecTag2);
 
     if (!endSection2) {
       return TCL_ERROR;
