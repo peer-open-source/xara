@@ -30,7 +30,7 @@
 #include <element/Shell/ShellMITC4Thermal.h>
 #include <element/Shell/ShellNLDKGQThermal.h>
 #include <element/Shell/ShellNLDKGT.h>
-// #define XARA_HAVE_THICK_SHELLS
+#define XARA_HAVE_THICK_SHELLS
 #ifdef XARA_HAVE_THICK_SHELLS
 #include <element/Shell/ThickShell01.h>
 #include <element/Shell/GeomExactShell4.h>
@@ -46,7 +46,8 @@ using namespace OpenSees;
 
 #include <algorithm>
 #include <string>
-#ifdef _MSC_VER 
+
+#if defined(_MSC_VER) && !defined(strcasecmp)
 #  include <string.h>
 #  define strcasecmp _stricmp
 #else
@@ -547,7 +548,7 @@ TclDispatch_newShellANDeS(ClientData clientData, Tcl_Interp* interp, ArgSize arg
 #if 0
 
 int
-TclDispatch_newShellMITC4(ClientData clientData, Tcl_Interp* interp, int argc, TCL_Char** const argv)
+TclDispatch_newShellMITC4(ClientData clientData, Tcl_Interp* interp, ArgSize argc, TCL_Char** const argv)
 {
   assert(clientData != nullptr);
   ModelRegistry* builder = (ModelRegistry*)clientData;
@@ -588,7 +589,7 @@ TclDispatch_newShellMITC4(ClientData clientData, Tcl_Interp* interp, int argc, T
 
 
 Element*
-TclDispatch_newShellMITC9(ClientData clientData, Tcl_Interp* interp, int argc, TCL_Char** const argv)
+TclDispatch_newShellMITC9(ClientData clientData, Tcl_Interp* interp, ArgSize argc, TCL_Char** const argv)
 {
   assert(clientData != nullptr);
   ModelRegistry* builder = (ModelRegistry*)clientData;
@@ -618,7 +619,7 @@ TclDispatch_newShellMITC9(ClientData clientData, Tcl_Interp* interp, int argc, T
 
 
 Element*
-TclDispatch_newShellNLDKGQ(ClientData clientData, Tcl_Interp* interp, int argc, TCL_Char** const argv)
+TclDispatch_newShellNLDKGQ(ClientData clientData, Tcl_Interp* interp, ArgSize argc, TCL_Char** const argv)
 {
   assert(clientData != nullptr);
   ModelRegistry* builder = (ModelRegistry*)clientData;
@@ -648,7 +649,7 @@ TclDispatch_newShellNLDKGQ(ClientData clientData, Tcl_Interp* interp, int argc, 
 }
 
 Element*
-TclDispatch_newShellDKGT(ClientData clientData, Tcl_Interp* interp, int argc, TCL_Char** const argv)
+TclDispatch_newShellDKGT(ClientData clientData, Tcl_Interp* interp, ArgSize argc, TCL_Char** const argv)
 {
   assert(clientData != nullptr);
   ModelRegistry* builder = (ModelRegistry*)clientData;
@@ -691,7 +692,7 @@ TclDispatch_newShellDKGT(ClientData clientData, Tcl_Interp* interp, int argc, TC
 }
 
 Element*
-TclDispatch_newShellMITC4Thermal(ClientData clientData, Tcl_Interp* interp, int argc, TCL_Char** const argv)
+TclDispatch_newShellMITC4Thermal(ClientData clientData, Tcl_Interp* interp, ArgSize argc, TCL_Char** const argv)
 {
   assert(clientData != nullptr);
   ModelRegistry* builder = (ModelRegistry*)clientData;
@@ -721,7 +722,7 @@ TclDispatch_newShellMITC4Thermal(ClientData clientData, Tcl_Interp* interp, int 
 
 
 Element*
-TclDispatch_newShellNLDKGQThermal(ClientData clientData, Tcl_Interp* interp, int argc, TCL_Char** const argv)
+TclDispatch_newShellNLDKGQThermal(ClientData clientData, Tcl_Interp* interp, ArgSize argc, TCL_Char** const argv)
 {
   assert(clientData != nullptr);
   ModelRegistry* builder = (ModelRegistry*)clientData;
@@ -752,7 +753,7 @@ TclDispatch_newShellNLDKGQThermal(ClientData clientData, Tcl_Interp* interp, int
 
 
 Element*
-TclDispatch_newShellNLDKGT(ClientData clientData, Tcl_Interp* interp, int argc, TCL_Char** const argv)
+TclDispatch_newShellNLDKGT(ClientData clientData, Tcl_Interp* interp, ArgSize argc, TCL_Char** const argv)
 {
   assert(clientData != nullptr);
   ModelRegistry* builder = (ModelRegistry*)clientData;
