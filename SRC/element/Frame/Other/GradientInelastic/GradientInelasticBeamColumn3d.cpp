@@ -26,22 +26,19 @@
 **
 ** References:
 **
-** Mohammad Salehi and Petros Sideris (2017)
-** "Refined Gradient Inelastic Flexibility-Based Formulation for Members Subjected to Arbitrary Loading"
-** ASCE Journal of Engineering Mechanics, 143(9): 04017090
+** [1] Mohammad Salehi and Petros Sideris (2017)
+**     "Refined Gradient Inelastic Flexibility-Based Formulation for Members Subjected to Arbitrary Loading"
+**     ASCE Journal of Engineering Mechanics, 143(9): 04017090
 **
-** Petros Sideris and Mohammad Salehi (2016)
-** "A Gradient Inelastic Flexibility-Based Frame Element Formulation"
-** ASCE Journal of Engineering Mechanics, 142(7): 04016039
+** [2] Petros Sideris and Mohammad Salehi (2016)
+**     "A Gradient Inelastic Flexibility-Based Frame Element Formulation"
+**     ASCE Journal of Engineering Mechanics, 142(7): 04016039
 */
 
 #include "GradientInelasticBeamColumn3d.h"
 
-#include <elementAPI.h>
 #include <Domain.h>
 #include <Node.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <Information.h>
 #include <ElementResponse.h>
 
@@ -57,153 +54,6 @@
 #include <string.h>
 #include <float.h>
 
-// Method to Read Command Arguments
-void * OPS_ADD_RUNTIME_VPV(OPS_GradientInelasticBeamColumn3d)
-{
-	// Necessary Arguments
-	if (OPS_GetNumRemainingInputArgs() < 8) {
-		opserr << "WARNING! gradientInelasticBeamColumn3d - insufficient arguments\n" <<
-			"         Want: eleTag? iNode? jNode? transfTag? integrationTag? lambda1? lambda2? lc?\n" <<
-			"         <-constH> <-iter maxIter? minTol? maxTol?> <-corControl maxEpsInc? maxPhiInc?>\n";
-		return 0;
-	}
-
-	int ndm = OPS_GetNDM();
-	int ndf = OPS_GetNDF();
-	if (ndm != 3 || ndf != 6) {
-		opserr << "WARNING! gradientInelasticBeamColumn3d - ndm must be 3 and ndf must be 6\n";
-		return 0;
-	}
-
-	// inputs: 
-	int iData[5];
-	int numData = 5;
-	if (OPS_GetIntInput(&numData, &iData[0]) < 0) {
-		opserr << "WARNING! gradientInelasticBeamColumn3d - invalid input tags\n";
-		return 0;
-	}
-
-	int eleTag = iData[0];
-	int nodeTagI = iData[1];
-	int nodeTagJ = iData[2];
-	int transfTag = iData[3];
-	int integrTag = iData[4];
-
-	double ddata[3];
-	numData = 3;
-	if (OPS_GetDoubleInput(&numData, ddata) < 0) {
-		opserr << "WARNING! gradientInelasticBeamColumn3d - invalid lc\n";
-		return 0;
-	}
-	double lam1 = ddata[0];
-	double lam2 = ddata[1];
-	double lc = ddata[2];
-	
-	// Optional Arguments
-	int maxIter = 50;
-	double minTol = 1E-10, maxTol = 1E-8;
-	bool correctionControl = false;
-	bool constH = false;
-	double maxEpsInc = 0.0, maxPhiInc = 0.0;
-
-	numData = 1;
-	while (OPS_GetNumRemainingInputArgs() > 0) {
-		const char* word = OPS_GetString();
-
-		if (strcmp(word, "-constH") == 0)
-			constH = true;
-		else if (strcmp(word, "-iter") == 0) {
-			if (OPS_GetNumRemainingInputArgs() > 2) {
-				if (OPS_GetIntInput(&numData, &maxIter) < 0) {
-					opserr << "WARNING! gradientInelasticBeamColumn3d - invalid maxIter\n";
-					return 0;
-				}
-				if (OPS_GetDoubleInput(&numData, &minTol) < 0) {
-					opserr << "WARNING! gradientInelasticBeamColumn3d - invalid minTol\n";
-					return 0;
-				}
-				if (OPS_GetDoubleInput(&numData, &maxTol) < 0) {
-					opserr << "WARNING! gradientInelasticBeamColumn3d - invalid maxTol\n";
-					return 0;
-				}
-			}
-			else {
-				opserr << "WARNING! gradientInelasticBeamColumn3d - need maxIter? minTol? maxTol? after -iter \n";
-				return 0;
-			}
-		}
-		else if (strcmp(word, "-corControl") == 0) {
-			correctionControl = true;
-
-			if (OPS_GetNumRemainingInputArgs() > 1) {
-				if (OPS_GetDoubleInput(&numData, &maxEpsInc) < 0) {
-					opserr << "WARNING! gradientInelasticBeamColumn3d - invalid maxEpsInc\n";
-					return 0;
-				}
-				if (OPS_GetDoubleInput(&numData, &maxPhiInc) < 0) {
-					opserr << "WARNING! gradientInelasticBeamColumn3d - invalid maxPhiInc\n";
-					return 0;
-				}
-			}
-			else
-				opserr << "WARNING! gradientInelasticBeamColumn3d - no max. correction increments set\n" <<
-				"         -> setting them automatically|\n";
-		}
-	}
-
-	// check transf
-	CrdTransf* theTransf = G3_getSafeBuilder(rt)->getTypedObject<CrdTransf>(transfTag);
-	if (theTransf == nullptr)
-		return nullptr;
-
-
-	// check beam integrataion
-	BeamIntegrationRule* theRule = G3_getSafeBuilder(rt)->getTypedObject<BeamIntegrationRule>(integrTag);
-	if (theRule == nullptr)
-		return nullptr;
-
-
-	BeamIntegration* beamIntegr = theRule->getBeamIntegration();
-	if (beamIntegr == 0) {
-		opserr << "WARNING! gradientInelasticBeamColumn3d - failed to create beam integration\n";
-		return 0;
-	}
-
-	// check sections
-	const ID& secTags = theRule->getSectionTags();
-	int numIntegrPoints = secTags.Size();
-
-	for (int i = 2; i < numIntegrPoints; i++) {
-		if (secTags(i) != secTags(i - 1)) {
-			opserr << "WARNING! gradientInelasticBeamColumn3d - internal integration points should have identical tags\n"
-				<< "continued using section tag of integration point 2 for all internal integration points\n";
-			return 0;
-		}
-	}
-
-	SectionForceDeformation* endSection1 = OPS_getSectionForceDeformation(secTags(0));
-	if (!endSection1) {
-		opserr << "WARNING! gradientInelasticBeamColumn3d - section with tag " << secTags(0) << " not found\n";
-		return 0;
-	}
-
-	SectionForceDeformation* intSection = OPS_getSectionForceDeformation(secTags(1));
-	if (!intSection) {
-		opserr << "WARNING! gradientInelasticBeamColumn3d - section with tag " << secTags(1) << " not found\n";
-		return 0;
-	}
-
-	SectionForceDeformation* endSection2 = OPS_getSectionForceDeformation(secTags(numIntegrPoints - 1));
-	if (!endSection2) {
-		opserr << "WARNING! gradientInelasticBeamColumn3d - section with tag " << secTags(numIntegrPoints - 1) << " not found\n";
-		return 0;
-	}
-
-	Element* theEle = new GradientInelasticBeamColumn3d(eleTag, nodeTagI, nodeTagJ, numIntegrPoints, &endSection1, &intSection, &endSection2,
-		lam1, lam2, *beamIntegr, *theTransf, lc, minTol, maxTol, maxIter, constH, correctionControl, maxEpsInc, maxPhiInc);
-
-	return theEle;
-}
 
 // Initialize Class Wide Variables
 Matrix GradientInelasticBeamColumn3d::theMatrix(12, 12);
@@ -792,7 +642,7 @@ GradientInelasticBeamColumn3d::commitState()
 }
 
 int
-GradientInelasticBeamColumn3d::revertToLastCommit(void)
+GradientInelasticBeamColumn3d::revertToLastCommit()
 {
 	int err = 0;
 
@@ -827,7 +677,7 @@ GradientInelasticBeamColumn3d::revertToLastCommit(void)
 }
 
 int
-GradientInelasticBeamColumn3d::revertToStart(void)
+GradientInelasticBeamColumn3d::revertToStart()
 {
 	int err = 0;
 
@@ -926,7 +776,7 @@ GradientInelasticBeamColumn3d::assembleVector(Vector &A, const Vector &B, int ro
 
 // Definition of Method to Solve for Nodal Forces
 int
-GradientInelasticBeamColumn3d::update(void)
+GradientInelasticBeamColumn3d::update()
 {
 	totStrIterNo++;
 
@@ -1361,13 +1211,18 @@ GradientInelasticBeamColumn3d::getResistingForceIncInertia()
 void
 GradientInelasticBeamColumn3d::Print(OPS_Stream &s, int flag)
 {
-	s << "Element Tag: " << this->getTag() << endln;
-	s << "Type: GradientInelasticBeamColumn3d" << endln;
-	s << "Connected Node Tags: iNode " << connectedExternalNodes(0)
-		<< ", jNode " << connectedExternalNodes(1) << endln;
-	s << "Section Tag: " << sections[0]->getTag() << endln;
-	s << "Number of Sections: " << numSections << endln;
-	s << "Characteristic Length: " << lc << endln;
+	if (flag == OPS_PRINT_PRINTMODEL_JSON) {
+		this->Element::Print(s, flag); // TODO
+	}
+	else {
+		s << "Element Tag: " << this->getTag() << "\n";
+		s << "Type: GradientInelasticBeamColumn3d" << "\n";
+		s << "Connected Node Tags: iNode " << connectedExternalNodes(0)
+			<< ", jNode " << connectedExternalNodes(1) << "\n";
+		s << "Section Tag: " << sections[0]->getTag() << "\n";
+		s << "Number of Sections: " << numSections << "\n";
+		s << "Characteristic Length: " << lc << "\n";
+	}
 }
 
 // Definition of Response Parameters
@@ -1547,18 +1402,3 @@ GradientInelasticBeamColumn3d::getResponse(int responseID, Information &eleInfo)
 	}
 }
 
-
-// Definition of Methods Dealing with Parallel Processing
-int
-GradientInelasticBeamColumn3d::sendSelf(int commitTag, Channel &theChannel)
-{
-	opserr << "WARNING! GradientInelasticBeamColumn3d::sendSelf() - element: " << this->getTag() << " - incapable of parallel processing\n";
-	return -1;
-}
-
-int
-GradientInelasticBeamColumn3d::recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker)
-{
-	opserr << "WARNING! GradientInelasticBeamColumn3d::recvSelf() - element: " << this->getTag() << " - incapable of parallel processing\n";
-	return -1;
-}
