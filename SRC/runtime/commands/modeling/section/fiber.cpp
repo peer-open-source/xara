@@ -305,7 +305,7 @@ initSectionCommands(ClientData clientData,
     return TCL_ERROR;
   }
   // if (ndm == 2) {
-  //   if (builder->addTaggedObject<SectionForceDeformation>(*section->getCopy()) < 0) {
+  //   if (builder->addTaggedObject<FrameSection>(*section->getCopy()) < 0) {
   //     return TCL_ERROR;
   //   }
   // }
