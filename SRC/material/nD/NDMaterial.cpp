@@ -38,6 +38,7 @@
 #include <BeamFiberMaterial2dPS.h>
 #include <PlateFiberMaterial.h>
 #include <string.h>
+#include <cassert>
 
 Matrix NDMaterial::errMatrix(1,1);
 Vector NDMaterial::errVector(1);
@@ -80,7 +81,7 @@ NDMaterial::getCopy(const char *type)
     delete copy;
   }
   else if (strcmp(type,"BeamFiber2d") == 0 ||
-	   strcmp(type,"TimoshenkoFiber2d") == 0) {
+           strcmp(type,"TimoshenkoFiber2d") == 0) {
     NDMaterial *copy = this->getCopy("ThreeDimensional");
     clone = new BeamFiberMaterial2d(this->getTag(),*copy);
     delete copy;
@@ -120,8 +121,8 @@ NDMaterial::setTrialStrainIncr(const Vector &v)
 const Matrix &
 NDMaterial::getTangent()
 {
-   opserr << "NDMaterial::getTangent -- subclass responsibility\n";
-   return errMatrix;    
+  opserr << "NDMaterial::getTangent -- subclass responsibility\n";
+  return errMatrix;    
 }
 
 #if 1
@@ -131,7 +132,9 @@ NDMaterial::getStress()
   opserr << "NDMaterial::getStress -- subclass responsibility\n";
   return errVector;    
 }
+#endif 
 
+#if 1
 const Vector &
 NDMaterial::getStrain()
 {
@@ -182,14 +185,16 @@ NDMaterial::setResponse(const char **argv, int argc, OPS_Stream &output)
       output.tag("ResponseType","sigma11");
       output.tag("ResponseType","sigma22");
       output.tag("ResponseType","sigma12");
-    } else if (strcmp(matType,"ThreeDimensional") == 0 && size == 6) {
+    }
+    else if (strcmp(matType,"ThreeDimensional") == 0 && size == 6) {
       output.tag("ResponseType","sigma11");
       output.tag("ResponseType","sigma22");
       output.tag("ResponseType","sigma33");
       output.tag("ResponseType","sigma12");
       output.tag("ResponseType","sigma23");
       output.tag("ResponseType","sigma13");
-    } else {
+    }
+    else {
       for (int i=0; i<size; i++) 
       output.tag("ResponseType","UnknownStress");
     }
@@ -218,20 +223,22 @@ NDMaterial::setResponse(const char **argv, int argc, OPS_Stream &output)
       output.tag("ResponseType","eta11");
       output.tag("ResponseType","eta22");
       output.tag("ResponseType","eta12");
-    } else if (strcmp(matType,"ThreeDimensional") == 0 && size == 6) {
+    }
+    else if (strcmp(matType,"ThreeDimensional") == 0 && size == 6) {
       output.tag("ResponseType","eps11");
       output.tag("ResponseType","eps22");
       output.tag("ResponseType","eps33");
       output.tag("ResponseType","eps12");
       output.tag("ResponseType","eps23");
       output.tag("ResponseType","eps13");
-    } else {
+    }
+    else {
       for (int i=0; i<size; i++) 
-        output.tag("ResponseType","UnknownStrain");
+        output.tag("ResponseType", "UnknownStrain");
     }      
     theResponse =  new MaterialResponse(this, 2, this->getStrain());
   }
-  //Adding temperature and thermal expansion output,L.Jiang [SIF]
+  // Adding temperature and thermal expansion output,L.Jiang [SIF]
   else if (strcmp(argv[0], "TempAndElong") == 0 || strcmp(argv[0], "TempAndElong") == 0) {
 	  const Vector &res = this->getTempAndElong();
 	  int size = res.Size();
@@ -241,9 +248,8 @@ NDMaterial::setResponse(const char **argv, int argc, OPS_Stream &output)
 	  }
 	  theResponse = new MaterialResponse(this, 3, this->getTempAndElong());
   }
-  //end of adding output request,L.Jiang [SIF]
+  // end of adding output request,L.Jiang [SIF]
   else if (strcmp(argv[0], "Tangent") == 0 || strcmp(argv[0], "tangent") == 0) {
-	  const Matrix &res = this->getTangent();
 	  theResponse = new MaterialResponse(this, 4, this->getTangent());
   }
 
@@ -284,7 +290,7 @@ NDMaterial::getResponse(int responseID, Information &matInfo)
   }
 }
 
-// AddingSensitivity:BEGIN ////////////////////////////////////////
+
 const Vector &
 NDMaterial::getStressSensitivity(int gradIndex, bool conditional)
 {
@@ -331,7 +337,7 @@ NDMaterial::commitSensitivity(const Vector & strainSensitivity, int gradIndex, i
 {
 	return 0;
 }
-// AddingSensitivity:END //////////////////////////////////////////
+
 
 void
 NDMaterial::Print(OPS_Stream &s, int flag)
