@@ -81,6 +81,7 @@ private:
     const Vector &getCommittedStress() const;
     const Vector &getStressToRecord (int numOutput) const; // Added by Alborz Ghofrani - UW
     const Vector &getCommittedStrain() const;
+
 public:
     // Accepts the current trial strain values as being on the solution path, and updates
     // all model parameters related to stress/strain states. Return 0 on success.
@@ -107,7 +108,7 @@ public:
     // RWB; PyLiq1 & TzLiq1 need to see the excess pore pressure and initial stresses.
     friend class PyLiq1;
     friend class TzLiq1;
-    friend class QzLiq1; // Sumeet
+    friend class QzLiq1;
 
 private:
     // Material parameters are not altered by state determination.
