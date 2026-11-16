@@ -223,11 +223,12 @@ CentralDifferenceAlternative::getVel()
 void
 CentralDifferenceAlternative::Print(OPS_Stream &s, int flag)
 {
-    AnalysisModel *theModel = this->getAnalysisModel();
-    if (theModel != 0) {
-        double currentTime = theModel->getCurrentDomainTime();
-        s << "\t CentralDifferenceAlternative - currentTime: " << currentTime;
-    } else 
-        s << "\t CentralDifferenceAlternative - no associated AnalysisModel\n";
+  AnalysisModel *theModel = this->getAnalysisModel();
+  if (theModel != 0) {
+    double currentTime = theModel->getCurrentDomainTime();
+    s << "\t CentralDifferenceAlternative - currentTime: " << currentTime;
+  }
+  else 
+    s << "\t CentralDifferenceAlternative - no associated AnalysisModel\n";
 }
 
