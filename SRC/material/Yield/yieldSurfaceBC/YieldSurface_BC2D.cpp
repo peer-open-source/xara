@@ -1,11 +1,8 @@
+//
 // YieldSurface_BC2D.cpp: implementation of the YieldSurfaceBC class.
 //
-//////////////////////////////////////////////////////////////////////
 
 #include "YieldSurface_BC2D.h"
-#define modifDebug  0
-#define returnDebug 0
-#define transDebug  0
 
 #include <Logging.h>
 
@@ -431,26 +428,26 @@ double kpY =  v2(1);
 double YieldSurface_BC2D::getDrift(double x, double y)
 {
 
-double sdrift = getSurfaceDrift(x, y);
+    double sdrift = getSurfaceDrift(x, y);
 
-// if sdrift > 0, trust it to be outside but if
-// sdrift < 0, the point may be either inside
-// or outside.  Reason is that surfaces close
-// on themselves nicely, but may deform or
-// open up while expanding.
+    // if sdrift > 0, trust it to be outside but if
+    // sdrift < 0, the point may be either inside
+    // or outside.  Reason is that surfaces close
+    // on themselves nicely, but may deform or
+    // open up while expanding.
 
-//    if(sdrift > 0)
-//        return sdrift;
+    //    if(sdrift > 0)
+    //        return sdrift;
 
-// Now sdrift < 0, if it is inside the internal
-// quad, sdrift is correct
+    // Now sdrift < 0, if it is inside the internal
+    // quad, sdrift is correct
 
-double R_xy = sqrt(x*x + y*y);
-//double x_in, y_in, R_in; //internal
-double x0, y0, R0; // intersection
+    double R_xy = sqrt(x*x + y*y);
+    //double x_in, y_in, R_in; //internal
+    double x0, y0, R0; // intersection
 
-// find the point where the line joining 0,0 and x,y
-// intersects the internal quad -> x_in, y_in (R_in)
+    // find the point where the line joining 0,0 and x,y
+    // intersects the internal quad -> x_in, y_in (R_in)
 
     if (x != 0)
     {
@@ -460,7 +457,7 @@ double x0, y0, R0; // intersection
         double b_ext =  y1 - a_ext*x1;
 
         double a_int, b_int;
-    // y = a_ext*x +b_ext
+        // y = a_ext*x +b_ext
         if (x > 0 && y >=0)
         {
             a_int = a1;
@@ -514,16 +511,16 @@ double x0, y0, R0; // intersection
     if(R0 == 0)
         opserr << "ERROR: YieldSurface_BC2D::getDrift(..) - R0 = 0 (yPos="<<yPos<<", yNeg="<<yNeg<<"\n";
 
-double delx = (x0/R0)*increment; // increment already defined
-double dely = (y0/R0)*increment;
+    double delx = (x0/R0)*increment; // increment already defined
+    double dely = (y0/R0)*increment;
 
-double xOld, yOld, xNew, yNew;
-double xi, yi, Ri; //incremental
+    double xOld, yOld, xNew, yNew;
+    double xi, yi, Ri; //incremental
 
     xOld = x0;
     yOld = y0;
 
-int count = 0;
+    int count = 0;
     while (1)
     {
         Ri = sqrt(xOld*xOld + yOld*yOld);
@@ -575,10 +572,10 @@ void YieldSurface_BC2D::customizeInterpolate(double &xi, double &yi, double &xj,
 {
 double yCheck = yNeg;
 
-    if(yj > 0)
+    if (yj > 0)
         yCheck = yPos;
 
-    if(fabs(yj) > fabs(yCheck)) // switch to radial - whatever the case
+    if (fabs(yj) > fabs(yCheck)) // switch to radial - whatever the case
     {
         xi = 0;
         yi = 0;
@@ -586,30 +583,30 @@ double yCheck = yNeg;
 
 }
 
-double    YieldSurface_BC2D::interpolate(double xi, double yi, double xj, double yj)
+double
+YieldSurface_BC2D::interpolate(double xi, double yi, double xj, double yj)
 {
     this->customizeInterpolate(xi, yi, xj, yj);
 
-//check
-double di = getDrift(xi, yi);
-double dj = getDrift(xj, yj);
-    
- if(di > 0 && fabs(di) < 1e-7)
-   return 0;
- if(dj < 0 && fabs(dj) < 1e-7)
-   return 1;
+    //check
+    double di = getDrift(xi, yi);
+    double dj = getDrift(xj, yj);
 
- if( di > 0)
-   {
+    if(di > 0 && fabs(di) < 1e-7)
+        return 0;
+    if(dj < 0 && fabs(dj) < 1e-7)
+        return 1;
+
+    if ( di > 0) {
          opserr << "ERROR - YieldSurface_BC2D::interpolate(xi, yi, xj, yj)\n";
         opserr << "point 1 is outside\n";
         opserr << xi << "," << yi << "  " << xj << "," << yj << " : "<< di<<"\n";
         opserr << "\a";
         return 0;
     }
-    else if(   dj <0 )
+    else if (dj <0 )
     {
-         opserr << "ERROR - YieldSurface_BC2D::interpolate(xi, yi, xj, yj)\n";
+        opserr << "ERROR - YieldSurface_BC2D::interpolate(xi, yi, xj, yj)\n";
         opserr << "point 2 is inside\n";
         opserr << xi << "," << yi << "  " << xj << "," << yj << " : "<< dj<<"\n";
         hModel->Print(opserr,0);
@@ -617,10 +614,10 @@ double dj = getDrift(xj, yj);
         return 0;
     }
 
-double tr, tu, tl, dtu, dtl, dtr=100;
-double dy = yj - yi;
-double dx = xj - xi;
-int count = 0;
+    double tr, tu, tl, dtu, dtl, dtr=100;
+    double dy = yj - yi;
+    double dx = xj - xi;
+    int count = 0;
     tu = 1; tl =0;
 
     //double d = getDrift(xi, yi, false);
@@ -661,19 +658,19 @@ int count = 0;
         }
 
     }// while
-    //opserr << "opserr for iterpolation = " << count << "\n"; 5 ~ 15
+
     return tr;
 }
 
 double    YieldSurface_BC2D::interpolateClose(double xi, double yi, double xj, double yj)
 {
 
-//check
-double di = getSurfaceDrift(xi, yi);
-double dj = getSurfaceDrift(xj, yj);
+    //check
+    double di = getSurfaceDrift(xi, yi);
+    double dj = getSurfaceDrift(xj, yj);
     if( di > 0)
     {
-         opserr << "ERROR - YieldSurface_BC2D::interpolateClose(xi, yi, xj, yj)\n";
+        opserr << "ERROR - YieldSurface_BC2D::interpolateClose(xi, yi, xj, yj)\n";
         opserr << "point 1 is outside\n";
         opserr << xi << "," << yi << "  " << xj << "," << yj << " : "<< di<<"\n";
         opserr << "\a";
@@ -732,22 +729,16 @@ int count = 0;
         }
 
     }// while
-    //opserr << "opserr for iterpolation = " << count << "\n"; 5 ~ 15
+
     return tr;
 }
 
 double YieldSurface_BC2D::setToSurface(Vector &force, int algoType, int color)
 {
-double x2, y2;
-double xi, yi, xj, yj;
-double dx, dy, t;
-double x, y;
-
-    if(returnDebug)
-    {
-        opserr << "\nYieldSurface_BC2D::setToSurface(Vector &force, int algoType)\n";
-        opserr << "Element system force = " << force << "\n";
-    }
+    double x2, y2;
+    double xi, yi, xj, yj;
+    double dx, dy, t;
+    double x, y;
 
     // if force point is already on surface,
     // no need to proceed further
@@ -760,102 +751,79 @@ double x, y;
     yj = y2;
 
     hModel->toOriginalCoord(xj, yj);
-#ifdef _GRAPHICS
-    if(color != 0)
+
+    switch(algoType)
     {
-        theView->clearImage();
-        this->displaySelf(*theView, 1, 1);
-        theView->startImage();
-        this->displayForcePoint(false, xj, yj, color);
-    }
-#endif
-
-
-    if (returnDebug)
-    {
-        opserr << "Local system force - " << "fx = " << x2 << ",\tfy = " << y2 << "\n";
-        opserr << "toOriginalCoord    - " << "fx = " << xj << ",\tfy = " << yj << "\n";
-    }
-
-        switch(algoType)
+        case 0: //dFReturn:
         {
-            case 0: //dFReturn:
-            {
-                xi = fx_hist;
-                yi = fy_hist;
-                // hModel->toOriginalCoord(xi, yi); - stored as that
+            xi = fx_hist;
+            yi = fy_hist;
+            // hModel->toOriginalCoord(xi, yi); - stored as that
 
-                break;
-            }
-
-            case 1: //RadialReturn:
-            {
-                xi = 0;
-                yi = 0;
-
-                break;
-
-            }
-
-            case 2: //ConstantXReturn:
-            {
-                xi = xj;
-                yi = 0;                     //if point is outside the ys
-
-                if(getDrift(xj, yj) < 0)     //point is inside the ys
-                {
-                  //opserr << "ConstantXReturn - Point is inside: " << getDrift(xj, yj) << "\n";
-                    if(yj < 0)                //point is below x-axis
-                        yj = yj - 1;
-                    else
-                        yj = yj + 1;
-                }
-                break;
-            }
-
-
-            case 3: //ConstantYReturn:
-            {
-                xi = 0;                     //if point is outside the ys
-                yi = yj;
-
-                if(getDrift(xj, yj) < 0)     //point is inside the ys
-                {
-                    //opserr << " ConstantYReturn - Point Inside\n"; //
-                    if(xj < 0)                //point is left of y-axis
-                        xj = xj - 1;
-                    else
-                        xj = xj + 1;
-                }
-                break;
-            }
-
-
-            default:
-            {
-                opserr << "YieldSurface_BC2D: Method not implemented yet\n";
-                xi = 0; yi = 0; //revert to radial return
-                break;
-            }
-        }//switch
-
-        dx = xj - xi;
-        dy = yj - yi;
-
-        t =  interpolate(xi, yi, xj, yj);
-        x =  xi + t*dx;
-        y =  yi + t*dy;
-#ifdef _GRAPHICS
-        if(color != 0)
-        {
-            this->displayForcePoint(false, x, y, color);
-            theView->doneImage();
-            opserr << "\a";
+            break;
         }
-#endif
-        hModel->toDeformedCoord(x, y);
 
-        toElementSystem(force, x, y, true);
+        case 1: //RadialReturn:
+        {
+            xi = 0;
+            yi = 0;
 
-        return t;
+            break;
+
+        }
+
+        case 2: //ConstantXReturn:
+        {
+            xi = xj;
+            yi = 0;                     //if point is outside the ys
+
+            if(getDrift(xj, yj) < 0)     //point is inside the ys
+            {
+                //opserr << "ConstantXReturn - Point is inside: " << getDrift(xj, yj) << "\n";
+                if(yj < 0)                //point is below x-axis
+                    yj = yj - 1;
+                else
+                    yj = yj + 1;
+            }
+            break;
+        }
+
+
+        case 3: //ConstantYReturn:
+        {
+            xi = 0;                     //if point is outside the ys
+            yi = yj;
+
+            if(getDrift(xj, yj) < 0)     //point is inside the ys
+            {
+                //opserr << " ConstantYReturn - Point Inside\n"; //
+                if(xj < 0)                //point is left of y-axis
+                    xj = xj - 1;
+                else
+                    xj = xj + 1;
+            }
+            break;
+        }
+
+
+        default:
+        {
+            opserr << "YieldSurface_BC2D: Method not implemented yet\n";
+            xi = 0; yi = 0; //revert to radial return
+            break;
+        }
+    }//switch
+
+    dx = xj - xi;
+    dy = yj - yi;
+
+    t =  interpolate(xi, yi, xj, yj);
+    x =  xi + t*dx;
+    y =  yi + t*dy;
+
+    hModel->toDeformedCoord(x, y);
+
+    toElementSystem(force, x, y, true);
+
+    return t;
 }

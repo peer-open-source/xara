@@ -25,7 +25,7 @@ Inelastic2DYS03::Inelastic2DYS03(int tag, double a_ten, double a_com,
 
 Inelastic2DYS03::~Inelastic2DYS03()
 {
-	//does nothing
+	// does nothing
 }
 
 
@@ -107,16 +107,16 @@ I2*I2*L1*L1*L1*L1+4*I2*L1*L1*L1*L2*I1+6*I2*L1*L1*L2*L2*I1+4*I2*L1*L2*L2*L2*I1+L2
              + L2*L2*L2*I1)/X1;
 
    opserr << "\nInelastic2DYS03::getLocalStiff(..) = \n" << K;
-}//getLocalStiff
+}
 
 
-int Inelastic2DYS03::commitState()
+int
+Inelastic2DYS03::commitState()
 {
 	// first let the super classes do their stuff
     this->InelasticYS2DGNL::commitState();
 	// now set the commit natural disps
 	ndisp_hist = ndisp;
 	return 0;
-
 }
 

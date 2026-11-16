@@ -28,7 +28,9 @@
 #include <BilinearCyclic.h>
 #include <QuadraticCyclic.h>
 
-int
+using namespace Xara;
+
+static int
 TclBasicBuilder_addLinearCylic(ClientData clientData, Tcl_Interp *interp, 
                                ArgSize argc,
                                TCL_Char ** const argv)
@@ -53,8 +55,9 @@ TclBasicBuilder_addLinearCylic(ClientData clientData, Tcl_Interp *interp,
   return TCL_OK;
 }
 
-int
-TclBasicBuilder_addBilinearCyclic(ClientData clientData, Tcl_Interp *interp,
+static int
+TclBasicBuilder_addBilinearCyclic(ClientData clientData, 
+                                  Tcl_Interp *interp,
                                   ArgSize argc, TCL_Char ** const argv)
 {
   ModelRegistry* builder = (ModelRegistry*)clientData;
@@ -84,7 +87,8 @@ TclBasicBuilder_addBilinearCyclic(ClientData clientData, Tcl_Interp *interp,
 
 int
 TclBasicBuilder_addQuadraticCyclic(ClientData clientData, Tcl_Interp *interp,
-                                   ArgSize argc, TCL_Char ** const argv)
+                                   ArgSize argc, 
+                                   TCL_Char ** const argv)
 {
   ModelRegistry* builder = (ModelRegistry*)clientData;
   int tag;
@@ -95,17 +99,17 @@ TclBasicBuilder_addQuadraticCyclic(ClientData clientData, Tcl_Interp *interp,
     return TCL_ERROR;
   }
   if (Tcl_GetDouble(interp, argv[3], &wt) != TCL_OK) {
-    opserr << "WARNING invalid arg[3]" << "\n";
+    opserr << "WARNING invalid wt" << "\n";
     return TCL_ERROR;
   }
   if (Tcl_GetDouble(interp, argv[4], &qy) != TCL_OK) {
-    opserr << "WARNING invalid arg[4]" << "\n";
+    opserr << "WARNING invalid qy" << "\n";
     return TCL_ERROR;
   }
 
   CyclicModel *cModel = new QuadraticCyclic(tag, wt, qy);
   if (builder->addTaggedObject<CyclicModel>(*cModel) < 0) {
-    opserr << "WARNING TclElmtBuilder - could not add cycModel to domain ";
+    opserr << "WARNING could not add cycModel to domain ";
     opserr << tag << "\n";
     opserr << "\a";
     return TCL_ERROR;
@@ -202,7 +206,6 @@ TclBasicBuilder_addElastic2dGNL(ClientData clientData, Tcl_Interp *interp,
 
     if (lin == 1)
       linear = true;
-
   }
 
   Element *theElement =
@@ -225,9 +228,9 @@ TclBasicBuilder_addElastic2dGNL(ClientData clientData, Tcl_Interp *interp,
 #include <Inelastic2DYS01.h>
 #include <Inelastic2DYS02.h>
 #include <Inelastic2DYS03.h>
+#include <YieldSurface_BC.h>
 //#include <Inelastic2DYS04.h>
 //#include <Inelastic2DYS05.h>
-#include <YieldSurface_BC.h>
 
 
 // Element2dGNL(int tag, double A, double E, double I, int Nd1, int Nd2,

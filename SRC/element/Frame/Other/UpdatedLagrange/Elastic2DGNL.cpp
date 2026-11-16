@@ -30,7 +30,7 @@
 //////////////////////////////////////////////////////////////////////
 // Construction/Destruction
 //////////////////////////////////////////////////////////////////////
-
+#if 0
 #include <elementAPI.h>
 void * OPS_ADD_RUNTIME_VPV(OPS_Elastic2DGNL)
 {
@@ -38,15 +38,14 @@ void * OPS_ADD_RUNTIME_VPV(OPS_Elastic2DGNL)
     {
         opserr << "WARNING insufficient arguments\n";
         opserr << "element element2dGNL int tag, int Nd1, int Nd2, double A, double E, double Iz, <int linear>\n";
-
-        return 0;
+        return nullptr;
     }
 
     int idata[3];
     int numdata = 3;
     if (OPS_GetIntInput(&numdata, idata) < 0) {
-	opserr << "WARNING invalid Elastic2dGNL int inputs" << endln;
-	return 0;
+        opserr << "WARNING invalid Elastic2dGNL int inputs" << endln;
+        return 0;
     }
     
     int tag = idata[0];
@@ -56,8 +55,8 @@ void * OPS_ADD_RUNTIME_VPV(OPS_Elastic2DGNL)
     double data[3];
     numdata = 3;
     if (OPS_GetDoubleInput(&numdata, data) < 0) {
-	opserr << "WARNING invalid Elastic2dGNL double inputs" << endln;
-	return 0;
+        opserr << "WARNING invalid Elastic2dGNL double inputs" << endln;
+        return 0;
     }
 
     double A = data[0];
@@ -67,16 +66,18 @@ void * OPS_ADD_RUNTIME_VPV(OPS_Elastic2DGNL)
     bool   linear = false;
 
     if (OPS_GetNumRemainingInputArgs() > 0) {
-	numdata = 1;
-	if (OPS_GetIntInput(&numdata, idata) < 0) {
-	    opserr << "WARNING invalid Elastic2dGNL int inputs" << endln;
-	    return 0;
-	}
-	if (idata[0] == 1) linear = true;
+        numdata = 1;
+        if (OPS_GetIntInput(&numdata, idata) < 0) {
+            opserr << "WARNING invalid Elastic2dGNL int inputs" << endln;
+            return 0;
+        }
+        if (idata[0] == 1)
+          linear = true;
     }
 	
     return new Elastic2dGNL(tag, A, E, I, ndI, ndJ, linear);//, false, massDens);
 }
+#endif 
 
 // Constructor
 Elastic2dGNL::Elastic2dGNL(int tag, double a, double e, double i, int Nd1, int Nd2, 
@@ -86,7 +87,6 @@ Elastic2dGNL::Elastic2dGNL(int tag, double a, double e, double i, int Nd1, int N
 {
   massDof = A*L*rho;
   massDof = massDof/2;
-
 }
 
 Elastic2dGNL::~Elastic2dGNL()
@@ -94,14 +94,15 @@ Elastic2dGNL::~Elastic2dGNL()
 
 }
 
-void Elastic2dGNL::getLocalMass(Matrix &M)
+void
+Elastic2dGNL::getLocalMass(Matrix &M)
 {
     if(massDof < 0)
     {
-            opserr << "Elastic2dGNL::getMass - Distributed mass not implemented\n";
+        opserr << "Elastic2dGNL::getMass - Distributed mass not implemented\n";
 	    M.Zero();
     }
-    else if(massDof == 0)//this cond. is taken care of already
+    else if(massDof == 0)// this cond. is taken care of already
     {
         M.Zero();
     }
@@ -133,9 +134,7 @@ void Elastic2dGNL::getLocalStiff(Matrix &K)
 	K(2,4) = K(4,2) = K(4,5) = K(5,4) = (-6/l)*(EIbyL);
 	K(2,2) = K(5,5) = 4*(EIbyL);
 	K(2,5) = K(5,2) = 2*(EIbyL);
-	
-
-}//getLocalStiff
+}
 
 
 

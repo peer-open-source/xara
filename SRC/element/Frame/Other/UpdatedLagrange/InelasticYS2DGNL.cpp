@@ -2,8 +2,6 @@
 //////////////////////////////////////////////////////////////////////
 
 #include <Domain.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <math.h>
 #include <stdlib.h>
 
@@ -17,6 +15,7 @@
 
 #define ERROR 1e-8
 #define TAG_InelasticYS2DGNL -1
+#define DISPLAY_YS 2745
 
 // Vector InelasticYS2DGNL::trialForce(6);
 Vector InelasticYS2DGNL::elasticForce(6);
@@ -57,7 +56,8 @@ InelasticYS2DGNL::InelasticYS2DGNL(int tag, // double a, double e, double i,
   
   if (ysEnd1 == 0) {
 	opserr << "WARNING - InelasticYS2DGNL(): ys1 = 0" << endln;
-  } else {
+  }
+  else {
     ys1 =  ysEnd1->getCopy();
     ys1->setTransformation(2, 0, -1,  1);
     ys1->setEleInfo(getTag(), 1);
@@ -65,8 +65,8 @@ InelasticYS2DGNL::InelasticYS2DGNL(int tag, // double a, double e, double i,
     // Positive disp at node 1 (compression) => Positive axial force
   }
   
-  if(ysEnd2==0) {
-      opserr << "WARNING - InelasticYS2DGNL(): ys2 = 0" << endln;
+  if (ysEnd2==0) {
+    opserr << "WARNING - InelasticYS2DGNL(): ys2 = 0" << endln;
   } else {
     
     ys2 =  ysEnd2->getCopy();
@@ -186,7 +186,8 @@ int InelasticYS2DGNL::computeTrueEleForce(Vector &trialForce)
 //////////////////////////////////////////////////////////////////////
     forceBalance(eleForce, 1);
 
-    /*if(
+    /*
+	if(
     	(eleForce(0) > 0 && eleForce_hist(0) < 0) ||
     	(eleForce(0) < 0 && eleForce_hist(0) > 0)
       )
@@ -195,11 +196,13 @@ int InelasticYS2DGNL::computeTrueEleForce(Vector &trialForce)
      // nothing can be done about that
 //    	eleForce(0) =  eleForce_hist(0);
 //    	eleForce(3) =  eleForce_hist(3);
-    }*/
+    }
+    */
 	return 0;
 }
 
-void InelasticYS2DGNL::checkSpecialCases(void)
+void 
+InelasticYS2DGNL::checkSpecialCases()
 {
 	if(fabs(eleForce(0)) < ERROR && fabs(eleForce(3)) < ERROR)
 	{
@@ -208,7 +211,7 @@ void InelasticYS2DGNL::checkSpecialCases(void)
 		return;
 	}
     // check if the 2 force-points are on the same side in YS    
-    if(sign(eleForce(0)) == sign(eleForce(3))) // special case
+    if (sign(eleForce(0)) == sign(eleForce(3))) // special case
     {
 		opserr << "oops 1: element " << getTag() << " okay \n";
 		opserr << eleForce;
@@ -232,47 +235,24 @@ void InelasticYS2DGNL::checkSpecialCases(void)
 		
         // the two P's should be same now, so Pavg should be = P's
         forceBalance(eleForce, 1); // shear
-        if(sign(eleForce(0)) == sign(eleForce(3)))
+        if (sign(eleForce(0)) == sign(eleForce(3)))
         {
 			opserr << "oops 2: element " << getTag() << " not okay \n";
 			opserr << eleForce;
 		}
-	}
-
-	if(updateDebug)
-	{
-#ifdef _GRAPHICS
-    	if(pView)
-		{
-    		pView->clearImage();
-    		pView->startImage();
-	    	ys1->displaySelf(*pView, 1, 1);
-	    	ys1->displayForcePoint(eleForce, 2);
-	    	
-	    	ys2->displaySelf(*pView, 1, 1);
-
-	    	ys2->displayForcePoint(eleForce, 2);
-	    	
-	    	pView->doneImage();
-	    	opserr << "Trial Force points plotted \n";
-	    	opserr << "\a";
-		}
-#endif
-	}
-			
+	}			
 }
 // update
 
 // no longer valid
 int InelasticYS2DGNL::elasticCorrector(Vector &trialForce, int algo)
 {
-bool	end1Drifts, end2Drifts;
+	bool	end1Drifts, end2Drifts;
 
 	this->checkEndStatus(end1Drifts, end2Drifts, trialForce);
 
-	if(!end1Plastify && !end2Plastify) // still elastic
+	if (!end1Plastify && !end2Plastify) // still elastic
 	{
-		// opserr << "InelasticYS2DGNL::elasticCorrector - Trial Force Elastic" << endln;
 		eleForce = trialForce;
 		return 0;
 	}
@@ -1513,20 +1493,6 @@ int InelasticYS2DGNL::commitState()
 
 	end1Plastify_hist =  end1Plastify;
 	end2Plastify_hist =  end2Plastify;
-#ifdef _GRAPHICS
-	if(pView)
-	{
-    	pView->clearImage();
-    	pView->startImage();
-    	ys1->displaySelf(*pView, 1, 1);
-    	ys2->displaySelf(*pView, 1, 1);
-    	pView->doneImage();
-	}
-#endif
-
-	// opserr << "--- commit ---\n"; opserr << "\a";
-
-	//if(getTag()==3) opserr << storage << "000000";
 
 	return 0;
 }
@@ -1578,7 +1544,7 @@ void InelasticYS2DGNL::getLocalStiff(Matrix &K)
   	K(2,5) = K(5,2) = 2*(EIbyL);
 
 
-}//getLocalStiff
+}
 */
 
 
@@ -1592,15 +1558,6 @@ void InelasticYS2DGNL::Print(OPS_Stream &s, int flag)
     //s << "\nElement Forces ";
 }
 
-int InelasticYS2DGNL::sendSelf(int commitTag, Channel &theChannel)
-{
-	return -1;
-}
-
-int InelasticYS2DGNL::recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker)
-{
-	return -1;
-}
 
 
 Response* 
