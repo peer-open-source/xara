@@ -439,38 +439,24 @@ AxialCurve::checkElementState(double springForce)
 
 
 double
-AxialCurve::getDegSlope(void)
+AxialCurve::getDegSlope()
 {
 	return Kdeg;
 }
 
 
 double
-AxialCurve::getResForce(void)
+AxialCurve::getResForce()
 {
 	return Fres;  
 }
 
 double
-AxialCurve::getUnbalanceForce(void)
+AxialCurve::getUnbalanceForce()
 {
 	return dP;
 }
-
-int
-AxialCurve::sendSelf(int commitTag, Channel &theChannel)
-{
-	return -1;
-}
-
-
-int
-AxialCurve::recvSelf(int commitTag, Channel &theChannel, 
-			FEM_ObjectBroker &theBroker)
-{
-	return -1;
-}
-    
+ 
 
 void
 AxialCurve::Print(OPS_Stream &s, int flag)
@@ -485,7 +471,7 @@ AxialCurve::Print(OPS_Stream &s, int flag)
 }
 
 
-//Private Functions
+// Private Functions
 
 
 // AXIAL FAILURE MODEL FROM ELWOOD (2002)
@@ -582,14 +568,14 @@ AxialCurve::updateParameter(int parameterID, Information &info)
 		return -1;
 	}
 
-
 	return 0;
 }
 
 
 /////////////////////////////////////////ENDS
 
-int AxialCurve::revertToStart ()
+int
+AxialCurve::revertToStart()
 {
 	stateFlag = 0;
 	theta2 = -1.45 ; //SDK
