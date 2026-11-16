@@ -92,6 +92,11 @@ GetDoubleParam(Tcl_Interp*, Domain&, const char* arg, double* value, Parameter*&
 
 namespace Xara {
 
+bool ArgMatch(const char* const s1, const char* const s2);
+bool ArgMatch(Tcl_Obj* o1, const char* const s2);
+int  ReadFloat(Tcl_Interp* interp, const char* const arg, double* val);
+int  ReadFloat(Tcl_Interp* interp, Tcl_Obj* obj, double* val);
+
 namespace Parsing {
 
 template <int nen>
@@ -151,6 +156,7 @@ GetNodeTags(Tcl_Interp* interp,
 }
 
 } // namespace Xara
+
 
 
 #define XARA_CMD(fn, cd, it, ac, av) \
