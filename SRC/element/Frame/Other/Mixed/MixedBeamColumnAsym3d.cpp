@@ -28,8 +28,7 @@
 //
 #include "MixedBeamColumnAsym3d.h"
 #include <BeamIntegration.h>
-#include <SectionForceDeformation.h>
-#include <elementAPI.h>
+#include <FrameSection.h>
 #include <OPS_Globals.h>
 
 #include <math.h>
@@ -84,6 +83,7 @@ Matrix *MixedBeamColumnAsym3d::nd2T   = nullptr;
 
 
 /*
+
 #ifdef _USRDLL
 #include <windows.h>
 #define OPS_Export extern "C" _declspec(dllexport)
@@ -137,96 +137,97 @@ OPS_Export void localInit() {
 //      Urbana-Champaign, Urbana, Illinois, March.
 //
 
+#include <elementAPI.h>
 void * OPS_ADD_RUNTIME_VPV(OPS_MixedBeamColumnAsym3d)
 {
-    if (OPS_GetNumRemainingInputArgs() < 5) {
-        opserr << "insufficient arguments:eleTag,iNode,jNode,transfTag,integrationTag <-mass mass> <-cmass>\n";
-        return 0;
-    }
+  if (OPS_GetNumRemainingInputArgs() < 5) {
+      opserr << "insufficient arguments:eleTag,iNode,jNode,transfTag,integrationTag <-mass mass> <-cmass>\n";
+      return 0;
+  }
 
-    // inputs: 
-    int iData[5];
-    int numData = 5;
-    if (OPS_GetIntInput(&numData, &iData[0]) < 0) {
-        opserr << "WARNING: invalid integer inputs\n";
-        return 0;
-    }
+  // inputs: 
+  int iData[5];
+  int numData = 5;
+  if (OPS_GetIntInput(&numData, &iData[0]) < 0) {
+      opserr << "WARNING: invalid integer inputs\n";
+      return 0;
+  }
 
-    // options
-    double mass = 0.0;
-    int cmass = 0;
-    double dData[2]; //input of ys and zs
-    dData[0] = 0.0;
-    dData[1] = 0.0;
-    int doRayleigh = 1;
-    bool geomLinear = false;
-    while (OPS_GetNumRemainingInputArgs() > 0) {
-        const char* type = OPS_GetString();
-        if (strcmp(type, "-cMass") == 0) {
-            opserr << "WARNING: consistent mass not implemented\n";
-        }
-        else if (strcmp(type, "-mass") == 0) {
-            numData = 1;
-            if (OPS_GetNumRemainingInputArgs() > 0) {
-                if (OPS_GetDoubleInput(&numData, &mass) < 0) {
-                    opserr << "WARNING: invalid mass\n";
-                    return 0;
-                }
-            }
-        }
-        else if (strcmp(type, "-shearCenter") == 0) {
-            // Get the coordinates of shear center w.r.t centroid
-            numData = 2;
-            if (OPS_GetDoubleInput(&numData, dData) < 0) {
-                opserr << "WARNING: invalid ys and zs\n";
-                return 0;
-            }
-        }
-        else if (strcmp(type, "-doRayleigh") == 0) {
-            numData = 1;
-            if (OPS_GetInt(&numData, &doRayleigh) != 0) {
-                opserr << "WARNING: Invalid doRayleigh in element MixedBeamColumnAsym3d " << iData[0];
-                return 0;
-            }
-        }
-        else if (strcmp(type, "-geomLinear") == 0) {
-            opserr << "WARNING: geometric linear in the basic system not implemented\n";
-        }
-    }
+  // options
+  double mass = 0.0;
+  int cmass = 0;
+  double dData[2]; //input of ys and zs
+  dData[0] = 0.0;
+  dData[1] = 0.0;
+  int doRayleigh = 1;
+  bool geomLinear = false;
+  while (OPS_GetNumRemainingInputArgs() > 0) {
+      const char* type = OPS_GetString();
+      if (strcmp(type, "-cMass") == 0) {
+          opserr << "WARNING: consistent mass not implemented\n";
+      }
+      else if (strcmp(type, "-mass") == 0) {
+          numData = 1;
+          if (OPS_GetNumRemainingInputArgs() > 0) {
+              if (OPS_GetDoubleInput(&numData, &mass) < 0) {
+                  opserr << "WARNING: invalid mass\n";
+                  return 0;
+              }
+          }
+      }
+      else if (strcmp(type, "-shearCenter") == 0) {
+          // Get the coordinates of shear center w.r.t centroid
+          numData = 2;
+          if (OPS_GetDoubleInput(&numData, dData) < 0) {
+              opserr << "WARNING: invalid ys and zs\n";
+              return 0;
+          }
+      }
+      else if (strcmp(type, "-doRayleigh") == 0) {
+          numData = 1;
+          if (OPS_GetInt(&numData, &doRayleigh) != 0) {
+              opserr << "WARNING: Invalid doRayleigh in element MixedBeamColumnAsym3d " << iData[0];
+              return 0;
+          }
+      }
+      else if (strcmp(type, "-geomLinear") == 0) {
+          opserr << "WARNING: geometric linear in the basic system not implemented\n";
+      }
+  }
 
-    // check transf
-    CrdTransf* theTransf = G3_getSafeBuilder(rt)->getTypedObject<CrdTransf>(iData[3]);
-    if (theTransf == 0) {
-        return 0;
-    }
+  // check transf
+  CrdTransf* theTransf = G3_getSafeBuilder(rt)->getTypedObject<CrdTransf>(iData[3]);
+  if (theTransf == 0) {
+      return 0;
+  }
 
-    // check beam integrataion
-    BeamIntegrationRule* theRule = G3_getSafeBuilder(rt)->getTypedObject<BeamIntegrationRule>(iData[4]);
-    if (theRule == 0) {
-        return 0;
-    }
-    BeamIntegration* bi = theRule->getBeamIntegration();
-    if (bi == 0) {
-        opserr << "beam integration is null\n";
-        return 0;
-    }
+  // check beam integrataion
+  BeamIntegrationRule* theRule = G3_getSafeBuilder(rt)->getTypedObject<BeamIntegrationRule>(iData[4]);
+  if (theRule == 0) {
+      return 0;
+  }
+  BeamIntegration* bi = theRule->getBeamIntegration();
+  if (bi == 0) {
+      opserr << "beam integration is null\n";
+      return 0;
+  }
 
-    // check sections
-    const ID& secTags = theRule->getSectionTags();
-    SectionForceDeformation** sections = new SectionForceDeformation * [secTags.Size()];
-    for (int i = 0; i < secTags.Size(); i++) {
-        sections[i] = (SectionForceDeformation*)(G3_getSafeBuilder(rt)->getTypedObject<SectionForceDeformation>(secTags(i)));
-        if (sections[i] == 0) {
-            opserr << "section " << secTags(i) << "not found\n";
-            delete[] sections;
-            return 0;
-        }
-    }
+  // check sections
+  const ID& secTags = theRule->getSectionTags();
+  SectionForceDeformation** sections = new SectionForceDeformation * [secTags.Size()];
+  for (int i = 0; i < secTags.Size(); i++) {
+      sections[i] = (SectionForceDeformation*)(G3_getSafeBuilder(rt)->getTypedObject<FrameSection>(secTags(i)));
+      if (sections[i] == 0) {
+          opserr << "section " << secTags(i) << "not found\n";
+          delete[] sections;
+          return 0;
+      }
+  }
 
-    Element* theEle = new MixedBeamColumnAsym3d(iData[0], iData[1], iData[2], secTags.Size(), sections,
-        *bi, *theTransf, dData[0], dData[1], mass, doRayleigh, geomLinear);
-    delete[] sections;
-    return theEle;
+  Element* theEle = new MixedBeamColumnAsym3d(iData[0], iData[1], iData[2], secTags.Size(), sections,
+      *bi, *theTransf, dData[0], dData[1], mass, doRayleigh, geomLinear);
+  delete[] sections;
+  return theEle;
 }
 
 void * OPS_ADD_RUNTIME_VPV(OPS_MixedBeamColumnAsym3dTcl) {
@@ -271,9 +272,9 @@ void * OPS_ADD_RUNTIME_VPV(OPS_MixedBeamColumnAsym3dTcl) {
 
   // Get the section
   SectionForceDeformation *theSection =
-          (SectionForceDeformation*)(G3_getSafeBuilder(rt)->getTypedObject<SectionForceDeformation>(secTag));
+          (SectionForceDeformation*)(G3_getSafeBuilder(rt)->getTypedObject<FrameSection>(secTag));
   if (theSection == nullptr) {
-    opserr << "WARNING section with tag " << secTag << " not found for element " << eleTag << endln;
+    opserr << "WARNING section with tag " << secTag << " not found for element " << eleTag << "\n";
     return 0;
   }
 
@@ -329,9 +330,9 @@ void * OPS_ADD_RUNTIME_VPV(OPS_MixedBeamColumnAsym3dTcl) {
         BeamIntegration *otherBeamInt = 0;
         otherBeamInt = new LobattoBeamIntegration();
         beamIntegr = new RegularizedHingeIntegration(*otherBeamInt, dData[0], dData[1], dData[2], dData[3]);
-          if (otherBeamInt != 0) {
-            delete otherBeamInt;
-          }
+        if (otherBeamInt != 0) {
+          delete otherBeamInt;
+        }
       } else {
         opserr << "WARNING invalid integration type, element: " << eleTag;
         return 0;
