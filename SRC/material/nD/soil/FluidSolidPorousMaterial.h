@@ -9,10 +9,8 @@
 // Description: This file contains the class prototype for FluidSolidPorousMaterial.
 //
 // What: "@(#) FluidSolidPorousMaterial.h, revA"
-
-#ifndef FluidSolidPorousMaterial_h
-#define FluidSolidPorousMaterial_h
-
+//
+#pragma once
 #include <NDMaterial.h>
 #include <Matrix.h>
 #include "soil/T2Vector.h"
@@ -33,7 +31,7 @@ class FluidSolidPorousMaterial : public NDMaterial
      FluidSolidPorousMaterial();
 
      // Copy constructor
-     FluidSolidPorousMaterial (const FluidSolidPorousMaterial &);
+     FluidSolidPorousMaterial(const FluidSolidPorousMaterial &);
 
      // Destructor: clean up memory storage space.
      virtual ~FluidSolidPorousMaterial ();
@@ -82,9 +80,7 @@ class FluidSolidPorousMaterial : public NDMaterial
      // Return 3 or 6.
      int getOrder() const ;
 
-     int sendSelf(int commitTag, Channel &theChannel);  
-     int recvSelf(int commitTag, Channel &theChannel, 
-		  FEM_ObjectBroker &theBroker);     
+
      Response *setResponse (const char **argv, int argc, OPS_Stream &s);
      int getResponse (int responseID, Information &matInformation);
      void Print(OPS_Stream &s, int flag =0);
@@ -120,6 +116,5 @@ class FluidSolidPorousMaterial : public NDMaterial
      static Matrix workM3;
      static Matrix workM6;
 };
-} 
-#endif
 
+}
