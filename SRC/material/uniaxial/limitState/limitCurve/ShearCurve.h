@@ -59,11 +59,7 @@ class ShearCurve : public LimitCurve
 	double getResForce(void);
 	double getUnbalanceForce(void);
 
-	int sendSelf(int commitTag, Channel &theChannel);  
-	int recvSelf(int commitTag, Channel &theChannel, 
-		FEM_ObjectBroker &theBroker);    
-    
-	void Print(OPS_Stream &s, int flag =0);
+	void Print(OPS_Stream &s, int flag);
 
 	double findLimit(double input);
 

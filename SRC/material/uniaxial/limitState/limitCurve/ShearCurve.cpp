@@ -394,19 +394,6 @@ ShearCurve::getUnbalanceForce(void)
 	return 0.0;
 }
 
-int
-ShearCurve::sendSelf(int commitTag, Channel &theChannel)
-{
-	return -1;
-}
-
-int
-ShearCurve::recvSelf(int commitTag, Channel &theChannel, 
-			FEM_ObjectBroker &theBroker)
-{
-	return -1;
-}
-    
 void
 ShearCurve::Print(OPS_Stream &s, int flag)
 {
