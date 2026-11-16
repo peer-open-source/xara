@@ -29,7 +29,7 @@
 
 class Trilinwp2 : public UniaxialMaterial
 {
- public:
+public:
   Trilinwp2(int tag, 
 		     double mom1p, double rot1p, double mom2p, double rot2p,
 		     double mom3p, double rot3p,
@@ -40,27 +40,23 @@ class Trilinwp2 : public UniaxialMaterial
   Trilinwp2();
   ~Trilinwp2();
 
-  const char *getClassType(void) const {return "Trilinwp2";};
+  const char *getClassType() const override {return "Trilinwp2";}
   
   int setTrialStrain(double strain, double strainRate = 0.0  );
-  double getStrain(void);
-  double getStress(void);
-  double getTangent(void);
-  double getInitialTangent(void) {return E1p;};
+  double getStrain() override;
+  double getStress() override;
+  double getTangent() override;
+  double getInitialTangent() {return E1p;};
   
-  int commitState(void);
-  int revertToLastCommit(void);
-  int revertToStart(void);
+  int commitState() override;
+  int revertToLastCommit() override;
+  int revertToStart() override;
   
-  UniaxialMaterial *getCopy(void);
-  
-  int sendSelf(int commitTag, Channel &theChannel);  
-  int recvSelf(int commitTag, Channel &theChannel, 
-	       FEM_ObjectBroker &theBroker);    
+  UniaxialMaterial *getCopy();
   
   void Print(OPS_Stream &, int flag) final;
-  
- private:
+
+private:
   // Pinching parameters
   double pinchX;		// Deformation pinching
   double pinchY;		// Force pinching
@@ -71,8 +67,8 @@ class Trilinwp2 : public UniaxialMaterial
   
   // Unloading parameter
   double beta;
-  // Envelope parameters
 
+  // Envelope parameters
   double pt;
   double pb;
   double pc;
