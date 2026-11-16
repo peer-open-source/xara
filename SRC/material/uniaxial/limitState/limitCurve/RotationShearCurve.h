@@ -17,14 +17,12 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-
-#ifndef RotationShearCurve_h
-#define RotationShearCurve_h
-
+//
 // Written: MRL 
 //
 // Description: This file contains the implementation for the rotation based shear curve.
 //
+#pragma once
 #include <LimitCurve.h>
 
 class Element;
@@ -110,5 +108,3 @@ class RotationShearCurve : public LimitCurve
 	double fyt;			// transverse steel yield strength (ksi)
 	double delta;		// rotational offset to modify the calibrated shear failure model (radians)
 };
-#endif
-
