@@ -35,7 +35,6 @@
 #include <Domain.h>
 #include <Vector.h>
 #include <float.h>
-#include <tcl.h>
 
 #include <DummyStream.h>
 #define PI (3.141592653589793)
@@ -54,10 +53,10 @@ void * OPS_ADD_RUNTIME_VPV(OPS_AxialCurve)
 {
     int numdata = OPS_GetNumRemainingInputArgs();
     if (numdata < 7) {
-	opserr << "WARNING invalid number of arguments\n";
-	opserr << "Want: limitCurve Axial tag? eleTag? Fsw? Kdeg? Fres? defType? forType?" << endln; //SDK
-	opserr << "<ndI? ndJ? dof? perpDirn? delta? eleRemove?>" << endln;
-	return 0;
+		opserr << "WARNING invalid number of arguments\n";
+		opserr << "Want: limitCurve Axial tag? eleTag? Fsw? Kdeg? Fres? defType? forType?" << endln; //SDK
+		opserr << "<ndI? ndJ? dof? perpDirn? delta? eleRemove?>" << endln;
+		return 0;
     }
     int tag;
     int eleTag;
@@ -88,65 +87,65 @@ void * OPS_ADD_RUNTIME_VPV(OPS_AxialCurve)
 		return 0;
     }
     if (OPS_GetDoubleInput(&numdata, &Kdeg) < 0) {
-	opserr << "WARNING invalid degrading slope Kdeg\n";
-	opserr << "LimitCurve Axial: " << tag << endln;
-	return 0;
+		opserr << "WARNING invalid degrading slope Kdeg\n";
+		opserr << "LimitCurve Axial: " << tag << endln;
+		return 0;
     }
     if (OPS_GetDoubleInput(&numdata, &Fres) < 0) {
-	opserr << "WARNING invalid residual capacity Fres\n";
-	opserr << "LimitCurve Axial: " << tag << endln;
-	return 0;
+		opserr << "WARNING invalid residual capacity Fres\n";
+		opserr << "LimitCurve Axial: " << tag << endln;
+		return 0;
     }
     if (OPS_GetIntInput(&numdata, &defType) < 0) {
-	opserr << "WARNING invalid deformation type defType\n";
-	opserr << "LimitCurve Axial: " << tag << endln;
-	return 0;
+		opserr << "WARNING invalid deformation type defType\n";
+		opserr << "LimitCurve Axial: " << tag << endln;
+		return 0;
     }
     if (OPS_GetIntInput(&numdata, &forType) < 0) {
-	opserr << "WARNING invalid force type forType\n";
-	opserr << "LimitCurve Axial: " << tag << endln;
-	return 0;
+		opserr << "WARNING invalid force type forType\n";
+		opserr << "LimitCurve Axial: " << tag << endln;
+		return 0;
     }
     if (defType == 2) {
-	if (OPS_GetNumRemainingInputArgs() < 4) {
-	    opserr << "WARNING invalid number of arguments\n";
-	    opserr << "Want: limitCurve Axial tag? eleTag? Fsw? Kdeg? Fres? defType? forType?" << endln; //SDK
-	    opserr << "ndI? ndJ? dof? perpDirn? <delta? eleRemove?>" << endln;
-	    return 0;
-	}
-	if (OPS_GetIntInput(&numdata, &ndI) < 0) {
-	    opserr << "WARNING invalid node I\n";
-	    opserr << "LimitCurve Axial: " << tag << endln;
-	    return 0;
-	}
-	if (OPS_GetIntInput(&numdata, &ndJ) < 0) {
-	    opserr << "WARNING invalid node J\n";
-	    opserr << "LimitCurve Axial: " << tag << endln;
-	    return 0;
-	}
-	if (OPS_GetIntInput(&numdata, &dof) < 0) {
-	    opserr << "WARNING invalid degree of freedom for drift\n";
-	    opserr << "LimitCurve Axial: " << tag << endln;
-	    return 0;
-	}
-	if (OPS_GetIntInput(&numdata, &perpDirn) < 0) {
-	    opserr << "WARNING invalid direction for column length\n";
-	    opserr << "LimitCurve Axial: " << tag << endln;
-	    return 0;
-	}
+		if (OPS_GetNumRemainingInputArgs() < 4) {
+			opserr << "WARNING invalid number of arguments\n";
+			opserr << "Want: limitCurve Axial tag? eleTag? Fsw? Kdeg? Fres? defType? forType?" << endln; //SDK
+			opserr << "ndI? ndJ? dof? perpDirn? <delta? eleRemove?>" << endln;
+			return 0;
+		}
+		if (OPS_GetIntInput(&numdata, &ndI) < 0) {
+			opserr << "WARNING invalid node I\n";
+			opserr << "LimitCurve Axial: " << tag << endln;
+			return 0;
+		}
+		if (OPS_GetIntInput(&numdata, &ndJ) < 0) {
+			opserr << "WARNING invalid node J\n";
+			opserr << "LimitCurve Axial: " << tag << endln;
+			return 0;
+		}
+		if (OPS_GetIntInput(&numdata, &dof) < 0) {
+			opserr << "WARNING invalid degree of freedom for drift\n";
+			opserr << "LimitCurve Axial: " << tag << endln;
+			return 0;
+		}
+		if (OPS_GetIntInput(&numdata, &perpDirn) < 0) {
+			opserr << "WARNING invalid direction for column length\n";
+			opserr << "LimitCurve Axial: " << tag << endln;
+			return 0;
+		}
     }
     if (OPS_GetNumRemainingInputArgs() > 0) {
-	if (OPS_GetDoubleInput(&numdata, &delta) < 0) {
-	    opserr << "WARNING invalid shift in drift surface (delta)\n";
-	    opserr << "LimitCurve Axial: " << tag << endln;
-	    return 0;
-	}
+		if (OPS_GetDoubleInput(&numdata, &delta) < 0) {
+			opserr << "WARNING invalid shift in drift surface (delta)\n";
+			opserr << "LimitCurve Axial: " << tag << endln;
+			return 0;
+		}
     }
     if (OPS_GetNumRemainingInputArgs() > 0) {
-	if (OPS_GetIntInput(&numdata, &eleRemove) < 0) {
-	    opserr << "WARNING invalid element removal option\n";
-	    opserr << "LimitCurve Axial: " << tag << endln;
-	    return 0;
+		if (OPS_GetIntInput(&numdata, &eleRemove) < 0) {
+			opserr << "WARNING invalid element removal option\n";
+			opserr << "LimitCurve Axial: " << tag << endln;
+			return 0;
 	}
     }
     // Parsing was successful, allocate the limit curve
@@ -204,7 +203,7 @@ AxialCurve::~AxialCurve()
 
 
 LimitCurve*
-AxialCurve::getCopy(void)
+AxialCurve::getCopy()
 {
 	AxialCurve *theCopy = new AxialCurve(this->getTag(),
 		eleTag, theDomain, Fsw, Kdeg, Fres, defType, forType, //SDK
@@ -553,9 +552,6 @@ AxialCurve::findLimit(double DR)
 }
 
 */
-
-
-
 
 
 
