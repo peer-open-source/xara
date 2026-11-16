@@ -19,17 +19,15 @@
 ** ****************************************************************** */
                                                                         
 // Written: fmk 2017
-
-#include <stdio.h> 
-#include <stdlib.h> 
-#include <math.h> 
+#pragma once
 
 #include <Vector.h>
 #include <Matrix.h>
 #include <ID.h>
 #include <NDMaterial.h>
 
-class PlaneStressLayeredMaterial : public NDMaterial {
+class PlaneStressLayeredMaterial : public NDMaterial 
+{
   public : 
     PlaneStressLayeredMaterial();
     PlaneStressLayeredMaterial(int tag, 
@@ -39,17 +37,16 @@ class PlaneStressLayeredMaterial : public NDMaterial {
 
     virtual ~PlaneStressLayeredMaterial();
 
-    const char *getClassType(void) const {
+    const char *getClassType() const {
       return "PlaneStressLayeredMaterial";
     }
 
-    //mass per unit area
-    double getRho() ;
+    double getRho() override;
 
-    int setTrialStrain (const Vector &v);
-    int setTrialStrain (const Vector &v, const Vector &r);
-    int setTrialStrainIncr (const Vector &v);
-    int setTrialStrainIncr (const Vector &v, const Vector &r);
+    int setTrialStrain(const Vector &v);
+    int setTrialStrain(const Vector &v, const Vector &r);
+    int setTrialStrainIncr(const Vector &v);
+    int setTrialStrainIncr(const Vector &v, const Vector &r);
 
     const Matrix &getTangent (void);
     const Matrix &getInitialTangent (void);
@@ -57,25 +54,21 @@ class PlaneStressLayeredMaterial : public NDMaterial {
     const Vector &getStress (void);
     const Vector &getStrain (void);
         
-    int commitState (void);
+    int commitState();
     int revertToLastCommit (void);
     int revertToStart (void);
     
-    NDMaterial *getCopy (void);
+    NDMaterial *getCopy();
     virtual NDMaterial *getCopy(const char *code);
 
-    const char *getType (void) const {return "PlaneStressLayeredMaterial";}
+    const char *getType() const override {return "PlaneStressLayeredMaterial";}
 
-    int getOrder (void) const;
+    int getOrder() const override;
 
-    void Print( OPS_Stream &s, int flag ) ;
-    int sendSelf(int commitTag, Channel &theChannel);  
-    int recvSelf(int commitTag, Channel &theChannel, 
-		 FEM_ObjectBroker &theBroker);    
+    void Print(OPS_Stream &s, int flag );
 
 
-    Response *setResponse (const char **argv, int argc, 
-			   OPS_Stream &s);
+    Response *setResponse (const char **argv, int argc, OPS_Stream &s);
     int getResponse (int responseID, Information &matInformation);
 
     
@@ -91,9 +84,5 @@ class PlaneStressLayeredMaterial : public NDMaterial {
     static Matrix tangent ;
     static ID array ;  
 
-} ; //end of PlaneStressLayeredMaterial declarations
-
-
-
-
+};
 
