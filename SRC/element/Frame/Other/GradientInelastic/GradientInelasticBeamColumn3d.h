@@ -34,17 +34,15 @@
 ** ASCE Journal of Engineering Mechanics, 142(7): 04016039
 */
 
-#ifndef GradientInelasticBeamColumn3d_H
-#define GradientInelasticBeamColumn3d_H
+#pragma once
 
 // Directives
 #include <Element.h>
 #include <Node.h>
 #include <Matrix.h>
 #include <Vector.h>
-#include <Channel.h>
 #include <BeamIntegration.h>
-#include <SectionForceDeformation.h>
+#include <FrameSection.h>
 #include <CrdTransf.h>
 
 // Forward Declaration
@@ -54,9 +52,9 @@ class GradientInelasticBeamColumn3d : public Element
 {
 public:
 	// Constructors
-	GradientInelasticBeamColumn3d();
 	GradientInelasticBeamColumn3d(int tag, int nodeI, int nodeJ,
-		int numSec, SectionForceDeformation **endSec1, SectionForceDeformation **sec, SectionForceDeformation **endSec2, double R1, double R2,
+		int numSec, SectionForceDeformation **endSec1, 
+		SectionForceDeformation **sec, SectionForceDeformation **endSec2, double R1, double R2,
 		BeamIntegration &BI, CrdTransf &CT, double LC,
 		double minTolerance = 1.0e-10, double maxTolerance = 1.0e-8, int maxNumIters = 50,
 		bool updateH = false,
@@ -65,7 +63,7 @@ public:
 	// Destructor
 	~GradientInelasticBeamColumn3d();
 
-	// Method to Get Class Type
+
 	const char *getClassType() const { return "GradientInelasticBeamColumn3d"; }
 
 	// Method to Initialize the Domain; base class: DomainComponent
@@ -93,14 +91,9 @@ public:
 	const Vector &getResistingForceIncInertia();
 
 	// Methods to Obtain Information Specific to Element; base class: Element
-	void Print(OPS_Stream &s, int flag = 0);
+	void Print(OPS_Stream &s, int flag);
 	Response *setResponse(const char **argv, int argc, OPS_Stream &output);
 	int getResponse(int responseID, Information &eleInfo);
-
-
-	// Methods to Do Parallel Processing; base class: Channel
-	int sendSelf(int commitTag, Channel &theChannel);
-	int recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker);
 
 private:
 	// Private Attributes
@@ -170,9 +163,9 @@ private:
 	// complete the state variables
 
 	// Private Methods
-	void assembleMatrix(Matrix &A, const Matrix &B, int rowStart, int rowEnd, int colStart, int colEnd, double fact);
-	void assembleMatrix(Matrix &A, const Vector &B, int col, double fact);
-	void assembleVector(Vector &A, const Vector &B, int rowStart, int rowEnd, double fact);
+	void assembleMatrix(Matrix &A, const Matrix &B, int rowStart, int rowEnd, int colStart, int colEnd, double fact) const;
+	void assembleMatrix(Matrix &A, const Vector &B, int col, double fact) const;
+	void assembleVector(Vector &A, const Vector &B, int rowStart, int rowEnd, double fact) const;
 
 	void getSectionsTangentStiff(Matrix &tStiff);
 	void getSectionsInitialStiff(Matrix &iStiff);
@@ -189,5 +182,3 @@ private:
 	static Matrix theMatrix;
 	static Vector theVector;
 };
-
-#endif // GradientInelasticBeamColumn3d_H
