@@ -30,7 +30,7 @@
 #include <element/Shell/ShellMITC4Thermal.h>
 #include <element/Shell/ShellNLDKGQThermal.h>
 #include <element/Shell/ShellNLDKGT.h>
-#define XARA_HAVE_THICK_SHELLS
+// #define XARA_HAVE_THICK_SHELLS
 #ifdef XARA_HAVE_THICK_SHELLS
 #include <element/Shell/ThickShell01.h>
 #include <element/Shell/GeomExactShell4.h>
