@@ -14,7 +14,6 @@
 //===----------------------------------------------------------------------===//
 #pragma once
 #include <set>
-#include <tcl.h>
 #include <Parsing.h>
 
 struct IsotropicConstants {
@@ -51,8 +50,8 @@ int
 XaraCmd_setIsotropicParameters(ClientData, Tcl_Interp *, ArgSize argc, TCL_Char **argv);
 
 int isotropic_convert(int flag1, double in1,
-                         int flag2, double in2,
-                         int flag_out,
-                         double & out);
+                      int flag2, double in2,
+                      int flag_out,
+                      double & out);
 
 int isotropic_constants(int flag1, double in1, int flag2, double in2, IsotropicConstants &iso);
