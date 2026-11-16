@@ -32,8 +32,6 @@
 #include <Vector.h>
 #include <DOF_Group.h>
 #include <AnalysisModel.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <string.h>
 #include <NodeIter.h>
 #include <Domain.h>

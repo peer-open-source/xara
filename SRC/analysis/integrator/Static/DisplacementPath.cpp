@@ -32,7 +32,6 @@
 #include <AnalysisModel.h>
 #include <LinearSOE.h>
 #include <Vector.h>
-#include <Channel.h>
 #include <math.h>
 #include <Domain.h>
 #include <Node.h>

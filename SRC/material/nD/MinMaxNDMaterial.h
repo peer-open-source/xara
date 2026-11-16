@@ -31,10 +31,10 @@
 class MinMaxNDMaterial : public NDMaterial
 {
   public:
-  MinMaxNDMaterial(int tag, NDMaterial &material, double epsmin, double epsmax);
+    MinMaxNDMaterial(int tag, NDMaterial &material, double epsmin, double epsmax);
     MinMaxNDMaterial();
     ~MinMaxNDMaterial();
-    
+
     const char *getClassType() const override { return "MinMaxNDMaterial"; }
 
     int setTrialStrain(const Vector &strain); 
@@ -42,23 +42,22 @@ class MinMaxNDMaterial : public NDMaterial
     int setTrialStrainIncr(const Vector &strain); 
     int setTrialStrainIncr(const Vector &strain, const Vector &rate); 
 
-    const Vector &getStress();
-    const Vector &getStrain();          
+    const Vector &getStress() override;
+    const Vector &getStrain() override; 
 
-    const Matrix &getTangent();
-    const Matrix &getInitialTangent(void);
+    const Matrix &getTangent() override;
+    const Matrix &getInitialTangent();
 
-    int commitState();
-    int revertToLastCommit(void);
-    int revertToStart(void);
+    int commitState() override;
+    int revertToLastCommit() override;
+    int revertToStart() override;
 
-    // send mass density to element in dynamic analysis
     double getRho() override;
 
-    NDMaterial *getCopy(void);
+    NDMaterial *getCopy();
     NDMaterial *getCopy(const char *type);
-    const char *getType(void) const;
-    int getOrder(void) const;
+    const char *getType() const;
+    int getOrder() const;
 
     void Print(OPS_Stream &s, int flag);
     
@@ -67,13 +66,12 @@ class MinMaxNDMaterial : public NDMaterial
 
     Response* setResponse(const char** argv, int argc, OPS_Stream& output);
 
-    // AddingSensitivity:BEGIN //////////////////////////////////////////
+    // AddingSensitivity
     const Vector &getStressSensitivity(int gradIndex, bool conditional);
     int commitSensitivity(const Vector &depsdh, int gradIndex, int numGrads);
-    // AddingSensitivity:END ///////////////////////////////////////////
 
-  private:
-    NDMaterial *theMaterial;
+private:
+  NDMaterial *theMaterial;
 
   double minStrain;
   double maxStrain;

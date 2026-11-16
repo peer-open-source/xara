@@ -16,7 +16,6 @@ public:
 	ExplicitDifference(double alphaM, double betaK, double betaKi, double betaKc);
 	~ExplicitDifference();
 
-	                                                 
 
 	int formEleTangent(FE_Element *theEle);
 

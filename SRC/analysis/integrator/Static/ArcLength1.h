@@ -35,9 +35,7 @@
 //
 // What: "@(#) ArcLength1.h, revA"
 
-#ifndef ArcLength1_h
-#define ArcLength1_h
-
+#pragma once
 #include <StaticIntegrator.h>
 
 class LinearSOE;
@@ -67,6 +65,3 @@ class ArcLength1 : public StaticIntegrator
     double deltaLambdaStep, currentLambda;
     int signLastDeltaLambdaStep;
 };
-
-#endif
-
