@@ -17,11 +17,6 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
-// $Revision: 1.2 $
-// $Date: 2006-09-05 22:32:43 $
-// $Source: /usr/local/cvs/OpenSees/SRC/material/uniaxial/limitState/limitCurve/LimitCurve.h,v $
-
 //
 // Written: kje
 // Created: 08/01
@@ -30,12 +25,12 @@
 // Description: This file contains the class definition for 
 // LimitCurve. Sub classes will define the curve used by LimitStateMaterial to determine if a 
 // limit state has been reached.
-
+//
 
 #ifndef LimitCurve_h
 #define LimitCurve_h
 
-#include <DomainComponent.h>
+#include <TaggedObject.h>
 #include <MovableObject.h>
 
 class ID;
@@ -46,24 +41,21 @@ class Information;
 
 class LimitCurve : public TaggedObject, public MovableObject
 {
-  public:
-    LimitCurve (int tag, int classTag);
-    virtual ~LimitCurve();
+public:
+  LimitCurve (int tag, int classTag);
+  virtual ~LimitCurve();
 
-    virtual LimitCurve *getCopy () = 0;
+  virtual LimitCurve *getCopy () = 0;
 
-    virtual int checkElementState(double springForce) = 0;
+  virtual int checkElementState(double springForce) = 0;
 
-    virtual double getDegSlope() = 0;
-    virtual double getResForce() = 0;
-    virtual double getUnbalanceForce() = 0;
-    
-    virtual double findLimit(double input) = 0;
+  virtual double getDegSlope() = 0;
+  virtual double getResForce() = 0;
+  virtual double getUnbalanceForce() = 0;
+  
+  virtual double findLimit(double input) = 0;
 
-    virtual int revertToStart () = 0;        
-
-  private:
- 
+  virtual int revertToStart () = 0;        
 
 };
 
