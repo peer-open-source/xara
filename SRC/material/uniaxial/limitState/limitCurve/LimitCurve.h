@@ -27,9 +27,7 @@
 // limit state has been reached.
 //
 
-#ifndef LimitCurve_h
-#define LimitCurve_h
-
+#pragma once
 #include <TaggedObject.h>
 #include <MovableObject.h>
 
@@ -62,6 +60,3 @@ public:
 extern bool OPS_addLimitCurve(LimitCurve *newComponent);
 extern LimitCurve *OPS_getLimitCurve(int tag);
 extern void OPS_clearAllLimitCurve(void);
-
-#endif
-
