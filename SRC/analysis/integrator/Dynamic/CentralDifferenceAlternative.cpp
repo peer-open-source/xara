@@ -32,8 +32,6 @@
 #include <Vector.h>
 #include <DOF_Group.h>
 #include <AnalysisModel.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 
 
 CentralDifferenceAlternative::CentralDifferenceAlternative()
@@ -221,17 +219,6 @@ CentralDifferenceAlternative::getVel()
   return *Udot;
 }
 
-int
-CentralDifferenceAlternative::sendSelf(int cTag, Channel &theChannel)
-{
-  return 0;
-}
-
-int
-CentralDifferenceAlternative::recvSelf(int cTag, Channel &theChannel, FEM_ObjectBroker &theBroker)
-{
-    return 0;
-}
 
 void
 CentralDifferenceAlternative::Print(OPS_Stream &s, int flag)
