@@ -35,6 +35,11 @@ static const std::hash<std::string> hasher;
 static const int MatTag = hasher(WRAPPER_CMD);
 
 
+static inline double
+sgn(double val) {
+  return (double(0) < val) - (val < double(0));
+}
+
 DegradingUniaxialWrapper::DegradingUniaxialWrapper(int tag,
                                                    UniaxialMaterial &material,
                                                    Data data)
@@ -245,11 +250,6 @@ DegradingUniaxialWrapper::commitSensitivity(double strainGradient,
 }
 
 
-static inline double
-sgn(double val) {
-  return (double(0) < val) - (val < double(0));
-}
-
 
 
 int
@@ -335,18 +335,16 @@ DegradingUniaxialWrapper::applyDamage(
     double g  = psi[m] - psiEx[m];
 #if 1
     if (g > gtol) {
-        psiEx[m] = psi[m];
+      psiEx[m] = psi[m];
 
-        double x = (psi[m] - data.idx[m].psi_d0)
-                    / (data.idx[m].psi_d1 - data.idx[m].psi_d0);
+      double x = (psi[m] - data.idx[m].psi_d0)
+                  / (data.idx[m].psi_d1 - data.idx[m].psi_d0);
 
-        DmgResp dmgresp = data.idx[m].update(x);
+      DmgResp dmgresp = data.idx[m].update(x);
 
-        d[m] = std::min(1.0 - data.tol, dmgresp.y);
+      d[m] = std::min(1.0 - data.tol, dmgresp.y);
 
-        DdDpsiM[m] =
-            dmgresp.dydx
-          / (data.idx[m].psi_d1 - data.idx[m].psi_d0);
+      DdDpsiM[m] = dmgresp.dydx/(data.idx[m].psi_d1 - data.idx[m].psi_d0);
     }
 #else
     double en_psi = g > data.tol;
@@ -407,21 +405,17 @@ DegradingUniaxialWrapper::applyDamage(
 #else 
   {
 
-    double DseAvg_p =
-        0.5*(pres.base_stress[pos] + past.base_stress[pos]
+    double DseAvg_p = 0.5*(pres.base_stress[pos] + past.base_stress[pos]
           + kt*Hshe[pos]*Dvp);
 
-    double DseAvg_n =
-        0.5*(pres.base_stress[neg] + past.base_stress[neg]
+    double DseAvg_n = 0.5*(pres.base_stress[neg] + past.base_stress[neg]
           + kt*Hshe[neg]*Dvp);
 
-    double DPsipDv =
-        CwcIF[pos]*DseAvg_p
+    double DPsipDv = CwcIF[pos]*DseAvg_p
       + data.idx[pos].Ccd*CwcIF[neg]*DseAvg_n;
 
-    double DPsinDv =
-        data.idx[neg].Ccd*CwcIF[pos]*DseAvg_p
-      + CwcIF[neg]*DseAvg_n;
+    double DPsinDv = data.idx[neg].Ccd*CwcIF[pos]*DseAvg_p
+                   + CwcIF[neg]*DseAvg_n;
 
     double DdpDv = DdDpsiM[pos]*DPsipDv;
     double DdnDv = DdDpsiM[neg]*DPsinDv;

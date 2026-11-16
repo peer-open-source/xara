@@ -1,3 +1,10 @@
+//===----------------------------------------------------------------------===//
+//
+//                                   xara
+//                              https://xara.so
+//
+//===----------------------------------------------------------------------===//
+//
 /* ============================================================================
  * FEDEASLab - Release 5.1, July 2020
  * Matlab Finite Elements for Design, Evaluation and Analysis of Structures
@@ -8,9 +15,8 @@
  * ============================================================================
  * Adapted from MATLAB source code by Claudio Perez                     07/2021
  */
-#ifndef DegradingUniaxialWrapper_h
-#define DegradingUniaxialWrapper_h
 
+#pragma once
 #include <Parsing.h>
 #include <UniaxialMaterial.h>
 #include <VectorND.h>
@@ -166,6 +172,3 @@ private:
 
   // UniaxialState past,pres;
 };
-
-#endif // DegradingUniaxialWrapper_H
-
