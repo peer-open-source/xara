@@ -17,11 +17,7 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-
-// $Revision$
-// $Date$
-// $URL$
-
+//
 // Written: Andreas Schellenberg (andreas.schellenberg@gmail.com)
 // Created: 02/06
 // Revision: A
@@ -30,7 +26,6 @@
 // VelDependent friction model.
 
 #include <VelDependent.h>
-#include <Channel.h>
 #include <Information.h>
 #include <elementAPI.h>
 
@@ -199,49 +194,6 @@ FrictionModel* VelDependent::getCopy()
 }
 
 
-int VelDependent::sendSelf(int cTag, Channel &theChannel)
-{
-    int res = 0;
-    static Vector data(4);
-    data(0) = this->getTag();
-    data(1) = muSlow;
-    data(2) = muFast;
-    data(3) = transRate;
-    
-    res = theChannel.sendVector(this->getDbTag(), cTag, data);
-    if (res < 0) 
-        opserr << "VelDependent::sendSelf() - failed to send data.\n";
-    
-    return res;
-}
-
-
-int VelDependent::recvSelf(int cTag, Channel &theChannel,
-    FEM_ObjectBroker &theBroker)
-{
-    int res = 0;
-    static Vector data(4);
-    
-    res = theChannel.recvVector(this->getDbTag(), cTag, data);
-    if (res < 0)  {
-        opserr << "VelDependent::recvSelf() - failed to receive data.\n";
-        this->setTag(0);      
-        muSlow    = 0.0;
-        muFast    = 0.0;
-        transRate = 0.0;
-    }
-    else  {
-        this->setTag((int)data(0));
-        muSlow    = data(1);
-        muFast    = data(2);
-        transRate = data(3);
-    }
-    
-    // initialize variables
-    this->revertToStart();
-    
-    return res;
-}
 
 
 void VelDependent::Print(OPS_Stream &s, int flag)

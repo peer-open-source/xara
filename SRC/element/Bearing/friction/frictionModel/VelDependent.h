@@ -18,10 +18,6 @@
 **                                                                    **
 ** ****************************************************************** */
 
-// $Revision$
-// $Date$
-// $URL$
-
 #ifndef VelDependent_h
 #define VelDependent_h         
 
@@ -47,7 +43,7 @@ public:
     // destructor
     ~VelDependent();
     
-    const char *getClassType() const {return "VelDependent";};
+    const char *getClassType() const {return "VelDependent";}
     
     // public methods to set and obtain response
     int setTrial(double normalForce, double velocity = 0.0);
@@ -61,12 +57,8 @@ public:
     int revertToStart();
     
     FrictionModel *getCopy();
-    
-    int sendSelf(int commitTag, Channel &theChannel);
-    int recvSelf(int commitTag, Channel &theChannel, 
-        FEM_ObjectBroker &theBroker);
-    
-    void Print(OPS_Stream &s, int flag = 0);
+
+    void Print(OPS_Stream &s, int flag);
     
 private:
     double muSlow;     // coefficient of friction at low velocity
