@@ -102,23 +102,23 @@ void * OPS_ADD_RUNTIME_VPV(OPS_PlaneStressLayeredMaterial)
   return theSection;
 }
 
-//static vector and matrices
+// static vector and matrices
 Vector  PlaneStressLayeredMaterial::stress(3) ;
 Matrix  PlaneStressLayeredMaterial::tangent(3,3) ;
 
-//null constructor
+
 PlaneStressLayeredMaterial::PlaneStressLayeredMaterial() 
 :NDMaterial(0, ND_TAG_PlaneStressLayeredMaterial), strain(3)
 {
 
 }
 
-//full constructor
+
 PlaneStressLayeredMaterial::PlaneStressLayeredMaterial(int tag,     
 						 int iLayers, 
 						 double *thickness, 
 						 NDMaterial **fibers )
-:NDMaterial(tag, ND_TAG_PlaneStressLayeredMaterial),strain(3)
+: NDMaterial(tag, ND_TAG_PlaneStressLayeredMaterial),strain(3)
 {
   nLayers = iLayers;
   wg = new double[iLayers];
@@ -138,7 +138,7 @@ PlaneStressLayeredMaterial::PlaneStressLayeredMaterial(int tag,
   }
 }
 
-PlaneStressLayeredMaterial::~PlaneStressLayeredMaterial( ) 
+PlaneStressLayeredMaterial::~PlaneStressLayeredMaterial() 
 { 
   int i ;
   if (wg != 0) delete wg;
@@ -167,11 +167,11 @@ PlaneStressLayeredMaterial::getCopy(const char *type)
 NDMaterial *
 PlaneStressLayeredMaterial::getCopy() 
 {
-  PlaneStressLayeredMaterial *clone = 0;   //new instance of this class
+  PlaneStressLayeredMaterial *clone = 0;
   clone = new PlaneStressLayeredMaterial(this->getTag(),
 					 nLayers,
 					 wg,
-					 theFibers ) ; 
+					 theFibers );
   return clone ;
 }
 
@@ -195,7 +195,8 @@ PlaneStressLayeredMaterial::commitState()
 }
 
 
-int PlaneStressLayeredMaterial::revertToLastCommit()
+int
+PlaneStressLayeredMaterial::revertToLastCommit()
 {
   int success = 0 ;
   for (int i = 0; i < nLayers; i++ )
@@ -214,7 +215,7 @@ PlaneStressLayeredMaterial::revertToStart()
   for (int i = 0; i < nLayers; i++ )
     success += theFibers[i]->revertToStart();
 
-  return success ;
+  return success;
 }
 
 // mass per unit area
@@ -223,7 +224,7 @@ PlaneStressLayeredMaterial::getRho()
 {
   double rhoH = 0.0 ;
   
-  for ( int i = 0; i < nLayers; i++ ) {
+  for (int i = 0; i < nLayers; i++ ) {
     rhoH += ( theFibers[i]->getRho() ) * wg[i] ;
   }
 
@@ -313,8 +314,7 @@ PlaneStressLayeredMaterial::getTangent()
 
 
 Response* 
-PlaneStressLayeredMaterial::setResponse (const char **argv, int argc, 
-					 OPS_Stream &output)
+PlaneStressLayeredMaterial::setResponse(const char **argv, int argc, OPS_Stream &output)
 {
   Response *theResponse =0;
   const char *matType = this->getType();

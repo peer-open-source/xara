@@ -48,15 +48,15 @@ class PlaneStressLayeredMaterial : public NDMaterial
     int setTrialStrainIncr(const Vector &v);
     int setTrialStrainIncr(const Vector &v, const Vector &r);
 
-    const Matrix &getTangent (void);
-    const Matrix &getInitialTangent (void);
+    const Matrix &getTangent();
+    const Matrix &getInitialTangent();
 
-    const Vector &getStress (void);
-    const Vector &getStrain (void);
+    const Vector &getStress();
+    const Vector &getStrain();
         
     int commitState();
-    int revertToLastCommit (void);
-    int revertToStart (void);
+    int revertToLastCommit();
+    int revertToStart();
     
     NDMaterial *getCopy();
     virtual NDMaterial *getCopy(const char *code);
@@ -81,8 +81,7 @@ class PlaneStressLayeredMaterial : public NDMaterial
 
     Vector strain;
     static Vector stress;
-    static Matrix tangent ;
-    static ID array ;  
-
+    static Matrix tangent;
+    static ID array;
 };
 
