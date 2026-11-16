@@ -1,3 +1,12 @@
+//===----------------------------------------------------------------------===//
+//
+//        OpenSees - Open System for Earthquake Engineering Simulation
+//
+//===----------------------------------------------------------------------===//
+//
+//  Rohit Kaul       (rkaul@stanford.edu)
+//  Greg Deierlein   (ggd@stanford.edu)
+//
 #ifndef QuadraticCyclic_H
 #define QuadraticCyclic_H
 
