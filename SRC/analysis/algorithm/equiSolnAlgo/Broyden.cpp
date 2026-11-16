@@ -27,8 +27,6 @@
 #include <Broyden.h>
 #include <IncrementalIntegrator.h>
 #include <LinearSOE.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <ConvergenceTest.h>
 #include <ID.h>
 #include <cmath>
