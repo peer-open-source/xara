@@ -97,7 +97,6 @@ PlaneStrainMaterial::getType() const
 
 
 
-// swap history variables
 int 
 PlaneStrainMaterial::commitState()
 {
@@ -122,7 +121,6 @@ PlaneStrainMaterial::revertToStart()
 }
 
 
-// mass per unit volume
 double
 PlaneStrainMaterial::getRho()
 {
@@ -160,7 +158,7 @@ PlaneStrainMaterial::setTrialStrain(const Vector &strainFromElement)
 const Vector& 
 PlaneStrainMaterial::getStrain()
 {
-  return this->strain ;
+  return this->strain;
 }
 
 
@@ -174,7 +172,7 @@ PlaneStrainMaterial::getStress()
   stress(1) = threeDstress(1);
   stress(2) = threeDstress(3);
 
-  return this->stress ;
+  return this->stress;
 }
 
 
@@ -205,11 +203,11 @@ PlaneStrainMaterial::getTangent()
 const Matrix&  
 PlaneStrainMaterial::getInitialTangent()
 {
-//static Matrix dd11(3,3) ;
+  //static Matrix dd11(3,3) ;
 
-//static Matrix threeDtangentCopy(6,6);
+  //static Matrix threeDtangentCopy(6,6);
 
-  //three dimensional tangent 
+  // three dimensional tangent 
   const Matrix &threeDtangent = theMaterial->getInitialTangent();
 
   tangent(0,0) = threeDtangent(0,0);
@@ -224,7 +222,7 @@ PlaneStrainMaterial::getInitialTangent()
 
   return this->tangent;
 }
-// End of un-known part
+
 
 
 int
