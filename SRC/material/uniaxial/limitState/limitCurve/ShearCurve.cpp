@@ -46,12 +46,11 @@
 void * OPS_ADD_RUNTIME_VPV(OPS_ShearCurve)
 {
     if (OPS_GetNumRemainingInputArgs() < 12) {
-	opserr << "WARNING insufficient arguments\n";
-	//	    printCommand(argc,argv); // Commented out by Terje
-	opserr << "Want: limitCurve Shear tag? eleTag? rho? fc? b? h? d? Fsw? "; //SDK
-	opserr << "Kdeg? Fres? defType? forType?" << endln;
-	opserr << "<ndI? ndJ? dof? perpDirn? delta?>" << endln;
-	return 0;
+		opserr << "WARNING insufficient arguments\n";
+		opserr << "Want: limitCurve Shear tag? eleTag? rho? fc? b? h? d? Fsw? "; //SDK
+		opserr << "Kdeg? Fres? defType? forType?" << endln;
+		opserr << "<ndI? ndJ? dof? perpDirn? delta?>" << endln;
+		return 0;
     }
     int tag;
     int eleTag;

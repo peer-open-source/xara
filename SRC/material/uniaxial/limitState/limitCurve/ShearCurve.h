@@ -55,9 +55,9 @@ class ShearCurve : public LimitCurve
 
 	int checkElementState(double springForce);
 
-	double getDegSlope(void);
-	double getResForce(void);
-	double getUnbalanceForce(void);
+	double getDegSlope();
+	double getResForce();
+	double getUnbalanceForce();
 
 	void Print(OPS_Stream &s, int flag);
 
