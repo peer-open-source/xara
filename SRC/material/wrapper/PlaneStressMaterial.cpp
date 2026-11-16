@@ -22,9 +22,9 @@
 //
 // Generic Plane Stress Material
 //
+#include <stdlib.h> 
+#include <math.h> 
 #include <PlaneStressMaterial.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <Vector.h>
 #include <Vector3D.h>
 #include <Matrix3D.h>

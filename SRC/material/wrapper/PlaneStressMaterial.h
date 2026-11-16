@@ -27,18 +27,13 @@
 // Generic Plane Stress Material
 //
 #pragma once
-
-#include <stdlib.h> 
-#include <math.h> 
-
 #include <Vector.h>
 #include <Matrix.h>
 #include <ID.h> 
 #include <NDMaterial.h>
 
-
-
-class PlaneStressMaterial: public NDMaterial{
+class PlaneStressMaterial: public NDMaterial 
+{
 //-------------------Declarations-------------------------------
 
   public:
