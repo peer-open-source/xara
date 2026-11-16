@@ -53,8 +53,7 @@ class SteelGPF : public UniaxialMaterial
 
     int setParameter(const char **argv, int argc, Parameter &param);
     int updateParameter(int parameterID, Information &info);
-    
-    //by SAJalali
+
     virtual double getEnergy() { return EnergyP; };
 
  private:
@@ -89,7 +88,7 @@ class SteelGPF : public UniaxialMaterial
     double sigP;  //  = stress at previous converged step
     double eP;    //   stiffness modulus at last converged step;
 
-    double EnergyP; //by SAJalali
+    double EnergyP;
 
     double epsmin;
     double epsmax;

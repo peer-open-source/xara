@@ -38,8 +38,8 @@ SteelGPF::SteelGPF(int tag,
      Hardening _HM,
      double sigInit,
      double density
-  ):
-  UniaxialMaterial(tag, -1),
+  )
+: UniaxialMaterial(tag, -1),
   Fy(_Fy), E0(_E0), b(_b), 
   R0(_R0), cR1(_cR1), cR2(_cR2), 
   a1(_a1), a2(_a2), a3(_a3), a4(_a4), 
