@@ -86,22 +86,14 @@ class ShellNL : public Element
     int addInertiaLoadToUnbalance(const Vector &accel);
 
     //get residual
-    const Vector &getResistingForce( ) ;
+    const Vector &getResistingForce();
     
     //get residual with inertia terms
     const Vector &getResistingForceIncInertia( ) ;
 
-    // public methods for element output
-    int sendSelf (int commitTag, Channel &theChannel);
-    int recvSelf (int commitTag, Channel &theChannel, FEM_ObjectBroker 
-		  &theBroker);
-
 
     Response* setResponse(const char **argv, int argc, OPS_Stream &output);
     int getResponse(int responseID, Information &eleInfo);
-      
-    //plotting 
-    int displaySelf(Renderer &theViewer, int displayMode, float fact);
 
   private : 
 

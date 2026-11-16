@@ -91,13 +91,13 @@ connectedExternalNodes(4), load(0), Ki(0)
   for (int i = 0 ;  i < 4; i++ ) 
     materialPointers[i] = 0;
 
-  //shear matrix pointers
+  // shear matrix pointers
   if ( GammaB1pointer == 0 ) {
-	GammaB1pointer = new Matrix*[4] ;      //four matrix pointers
-	GammaB1pointer[0] = new Matrix(1,3) ;  //
-	GammaB1pointer[1] = new Matrix(1,3) ;  //    four
-	GammaB1pointer[2] = new Matrix(1,3) ;  //  1x3 matrices
-	GammaB1pointer[3] = new Matrix(1,3) ;  //
+    GammaB1pointer = new Matrix*[4] ;      //four matrix pointers
+    GammaB1pointer[0] = new Matrix(1,3) ;  //
+    GammaB1pointer[1] = new Matrix(1,3) ;  //    four
+    GammaB1pointer[2] = new Matrix(1,3) ;  //  1x3 matrices
+    GammaB1pointer[3] = new Matrix(1,3) ;  //
   } //end if B1
 
   if ( GammaD1pointer == 0 ) {
@@ -109,11 +109,11 @@ connectedExternalNodes(4), load(0), Ki(0)
   } //end if D1
 
   if ( GammaA2pointer == 0 ) {
-	GammaA2pointer = new Matrix*[4] ;
-	GammaA2pointer[0] = new Matrix(1,3) ;
-	GammaA2pointer[1] = new Matrix(1,3) ;
-	GammaA2pointer[2] = new Matrix(1,3) ;
-	GammaA2pointer[3] = new Matrix(1,3) ;
+    GammaA2pointer = new Matrix*[4] ;
+    GammaA2pointer[0] = new Matrix(1,3) ;
+    GammaA2pointer[1] = new Matrix(1,3) ;
+    GammaA2pointer[2] = new Matrix(1,3) ;
+    GammaA2pointer[3] = new Matrix(1,3) ;
   } //end if A2
 
   if ( GammaC2pointer == 0 ) {
@@ -278,30 +278,30 @@ ShellMITC4GeoNonlinearThermal::~ShellMITC4GeoNonlinearThermal( )
 
   //shear matrix pointers
   if ( GammaB1pointer != 0 ) {
-	delete GammaB1pointer[0] ;
-	delete GammaB1pointer[1] ;
-	delete GammaB1pointer[2] ;
-	delete GammaB1pointer[3] ;
-	delete [] GammaB1pointer ;
-	GammaB1pointer = 0 ;
+    delete GammaB1pointer[0] ;
+    delete GammaB1pointer[1] ;
+    delete GammaB1pointer[2] ;
+    delete GammaB1pointer[3] ;
+    delete [] GammaB1pointer ;
+    GammaB1pointer = 0 ;
   } //end if B1
 
   if ( GammaD1pointer != 0 ) {
-	delete GammaD1pointer[0] ;
-	delete GammaD1pointer[1] ;
-	delete GammaD1pointer[2] ;
-	delete GammaD1pointer[3] ;
-	delete [] GammaD1pointer ;
-	GammaD1pointer = 0 ;
+    delete GammaD1pointer[0] ;
+    delete GammaD1pointer[1] ;
+    delete GammaD1pointer[2] ;
+    delete GammaD1pointer[3] ;
+    delete [] GammaD1pointer ;
+    GammaD1pointer = 0 ;
   } //end if D1
 
   if ( GammaA2pointer != 0 ) {
-	delete GammaA2pointer[0] ;
-	delete GammaA2pointer[1] ;
-	delete GammaA2pointer[2] ;
-	delete GammaA2pointer[3] ;
-	delete [] GammaA2pointer ;
-	GammaA2pointer = 0 ;
+    delete GammaA2pointer[0] ;
+    delete GammaA2pointer[1] ;
+    delete GammaA2pointer[2] ;
+    delete GammaA2pointer[3] ;
+    delete [] GammaA2pointer ;
+    GammaA2pointer = 0 ;
   } //end if A2
 
   if ( GammaC2pointer != 0 ) {
@@ -314,13 +314,13 @@ ShellMITC4GeoNonlinearThermal::~ShellMITC4GeoNonlinearThermal( )
   } //end if C2
 
   if ( Bhat != 0 ) {
-	delete Bhat[0] ;
-	delete Bhat[1] ;
-	delete Bhat[2] ;
-	delete Bhat[3] ;
-	delete [] Bhat ;
-	Bhat = 0 ;
-  } //end if Bhat
+    delete Bhat[0] ;
+    delete Bhat[1] ;
+    delete Bhat[2] ;
+    delete Bhat[3] ;
+    delete [] Bhat ;
+    Bhat = 0 ;
+  }
 
   if (load != 0)
     delete load;
@@ -328,36 +328,34 @@ ShellMITC4GeoNonlinearThermal::~ShellMITC4GeoNonlinearThermal( )
   if (Ki != 0)
     delete Ki;
 
-
 }
-//**************************************************************************
 
 
-//set domain
-void  ShellMITC4GeoNonlinearThermal::setDomain( Domain *theDomain ) 
-{  
-  int i, j ;
+
+void
+ShellMITC4GeoNonlinearThermal::setDomain( Domain *theDomain ) 
+{
   static Vector eig(3) ;
   static Matrix ddMembrane(3,3) ;
 
   //node pointers
-  for ( i = 0; i < 4; i++ ) {
-     nodePointers[i] = theDomain->getNode( connectedExternalNodes(i) ) ;
-     
-     if (nodePointers[i] == 0) {
-       opserr << "ShellMITC4GeoNonlinearThermal::setDomain - no node " << connectedExternalNodes(i);
-       opserr << " exists in the model\n";
-     }
+  for (int i = 0; i < 4; i++ ) {
+    nodePointers[i] = theDomain->getNode( connectedExternalNodes(i) ) ;
+    
+    if (nodePointers[i] == 0) {
+      opserr << "ShellMITC4GeoNonlinearThermal::setDomain - no node " << connectedExternalNodes(i);
+      opserr << " exists in the model\n";
+    }
   }
 
   //compute drilling stiffness penalty parameter
   const Matrix &dd = materialPointers[0]->getInitialTangent( ) ;
 
-  //assemble ddMembrane ;
-  for ( i = 0; i < 3; i++ ) {
-      for ( j = 0; j < 3; j++ )
-         ddMembrane(i,j) = dd(i,j) ;
-  } //end for i 
+  // assemble ddMembrane ;
+  for (int i = 0; i < 3; i++ ) {
+    for (int j = 0; j < 3; j++ )
+      ddMembrane(i,j) = dd(i,j) ;
+  }
 
   //eigenvalues of ddMembrane
   eig = LovelyEig( ddMembrane ) ;
@@ -370,18 +368,15 @@ void  ShellMITC4GeoNonlinearThermal::setDomain( Domain *theDomain )
   //basis vectors and local coordinates
   computeBasis( ) ;
 
-  if (in != nullptr)
-    this->Element::link(*in);
+  if (theDomain != nullptr)
+    this->Element::link(*theDomain);
 }
 
-//J.Jiang add to update
+// J.Jiang add to update
 
 
-
-
-
-//get the number of external nodes
-int  ShellMITC4GeoNonlinearThermal::getNumExternalNodes( ) const
+int
+ShellMITC4GeoNonlinearThermal::getNumExternalNodes( ) const
 {
   return 4 ;
 } 

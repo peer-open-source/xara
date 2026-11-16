@@ -38,8 +38,6 @@
 #include <R3vectors.h>
 #include <ElementResponse.h>
 
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #define min(a,b) ( (a)<(b) ? (a):(b) )
 
 #define ELE_TAG_ShellNL 10044
@@ -142,18 +140,17 @@ connectedExternalNodes(9), load(0), Ki(0)
 ShellNL::ShellNL(  int tag,
                    int node1,
                    int node2,
-		   int node3,
+                   int node3,
                    int node4,
                    int node5,
                    int node6,
-		   int node7,
+                   int node7,
                    int node8,
-		   int node9,
-		   SectionForceDeformation &theMaterial ) :
+                   int node9,
+                   SectionForceDeformation &theMaterial ) :
 Element( tag, ELE_TAG_ShellNL ),
 connectedExternalNodes(9), load(0), Ki(0)
 {
-  int i;
 
   connectedExternalNodes(0) = node1 ;
   connectedExternalNodes(1) = node2 ;
@@ -165,7 +162,7 @@ connectedExternalNodes(9), load(0), Ki(0)
   connectedExternalNodes(7) = node8 ;
   connectedExternalNodes(8) = node9 ;
 
-  for ( i = 0 ;  i < 9; i++ ) {
+  for (int i = 0 ;  i < 9; i++ ) {
     materialPointers[i] = theMaterial.getCopy( ) ;
     if (materialPointers[i] == 0) {
       opserr << "ShellNL::constructor - failed to get a material of type: ShellSection\n";
@@ -203,22 +200,20 @@ connectedExternalNodes(9), load(0), Ki(0)
   wg[7] = 40.0 / 81.0 ;
   wg[8] = 64.0 / 81.0 ;
 }
-//******************************************************************
 
 //destructor 
-ShellNL::~ShellNL( )
+ShellNL::~ShellNL()
 {
-  int i ;
-  
-  for ( i = 0 ;  i < 9; i++ ) {
+
+  for (int i = 0 ;  i < 9; i++ ) {
 
     delete materialPointers[i] ;
     materialPointers[i] = 0 ;
-  } //end for i
+  }
 
-  for ( i = 0 ;  i < 9; i++ ) {
+  for (int i = 0 ;  i < 9; i++ ) {
     nodePointers[i] = 0 ;
-  } //end for i
+  }
 
   if (load != 0)
     delete load;
@@ -226,7 +221,6 @@ ShellNL::~ShellNL( )
   if (Ki != 0)
     delete Ki;
 }
-//**************************************************************************
 
 
 //set domain
@@ -263,14 +257,14 @@ void  ShellNL::setDomain( Domain *theDomain )
   //Ktt = dd(2,2) ;  //shear modulus 
   Ktt = min( eig(2), min( eig(0), eig(1) ) ) ;
   //basis vectors and local coordinates
-  computeBasis( ) ;
+  computeBasis();
 
-  if (in != nullptr)
-    this->Element::link(*in);
+  if (theDomain != nullptr)
+    this->Element::link(*theDomain);
 }
 
 
-//get the number of external nodes
+// get the number of external nodes
 int  ShellNL::getNumExternalNodes( ) const
 {
   return 9 ;
@@ -278,7 +272,8 @@ int  ShellNL::getNumExternalNodes( ) const
  
 
 //return connected external nodes
-const ID&  ShellNL::getExternalNodes( ) 
+const ID&
+ShellNL::getExternalNodes( ) 
 {
   return connectedExternalNodes ;
 } 
@@ -297,8 +292,7 @@ int  ShellNL::getNumDOF( )
 }
 
 
-//commit state
-int  ShellNL::commitState( )
+int  ShellNL::commitState()
 {
   int success = 0 ;
 
@@ -315,7 +309,7 @@ int  ShellNL::commitState( )
  
 
 
-//revert to last commit 
+// revert to last commit 
 int  ShellNL::revertToLastCommit( ) 
 {
   int i ;
@@ -328,20 +322,22 @@ int  ShellNL::revertToLastCommit( )
 }
     
 
-// revert to start 
-int  ShellNL::revertToStart( ) 
+
+int
+ShellNL::revertToStart( ) 
 {
-  int i ;
+
   int success = 0 ;
 
-  for ( i = 0; i < 9; i++ )
+  for (int i = 0; i < 9; i++ )
     success += materialPointers[i]->revertToStart( ) ;
   
   return success ;
 }
 
-//print out element data
-void  ShellNL::Print( OPS_Stream &s, int flag )
+
+void
+ShellNL::Print(OPS_Stream &s, int flag )
 {
   if (flag == -1) {
     int eleTag = this->getTag();
@@ -349,15 +345,16 @@ void  ShellNL::Print( OPS_Stream &s, int flag )
     s << eleTag << "\t" << 1; 
     s  << "\t" << connectedExternalNodes(0) << "\t" << connectedExternalNodes(1);
     s  << "\t" << connectedExternalNodes(2) << "\t" << connectedExternalNodes(3);
-	s  << "\t" << connectedExternalNodes(4) << "\t" << connectedExternalNodes(5);
+    s  << "\t" << connectedExternalNodes(4) << "\t" << connectedExternalNodes(5);
     s  << "\t" << connectedExternalNodes(6) << "\t" << connectedExternalNodes(7);
     s  << "\t" << connectedExternalNodes(8) << "\t0.00";
-    s << endln;
+    s << "\n";
     s << "PROP_3D\t" << eleTag << "\t";
     s << eleTag << "\t" << 1; 
     s  << "\t" << -1 << "\tSHELL\t1.0\0.0";
-    s << endln;
-  }  else if (flag < -1) {
+    s << "\n";
+  }
+  else if (flag < -1) {
 
      int counter = (flag + 1) * -1;
      int eleTag = this->getTag();
@@ -367,27 +364,27 @@ void  ShellNL::Print( OPS_Stream &s, int flag )
        
        s << "STRESS\t" << eleTag << "\t" << counter << "\t" << i << "\tTOP";
        for (j=0; j<6; j++)
-	 s << "\t" << stress(j);
-       s << endln;
+        s << "\t" << stress(j);
+       s << "\n";
      }
 
-   } else {
-    s << endln ;
+  } else {
+    s << "\n" ;
     s << "NL Nine Node Shell \n" ;
-    s << "Element Number: " << this->getTag() << endln ;
-    s << "Node 1 : " << connectedExternalNodes(0) << endln ;
-    s << "Node 2 : " << connectedExternalNodes(1) << endln ;
-    s << "Node 3 : " << connectedExternalNodes(2) << endln ;
-    s << "Node 4 : " << connectedExternalNodes(3) << endln ;
-    s << "Node 5 : " << connectedExternalNodes(4) << endln ;
-    s << "Node 6 : " << connectedExternalNodes(5) << endln ;
-    s << "Node 7 : " << connectedExternalNodes(6) << endln ;
-    s << "Node 8 : " << connectedExternalNodes(7) << endln ;
-    s << "Node 9 : " << connectedExternalNodes(8) << endln ;
+    s << "Element Number: " << this->getTag() << "\n" ;
+    s << "Node 1 : " << connectedExternalNodes(0) << "\n" ;
+    s << "Node 2 : " << connectedExternalNodes(1) << "\n" ;
+    s << "Node 3 : " << connectedExternalNodes(2) << "\n" ;
+    s << "Node 4 : " << connectedExternalNodes(3) << "\n" ;
+    s << "Node 5 : " << connectedExternalNodes(4) << "\n" ;
+    s << "Node 6 : " << connectedExternalNodes(5) << "\n" ;
+    s << "Node 7 : " << connectedExternalNodes(6) << "\n" ;
+    s << "Node 8 : " << connectedExternalNodes(7) << "\n" ;
+    s << "Node 9 : " << connectedExternalNodes(8) << "\n" ;
     s << "Material Information : \n " ;
     materialPointers[0]->Print( s, flag ) ;
     
-    s << endln ;
+    s << "\n" ;
   }
 }
 
@@ -436,8 +433,8 @@ ShellNL::setResponse(const char **argv, int argc, OPS_Stream &output)
       
       output.endTag();
     }
-
-  } else if (strcmp(argv[0],"stresses") ==0) {
+  }
+  else if (strcmp(argv[0],"stresses") ==0) {
 
 	  for (int i=0; i<9; i++) {
       output.tag("GaussPoint");
@@ -463,8 +460,8 @@ ShellNL::setResponse(const char **argv, int argc, OPS_Stream &output)
     }
     
     theResponse =  new ElementResponse(this, 2, Vector(84));
-
-  } else if (strcmp(argv[0],"strains") ==0) {
+  }
+  else if (strcmp(argv[0],"strains") ==0) {
 
 	  for (int i=0; i<9; i++) {
       output.tag("GaussPoint");
@@ -571,11 +568,8 @@ ShellNL::getInitialStiff( )
     return *Ki;
 
   static const int ndf = 6 ; //two membrane plus three bending plus one drill
-
   static const int nstress = 8 ; //three membrane, three moment, two shear
-
   static const int ngauss = 9 ; 
-
   static const int numnodes = 9 ;
 
   int i,  j,  k, p, q ;
@@ -583,15 +577,10 @@ ShellNL::getInitialStiff( )
   int node ;
 
   double volume = 0.0 ;
-
   static double xsj ;  // determinant jacaobian matrix 
-
   static double dvol[ngauss] ; //volume element
-
   static double shp[3][numnodes] ;  //shape functions at a gauss point
-
   static Matrix stiffJK(ndf,ndf) ; //nodeJK stiffness 
-
   static Matrix dd(nstress,nstress) ;  //material tangent
 
   //static Matrix J0(2,2) ;  //Jacobian at center
@@ -600,29 +589,23 @@ ShellNL::getInitialStiff( )
 
   //---------B-matrices------------------------------------
 
-    static Matrix BJ(nstress,ndf) ;      // B matrix node J
+  static Matrix BJ(nstress,ndf) ;      // B matrix node J
+  static Matrix BJtran(ndf,nstress);
+  static Matrix BK(nstress,ndf) ;      // B matrix node k
+  static Matrix BJtranD(ndf,nstress) ;
 
-    static Matrix BJtran(ndf,nstress) ;
-
-    static Matrix BK(nstress,ndf) ;      // B matrix node k
-
-    static Matrix BJtranD(ndf,nstress) ;
-
-
-    static Matrix Bbend(3,3) ;  // bending B matrix
-
-    static Matrix Bshear(2,3) ; // shear B matrix
-
-    static Matrix Bmembrane(3,2) ; // membrane B matrix
+  static Matrix Bbend(3,3) ;  // bending B matrix
+  static Matrix Bshear(2,3) ; // shear B matrix
+  static Matrix Bmembrane(3,2) ; // membrane B matrix
 
 
-    static double BdrillJ[ndf] ; //drill B matrix
+  static double BdrillJ[ndf] ; //drill B matrix
 
-    static double BdrillK[ndf] ;  
+  static double BdrillK[ndf] ;  
 
-    double *drillPointer ;
+  double *drillPointer ;
 
-    static double saveB[nstress][ndf][numnodes] ;
+  static double saveB[nstress][ndf][numnodes] ;
 
   //-------------------------------------------------------
 
@@ -634,10 +617,10 @@ ShellNL::getInitialStiff( )
   double L2 = 0.0 ;
   //computeJacobian( L1, L2, xl, J0, J0inv ) ; 
 
-  //gauss loop 
-  for ( i = 0; i < ngauss; i++ ) {
+  // gauss loop 
+  for (int i = 0; i < ngauss; i++ ) {
 
-    //get shape functions
+    // get shape functions
     shape2d( sg[i], tg[i], xl, shp, xsj ) ;
 
     //volume element to also be saved
@@ -646,32 +629,28 @@ ShellNL::getInitialStiff( )
     volume += dvol[i] ;
 
     // j-node loop to compute strain 
-    for ( j = 0; j < numnodes; j++ )  {
+    for (int j = 0; j < numnodes; j++ )  {
 
-      //compute B matrix 
-
+      // compute B matrix 
       Bmembrane = computeBmembrane( j, shp ) ;
-
       Bbend = computeBbend( j, shp ) ;
-
-	  Bshear = computeBshear( j, shp ) ;
-
+      Bshear = computeBshear( j, shp ) ;
       BJ = assembleB( Bmembrane, Bbend, Bshear ) ;
 
       //save the B-matrix
       for (p=0; p<nstress; p++) {
-	    for (q=0; q<ndf; q++ )
-	    saveB[p][q][j] = BJ(p,q) ;
-      }//end for p
+        for (q=0; q<ndf; q++ )
+          saveB[p][q][j] = BJ(p,q) ;
+      }
 
       //drilling B matrix
       drillPointer = computeBdrill( j, shp ) ;
       for (p=0; p<ndf; p++ ) {
-	    //BdrillJ[p] = *drillPointer++ ;
-	    BdrillJ[p] = *drillPointer ; //set p-th component
-	    drillPointer++ ;             //pointer arithmetic
-	  }//end for p
-    } // end for j
+	      // BdrillJ[p] = *drillPointer++ ;
+        BdrillJ[p] = *drillPointer ; //set p-th component
+        drillPointer++ ;             //pointer arithmetic
+      }
+    }
   
 
     dd = materialPointers[i]->getInitialTangent( ) ;
@@ -686,14 +665,14 @@ ShellNL::getInitialStiff( )
       for (p=0; p<nstress; p++) {
         for (q=0; q<ndf; q++ )
           BJ(p,q) = saveB[p][q][j]   ;
-      }//end for p
+      }
 
       //multiply bending terms by (-1.0) for correct statement
       // of equilibrium  
       for ( p = 3; p < 6; p++ ) {
         for ( q = 3; q < 6; q++ ) 
           BJ(p,q) *= (-1.0) ;
-      } //end for p
+      }
 
 
       //transpose 
@@ -720,43 +699,44 @@ ShellNL::getInitialStiff( )
 
       kk = 0 ;
       for ( k = 0; k < numnodes; k++ ) {
-	
-	    //extract BK
-	    for (p=0; p<nstress; p++) {
-	      for (q=0; q<ndf; q++ )
-	        BK(p,q) = saveB[p][q][k]   ;
-		}//end for p
-	
-	    //drilling B matrix
-	    drillPointer = computeBdrill( k, shp ) ;
-	    for (p=0; p<ndf; p++ ) {
-	      BdrillK[p] = *drillPointer ;
-	      drillPointer++ ;
-		}//end for p
-	
-	    //stiffJK = BJtranD * BK  ;
-	    // +  transpose( 1,ndf,BdrillJ ) * BdrillK ; 
-	    stiffJK.addMatrixProduct(0.0, BJtranD,BK,1.0 ) ;
-	
-	    for ( p = 0; p < ndf; p++ )  {
-	      for ( q = 0; q < ndf; q++ ) {
-	        stiff( jj+p, kk+q ) += stiffJK(p,q) 
-	          + ( BdrillJ[p]*BdrillK[q] ) ;
-		  }//end for q
-		}//end for p
-	    kk += ndf ;
-	  } // end for k loop
+    
+        //extract BK
+        for (p=0; p<nstress; p++) {
+          for (q=0; q<ndf; q++ )
+            BK(p,q) = saveB[p][q][k];
+        }
+    
+        //drilling B matrix
+        drillPointer = computeBdrill( k, shp ) ;
+        for (p=0; p<ndf; p++ ) {
+          BdrillK[p] = *drillPointer ;
+          drillPointer++ ;
+        }
+    
+        //stiffJK = BJtranD * BK  ;
+        // +  transpose( 1,ndf,BdrillJ ) * BdrillK ; 
+        stiffJK.addMatrixProduct(0.0, BJtranD,BK,1.0 ) ;
+    
+        for ( p = 0; p < ndf; p++ )  {
+          for ( q = 0; q < ndf; q++ ) {
+            stiff( jj+p, kk+q ) += stiffJK(p,q) 
+              + ( BdrillJ[p]*BdrillK[q] ) ;
+          }
+        }
+        kk += ndf ;
+      } // end for k loop
       jj += ndf ;
     } // end for j loop
-  } //end for i gauss loop 
+  } // end for i gauss loop
+
   Ki = new Matrix(stiff);
   return stiff ;
 }
 
 //return mass matrix
-const Matrix&  ShellNL::getMass( ) 
+const Matrix&
+ShellNL::getMass() 
 {
-
   int tangFlag = 1 ;
 
   formInertiaTerms( tangFlag ) ;
@@ -764,9 +744,9 @@ const Matrix&  ShellNL::getMass( )
   return mass ;
 } 
 
-void  ShellNL::zeroLoad( )
+void
+ShellNL::zeroLoad( )
 {
-
   if (load != 0)
     load->Zero();
 
@@ -776,7 +756,7 @@ void  ShellNL::zeroLoad( )
 int 
 ShellNL::addLoad(ElementalLoad *theLoad, double loadFactor)
 {
-  opserr << "ShellNL::addLoad - load type unknown for ele with tag: " << this->getTag() << endln;
+  opserr << "ShellNL::addLoad - load type unknown for ele with tag: " << this->getTag() << "\n";
   return -1;
 }
 
@@ -814,7 +794,8 @@ ShellNL::addInertiaLoadToUnbalance(const Vector &accel)
 }
 
 //get residual
-const Vector&  ShellNL::getResistingForce( ) 
+const Vector&  
+ShellNL::getResistingForce( ) 
 {
   int tang_flag = 0 ; //don't get the tangent
 
@@ -828,7 +809,8 @@ const Vector&  ShellNL::getResistingForce( )
 }
 
 //get residual with inertia terms
-const Vector&  ShellNL::getResistingForceIncInertia( )
+const Vector& 
+ShellNL::getResistingForceIncInertia()
 {
   static Vector res(54);
   int tang_flag = 0 ; //don't get the tangent
@@ -850,9 +832,8 @@ const Vector&  ShellNL::getResistingForceIncInertia( )
   return res;
 }
 
-//*********************************************************************
-//form inertia terms
 
+// form inertia terms
 void   
 ShellNL::formInertiaTerms( int tangFlag ) 
 {
@@ -860,15 +841,11 @@ ShellNL::formInertiaTerms( int tangFlag )
   //rotational inertia terms are neglected
 
 
-  static const int ndf = 6 ; 
-
-  static const int numberNodes = 9 ;
-
-  static const int numberGauss = 9 ;
-
-  static const int nShape = 3 ;
-
-  static const int massIndex = nShape - 1 ;
+  static constexpr int ndf = 6 ; 
+  static constexpr int numberNodes = 9 ;
+  static constexpr int numberGauss = 9 ;
+  static constexpr int nShape = 3 ;
+  static constexpr int massIndex = nShape - 1 ;
 
   double xsj ;  // determinant jacaobian matrix 
 
@@ -885,12 +862,12 @@ ShellNL::formInertiaTerms( int tangFlag )
   double temp, rhoH, massJK ;
 
 
-  //zero mass 
+  // zero mass 
   mass.Zero( ) ;
 
 
-  //gauss loop
-  for ( i = 0; i < numberGauss; i++ ) {
+  // gauss loop
+  for (int i = 0; i < numberGauss; i++ ) {
 
     //get shape functions
     shape2d( sg[i], tg[i], xl, shp, xsj ) ;
@@ -912,38 +889,35 @@ ShellNL::formInertiaTerms( int tangFlag )
     //multiply acceleration by density to form momentum
     momentum *= rhoH ;
 
-    //residual and tangent calculations node loops
-    //jj = 0 ;
+    // residual and tangent calculations node loops
+    // jj = 0 ;
     for ( j=0, jj=0; j<numberNodes; j++, jj+=ndf ) {
 
       temp = shp[massIndex][j] * dvol ;
 
       for ( p = 0; p < 3; p++ )
         resid( jj+p ) += ( temp * momentum(p) ) ;
-      
+
       if ( tangFlag == 1 && rhoH != 0.0) {
 
-	    //multiply by density
-	    temp *= rhoH ;
+        //multiply by density
+        temp *= rhoH ;
 
-	    //node-node translational mass
+        //node-node translational mass
         //kk = 0 ;
         for ( k=0, kk=0; k<numberNodes; k++, kk+=ndf ) {
 
-	       massJK = temp * shp[massIndex][k] ;
-
-	       for ( p = 0; p < 3; p++ ) 
-	          mass( jj+p, kk+p ) +=  massJK ;
-            
-        } // end for k loop
+          massJK = temp * shp[massIndex][k] ;
+          for (int p = 0; p < 3; p++ ) 
+            mass( jj+p, kk+p ) +=  massJK ;   
+        }
       } // end if tang_flag 
     } // end for j loop
   } //end for i gauss loop 
 }
 
-//*********************************************************************
 
-//form residual and tangent
+// form residual and tangent
 void  
 ShellNL::formResidAndTangent( int tang_flag ) 
 {
@@ -1049,7 +1023,7 @@ ShellNL::formResidAndTangent( int tang_flag )
 
     
 
-  //zero stiffness and residual 
+  // zero stiffness and residual 
   stiff.Zero( ) ;
   resid.Zero( ) ;
 
@@ -1077,19 +1051,16 @@ ShellNL::formResidAndTangent( int tang_flag )
       //compute B matrix 
 
       Bmembrane = computeBmembrane( j, shp ) ;
-
       Bbend = computeBbend( j, shp ) ;
-
       Bshear = computeBshear( j, shp ) ;
-	  
       BJ = assembleB( Bmembrane, Bbend, Bshear ) ;
 
       //save the B-matrix
       for (p=0; p<nstress; p++) {
         for (q=0; q<ndf; q++ ) {
           saveB[p][q][j] = BJ(p,q) ;
-        }//end for q
-      }//end for p
+        }
+      }
 
       // nodal "displacements" 
       const Vector &ul = nodePointers[j]->getTrialDisp( ) ;
@@ -1104,7 +1075,7 @@ ShellNL::formResidAndTangent( int tang_flag )
         //BdrillJ[p] = *drillPointer++ ;
         BdrillJ[p] = *drillPointer ; //set p-th component
         drillPointer++ ;             //pointer arithmetic
-      }//end for p
+      }
 
       //drilling "strain" 
       for ( p = 0; p < ndf; p++ )
@@ -1400,22 +1371,22 @@ ShellNL::assembleB( const Matrix &Bmembrane,
   for ( p = 0; p < 3; p++ ) {
     for ( q = 0; q < 3; q++ ) 
       B(p,q) = BmembraneShell(p,q) ;
-  } //end for p
+  }
 
-  //bending terms
+  // bending terms
   for ( p = 3; p < 6; p++ ) {
-    pp = p - 3 ;
+    int pp = p - 3 ;
     for ( q = 3; q < 6; q++ ) 
-        B(p,q) = BbendShell(pp,q-3) ; 
-  } // end for p
+      B(p,q) = BbendShell(pp,q-3) ; 
+  }
 
-  //shear terms 
+  // shear terms 
   for ( p = 0; p < 2; p++ ) {
-      pp = p + 6 ;
-      for ( q = 0; q < 6; q++ ) {
-          B(pp,q) = BshearShell(p,q) ; 
-      } // end for q
-  } //end for p
+    int pp = p + 6 ;
+    for ( q = 0; q < 6; q++ ) {
+      B(pp,q) = BshearShell(p,q) ; 
+    }
+  }
 
   return B ;
 }
@@ -1472,8 +1443,9 @@ ShellNL::computeBbend( int node, const double shp[3][9] )
   return Bbend ;
 }
 
-//***********************************************************************
-//compute standard Bshear matrix
+
+
+// compute standard Bshear matrix
 const Matrix&  
 ShellNL::computeBshear( int node, const double shp[3][9] )
 {
@@ -1582,153 +1554,3 @@ ShellNL::shape2d( double ss, double tt,const double x[2][9],
 }
 
 
-//**********************************************************************
-int  ShellNL::sendSelf (int commitTag,Channel &theChannel)
-{
-  int res = 0;
-  // note: we don't check for dataTag == 0 for Element
-  // objects as that is taken care of in a commit by the Domain
-  // object - don't want to have to do the check if sending data
-  int dataTag = this->getDbTag();
-  // Now quad sends the ids of its materials
-  int matDbTag;
-  static ID idData(27);
-  int i;
-
-  for (i = 0; i < 9; i++) {
-    idData(i) = materialPointers[i]->getClassTag();
-    matDbTag = materialPointers[i]->getDbTag();
-    // NOTE: we do have to ensure that the material has a database
-    // tag if we are sending to a database channel.
-    if (matDbTag == 0) {
-      matDbTag = theChannel.getDbTag();
-			if (matDbTag != 0)
-			  materialPointers[i]->setDbTag(matDbTag);
-    }
-    idData(i+9) = matDbTag;
-  }
-  
-  idData(18) = this->getTag();
-  idData(19) = connectedExternalNodes(0);
-  idData(20) = connectedExternalNodes(1);
-  idData(21) = connectedExternalNodes(2);
-  idData(22) = connectedExternalNodes(3);
-  idData(23) = connectedExternalNodes(4);
-  idData(24) = connectedExternalNodes(5);
-  idData(25) = connectedExternalNodes(6);
-  idData(26) = connectedExternalNodes(7);
-  idData(27) = connectedExternalNodes(8);
-  res += theChannel.sendID(dataTag, commitTag, idData);
-  if (res < 0) {
-    opserr << "WARNING ShellNL::sendSelf() - " << this->getTag() << " failed to send ID\n";
-    return res;
-  }
-
-  static Vector vectData(5);
-  vectData(0) = Ktt;
-  vectData(1) = alphaM;
-  vectData(2) = betaK;
-  vectData(3) = betaK0;
-  vectData(4) = betaKc;
-
-  res += theChannel.sendVector(dataTag, commitTag, vectData);
-  if (res < 0) {
-    opserr << "WARNING ShellNL::sendSelf() - " << this->getTag() << " failed to send ID\n";
-    return res;
-  }
-
-  // Finally, quad asks its material objects to send themselves
-  for (i = 0; i < 9; i++) {
-    res += materialPointers[i]->sendSelf(commitTag, theChannel);
-    if (res < 0) {
-      opserr << "WARNING ShellNL::sendSelf() - " << this->getTag() << " failed to send its Material\n";
-      return res;
-    }
-  }
-  return res;
-}
-    
-int  ShellNL::recvSelf (int commitTag,Channel &theChannel, 
-		       FEM_ObjectBroker &theBroker)
-{
-  int res = 0;
-  int dataTag = this->getDbTag();
-  static ID idData(27);
-  // Quad now receives the tags of its four external nodes
-  res += theChannel.recvID(dataTag, commitTag, idData);
-  if (res < 0) {
-    opserr << "WARNING ShellNL::recvSelf() - " << this->getTag() << " failed to receive ID\n";
-    return res;
-  }
-
-  this->setTag(idData(18));
-  connectedExternalNodes(0) = idData(19);
-  connectedExternalNodes(1) = idData(20);
-  connectedExternalNodes(2) = idData(21);
-  connectedExternalNodes(3) = idData(22);
-  connectedExternalNodes(4) = idData(23);
-  connectedExternalNodes(5) = idData(24);
-  connectedExternalNodes(6) = idData(25);
-  connectedExternalNodes(7) = idData(26);
-  connectedExternalNodes(8) = idData(27);
-  static Vector vectData(5);
-  res += theChannel.recvVector(dataTag, commitTag, vectData);
-  if (res < 0) {
-    opserr << "WARNING ShellNL::sendSelf() - " << this->getTag() << " failed to send ID\n";
-    return res;
-  }
-
-  Ktt = vectData(0);
-  alphaM = vectData(1);
-  betaK = vectData(2);
-  betaK0 = vectData(3);
-  betaKc = vectData(4);
-
-  int i;
-
-  if (materialPointers[0] == 0) {
-    for (i = 0; i < 9; i++) {
-      int matClassTag = idData(i);
-      int matDbTag = idData(i+9);
-      // Allocate new material with the sent class tag
-      materialPointers[i] = theBroker.getNewSection(matClassTag);
-      if (materialPointers[i] == 0) {
-	     opserr << "ShellNL::recvSelf() - Broker could not create NDMaterial of class type" << matClassTag << endln;;
-	     return -1;
-      }
-      // Now receive materials into the newly allocated space
-      materialPointers[i]->setDbTag(matDbTag);
-      res += materialPointers[i]->recvSelf(commitTag, theChannel, theBroker);
-      if (res < 0) {
-	     opserr << "ShellNL::recvSelf() - material " << i << "failed to recv itself\n";
-	     return res;
-      }
-    }
-  }
-  // Number of materials is the same, receive materials into current space
-  else {
-    for (i = 0; i < 9; i++) {
-      int matClassTag = idData(i);
-      int matDbTag = idData(i+9);
-      // Check that material is of the right type; if not,
-      // delete it and create a new one of the right type
-      if (materialPointers[i]->getClassTag() != matClassTag) {
-	    delete materialPointers[i];
-	    materialPointers[i] = theBroker.getNewSection(matClassTag);
-	    if (materialPointers[i] == 0) {
-	      opserr << "ShellNL::recvSelf() - Broker could not create NDMaterial of class type" << matClassTag << endln;
-	      exit(-1);
-		}
-	  }
-      // Receive the material
-      materialPointers[i]->setDbTag(matDbTag);
-      res += materialPointers[i]->recvSelf(commitTag, theChannel, theBroker);
-      if (res < 0) {
-	    opserr << "ShellNL::recvSelf() - material " << i << "failed to recv itself\n";
-	    return res;
-      }
-    }
-  }
-  return res;
-}
-//**************************************************************************
