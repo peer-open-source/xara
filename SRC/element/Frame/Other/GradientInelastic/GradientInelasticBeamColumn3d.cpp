@@ -17,7 +17,9 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-
+// 
+// TODO: Verify handling of section layout
+//
 /* Written by: Mohammad Salehi (mohammad.salehi@tamu.edu)
 ** Created: 07/19
 ** Description: The source code for the 3D gradient inelastic (GI) 
