@@ -49,7 +49,9 @@
 //
 // Claudio M. Perez
 //
+#include <cmath>
 #include <cstddef>
+#include <cstdlib>
 #include "ExactFrame3d.h"
 #include <Node.h>
 #include <Matrix.h>
@@ -894,7 +896,7 @@ ExactFrame3d<nen,nwm>::setParameter(const char** argv, int argc, Parameter& para
   // Section response
   if (strstr(argv[0], "sectionX") != nullptr) {
     if (argc > 2) {
-      float sectionLoc = atof(argv[1]);
+      double sectionLoc = std::atof(argv[1]);
 
       const int numSections = pres.size();
       double xi[nip];
@@ -903,11 +905,11 @@ ExactFrame3d<nen,nwm>::setParameter(const char** argv, int argc, Parameter& para
 
       sectionLoc /= L;
 
-      float minDistance = fabs(xi[0] - sectionLoc);
+      double minDistance = std::fabs(xi[0] - sectionLoc);
       int sectionNum    = 0;
       for (int i = 1; i < numSections; i++) {
-        if (fabs(pres[i].point - sectionLoc) < minDistance) {
-          minDistance = fabs(pres[i].point - sectionLoc);
+        if (std::fabs(pres[i].point - sectionLoc) < minDistance) {
+          minDistance = std::fabs(pres[i].point - sectionLoc);
           sectionNum  = i;
         }
       }
