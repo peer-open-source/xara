@@ -21,11 +21,7 @@
 // $Revision: 1.7 $
 // $Date: 2007-02-02 01:19:30 $
 // $Source: /usr/local/cvs/OpenSees/SRC/material/uniaxial/ParallelMaterial.h,v $
-                                                                        
-                                                                        
-#ifndef ParallelMaterial_h
-#define ParallelMaterial_h
-
+//
 // Written: fmk 
 // Created: 07/98
 // Revision: A
@@ -33,43 +29,38 @@
 // Description: This file contains the class definition for 
 // ParallelMaterial. ParallelMaterial is an aggregation
 // of UniaxialMaterial objects all considered acting in parallel.
-
+#pragma once
 #include <UniaxialMaterial.h>
 
 class ParallelMaterial : public UniaxialMaterial
 {
   public:
     ParallelMaterial(int tag, 
-		     int numMaterial, 
-		     UniaxialMaterial **theMaterials,
-             Vector *theFactors = 0);
+          int numMaterial, 
+          UniaxialMaterial **theMaterials,
+          Vector *theFactors = nullptr);
     ParallelMaterial();
     ~ParallelMaterial();
 
-    const char *getClassType(void) const {return "ParallelMaterial";};
+    const char *getClassType() const override {return "ParallelMaterial";}
 
     int setTrialStrain(double strain, double strainRate = 0.0); 
-    double getStrain(void);          
-    double getStrainRate(void);
-    double getStress(void);
-    double getTangent(void);
-    double getDampTangent(void);
-    double getInitialTangent(void);
+    double getStrain();          
+    double getStrainRate();
+    double getStress() override;
+    double getTangent() override;
+    double getDampTangent();
+    double getInitialTangent();
 
-    int commitState(void);
-    int revertToLastCommit(void);    
-    int revertToStart(void);        
+    int commitState() override;
+    int revertToLastCommit() override;   
+    int revertToStart() override;        
 
-    UniaxialMaterial *getCopy(void);
-    
-    int sendSelf(int commitTag, Channel &theChannel);  
-    int recvSelf(int commitTag, Channel &theChannel, 
-		 FEM_ObjectBroker &theBroker);    
+    UniaxialMaterial *getCopy();
     
     void Print(OPS_Stream &, int flag) final;
 
-    Response *setResponse(const char **argv, int argc, 
-			  OPS_Stream &theOutputStream);
+    Response *setResponse(const char **argv, int argc, OPS_Stream &theOutputStream);
     int getResponse(int responseID, Information &matInformation);
 
   private:
@@ -79,5 +70,3 @@ class ParallelMaterial : public UniaxialMaterial
     UniaxialMaterial **theModels; // an array of pointers to the UniaxialMaterials
     Vector *theFactors;  // vector with material factors
 };
-
-#endif
