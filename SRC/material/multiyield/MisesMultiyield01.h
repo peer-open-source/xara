@@ -31,39 +31,31 @@ public:
                 int   numberOfYieldSurf = 20,
                 double * gredu = 0);
 
-    // Copy constructor
     MisesMultiyield01(const MisesMultiyield01 &);
 
-    // Destructor: clean up memory storage space.
     virtual ~MisesMultiyield01();
 
     const char *getClassType() const {return "MisesMultiyield01";}
 
     double getRho() {return m_data.density;} ;
 
-    // Sets the values of the trial strain tensor.
     int setTrialStrain (const Vector &strain);
     int setTrialStrain(const Vector &v, const Vector &r);
     int setTrialStrainIncr(const Vector &v);
     int setTrialStrainIncr(const Vector &v, const Vector &r);
 
-    // Calculates current tangent stiffness.
     const Matrix &getTangent();
     const Matrix &getInitialTangent ();
     
     void getBackbone(Matrix &) const;
 
-    // Calculates the corresponding stress increment (rate), for a given strain increment. 
     const Vector &getStress();
     const Vector &getStrain();
 
-    // Accepts the current trial strain values as being on the solution path, and updates 
-    // all model parameters related to stress/strain states. Return 0 on success.
     int commitState();
     int revertToLastCommit();
     int revertToStart() {return 0;}
 
-    // Return an exact copy of itself.
     NDMaterial *getCopy();
     NDMaterial *getCopy(const char *code);
     const char *getType() const;
@@ -76,10 +68,10 @@ public:
     int setParameter(const char **argv, int argc, Parameter &param);
     int updateParameter(int responseID, Information &eleInformation);	
 
-    // RWB; PyLiq1 & TzLiq1 need to see the excess pore pressure and initial stresses.
+    // PyLiq1 & TzLiq1 need to see the excess pore pressure and initial stresses.
     friend class PyLiq1;
     friend class TzLiq1;
-    friend class QzLiq1; // Sumeet
+    friend class QzLiq1;
 
 private:
 	// Material parameters are not altered by state determination.
