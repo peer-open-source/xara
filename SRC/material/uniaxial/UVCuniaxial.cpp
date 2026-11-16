@@ -7,7 +7,6 @@
 #include "UVCuniaxial.h"
 
 #include <elementAPI.h>
-#include <Channel.h>
 #include <Information.h>
 #include <Parameter.h>
 
@@ -21,11 +20,11 @@ sgn(T val) {
 }
 
 
-/* ------------------------------------------------------------------------ */
 
 // NOTE: Do not use the OPS_GetNumRemainingInputArgs() function or the
 // OPS_GetString() function: causes crash with .dll
-void * OPS_ADD_RUNTIME_VPV(OPS_UVCuniaxial) {
+void * OPS_ADD_RUNTIME_VPV(OPS_UVCuniaxial) 
+{
   static int numUVCuniaxial = 0;
   if (numUVCuniaxial == 0) {
     opslog << "Using the UVCuniaxial material, see "
@@ -116,7 +115,6 @@ void * OPS_ADD_RUNTIME_VPV(OPS_UVCuniaxial) {
 }
 
 
-/* ------------------------------------------------------------------------ */
 
 /**
  *
@@ -192,19 +190,21 @@ UVCuniaxial::UVCuniaxial()
 
 }
 
-/* ------------------------------------------------------------------------ */
 
-UVCuniaxial::~UVCuniaxial() {
+
+UVCuniaxial::~UVCuniaxial() 
+{
   // todo: figure out who deletes the copies!!!
 }
 
-/* ------------------------------------------------------------------------ */
+
 
 /**
  *
  * @param strainIncrement change in strain from the converged strain value
  */
-void UVCuniaxial::returnMapping(double strainIncrement) {
+void UVCuniaxial::returnMapping(double strainIncrement) 
+{
 
   // Initialize all the variables
   double dit = 0.;
@@ -295,9 +295,10 @@ void UVCuniaxial::returnMapping(double strainIncrement) {
   return;
 }
 
-/* ------------------------------------------------------------------------ */
 
-void UVCuniaxial::calculateStiffness() {
+
+void UVCuniaxial::calculateStiffness() 
+{
 
   if (!plasticLoading) {
     stiffnessTrial = elasticModulus;
@@ -319,7 +320,7 @@ void UVCuniaxial::calculateStiffness() {
   return;
 }
 
-/* ------------------------------------------------------------------------ */
+
 
 /**
  *
@@ -327,7 +328,8 @@ void UVCuniaxial::calculateStiffness() {
  * @param strainRate new strain rate value
  * @return 0 if successful
  */
-int UVCuniaxial::setTrialStrain(double strain, double strainRate) {
+int UVCuniaxial::setTrialStrain(double strain, double strainRate) 
+{
 
   // Reset the trial state
   revertToLastCommit();
@@ -343,37 +345,37 @@ int UVCuniaxial::setTrialStrain(double strain, double strainRate) {
   return 0;
 }
 
-/* ------------------------------------------------------------------------ */
 
-double UVCuniaxial::getStrain() {
+double UVCuniaxial::getStrain() 
+{
   return strainTrial;
 }
 
-/* ------------------------------------------------------------------------ */
 
-double UVCuniaxial::getStress() {
+double UVCuniaxial::getStress() 
+{
   return stressTrial;
 }
 
-/* ------------------------------------------------------------------------ */
 
-double UVCuniaxial::getTangent() {
+double UVCuniaxial::getTangent() 
+{
   return stiffnessTrial;
 }
 
-/* ------------------------------------------------------------------------ */
 
-double UVCuniaxial::getInitialTangent() {
+double UVCuniaxial::getInitialTangent() 
+{
   return stiffnessInitial;
 }
 
-/* ------------------------------------------------------------------------ */
 
 /**
  *
  * @return 0 if successful
  */
-int UVCuniaxial::commitState() {
+int UVCuniaxial::commitState() 
+{
   strainConverged = strainTrial;
   strainPEqConverged = strainPEqTrial;
   stressConverged = stressTrial;
@@ -382,13 +384,12 @@ int UVCuniaxial::commitState() {
   return 0;
 }
 
-/* ------------------------------------------------------------------------ */
-
 /**
  *
  * @return 0 if successful
  */
-int UVCuniaxial::revertToLastCommit() {
+int UVCuniaxial::revertToLastCommit() 
+{
   strainTrial = strainConverged;
   strainPEqTrial = strainPEqConverged;
   stressTrial = stressConverged;
@@ -397,13 +398,13 @@ int UVCuniaxial::revertToLastCommit() {
   return 0;
 }
 
-/* ------------------------------------------------------------------------ */
 
 /**
  *
  * @return 0 if successful
  */
-int UVCuniaxial::revertToStart() {
+int UVCuniaxial::revertToStart() 
+{
   strainConverged = 0.;
   strainPEqConverged = 0.;
   stressConverged = 0.;
@@ -417,13 +418,13 @@ int UVCuniaxial::revertToStart() {
   return 0;
 }
 
-/* ------------------------------------------------------------------------ */
 
 /**
  * Returns a new UniaxialMaterial with all the internal values copied.
  * @return a to pointer to the copy
  */
-UniaxialMaterial* UVCuniaxial::getCopy() {
+UniaxialMaterial* UVCuniaxial::getCopy() 
+{
 
   UVCuniaxial* theCopy;  //todo: what deletes this?
   theCopy = new UVCuniaxial(this->getTag(), elasticModulus,
@@ -449,114 +450,9 @@ UniaxialMaterial* UVCuniaxial::getCopy() {
   return theCopy;
 }
 
-/* ------------------------------------------------------------------------ */
 
-/**
- * todo: fill out
- * @param commitTag
- * @param theChannel
- * @return 0 if successful
- */
-int UVCuniaxial::sendSelf(int commitTag, Channel& theChannel) {
-
-  static Vector data(15 + 2*MAX_BACKSTRESSES);  // enough space for 8 backstresses
-  // Material properties
-  data(0) = elasticModulus;
-  data(1) = yieldStress;
-  data(2) = qInf;
-  data(3) = bIso;
-  data(4) = dInf;
-  data(5) = aIso;
-  data(6) = stiffnessInitial;
-
-  // Internal variables
-  data(7) = strainConverged;
-  data(8) = strainPEqConverged;
-  data(9) = stressConverged;
-  data(10) = stiffnessConverged;
-  data(11) = flowDirection;
-  data(12) = plasticLoading ? 1.0 : -1.0;
-
-  data(13) = this->getTag();
-  data(14) = nBackstresses;
-  
-  // Kinematic hardening related, 12 total spaces required
-  int cKStart = 15;  // start index
-  int gammaKStart = cKStart + nBackstresses;
-  int alpha_k_start = gammaKStart + nBackstresses;
-  for (int i = 0; i < nBackstresses; ++i) {
-    data(cKStart + i) = cK[i];
-    data(gammaKStart + i) = gammaK[i];
-    data(alpha_k_start + i) = alphaKConverged[i];
-  }
-
-  if (theChannel.sendVector(this->getDbTag(), commitTag, data) < 0) {
-    opserr << "UVCuniaxial::sendSelf() - failed to sendSelf\n";
-    return -1;
-  }
-  return 0;
-}
-
-/* ------------------------------------------------------------------------ */
-
-/**
- * todo: fill out
- * @param commitTag
- * @param theChannel
- * @param theBroker
- * @return 0 if successful
- */
-int UVCuniaxial::recvSelf(int commitTag, Channel& theChannel,
-  FEM_ObjectBroker& theBroker) {
-  static Vector data(15 + 2*MAX_BACKSTRESSES);
-
-  if (theChannel.recvVector(this->getDbTag(), commitTag, data) < 0) {
-    opserr << "UVCuniaxial::recvSelf() - failed to recvSelf\n";
-    return -1;
-  }
-
-  // Material properties
-  elasticModulus = data(0);
-  yieldStress = data(1);
-  qInf = data(2);
-  bIso = data(3);
-  dInf = data(4);
-  aIso = data(5);
-  stiffnessInitial = data(6);
-
-  // Internal variables
-  strainConverged = data(7);
-  strainPEqConverged = data(8);
-  stressConverged = data(9);
-  stiffnessConverged = data(10);
-  flowDirection = data(11);
-  plasticLoading = data(12) > 0.0 ? true : false;
-
-  this->setTag(int(data(13)));
-  nBackstresses = int(data(14));
-  cK.resize(nBackstresses);
-  gammaK.resize(nBackstresses);
-  alphaKConverged.resize(nBackstresses);
-  
-  // Kinematic hardening related, 12 total spaces required
-  int cKStart = 15;  // start index 
-  int gammaKStart = cKStart + nBackstresses;
-  int alpha_k_start = gammaKStart + nBackstresses;
-  for (int i = 0; i < nBackstresses; ++i) {
-    cK[i] = data(cKStart + i);
-    gammaK[i] = data(gammaKStart + i);
-    alphaKConverged[i] = data(alpha_k_start + i);
-  }
-
-  // Set the trial to the converged values
-  revertToLastCommit();
-
-  return 0;
-}
-
-/* ------------------------------------------------------------------------ */
-
-void UVCuniaxial::Print(OPS_Stream& s, int flag) {
+void UVCuniaxial::Print(OPS_Stream& s, int flag) 
+{
 
   // todo: change these back when not only .dll
   // if (flag == OPS_PRINT_PRINTMODEL_MATERIAL) {
@@ -572,7 +468,7 @@ void UVCuniaxial::Print(OPS_Stream& s, int flag) {
     }
   }
 
-  if (flag == OPS_PRINT_PRINTMODEL_JSON) {
+  else if (flag == OPS_PRINT_PRINTMODEL_JSON) {
     s << OPS_PRINT_JSON_MATE_INDENT << "{";
     s << "\"name\": \"" << this->getTag() << "\", ";
     s << "\"type\": \"UVCuniaxial\", ";
@@ -586,8 +482,4 @@ void UVCuniaxial::Print(OPS_Stream& s, int flag) {
     }
     return;
   }
-
 }
-/* ------------------------------------------------------------------------ */
-
-
