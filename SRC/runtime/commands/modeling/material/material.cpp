@@ -30,13 +30,14 @@
 Tcl_CmdProc TclCommand_newPlasticMaterial;
 Tcl_CmdProc TclCommand_newElasticMaterial;
 Tcl_CmdProc TclCommand_newConcreteMaterial;
-// Tcl_CmdProc TclCommand_newIsotropicMaterial;
+Tcl_CmdProc XaraMatCmd_CamClayPlastic;
+Tcl_CmdProc XaraMatCmd_DruckerPrager02;
 
 
 
 int
 TclCommand_addMaterial(ClientData clientData, Tcl_Interp* interp, 
-                        Tcl_Size argc, TCL_Char** const argv)
+                        ArgSize argc, TCL_Char** const argv)
 {
   static
   std::unordered_map<std::string, Tcl_CmdProc*> MaterialLibrary = {
@@ -76,96 +77,68 @@ TclCommand_addMaterial(ClientData clientData, Tcl_Interp* interp,
          << argv[1]
          << "\n";
   return TCL_ERROR;
-
 }
 
 
-
-
 #if 0
-Template3Dep* TclModelBuilder_addTemplate3Dep(ClientData clientData, Tcl_Interp* interp, int argc,
-                                              TCL_Char** argv, TclModelBuilder* theTclBuilder,
-                                              int eleArgStart);
-
-NewTemplate3Dep* TclModelBuilder_addNewTemplate3Dep(ClientData clientData, Tcl_Interp* interp,
-                                                    int argc, TCL_Char** argv,
-                                                    TclModelBuilder* theTclBuilder,
-                                                    int eleArgStart);
-
-FiniteDeformationElastic3D*
-TclModelBuilder_addFiniteDeformationElastic3D(ClientData clientData, Tcl_Interp* interp, int argc,
-                                              TCL_Char** argv, TclModelBuilder* theTclBuilder,
-                                              int eleArgStart);
-
-FiniteDeformationEP3D* TclModelBuilder_addFiniteDeformationEP3D(ClientData clientData,
-                                                                Tcl_Interp* interp, int argc,
-                                                                TCL_Char** argv,
-                                                                TclModelBuilder* theTclBuilder,
-                                                                int eleArgStart);
-
-NDMaterial* TclModelBuilder_addFeapMaterial(ClientData clientData, Tcl_Interp* interp, int argc,
-                                            TCL_Char** argv, TclModelBuilder* theTclBuilder);
-
-
-
 
 template <typename MatType>
 int
-TclCommand_newMinMaxND(ClientData clientData, Tcl_Interp* interp, int argc, const char**const argv)
+TclCommand_newMinMaxND(ClientData clientData, Tcl_Interp* interp, ArgSize argc, const char**const argv)
 {
-    if (argc < 4) {
-      opserr << "WARNING insufficient arguments\n";
-      opserr << "Want: uniaxialMaterial MinMax tag? matTag?";
-      opserr << " <-min min?> <-max max?>" << "\n";
-      return TCL_ERROR;
-    }
+  if (argc < 4) {
+    opserr << "WARNING insufficient arguments\n";
+    opserr << "Want: uniaxialMaterial MinMax tag? matTag?";
+    opserr << " <-min min?> <-max max?>" << "\n";
+    return TCL_ERROR;
+  }
 
-    int tag, matTag;
+  int tag, matTag;
+  
+  if (Tcl_GetInt(interp, argv[2], &tag) != TCL_OK) {
+    opserr << "WARNING invalid uniaxialMaterial MinMax tag" << "\n";
+    return TCL_ERROR;               
+  }
+
+  if (Tcl_GetInt(interp, argv[3], &matTag) != TCL_OK) {
+    opserr << "WARNING invalid component tag\n";
+    opserr << "uniaxialMaterial MinMax: " << tag << "\n";
+    return TCL_ERROR;
+  }
+
+  // Search for min and max strains
+  double epsmin = NEG_INF_STRAIN;
+  double epsmax = POS_INF_STRAIN;
     
-    if (Tcl_GetInt(interp, argv[2], &tag) != TCL_OK) {
-      opserr << "WARNING invalid uniaxialMaterial MinMax tag" << "\n";
-      return TCL_ERROR;               
-    }
-
-    if (Tcl_GetInt(interp, argv[3], &matTag) != TCL_OK) {
-      opserr << "WARNING invalid component tag\n";
-      opserr << "uniaxialMaterial MinMax: " << tag << "\n";
-      return TCL_ERROR;
-    }
-
-    // Search for min and max strains
-    double epsmin = NEG_INF_STRAIN;
-    double epsmax = POS_INF_STRAIN;
-      
-    for (int j = 4; j < argc; j++) {
-      if (strcmp(argv[j],"-min") == 0) {
-        if ((j+1) >= argc || Tcl_GetDouble (interp, argv[j+1], &epsmin) != TCL_OK) {
-          opserr << "WARNING invalid min\n";
-          opserr << "uniaxialMaterial MinMax: " << tag << "\n";
-          return TCL_ERROR;
-        }
-        j++;
+  for (int j = 4; j < argc; j++) {
+    if (strcmp(argv[j],"-min") == 0) {
+      if ((j+1) >= argc || Tcl_GetDouble (interp, argv[j+1], &epsmin) != TCL_OK) {
+        opserr << "WARNING invalid min\n";
+        opserr << "uniaxialMaterial MinMax: " << tag << "\n";
+        return TCL_ERROR;
       }
-      if (strcmp(argv[j],"-max") == 0) {
-        if ((j+1) >= argc || Tcl_GetDouble (interp, argv[j+1], &epsmax) != TCL_OK) {
-          opserr << "WARNING invalid max\n";
-          opserr << "uniaxialMaterial MinMax: " << tag << "\n";
-          return TCL_ERROR;
-        }
-        j++;
+      j++;
+    }
+    if (strcmp(argv[j],"-max") == 0) {
+      if ((j+1) >= argc || Tcl_GetDouble (interp, argv[j+1], &epsmax) != TCL_OK) {
+        opserr << "WARNING invalid max\n";
+        opserr << "uniaxialMaterial MinMax: " << tag << "\n";
+        return TCL_ERROR;
       }
+      j++;
     }
-      
-    UniaxialMaterial *theMat = theTclBuilder->getUniaxialMaterial(matTag);
+  }
+    
+  UniaxialMaterial *theMat = theTclBuilder->getUniaxialMaterial(matTag);
 
-    if (theMat == 0) {
-      opserr << "WARNING component material does not exist\n";
-      opserr << "Component material: " << matTag; 
-      opserr << "\nuniaxialMaterial MinMax: " << tag << "\n";
-      return TCL_ERROR;
-    }
+  if (theMat == 0) {
+    opserr << "WARNING component material does not exist\n";
+    opserr << "Component material: " << matTag; 
+    opserr << "\nuniaxialMaterial MinMax: " << tag << "\n";
+    return TCL_ERROR;
+  }
 
-    // Parsing was successful, allocate the material
-    theMaterial = new MinMaxNDMaterial(tag, *theMat, epsmin, epsmax);    
+  // Parsing was successful, allocate the material
+  theMaterial = new MinMaxNDMaterial(tag, *theMat, epsmin, epsmax);
 }
 #endif
