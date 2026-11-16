@@ -14,21 +14,21 @@
 //===----------------------------------------------------------------------===//
 //
 //
-#include <assert.h>
+#include <cmath>
+#include <cassert>
 #include <Parsing.h>
 #include <Domain.h>
 #include <Element.h>
 #include <ElementIter.h>
 #include <Vector.h>
 #include <Logging.h>
-#include <cmath>
 
 namespace OpenSees {
 namespace DomainCommands {
 
 int
 getEleTags(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
-            TCL_Char ** const argv)
+           TCL_Char ** const argv)
 {
   // NOTE: Maybe this can use a base class of ElementIter so we only need
   //       to work in terms of tagged object
