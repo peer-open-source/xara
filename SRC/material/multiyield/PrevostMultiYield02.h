@@ -100,7 +100,6 @@ public:
     Response *setResponse (const char **argv, int argc, OPS_Stream &s);
     int getResponse (int responseID, Information &matInformation);
     void Print(OPS_Stream &s, int flag);
-    //void setCurrentStress(const Vector stress) { currentStress=T2Vector(stress); }
     int setParameter(const char **argv, int argc, Parameter &param);
     int updateParameter(int responseID, Information &eleInformation);
 
@@ -108,7 +107,7 @@ public:
     // RWB; PyLiq1 & TzLiq1 need to see the excess pore pressure and initial stresses.
     friend class PyLiq1;
     friend class TzLiq1;
-    friend class QzLiq1; // Sumeet
+    friend class QzLiq1;
 
 private:
     // Material parameters are not altered by state determination.
