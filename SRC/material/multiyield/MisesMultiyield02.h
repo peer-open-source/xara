@@ -89,7 +89,7 @@ public:
     
     friend class PyLiq1;
     friend class TzLiq1;
-    friend class QzLiq1; // Sumeet
+    friend class QzLiq1;
 
 public:
     //
