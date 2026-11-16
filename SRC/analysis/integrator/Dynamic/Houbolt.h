@@ -63,11 +63,8 @@ public:
     int update(const Vector &deltaU);
 
     const Vector &getVel();
-    
-    int sendSelf(int commitTag, Channel &theChannel);
-    int recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker);
-    
-    void Print(OPS_Stream &s, int flag = 0);        
+
+    void Print(OPS_Stream &s, int flag);        
     
  private:
     int step;       // keep track of previous points performed

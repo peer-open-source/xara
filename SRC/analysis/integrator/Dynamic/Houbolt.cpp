@@ -37,8 +37,6 @@
 #include <Vector.h>
 #include <DOF_Group.h>
 #include <AnalysisModel.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <elementAPI.h> // OPS_ADD_RUNTIME_VPV
 
 void *
@@ -290,19 +288,6 @@ const Vector &
 Houbolt::getVel()
 {
   return *Udot;
-}
-
-int Houbolt::sendSelf(int cTag, Channel &theChannel)
-{
-    // nothing to send
-    return 0;
-}
-
-
-int Houbolt::recvSelf(int cTag, Channel &theChannel, FEM_ObjectBroker &theBroker)
-{
-    // nothing to receive
-    return 0;
 }
 
 
