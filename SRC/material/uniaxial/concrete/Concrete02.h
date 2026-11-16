@@ -17,8 +17,7 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-
-#pragma once
+//
 //
 // Written: fmk
 // Created: 03/06
@@ -33,7 +32,7 @@
 ! by D. Sze and Filip C. Filippou in 1994
 -----------------------------------------------------------------------*/
 
-
+#pragma once
 #include <UniaxialMaterial.h>
 
 class Concrete02 : public UniaxialMaterial

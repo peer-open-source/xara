@@ -39,7 +39,6 @@
 #include <Concrete02.h>
 #include <OPS_Globals.h>
 #include <float.h>
-#include <Channel.h>
 #include <Information.h>
 
 
@@ -264,28 +263,6 @@ Concrete02::revertToStart()
 }
 
 
-void 
-Concrete02::Print(OPS_Stream &s, int flag)
-{
-  if (flag == OPS_PRINT_PRINTMODEL_MATERIAL) {      
-    s << "Concrete02:(strain, stress, tangent) " << eps << " " << sig << " " << e << "\n";
-  }
-
-  if (flag == OPS_PRINT_PRINTMODEL_JSON) {
-    s << OPS_PRINT_JSON_MATE_INDENT << "{";
-    s << "\"name\": " << this->getTag() << ", ";
-    s << "\"type\": \"Concrete02\", ";
-    s << "\"Ec\": " << 2.0*fc/epsc0 << ", ";
-    s << "\"fc\": " << fc << ", ";
-    s << "\"epsc\": " << epsc0 << ", ";
-    s << "\"fcu\": " << fcu << ", ";
-    s << "\"epscu\": " << epscu << ", ";
-    s << "\"ratio\": " << rat << ", ";
-    s << "\"ft\": " << ft << ", ";
-    s << "\"Ets\": " << Ets << "}";
-  }
-}
-
 
 void
 Concrete02::Tens_Envlp(double epsc, double &sigc, double &Ect)
@@ -374,4 +351,27 @@ Concrete02::getVariable(const char *varName, Information &theInfo)
     return 0;
   } else
     return -1;
+}
+
+
+void 
+Concrete02::Print(OPS_Stream &s, int flag)
+{
+  if (flag == OPS_PRINT_PRINTMODEL_MATERIAL) {      
+    s << "Concrete02:(strain, stress, tangent) " << eps << " " << sig << " " << e << "\n";
+  }
+
+  if (flag == OPS_PRINT_PRINTMODEL_JSON) {
+    s << OPS_PRINT_JSON_MATE_INDENT << "{";
+    s << "\"name\": " << this->getTag() << ", ";
+    s << "\"type\": \"Concrete02\", ";
+    s << "\"Ec\": " << 2.0*fc/epsc0 << ", ";
+    s << "\"fc\": " << fc << ", ";
+    s << "\"epsc\": " << epsc0 << ", ";
+    s << "\"fcu\": " << fcu << ", ";
+    s << "\"epscu\": " << epscu << ", ";
+    s << "\"ratio\": " << rat << ", ";
+    s << "\"ft\": " << ft << ", ";
+    s << "\"Ets\": " << Ets << "}";
+  }
 }
