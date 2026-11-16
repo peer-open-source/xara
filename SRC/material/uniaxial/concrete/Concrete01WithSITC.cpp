@@ -47,7 +47,6 @@
 #include <Concrete01WithSITC.h>
 #include <Vector.h>
 #include <Matrix.h>
-#include <Channel.h>
 #include <Information.h>
 #include <math.h>
 #include <float.h>
@@ -57,48 +56,44 @@
 
 void * OPS_ADD_RUNTIME_VPV(OPS_Concrete01WithSITC)
 {
-    int numdata = OPS_GetNumRemainingInputArgs();
-    if (numdata < 5) {
-	opserr << "WARNING insufficient arguments\n";
-	opserr << "Want: uniaxialMaterial Concrete01WithSITC tag? ";
-	opserr << "fpc? epsc0? fpcu? epscu? <endStrainSITC?>\n";
-	return 0;
-    }
+  int numdata = OPS_GetNumRemainingInputArgs();
+  if (numdata < 5) {
+    opserr << "WARNING insufficient arguments\n";
+    opserr << "Want: uniaxialMaterial Concrete01WithSITC tag? ";
+    opserr << "fpc? epsc0? fpcu? epscu? <endStrainSITC?>\n";
+    return 0;
+  }
 
-    int tag;
+  int tag;
+  numdata = 1;
+  if (OPS_GetIntInput(&numdata,&tag) < 0) {
+    opserr << "WARNING invalid tag\n";
+    return 0;
+  }
+
+  double data[4];
+  numdata = 4;
+  if (OPS_GetDoubleInput(&numdata,data)) {
+    opserr << "WARNING invalid double data\n";
+    return 0;
+  }
+
+  UniaxialMaterial* mat = nullptr;
+  
+  numdata = OPS_GetNumRemainingInputArgs();
+  if (numdata > 0) {
+    double endStrainSITC;
     numdata = 1;
-    if (OPS_GetIntInput(&numdata,&tag) < 0) {
-	opserr << "WARNING invalid tag\n";
-	return 0;
+    if (OPS_GetDoubleInput(&numdata,&endStrainSITC) < 0) {
+        opserr << "WARNING invalid double data\n";
+        return 0;
     }
-
-    double data[4];
-    numdata = 4;
-    if (OPS_GetDoubleInput(&numdata,data)) {
-	opserr << "WARNING invalid double data\n";
-	return 0;
-    }
-    UniaxialMaterial* mat = 0;
-    
-    numdata = OPS_GetNumRemainingInputArgs();
-    if (numdata > 0) {
-	double endStrainSITC;
-	numdata = 1;
-	if (OPS_GetDoubleInput(&numdata,&endStrainSITC) < 0) {
-	    opserr << "WARNING invalid double data\n";
-	    return 0;
-	}
-	mat = new Concrete01WithSITC(tag,data[0],data[1],data[2],data[3],endStrainSITC);
-    } else {
-	mat = new Concrete01WithSITC(tag,data[0],data[1],data[2],data[3]);
-    }
-
-    if (mat == 0) {
-	opserr << "WARNING: failed to create Concrete01WithSITC material\n";
-	return 0;
-    }
-
-    return mat;
+    mat = new Concrete01WithSITC(tag,data[0],data[1],data[2],data[3],endStrainSITC);
+  } 
+  else {
+    mat = new Concrete01WithSITC(tag,data[0],data[1],data[2],data[3]);
+  }
+  return mat;
 }
 
 Concrete01WithSITC::Concrete01WithSITC
@@ -143,15 +138,15 @@ Concrete01WithSITC::Concrete01WithSITC():UniaxialMaterial(0, MAT_TAG_Concrete01W
 {
   // Set trial values
   this->revertToLastCommit();
-  
 }
 
-Concrete01WithSITC::~Concrete01WithSITC ()
+Concrete01WithSITC::~Concrete01WithSITC()
 {
-   // Does nothing
+  // Does nothing
 }
 
-int Concrete01WithSITC::setTrialStrain (double strain, double strainRate)
+int
+Concrete01WithSITC::setTrialStrain(double strain, double strainRate)
 {
   // Set trial strain
   Tstrain = strain;
@@ -185,86 +180,83 @@ int Concrete01WithSITC::setTrialStrain (double strain, double strainRate)
 
     else { // anywhere in compression greater than minimum strain
       if (dStrain <= 0.0) { //loading in compression 
-	if (Cindex == 2 || Cindex == 1) {   
-	  Tstress = Cstress + TunloadSlope*dStrain;
-	  Ttangent = TunloadSlope;
-	  Tindex = 2; 
-	}
-	else if (Cindex == 3) { 
-	  Tstress = Cstress + TslopeSITC*dStrain;
-	  Ttangent = TslopeSITC;
-	  Tindex = 3; 
-	}
-	else if (Cindex == 5) {
-	  if (Tstrain <= CendStrainSITC && Cstrain >= CendStrainSITC) {
-	    Ttangent = TslopeSITC;
-	    Tstress = TslopeSITC*(Tstrain-CendStrainSITC);
-	    Tindex = 3;
-	  }
-	  else if (Tstrain <= TendStrain) {
-	    Ttangent = TunloadSlope;
-	    Tstress = TunloadSlope*(Tstrain-TendStrain);
-	    Tindex = 2;
-	  }
-	  else {
-	    Ttangent = 0.0;
-	    Tstress = 0.0;
-	    Tindex = 5;
-	  }
-	}
-	else {
-	  
-	  opserr << "something in compression is wrong!! Cstrain " << endln;
-	}
+        if (Cindex == 2 || Cindex == 1) {   
+          Tstress = Cstress + TunloadSlope*dStrain;
+          Ttangent = TunloadSlope;
+          Tindex = 2; 
+        }
+        else if (Cindex == 3) { 
+          Tstress = Cstress + TslopeSITC*dStrain;
+          Ttangent = TslopeSITC;
+          Tindex = 3; 
+        }
+        else if (Cindex == 5) {
+          if (Tstrain <= CendStrainSITC && Cstrain >= CendStrainSITC) {
+            Ttangent = TslopeSITC;
+            Tstress = TslopeSITC*(Tstrain-CendStrainSITC);
+            Tindex = 3;
+          }
+          else if (Tstrain <= TendStrain) {
+            Ttangent = TunloadSlope;
+            Tstress = TunloadSlope*(Tstrain-TendStrain);
+            Tindex = 2;
+          }
+          else {
+            Ttangent = 0.0;
+            Tstress = 0.0;
+            Tindex = 5;
+          }
+        }
+        else {
+          opserr << "something in compression is wrong!! Cstrain " << endln;
+        }
       }
       else { // unloading in compression
-	if (Cindex == 1 || Cindex == 2) { //unloading on regular branch
-	  if (Tstrain >= TendStrain) {
-	    Tstress = 0.0;
-	    Ttangent = 0.0;
-	    Tindex = 5;
-	  }
-	  else { 
-	    Tstress = Cstress + TunloadSlope*dStrain;
-	    Ttangent = TunloadSlope;
-	    Tindex = 2;
-	  }
-	}
-	else if (Cindex == 3) {
-	  Tstress = Cstress + TslopeSITC*dStrain;
-	  Ttangent = TslopeSITC;
-	  Tindex = 3;
-	  if (Tstress > 0.0) {
-	    opserr << "THERE IS A PROBLEM IN UNLOADING IN COMPRESSION!!!" << endln;
-	  }
-	}
-	else if (Cindex == 5) { // index must be 5
-	  Tstress = 0.0;
-	  Ttangent = 0.0;
-	  Tindex = 5; // **************
-	}
-	else {
-	  opserr << "Something is wrong in tension!!!! Cindex is " << endln;
-	}
+        if (Cindex == 1 || Cindex == 2) { //unloading on regular branch
+          if (Tstrain >= TendStrain) {
+            Tstress = 0.0;
+            Ttangent = 0.0;
+            Tindex = 5;
+          }
+          else { 
+            Tstress = Cstress + TunloadSlope*dStrain;
+            Ttangent = TunloadSlope;
+            Tindex = 2;
+          }
+        }
+        else if (Cindex == 3) {
+          Tstress = Cstress + TslopeSITC*dStrain;
+          Ttangent = TslopeSITC;
+          Tindex = 3;
+          if (Tstress > 0.0) {
+            opserr << "THERE IS A PROBLEM IN UNLOADING IN COMPRESSION!!!" << endln;
+          }
+        }
+        else if (Cindex == 5) { // index must be 5
+          Tstress = 0.0;
+          Ttangent = 0.0;
+          Tindex = 5; // **************
+        }
+        else {
+          opserr << "Something is wrong in tension!!!! Cindex is " << endln;
+        }
       }
     }
   }
-  else { // TENSION
-
+  else {
+    // TENSION
     Ttangent = 0.0;
     Tstress = 0.0;
     Tindex = 5;
-    
   }
   
   return 0;
-  
 }
 
 
 
 int 
-Concrete01WithSITC::setTrial (double strain, double &stress, double &tangent, double strainRate)
+Concrete01WithSITC::setTrial(double strain, double &stress, double &tangent, double strainRate)
 {
   TminStrain = CminStrain;
   //TmaxStrain = CmaxStrain;
@@ -310,120 +302,121 @@ Concrete01WithSITC::setTrial (double strain, double &stress, double &tangent, do
     }
     else { // anywhere in compression greater than minimum strain
       if (dStrain <= 0.0) { //loading in compression 
-	if (Cindex == 2 || Cindex == 1) {  
-	  Tstress = Cstress + TunloadSlope*dStrain;
-	  Ttangent = TunloadSlope;
-	  Tindex = 2;  // 
-	}
-	else if (Cindex == 3) { 
-	  Tstress = Cstress + TslopeSITC*dStrain;
-	  Ttangent = TslopeSITC;
-	  Tindex = 3; 
-	}
-	else if (Cindex == 5) {
-	  if (Tstrain <= CendStrainSITC && Cstrain >= CendStrainSITC) {
-	    Ttangent = TslopeSITC;
-	    Tstress = TslopeSITC*(Tstrain-CendStrainSITC);
-	    Tindex = 3;
-	  }
-	  else if (Tstrain <= TendStrain) {
-	    Ttangent = TunloadSlope;
-	    Tstress = TunloadSlope*(Tstrain-TendStrain);
-	    Tindex = 2;
-	  }
-	  else {
-	    Ttangent = 0.0;
-	    Tstress = 0.0;
-	    Tindex = 5;
-	  }
-	}
-	else {
-	  
-	  opserr << "something in compression is wrong!! Cstrain " << endln;
-	}
+        if (Cindex == 2 || Cindex == 1) {  
+          Tstress = Cstress + TunloadSlope*dStrain;
+          Ttangent = TunloadSlope;
+          Tindex = 2;  // 
+        }
+        else if (Cindex == 3) { 
+          Tstress = Cstress + TslopeSITC*dStrain;
+          Ttangent = TslopeSITC;
+          Tindex = 3; 
+        }
+        else if (Cindex == 5) {
+          if (Tstrain <= CendStrainSITC && Cstrain >= CendStrainSITC) {
+            Ttangent = TslopeSITC;
+            Tstress = TslopeSITC*(Tstrain-CendStrainSITC);
+            Tindex = 3;
+          }
+          else if (Tstrain <= TendStrain) {
+            Ttangent = TunloadSlope;
+            Tstress = TunloadSlope*(Tstrain-TendStrain);
+            Tindex = 2;
+          }
+          else {
+            Ttangent = 0.0;
+            Tstress = 0.0;
+            Tindex = 5;
+          }
+        }
+        else {
+          
+          opserr << "something in compression is wrong!! Cstrain " << endln;
+        }
       }
       else { // unloading in compression
-	if (Cindex == 1 || Cindex == 2) { //unloading on regular branch
-	  if (Tstrain >= TendStrain) {
-	    Tstress = 0.0;
-	    Ttangent = 0.0;
-	    Tindex = 5;
-	  }
-	  else { 
-	    Tstress = Cstress + TunloadSlope*dStrain;
-	    Ttangent = TunloadSlope;
-	    Tindex = 2;
-	  }
-	}
-	else if (Cindex == 3) {
-	  Tstress = Cstress + TslopeSITC*dStrain;
-	  Ttangent = TslopeSITC;
-	  Tindex = 3;
-	  if (Tstress > 0.0) {
-	    opserr << "THERE IS A PROBLEM IN UNLOADING IN COMPRESSION!!!" << endln;
-	  }
-	}
-	else if (Cindex == 5) { // index must be 5
-	  Tstress = 0.0;
-	  Ttangent = 0.0;
-	  Tindex = 5; // **************
-	}
-	else {
-	  opserr << "Something is wrong in tension!!!! Cindex is " << endln;
-	}
+        if (Cindex == 1 || Cindex == 2) { //unloading on regular branch
+          if (Tstrain >= TendStrain) {
+            Tstress = 0.0;
+            Ttangent = 0.0;
+            Tindex = 5;
+          }
+          else { 
+            Tstress = Cstress + TunloadSlope*dStrain;
+            Ttangent = TunloadSlope;
+            Tindex = 2;
+          }
+        }
+        else if (Cindex == 3) {
+          Tstress = Cstress + TslopeSITC*dStrain;
+          Ttangent = TslopeSITC;
+          Tindex = 3;
+          if (Tstress > 0.0) {
+            opserr << "THERE IS A PROBLEM IN UNLOADING IN COMPRESSION!!!" << endln;
+          }
+        }
+        else if (Cindex == 5) { // index must be 5
+          Tstress = 0.0;
+          Ttangent = 0.0;
+          Tindex = 5; // **************
+        }
+        else {
+          opserr << "Something is wrong in tension!!!! Cindex is " << endln;
+        }
       }
     }
   }
-  else { // TENSION
+  else { 
+    // TENSION
     
     
     if (dStrain > 0.0) { // going toward tension
       if (Cindex == 1 || Cindex == 2 || Cindex == 5 || Cindex == 0) {  
-	Tstress = 0.0;
-	Ttangent = 0.0;
-	Tindex = 5;
+        Tstress = 0.0;
+        Ttangent = 0.0;
+        Tindex = 5;
       }
       else if (Cindex == 3) {
-	Tstress = Cstress + TslopeSITC*dStrain;
-	Ttangent = TslopeSITC;
-	Tindex = 3;
+        Tstress = Cstress + TslopeSITC*dStrain;
+        Ttangent = TslopeSITC;
+        Tindex = 3;
       }
       else {
-	opserr << " something is wrong in tension loading!!! Cindex " << endln;
+        opserr << " something is wrong in tension loading!!! Cindex " << endln;
       }
     } 
     else {  // going toward compression
       if (Cindex == 5) {
-	if (Tstrain <= CendStrainSITC && Cstrain >= CendStrainSITC) {
-	  Ttangent = TslopeSITC;
-	  Tstress = TslopeSITC*(Tstrain-CendStrainSITC);
-	  Tindex = 3;
-	}
-	else {
-	  Ttangent = 0.0;
-	  Tstress = 0.0;
-	  Tindex = 5;
-	}
+        if (Tstrain <= CendStrainSITC && Cstrain >= CendStrainSITC) {
+          Ttangent = TslopeSITC;
+          Tstress = TslopeSITC*(Tstrain-CendStrainSITC);
+          Tindex = 3;
+        }
+        else {
+          Ttangent = 0.0;
+          Tstress = 0.0;
+          Tindex = 5;
+        }
       }
       else if (Cindex == 3) {
-	Ttangent = TslopeSITC;
-	Tstress = Cstress + TslopeSITC*dStrain;
-	Tindex = 3;
+        Ttangent = TslopeSITC;
+        Tstress = Cstress + TslopeSITC*dStrain;
+        Tindex = 3;
       }
       else {
-	opserr << "something is wrong in tension going to compression " << endln;
+        opserr << "something is wrong in tension going to compression " << endln;
       }
-    }
-    
-    
+    } 
   }
+
   stress = Tstress;
   tangent = Ttangent;
   return 0;
-
 }
 
-void Concrete01WithSITC::reload ()
+
+void
+Concrete01WithSITC::reload()
 {
 
   if (Tstrain <= TminStrain) {
@@ -445,7 +438,7 @@ void Concrete01WithSITC::reload ()
   
 }
 
-void Concrete01WithSITC::envelope ()
+void Concrete01WithSITC::envelope()
 {
   if (Tstrain > epsc0) {
     double eta = Tstrain/epsc0;
@@ -463,7 +456,7 @@ void Concrete01WithSITC::envelope ()
   }
 }
 
-void Concrete01WithSITC::getSITCslope ()
+void Concrete01WithSITC::getSITCslope()
 {
   double tempStrain = Tstrain;
   double tempStress = Tstress;
@@ -510,22 +503,22 @@ void Concrete01WithSITC::unload ()
   }
 }
 
-double Concrete01WithSITC::getStress ()
+double Concrete01WithSITC::getStress()
 {
-   return Tstress;
+  return Tstress;
 }
 
-double Concrete01WithSITC::getStrain ()
+double Concrete01WithSITC::getStrain()
 {
-   return Tstrain;
+  return Tstrain;
 }
 
-double Concrete01WithSITC::getTangent ()
+double Concrete01WithSITC::getTangent()
 {
-   return Ttangent;
+  return Ttangent;
 }
 
-void Concrete01WithSITC::determineTrialState (double dStrain)
+void Concrete01WithSITC::determineTrialState(double dStrain)
 
 {  
   TminStrain = CminStrain;
@@ -561,180 +554,94 @@ void Concrete01WithSITC::determineTrialState (double dStrain)
 
 int Concrete01WithSITC::commitState ()
 {
+  // History variables
+  CminStrain = TminStrain;
+  CunloadSlope = TunloadSlope;
+  CendStrain = TendStrain;
+  CmaxStrain = TmaxStrain;
+  CslopeSITC = TslopeSITC;
+  Cindex = Tindex;
+  CsmallStrainIndex = TsmallStrainIndex;
 
-   // History variables
-   CminStrain = TminStrain;
-   CunloadSlope = TunloadSlope;
-   CendStrain = TendStrain;
-   CmaxStrain = TmaxStrain;
-   CslopeSITC = TslopeSITC;
-   Cindex = Tindex;
-   CsmallStrainIndex = TsmallStrainIndex;
+  // State variables
+  Cstrain = Tstrain;
+  Cstress = Tstress;
+  Ctangent = Ttangent;
 
-   // State variables
-   Cstrain = Tstrain;
-   Cstress = Tstress;
-   Ctangent = Ttangent;
-
-   return 0;
+  return 0;
 }
 
-int Concrete01WithSITC::revertToLastCommit ()
+int 
+Concrete01WithSITC::revertToLastCommit ()
 {
-   // Reset trial history variables to last committed state
-   TminStrain = CminStrain;
-   TendStrain = CendStrain;
-   TunloadSlope = CunloadSlope;
-   TmaxStrain = CmaxStrain;
-   TslopeSITC = CslopeSITC;
-   Tindex = Cindex;
-   TsmallStrainIndex = CsmallStrainIndex;
+  // Reset trial history variables to last committed state
+  TminStrain = CminStrain;
+  TendStrain = CendStrain;
+  TunloadSlope = CunloadSlope;
+  TmaxStrain = CmaxStrain;
+  TslopeSITC = CslopeSITC;
+  Tindex = Cindex;
+  TsmallStrainIndex = CsmallStrainIndex;
 
 
-   // Recompute trial stress and tangent
-   Tstrain = Cstrain;
-   Tstress = Cstress;
-   Ttangent = Ctangent;
+  // Recompute trial stress and tangent
+  Tstrain = Cstrain;
+  Tstress = Cstress;
+  Ttangent = Ctangent;
 
-   return 0;
+  return 0;
 }
 
-int Concrete01WithSITC::revertToStart ()
+int Concrete01WithSITC::revertToStart()
 {
-	double Ec0 = 2.0*fpc/epsc0;
+  double Ec0 = 2.0*fpc/epsc0;
 
-   // History variables
-   CminStrain = 0.0;
-   CunloadSlope = Ec0;
-   CendStrain = 0.0;
-   CmaxStrain = 0.0;
-   CslopeSITC = 0.0;
-   Cindex = 0;
-   CsmallStrainIndex = 0;
+  // History variables
+  CminStrain = 0.0;
+  CunloadSlope = Ec0;
+  CendStrain = 0.0;
+  CmaxStrain = 0.0;
+  CslopeSITC = 0.0;
+  Cindex = 0;
+  CsmallStrainIndex = 0;
 
 
-   // State variables
-   Cstrain = 0.0;
-   Cstress = 0.0;
-   Ctangent = Ec0;
+  // State variables
+  Cstrain = 0.0;
+  Cstress = 0.0;
+  Ctangent = Ec0;
 
-   // Reset trial variables and state
-   this->revertToLastCommit();
+  // Reset trial variables and state
+  this->revertToLastCommit();
 
-   return 0;
+  return 0;
 }
 
 UniaxialMaterial* Concrete01WithSITC::getCopy ()
 {
-   Concrete01WithSITC* theCopy = new Concrete01WithSITC(this->getTag(),
-							fpc, epsc0, fpcu, epscu, CendStrainSITC);
+  Concrete01WithSITC* theCopy = new Concrete01WithSITC(this->getTag(),
+            fpc, epsc0, fpcu, epscu, CendStrainSITC);
 
-   // Converged history variables
-   theCopy->CminStrain = CminStrain;
-   theCopy->CunloadSlope = CunloadSlope;
-   theCopy->CendStrain = CendStrain;
-   theCopy->CmaxStrain = CmaxStrain;
-   theCopy->CslopeSITC = CslopeSITC;
-   theCopy->Cindex = Cindex;
-   theCopy->CsmallStrainIndex = CsmallStrainIndex;
+  // Converged history variables
+  theCopy->CminStrain = CminStrain;
+  theCopy->CunloadSlope = CunloadSlope;
+  theCopy->CendStrain = CendStrain;
+  theCopy->CmaxStrain = CmaxStrain;
+  theCopy->CslopeSITC = CslopeSITC;
+  theCopy->Cindex = Cindex;
+  theCopy->CsmallStrainIndex = CsmallStrainIndex;
 
-   // Converged state variables
-   theCopy->Cstrain = Cstrain;
-   theCopy->Cstress = Cstress;
-   theCopy->Ctangent = Ctangent;
+  // Converged state variables
+  theCopy->Cstrain = Cstrain;
+  theCopy->Cstress = Cstress;
+  theCopy->Ctangent = Ctangent;
 
-   return theCopy;
+  return theCopy;
 }
 
-int Concrete01WithSITC::sendSelf (int commitTag, Channel& theChannel)
-{
-   int res = 0;
-   static Vector data(16);
-   data(0) = this->getTag();
 
-   // Material properties
-   data(1) = fpc;
-   data(2) = epsc0;
-   data(3) = fpcu;
-   data(4) = epscu;
-
-   // History variables from last converged state
-   data(5) = CminStrain;
-   data(6) = CunloadSlope;
-   data(7) = CendStrain;
-
-   // State variables from last converged state
-   data(8) = Cstrain;
-   data(9) = Cstress;
-   data(10) = Ctangent;
-
-   // variables added by WL
-   data(11) = CmaxStrain;
-   data(12) = CslopeSITC;
-   data(13) = CendStrainSITC;
-   data(14) = Cindex;
-   data(15) = CsmallStrainIndex;
-
-   // Data is only sent after convergence, so no trial variables
-   // need to be sent through data vector
-
-   res = theChannel.sendVector(this->getDbTag(), commitTag, data);
-   if (res < 0) 
-      opserr << "Concrete01WithSITC::sendSelf() - failed to send data\n";
-
-   return res;
-}
-
-int Concrete01WithSITC::recvSelf (int commitTag, Channel& theChannel,
-                                 FEM_ObjectBroker& theBroker)
-{
-   int res = 0;
-   static Vector data(16);
-   res = theChannel.recvVector(this->getDbTag(), commitTag, data);
-
-   if (res < 0) {
-      opserr << "Concrete01WithSITC::recvSelf() - failed to receive data\n";
-      this->setTag(0);      
-   }
-   else {
-      this->setTag(int(data(0)));
-
-      // Material properties 
-      fpc = data(1);
-      epsc0 = data(2);
-      fpcu = data(3);
-      epscu = data(4);
-
-      // History variables from last converged state
-      CminStrain = data(5);
-      CunloadSlope = data(6);
-      CendStrain = data(7);
-
-      // State variables from last converged state
-      Cstrain = data(8);
-      Cstress = data(9);
-      Ctangent = data(10);
-
-      // variables added by WL
-      CmaxStrain = data(11);
-      CslopeSITC = data(12);
-      CendStrainSITC = data(13);
-      Cindex = data(14);
-      CsmallStrainIndex = data(15);
-
-
-      // Set trial state variables
-      Tstrain = Cstrain;
-      Tstress = Cstress;
-      Ttangent = Ctangent;
-
-      this->revertToLastCommit();
-   }
-
-   return res;
-}
-
-void Concrete01WithSITC::Print (OPS_Stream& s, int flag)
+void
+Concrete01WithSITC::Print(OPS_Stream& s, int flag)
 {
 	if (flag == OPS_PRINT_PRINTMODEL_MATERIAL) {
 		s << "Concrete01WithSITC, tag: " << this->getTag() << endln;
@@ -755,7 +662,4 @@ void Concrete01WithSITC::Print (OPS_Stream& s, int flag)
 		s << "\"epscu\": " << epscu << "}";
 	}
 }
-
-
-
 

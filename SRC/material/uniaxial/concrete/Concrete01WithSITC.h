@@ -67,17 +67,13 @@ class Concrete01WithSITC : public UniaxialMaterial
       double getTangent(void);
       double getInitialTangent(void) {return 2.0*fpc/epsc0;}
 
-      int commitState(void);
-      int revertToLastCommit(void);    
-      int revertToStart(void);        
+      int commitState();
+      int revertToLastCommit();    
+      int revertToStart();        
 
-      UniaxialMaterial *getCopy(void);
+      UniaxialMaterial *getCopy();
     
-      int sendSelf(int commitTag, Channel &theChannel);  
-      int recvSelf(int commitTag, Channel &theChannel, 
-	  	 FEM_ObjectBroker &theBroker);    
-    
-      void Print(OPS_Stream &s, int flag =0);
+      void Print(OPS_Stream &s, int flag);
 
    private:
       /*** Material Properties ***/
