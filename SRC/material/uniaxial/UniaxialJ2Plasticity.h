@@ -31,9 +31,8 @@
 //           Joel P. Conte (jpconte@ucsd.edu)
 //           Michele Barbato (mbarbato@lsu.edu)
 //
+
 #pragma once
-
-
 #include <UniaxialMaterial.h>
 class Matrix;
 
@@ -67,7 +66,7 @@ public:
   double getStressSensitivity     (int gradIndex, bool conditional);
   double getInitialTangentSensitivity    (int gradIndex);
   int    commitSensitivity        (double strainGradient, int gradIndex, int numGrads);
-double getStrainSensitivity(int gradIndex);
+  double getStrainSensitivity(int gradIndex);
   // AddingSensitivity:END ///////////////////////////////////////////
 
 private:
@@ -77,7 +76,7 @@ private:
   double Hiso;      // Isotropic hardening parameter
   double Hkin;      // Kinematic hardening parameter
   //double eta;
-  
+
   // Committed history variables
   double CPlasticStrain;                // Committed plastic strain
   double CBackStress;                      // Committed back stress;

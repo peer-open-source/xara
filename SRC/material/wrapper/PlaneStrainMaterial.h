@@ -30,8 +30,9 @@
 #include <NDMaterial.h>
 
 
-class PlaneStrainMaterial: public NDMaterial {
-  public : 
+class PlaneStrainMaterial: public NDMaterial 
+{
+public:
     PlaneStrainMaterial();
     PlaneStrainMaterial(int tag, NDMaterial &);
 

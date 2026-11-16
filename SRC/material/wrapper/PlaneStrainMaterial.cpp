@@ -30,8 +30,6 @@
 #include <cstring>
 #include <VectorND.h>
 #include <PlaneStrainMaterial.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <MaterialResponse.h>
 using namespace OpenSees;
 

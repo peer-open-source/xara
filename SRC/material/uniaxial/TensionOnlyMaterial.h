@@ -25,13 +25,10 @@
 // Written: MHS
 // Created: Aug 2001
 //
-// Description: This file contains the class definition for 
-// TensionOnlyMaterial.  TensionOnlyMaterial wraps a UniaxialMaterial
+// Description: TensionOnlyMaterial wraps a UniaxialMaterial
 // and imposes min and max strain limits.
-
-#ifndef TensionOnlyMaterial_h
-#define TensionOnlyMaterial_h
-
+//
+#pragma once
 #include <UniaxialMaterial.h>
 
 class TensionOnlyMaterial : public UniaxialMaterial
@@ -41,7 +38,7 @@ class TensionOnlyMaterial : public UniaxialMaterial
     TensionOnlyMaterial();
     ~TensionOnlyMaterial();
     
-    const char *getClassType(void) const {return "TensionOnlyMaterial";};
+    const char *getClassType() const {return "TensionOnlyMaterial";}
 
     int setTrialStrain(double strain, double strainRate = 0.0); 
     int setTrialStrain(double strain, double FiberTemperature, double strainRate); 
@@ -52,15 +49,11 @@ class TensionOnlyMaterial : public UniaxialMaterial
     double getDampTangent(void);
     double getInitialTangent(void) {return theMaterial->getInitialTangent();}
 
-    int commitState(void);
-    int revertToLastCommit(void);    
-    int revertToStart(void);        
+    int commitState();
+    int revertToLastCommit();    
+    int revertToStart();        
 
-    UniaxialMaterial *getCopy(void);
-    
-    int sendSelf(int commitTag, Channel &theChannel);  
-    int recvSelf(int commitTag, Channel &theChannel, 
-		 FEM_ObjectBroker &theBroker);    
+    UniaxialMaterial *getCopy();
     
     void Print(OPS_Stream &, int flag) final;
 
@@ -75,11 +68,7 @@ class TensionOnlyMaterial : public UniaxialMaterial
     double getRhoSensitivity        (int gradIndex);
     int    commitSensitivity        (double strainGradient, int gradIndex, int numGrads);
     // AddingSensitivity:END ///////////////////////////////////////////
-    
-  private:
+
+private:
 	UniaxialMaterial *theMaterial;
 };
-
-
-#endif
-

@@ -28,6 +28,8 @@
 //    by E. Spacone, G. Monti and F.C. Filippou (1994)
 //-----------------------------------------------------------------------
 //
+// Energy by SAJalali
+//
 // Written: fmk
 // Created: 03/06
 //
@@ -42,7 +44,6 @@
 #include <stdlib.h>
 #include <Steel02.h>
 #include <float.h>
-#include <Channel.h>
 #include <Information.h>
 #include <Parameter.h>
 
@@ -67,7 +68,7 @@ Steel02::Steel02(int tag,
 Steel02::Steel02():
   UniaxialMaterial(0, MAT_TAG_Steel02)
 {
-  EnergyP = 0;  //by SAJalali
+  EnergyP = 0;
   konP = 0;
 }
 

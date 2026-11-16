@@ -1,12 +1,12 @@
 //===----------------------------------------------------------------------===//
 //
-//        OpenSees - Open System for Earthquake Engineering Simulation
+//                                   xara
+//                              https://xara.so
 //
 //===----------------------------------------------------------------------===//
 //
 // Written: cmp
 //
-#include <stdio.h>
 #include <string.h>
 #include <Parsing.h>
 #include <Logging.h>
@@ -102,33 +102,34 @@ NewLoading_Cmd([[maybe_unused]] ClientData clientData, Tcl_Interp *interp, int o
     else if (strcmp(argis, "-Cd0") == 0) {
       if (Tcl_GetDoubleFromObj(interp, objv[++argi], &load->Cd0) != TCL_OK)
         return TCL_ERROR;
-    } 
-    else if ( (strcmp(argis, "-ccd") == 0)    ||
-              (strcmp(argis, "-Ccd") == 0))   {
+    }
+    else if ( (strcmp(argis, "-ccd") == 0)  ||
+              (strcmp(argis, "-Ccd") == 0)) {
       if (Tcl_GetDoubleFromObj(interp, objv[++argi], &load->Ccd) != TCL_OK)
         return TCL_ERROR;
     }
     else if (strcmp(Tcl_GetString(objv[argi]), "-Psi_d0") == 0) {
       if (Tcl_GetDoubleFromObj(interp, objv[++argi], &load->psi_d0) != TCL_OK)
         return TCL_ERROR;
-
-    } else if (strcmp(Tcl_GetString(objv[argi]), "-Cd1") == 0) {
+    }
+    else if (strcmp(Tcl_GetString(objv[argi]), "-Cd1") == 0) {
       if (Tcl_GetDoubleFromObj(interp, objv[++argi], &load->Cd1) != TCL_OK)
         return TCL_ERROR;
 
-    } else if (strcmp(Tcl_GetString(objv[argi]), "-Psi_d1") == 0) {
+    }
+    else if (strcmp(Tcl_GetString(objv[argi]), "-Psi_d1") == 0) {
       if (Tcl_GetDoubleFromObj(interp, objv[++argi], &load->psi_d1) != TCL_OK)
         return TCL_ERROR;
-
-    } else if (strcmp(Tcl_GetString(objv[argi]), "-E") == 0) {
+    }
+    else if (strcmp(Tcl_GetString(objv[argi]), "-E") == 0) {
       if (Tcl_GetDoubleFromObj(interp, objv[++argi], &E) != TCL_OK)
         return TCL_ERROR;
-
-    } else if (strcmp(Tcl_GetString(objv[argi]), "-fy") == 0) {
+    }
+    else if (strcmp(Tcl_GetString(objv[argi]), "-fy") == 0) {
       if (Tcl_GetDoubleFromObj(interp, objv[++argi], &fy) != TCL_OK)
         return TCL_ERROR;
-
-    } else if (strcmp(Tcl_GetString(objv[argi]), "-Cwc") == 0) {
+    }
+    else if (strcmp(Tcl_GetString(objv[argi]), "-Cwc") == 0) {
       if (Tcl_GetDoubleFromObj(interp, objv[++argi], &load->Cwc) != TCL_OK)
         return TCL_ERROR;
     }
@@ -177,7 +178,7 @@ TclCommand_newFedeasUniaxialDamage(ClientData clientData, Tcl_Interp* interp, in
   }
   // Get base tag
   if (Tcl_GetInt(interp, argv[3], &tags[1]) != TCL_OK) {
-    opserr << "WARNING invalid uniaxialMaterial tag" << OpenSees::SignalMessageEnd;
+    opserr << "WARNING invalid material tag" << OpenSees::SignalMessageEnd;
     return TCL_ERROR;;
   }
 

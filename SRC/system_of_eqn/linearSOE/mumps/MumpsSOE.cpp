@@ -31,9 +31,6 @@
 #include <VertexIter.h>
 #include <cmath>
 
-#include <stdlib.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 
 MumpsSOE::MumpsSOE(MumpsSolver &the_Solver, int matType)
 :LinearSOE(the_Solver, LinSOE_TAGS_MumpsSOE),

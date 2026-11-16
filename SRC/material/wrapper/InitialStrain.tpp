@@ -17,11 +17,7 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
-// $Revision$
-// $Date$
-// $Source$
-
+//
 // Written: Massimo Petracca - ASDEA Software, Italy
 // Created: 03/2024
 
@@ -31,8 +27,6 @@
 #include "InitStrainNDMaterial.h"
 #include <Matrix.h>
 #include <ID.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <string.h>
 #include <Parameter.h>
 #include <OPS_Globals.h>
@@ -265,82 +259,6 @@ int InitialStrain<ns>::getOrder() const
     return 6;
 }
 
-template <std::size_t ns>
-int
-InitialStrain<ns>::sendSelf(int cTag, Channel& theChannel)
-{
-    if (theMaterial == nullptr) {
-        opserr << "InitialStrain<ns>::sendSelf() - theMaterial is null, nothing to send" << endln;
-        return -1;
-    }
-
-    int dbTag = this->getDbTag();
-
-    static ID dataID(3);
-    dataID(0) = this->getTag();
-    dataID(1) = theMaterial->getClassTag();
-    int matDbTag = theMaterial->getDbTag();
-    if (matDbTag == 0) {
-        matDbTag = theChannel.getDbTag();
-        theMaterial->setDbTag(matDbTag);
-    }
-    dataID(2) = matDbTag;
-    if (theChannel.sendID(dbTag, cTag, dataID) < 0) {
-        opserr << "InitialStrain<ns>::sendSelf() - failed to send the ID\n";
-        return -1;
-    }
-
-    if (theChannel.sendVector(dbTag, cTag, initial_strain) < 0) {
-        opserr << "InitialStrain<ns>::sendSelf() - failed to send initial_strain\n";
-        return -2;
-    }
-
-    if (theMaterial->sendSelf(cTag, theChannel) < 0) {
-        opserr << "InitialStrain<ns>::sendSelf() - failed to send the Material\n";
-        return -3;
-    }
-
-    return 0;
-}
-
-template <std::size_t ns>
-int
-InitialStrain<ns>::recvSelf(int cTag, Channel& theChannel, FEM_ObjectBroker& theBroker)
-{
-    int dbTag = this->getDbTag();
-
-    static ID dataID(3);
-    if (theChannel.recvID(dbTag, cTag, dataID) < 0) {
-        opserr << "InitialStrain<ns>::recvSelf() - failed to get the ID\n";
-        return -1;
-    }
-    setTag(dataID(0));
-
-    // as no way to change material, don't have to check classTag of the material 
-    if (theMaterial == 0) {
-        int matClassTag = dataID(1);
-        theMaterial = theBroker.getNewNDMaterial(matClassTag);
-        if (theMaterial == 0) {
-            opserr << "InitialStrain<ns>::recvSelf() - failed to create Material with classTag "
-                << matClassTag << endln;
-            return -2;
-        }
-    }
-    theMaterial->setDbTag(dataID(2));
-
-    initial_strain.resize(6);
-    if (theChannel.recvVector(dbTag, cTag, initial_strain) < 0) {
-        opserr << "InitialStrain<ns>::recvSelf() - failed to get the initial_strain vector\n";
-        return -3;
-    }
-
-    if (theMaterial->recvSelf(cTag, theChannel, theBroker) < 0) {
-        opserr << "InitialStrain<ns>::recvSelf() - failed to get the Material\n";
-        return -4;
-    }
-
-    return 0;
-}
 
 void
 InitialStrain<ns>::Print(OPS_Stream& s, int flag)

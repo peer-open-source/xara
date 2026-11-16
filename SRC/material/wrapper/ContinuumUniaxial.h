@@ -42,7 +42,8 @@
 class MaterialBuilder;
 class NDMaterial;
 
-class ContinuumUniaxial: public UniaxialMaterial {
+class ContinuumUniaxial: public UniaxialMaterial 
+{
  public:
   ContinuumUniaxial(int tag, MaterialBuilder &);
   virtual ~ContinuumUniaxial();
@@ -70,7 +71,7 @@ class ContinuumUniaxial: public UniaxialMaterial {
   // AddingSensitivity:END ///////////////////////////////////////////
   
 
- private:
+private:
   double strain11;
   
   // Trial strain values
