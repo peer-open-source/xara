@@ -43,8 +43,7 @@ public:
 		double Fy, double Fyc, double E0, double b,
 		double R0, double cR1, double cR2,
 		double a1, double a2, double a3, double a4, double sigcr, double m, double sigmin, double FI_lim);
-	/*SteelFracture(int tag,
-	double Fy, double E0, double b);*/
+	/*SteelFracture(int tag, double Fy, double E0, double b);*/
 
 	// Constructor for no isotropic hardening
 	//SteelFracture(int tag,
@@ -55,38 +54,36 @@ public:
 	//// Also provides default values for R0, cR1, and cR2
 	//SteelFracture(int tag, double Fy, double Fyc, double E0, double b);
 
-	SteelFractureDI(void);
+	SteelFractureDI();
 	virtual ~SteelFractureDI();
 
 
-	const char *getClassType(void) const { return "SteelFractureDI"; };
+	const char *getClassType() const { return "SteelFractureDI"; };
 
-	double getInitialTangent(void);
-	UniaxialMaterial *getCopy(void);
+	double getInitialTangent();
+	UniaxialMaterial *getCopy();
 
 	int setTrialStrain(double strain, double strainRate = 0.0);
-	double getStrain(void);
-	double getStress(void);
-	double getTangent(void);
-	double getDI(void);
+	double getStrain();
+	double getStress();
+	double getTangent() override;
+	double getDI();
 
-	int commitState(void);
-	int revertToLastCommit(void);
-	int revertToStart(void);
+	int commitState() override;
+	int revertToLastCommit() override;
+	int revertToStart() override;
 
-	int sendSelf(int commitTag, Channel &theChannel);
-	int recvSelf(int commitTag, Channel &theChannel,
-		FEM_ObjectBroker &theBroker);
+	void Print(OPS_Stream &s, int flag);
 
-	void Print(OPS_Stream &s, int flag = 0);
-
-	// counting function
-	void calcDI(double sigcr, double m, double sigmin, double FI_lim, int &isStart, double sig, double &sigPDI, double &DI, double &slopeP, double& sumTenP, double& sumCompP);
-	int returnSign(double v);
 
 	// override get-response function
 	Response *setResponse(const char **argv, int argc, OPS_Stream &s);
 	int getResponse(int responseID, Information &matInformation);
+
+private:
+	// counting function
+	void calcDI(double sigcr, double m, double sigmin, double FI_lim, int &isStart, double sig, double &sigPDI, double &DI, double &slopeP, double& sumTenP, double& sumCompP);
+	int returnSign(double v);
 
 private:
 	// matpar : STEEL FIXED PROPERTIES
