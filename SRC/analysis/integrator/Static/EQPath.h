@@ -38,7 +38,7 @@
 //Comprehensive evaluation of structural geometrical nonlinear solution techniques Part II : Comparing efficiencies of the methods
 //M.Rezaiee - Pajand, M.Ghalishooyan and M.Salehi - Ahmadabad
 //FULLTEXT : https://www.researchgate.net/publication/263361974_Comprehensive_evaluation_of_structural_geometrical_nonlinear_solution_techniques_Part_II_Comparing_efficiencies_of_the_methods
-
+//
 
 #ifndef EQPath_h
 #define EQPath_h
@@ -79,5 +79,3 @@ class EQPath : public StaticIntegrator
 };
 
 #endif
-
-

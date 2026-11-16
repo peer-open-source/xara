@@ -37,12 +37,12 @@
 //  Comprehensive evaluation of structural geometrical nonlinear solution techniques Part II : Comparing efficiencies of the methods
 //  M.Rezaiee - Pajand, M.Ghalishooyan and M.Salehi - Ahmadabad
 //  FULLTEXT : https://www.researchgate.net/publication/263361974_Comprehensive_evaluation_of_structural_geometrical_nonlinear_solution_techniques_Part_II_Comparing_efficiencies_of_the_methods
+//
 #include <cstdlib>
 #include <EQPath.h>
 #include <AnalysisModel.h>
 #include <LinearSOE.h>
 #include <Vector.h>
-#include <Channel.h>
 #include <math.h>
 #include "ElementIter.h"
 #include "Domain.h"
@@ -53,9 +53,7 @@ EQPath::EQPath(double arcLen,int method)
 :StaticIntegrator(INTEGRATOR_TAGS_EQPath),
  arclen(arcLen), 
  uq(0),uq0(0), ur(0), du(0),du0(0),uqn(0), q(0),type(method),m(1),dl(0),changed(0),nitr(0)
- {
-        
-        
+{
   
 }
 
@@ -79,7 +77,7 @@ EQPath::~EQPath()
 }
 
 int
-EQPath::newStep(void)
+EQPath::newStep()
 {
     // get pointers to AnalysisModel and LinearSOE
     AnalysisModel *theModel = this->getAnalysisModel();
@@ -129,10 +127,10 @@ EQPath::newStep(void)
 
     double dLambda = sign*arclen/uq0->Norm();
 
-    (*du)=dLambda*(*uq0);
+    (*du) = dLambda*(*uq0);
 
-    du0=new Vector(du->Size());
-    (*du0)=(*du);
+    du0 = new Vector(du->Size());
+    (*du0) = (*du);
 
     currentLambda += dLambda;
     dl+=dLambda;
@@ -144,14 +142,12 @@ EQPath::newStep(void)
       opserr << "EQPath::newStep - model failed to update for new dU\n";
       return -1;
     }
-    
-    //opserr << "new step : current dl " << dLambda << "\n" ;
 
     nitr=0;
     if (m != 1)
-           changed--;
+       changed--;
     if (changed == 0)
-           m = 1;
+       m = 1;
 
     return 0;
 }
@@ -179,35 +175,35 @@ EQPath::update(const Vector &dU)
     double dLambda=0;
            if (type==1) // minimum residual disp
            {
-                  double a = (*ur)^(*uq);
-                  double b = (*uq)^(*uq);
-                  if (b == 0) {
-                         opserr << "EQPath::update() - zero denominator\n";
-                         return -1;
-                  }          
-                  dLambda = -a/b;
+              double a = (*ur)^(*uq);
+              double b = (*uq)^(*uq);
+              if (b == 0) {
+              opserr << "EQPath::update() - zero denominator\n";
+              return -1;
+              }          
+              dLambda = -a/b;
            }
            else if (type==2) // normal plain
            {
-                  double a = (*du0)^(*ur);
-                  double b = (*du0)^(*uq);
-                  if (b == 0) {
-                         opserr << "EQPath::update() - zero denominator\n";
-                         return -1;
-                  }
+              double a = (*du0)^(*ur);
+              double b = (*du0)^(*uq);
+              if (b == 0) {
+              opserr << "EQPath::update() - zero denominator\n";
+              return -1;
+              }
 
-                  dLambda = -a/b;
+              dLambda = -a/b;
            }
            else if (type==3) // update normal plain
            {
-                  double a = (*du)^(*ur);
-                  double b = (*du)^(*uq);
-                  if (b == 0) {
-                         opserr << "EQPath::update() - zero denominator\n";
-                         return -1;
-                  }
+              double a = (*du)^(*ur);
+              double b = (*du)^(*uq);
+              if (b == 0) {
+                     opserr << "EQPath::update() - zero denominator\n";
+                     return -1;
+              }
 
-                  dLambda = -a/b;
+              dLambda = -a/b;
                  
            }
            else if (type==4) // cylindrical arc-length
@@ -222,12 +218,12 @@ EQPath::update(const Vector &dU)
                   dLambda = 0;
                   if (delta < 0)
                   {
-                         opserr << "EQPath::update() - negetive denominator\n";
-                         return -1;
+                     opserr << "EQPath::update() - negetive denominator\n";
+                     return -1;
                   }
                   else if (delta == 0)
                   {
-                         dLambda = -B / 2 / A;
+                     dLambda = -B / 2 / A;
                   }
                   else
                   {
