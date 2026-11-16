@@ -1,5 +1,5 @@
-#ifndef SPSW02_h
-#define SPSW02_h
+
+#pragma once
 #include <UniaxialMaterial.h>
 class SPSW02:public UniaxialMaterial
 {
@@ -10,9 +10,9 @@ public:
 		double _sigTEFac, double _sigTFfac, double _epsTFfac, double R, double epsPCFac,
 		double pstCapEFac, double gama, double c, double resFac);
 	
-	SPSW02(void);
+	SPSW02();
 	virtual ~SPSW02();
-	const char* getClassType(void) const {return "SPSW02";};
+	const char* getClassType() const {return "SPSW02";}
 	double getInitialTangent();
 	UniaxialMaterial* getCopy();
 	virtual int setTrialStrain(double strain, double strainRate = 0.0);
@@ -22,9 +22,8 @@ public:
 	virtual int commitState();
 	virtual int revertToLastCommit();
 	virtual int revertToStart();
-	virtual int sendSelf(int commitTag, Channel& theChannel);
-	virtual int recvSelf(int commitTag, Channel& theChannel, FEM_ObjectBroker & theBroker);
-	virtual void Print(OPS_Stream & s, int flag = 0);
+
+	virtual void Print(OPS_Stream & s, int flag);
     //virtual Response *setResponse (const char **argv, int argc, 
 				//   OPS_Stream &theOutputStream);
     //virtual int getResponse (int responseID, Information &matInformation);
@@ -33,6 +32,7 @@ public:
 
 private:
 	void updateDamage();
+
 private:
 	void Calc_sigcr (/*double& Fts, double & Fcs*/);
 	void MenegottoPinto (double epsc, double bT, double R, double& sigc, double& ec);
@@ -92,4 +92,3 @@ private:
 	//behavior parameters
 	double cmpUnldngEFac, sigTEFac, sigTFfac, epsTFfac;
 };
-#endif
