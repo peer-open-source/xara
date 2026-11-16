@@ -29,7 +29,6 @@
 // thus no objects of it's type can be instantiated. It has pure virtual 
 // functions which must be implemented in it's derived classes. 
 
-#include <DomainComponent.h>
 #include <MovableObject.h>
 #include <TaggedObject.h>
 #include <Vector.h>
