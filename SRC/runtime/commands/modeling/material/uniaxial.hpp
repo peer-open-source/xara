@@ -19,7 +19,7 @@
 // Written: fmk, MHS, cmp
 // Created: 07/99
 //
-#include <assert.h>
+#include <cassert>
 #include <string>
 #include <Parsing.h>
 #include <Logging.h>
@@ -203,7 +203,7 @@ extern Tcl_CmdProc TclDispatch_LegacyUniaxials;
 namespace {
 
 template <OPS_Routine fn> static int
-dispatch(ClientData clientData, Tcl_Interp* interp, int argc, G3_Char** const argv)
+dispatch(ClientData clientData, Tcl_Interp* interp, ArgSize argc, G3_Char** const argv)
 {
   ModelRegistry *builder = static_cast<ModelRegistry*>(clientData);
   G3_Runtime *rt = G3_getRuntime(interp);
@@ -218,7 +218,7 @@ dispatch(ClientData clientData, Tcl_Interp* interp, int argc, G3_Char** const ar
 }
 
 template <UniaxialMaterial*(*fn)(G3_Runtime*, int, TCL_Char** const)> static int
-dispatch(ClientData clientData, Tcl_Interp* interp, int argc, TCL_Char** const argv)
+dispatch(ClientData clientData, Tcl_Interp* interp, ArgSize argc, TCL_Char** const argv)
 {
   assert(clientData != nullptr);
   ModelRegistry *builder = static_cast<ModelRegistry*>(clientData);
@@ -236,7 +236,7 @@ dispatch(ClientData clientData, Tcl_Interp* interp, int argc, TCL_Char** const a
 
 template <int (*fn)(ClientData clientData, Tcl_Interp* interp, int, G3_Char** const)> 
 static int
-dispatch(ClientData clientData, Tcl_Interp* interp, int argc, G3_Char** const argv)
+dispatch(ClientData clientData, Tcl_Interp* interp, ArgSize argc, G3_Char** const argv)
 {
   assert(clientData != nullptr);
   return fn( clientData, interp, argc, argv );
