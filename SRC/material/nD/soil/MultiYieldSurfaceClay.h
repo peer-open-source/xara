@@ -50,32 +50,26 @@ public:
     const char *getClassType() const final {return "MultiYieldSurfaceClay";}
 
     double getRho() {return rhox[matN];}
-    // Sets the values of the trial strain tensor.
     int setTrialStrain (const Vector &strain);
 
-    // Sets the values of the trial strain and strain rate tensors.
+
     int setTrialStrain(const Vector &v, const Vector &r);
     int setTrialStrainIncr(const Vector &v);
     int setTrialStrainIncr(const Vector &v, const Vector &r);
 
-    // Calculates current tangent stiffness.
     const Matrix &getTangent();
     const Matrix &getInitialTangent();
 
 
-    // Calculates the corresponding stress increment (rate), for a given strain increment. 
     const Vector &getStress();
     const Vector &getStrain();
     const Vector &getCommittedStress();
     const Vector &getCommittedStrain();
 
-    // Accepts the current trial strain values as being on the solution path, and updates 
-    // all model parameters related to stress/strain states.
     int commitState();
     int revertToLastCommit();
     int revertToStart();
 
-    // Return an exact copy of itself.
     NDMaterial *getCopy();
     NDMaterial *getCopy(const char *code) override;
     const char *getType() const override;
@@ -88,12 +82,9 @@ public:
 
     void getBackbone(Matrix &);
 
-     //void setCurrentStress(const Vector stress) { currentStress=T2Vector(stress); }
-//     int updateParameter(int responseID, Information &eleInformation,int Yang);
-    
     friend class PyLiq1;
     friend class TzLiq1;
-    friend class QzLiq1; // Sumeet
+    friend class QzLiq1;
 
 private:
     static int matCount;
