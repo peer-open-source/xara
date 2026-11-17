@@ -226,7 +226,7 @@ TclCommand_addASDConcrete1D(ClientData clientData, Tcl_Interp* interp, int argc,
   }
 
   double E;
-  if (Tcl_GetDouble(interp, argv[3], &E) != TCL_OK) {
+  if (ReadFloat(interp, argv[3], &E) != TCL_OK) {
     opserr << OpenSees::PromptValueError << "invalid E " << argv[3] << "\n";
     return TCL_ERROR;
   }
@@ -264,7 +264,7 @@ TclCommand_addASDConcrete1D(ClientData clientData, Tcl_Interp* interp, int argc,
         opserr << OpenSees::PromptValueError << "'-fc' given without the next argument fc.\n";
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &fc) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &fc) != TCL_OK) {
         opserr << OpenSees::PromptValueError << "failed to get 'fc'.\n";
         return TCL_ERROR;
       }
@@ -276,7 +276,7 @@ TclCommand_addASDConcrete1D(ClientData clientData, Tcl_Interp* interp, int argc,
         opserr << OpenSees::PromptValueError << "'-ft' given without the next argument ft.\n";
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &ft) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &ft) != TCL_OK) {
         opserr << OpenSees::PromptValueError << "failed to get 'ft'.\n";
         return TCL_ERROR;
       }
@@ -288,7 +288,7 @@ TclCommand_addASDConcrete1D(ClientData clientData, Tcl_Interp* interp, int argc,
         opserr << OpenSees::PromptValueError << "'-Gc' given without the next argument Gc.\n";
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &Gc) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &Gc) != TCL_OK) {
         opserr << OpenSees::PromptValueError << "failed to get 'Gc'.\n";
         return TCL_ERROR;
       }
@@ -300,7 +300,7 @@ TclCommand_addASDConcrete1D(ClientData clientData, Tcl_Interp* interp, int argc,
         opserr << OpenSees::PromptValueError << "'-Gt' given without the next argument $Gt.\n";
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &Gt) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &Gt) != TCL_OK) {
         opserr << OpenSees::PromptValueError << "failed to get 'Gt'.\n";
         return TCL_ERROR;
       }
@@ -318,13 +318,13 @@ TclCommand_addASDConcrete1D(ClientData clientData, Tcl_Interp* interp, int argc,
         return TCL_ERROR;
       }
 
-      if (Tcl_GetDouble(interp, argv[i], &implex_error_tolerance) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &implex_error_tolerance) != TCL_OK) {
         opserr << OpenSees::PromptValueError << "failed to get 'implexErrorTolerance'.\n";
         return TCL_ERROR;
       }
       i++;
 
-      if (Tcl_GetDouble(interp, argv[i], &implex_time_redution_limit) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &implex_time_redution_limit) != TCL_OK) {
         opserr << OpenSees::PromptValueError << "failed to get 'implexTimeReductionLimit'.\n";
         return TCL_ERROR;
       }
@@ -335,7 +335,7 @@ TclCommand_addASDConcrete1D(ClientData clientData, Tcl_Interp* interp, int argc,
         opserr << OpenSees::PromptValueError << "'-implexAlpha' given without the next argument $alpha.\n";
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &implex_alpha) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &implex_alpha) != TCL_OK) {
         opserr << OpenSees::PromptValueError << "failed to get 'alpha'.\n";
         return TCL_ERROR;
       }
@@ -346,7 +346,7 @@ TclCommand_addASDConcrete1D(ClientData clientData, Tcl_Interp* interp, int argc,
         opserr << OpenSees::PromptValueError << "'-eta' given without the next argument $eta.\n";
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &eta) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &eta) != TCL_OK) {
         opserr << OpenSees::PromptValueError << "failed to get 'eta'.\n";
         return TCL_ERROR;
       }
@@ -363,7 +363,7 @@ TclCommand_addASDConcrete1D(ClientData clientData, Tcl_Interp* interp, int argc,
         return TCL_ERROR;
       }
 
-      if (Tcl_GetDouble(interp, argv[i], &lch_ref) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &lch_ref) != TCL_OK) {
         opserr << OpenSees::PromptValueError << "failed to get 'lch_ref'.\n";
         return TCL_ERROR;
       }
@@ -403,9 +403,9 @@ TclCommand_addASDConcrete1D(ClientData clientData, Tcl_Interp* interp, int argc,
       }
 
       double item;
-      if (Tcl_GetDouble(interp, argv[i], &item) == TCL_OK) {
+      if (ReadFloat(interp, argv[i], &item) == TCL_OK) {
         while (i < argc) {
-          if (Tcl_GetDouble(interp, argv[i], &item) != TCL_OK) {
+          if (ReadFloat(interp, argv[i], &item) != TCL_OK) {
             Tcl_ResetResult(interp);
             break;
           }
@@ -426,7 +426,7 @@ TclCommand_addASDConcrete1D(ClientData clientData, Tcl_Interp* interp, int argc,
         }
 
         for (ArgSize j = 0; j < listArgc; j++) {
-          if (Tcl_GetDouble(interp, listArgv[j], &item) != TCL_OK) {
+          if (ReadFloat(interp, listArgv[j], &item) != TCL_OK) {
             opserr << OpenSees::PromptValueError << "cannot parse the '" << list_name << "' list.\n";
             Tcl_Free((char*)listArgv);
             return TCL_ERROR;
@@ -608,7 +608,7 @@ TclCommand_addASDConcrete3D(ClientData clientData, Tcl_Interp* interp, int argc,
   }
 
   double E;
-  if (Tcl_GetDouble(interp, argv[3], &E) != TCL_OK) {
+  if (ReadFloat(interp, argv[3], &E) != TCL_OK) {
     opserr << OpenSees::PromptValueError << "invalid 'E'.\n";
     return TCL_ERROR;
   }
@@ -619,7 +619,7 @@ TclCommand_addASDConcrete3D(ClientData clientData, Tcl_Interp* interp, int argc,
   }
 
   double v;
-  if (Tcl_GetDouble(interp, argv[4], &v) != TCL_OK) {
+  if (ReadFloat(interp, argv[4], &v) != TCL_OK) {
     opserr << OpenSees::PromptValueError << "invalid 'v'.\n";
     return TCL_ERROR;
   }
@@ -662,7 +662,7 @@ TclCommand_addASDConcrete3D(ClientData clientData, Tcl_Interp* interp, int argc,
         opserr << OpenSees::PromptValueError << "'-rho' given without the next argument $rho.\n";
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &rho) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &rho) != TCL_OK) {
         opserr << OpenSees::PromptValueError << "failed to get 'rho'.\n";
         return TCL_ERROR;
       }
@@ -673,7 +673,7 @@ TclCommand_addASDConcrete3D(ClientData clientData, Tcl_Interp* interp, int argc,
         opserr << OpenSees::PromptValueError << "'-fc' given without the next argument $fc.\n";
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &fc) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &fc) != TCL_OK) {
         opserr << OpenSees::PromptValueError << "failed to get 'fc'.\n";
         return TCL_ERROR;
       }
@@ -685,7 +685,7 @@ TclCommand_addASDConcrete3D(ClientData clientData, Tcl_Interp* interp, int argc,
         opserr << OpenSees::PromptValueError << "'-ft' given without the next argument $ft.\n";
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &ft) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &ft) != TCL_OK) {
         opserr << OpenSees::PromptValueError << "failed to get 'ft'.\n";
         return TCL_ERROR;
       }
@@ -697,7 +697,7 @@ TclCommand_addASDConcrete3D(ClientData clientData, Tcl_Interp* interp, int argc,
         opserr << OpenSees::PromptValueError << "'-Gc' given without the next argument $Gc.\n";
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &Gc) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &Gc) != TCL_OK) {
         opserr << OpenSees::PromptValueError << "failed to get 'Gc'.\n";
         return TCL_ERROR;
       }
@@ -709,7 +709,7 @@ TclCommand_addASDConcrete3D(ClientData clientData, Tcl_Interp* interp, int argc,
         opserr << OpenSees::PromptValueError << "'-Gt' given without the next argument $Gt.\n";
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &Gt) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &Gt) != TCL_OK) {
         opserr << OpenSees::PromptValueError << "failed to get 'Gt'.\n";
         return TCL_ERROR;
       }
@@ -721,7 +721,7 @@ TclCommand_addASDConcrete3D(ClientData clientData, Tcl_Interp* interp, int argc,
         opserr << OpenSees::PromptValueError << "'-Kc' given without the next argument $Kc.\n";
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &Kc) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &Kc) != TCL_OK) {
         opserr << OpenSees::PromptValueError << "failed to get 'Kc'.\n";
         return TCL_ERROR;
       }
@@ -742,13 +742,13 @@ TclCommand_addASDConcrete3D(ClientData clientData, Tcl_Interp* interp, int argc,
         return TCL_ERROR;
       }
 
-      if (Tcl_GetDouble(interp, argv[i], &implex_error_tolerance) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &implex_error_tolerance) != TCL_OK) {
         opserr << OpenSees::PromptValueError << "failed to get 'implexErrorTolerance'.\n";
         return TCL_ERROR;
       }
       i++;
 
-      if (Tcl_GetDouble(interp, argv[i], &implex_time_redution_limit) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &implex_time_redution_limit) != TCL_OK) {
         opserr << OpenSees::PromptValueError << "failed to get 'implexTimeReductionLimit'.\n";
         return TCL_ERROR;
       }
@@ -759,7 +759,7 @@ TclCommand_addASDConcrete3D(ClientData clientData, Tcl_Interp* interp, int argc,
         opserr << OpenSees::PromptValueError << "'-implexAlpha' given without the next argument $alpha.\n";
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &implex_alpha) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &implex_alpha) != TCL_OK) {
         opserr << OpenSees::PromptValueError << "failed to get 'alpha'.\n";
         return TCL_ERROR;
       }
@@ -770,7 +770,7 @@ TclCommand_addASDConcrete3D(ClientData clientData, Tcl_Interp* interp, int argc,
         opserr << OpenSees::PromptValueError << "'-eta' given without the next argument $eta.\n";
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &eta) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &eta) != TCL_OK) {
         opserr << OpenSees::PromptValueError << "failed to get 'eta'.\n";
         return TCL_ERROR;
       }
@@ -787,7 +787,7 @@ TclCommand_addASDConcrete3D(ClientData clientData, Tcl_Interp* interp, int argc,
         return TCL_ERROR;
       }
 
-      if (Tcl_GetDouble(interp, argv[i], &lch_ref) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &lch_ref) != TCL_OK) {
         opserr << OpenSees::PromptValueError << "failed to get 'lch_ref'.\n";
         return TCL_ERROR;
       }
@@ -801,7 +801,7 @@ TclCommand_addASDConcrete3D(ClientData clientData, Tcl_Interp* interp, int argc,
         return TCL_ERROR;
       }
 
-      if (Tcl_GetDouble(interp, argv[i], &cdf) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &cdf) != TCL_OK) {
         opserr << OpenSees::PromptValueError << "failed to get 'cdf'.\n";
         return TCL_ERROR;
       }
@@ -826,7 +826,7 @@ TclCommand_addASDConcrete3D(ClientData clientData, Tcl_Interp* interp, int argc,
       }
       i++;
 
-      if (Tcl_GetDouble(interp, argv[i], &smoothing_angle) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &smoothing_angle) != TCL_OK) {
         opserr << OpenSees::PromptValueError << "failed to get 'smoothingAngle'.\n";
         return TCL_ERROR;
       }
@@ -864,9 +864,9 @@ TclCommand_addASDConcrete3D(ClientData clientData, Tcl_Interp* interp, int argc,
       }
 
       double item;
-      if (Tcl_GetDouble(interp, argv[i], &item) == TCL_OK) {
+      if (ReadFloat(interp, argv[i], &item) == TCL_OK) {
         while (i < argc) {
-          if (Tcl_GetDouble(interp, argv[i], &item) != TCL_OK) {
+          if (ReadFloat(interp, argv[i], &item) != TCL_OK) {
             Tcl_ResetResult(interp);
             break;
           }
@@ -887,7 +887,7 @@ TclCommand_addASDConcrete3D(ClientData clientData, Tcl_Interp* interp, int argc,
         }
 
         for (ArgSize j = 0; j < listArgc; j++) {
-          if (Tcl_GetDouble(interp, listArgv[j], &item) != TCL_OK) {
+          if (ReadFloat(interp, listArgv[j], &item) != TCL_OK) {
             opserr << OpenSees::PromptValueError << "cannot parse the '" << list_name << "' list.\n";
             Tcl_Free((char*)listArgv);
             return TCL_ERROR;
