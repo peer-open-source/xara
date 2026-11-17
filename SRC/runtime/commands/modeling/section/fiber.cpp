@@ -55,6 +55,8 @@
 
 #include <threads/thread_pool.hpp>
 
+using namespace Xara;
+
 struct FiberSectionConfig {
   bool isND            = false;
   bool isAsym          = false;
@@ -358,9 +360,9 @@ XaraCmd_section_Fiber(ClientData context,
   builder->setCurrentSectionBuilder(secTag);
 
   FiberSectionConfig options;
-  if (strcmp(argv[1], "NDFiber") == 0 ||
+  if (strcasecmp(argv[1], "NDFiber") == 0 ||
+      strcasecmp(argv[1], "MultiaxialFiber") == 0 ||
       strcmp(argv[1], "ShearFiber") == 0 ||
-      strcmp(argv[1], "MultiaxialFiber") == 0 ||
       strcmp(argv[1], "MixedFiber") == 0)
     options.isND = true;
   
@@ -411,12 +413,12 @@ XaraCmd_section_Fiber(ClientData context,
 
   while (iarg < argc) {
 
-    if (strcmp(argv[iarg], "-noCentroid") == 0) {
+    if (ArgMatch(argv[iarg], "-noCentroid")) {
       options.computeCentroid = false;
       iarg += 1;
     }
 
-    else if (strcmp(argv[iarg], "-reserve") == 0 && iarg + 1 < argc) {
+    else if (ArgMatch(argv[iarg], "-reserve") && iarg + 1 < argc) {
       int reserve;
       if (Tcl_GetInt(interp, argv[iarg + 1], &reserve) != TCL_OK) {
         opserr << OpenSees::PromptValueError 
@@ -428,7 +430,7 @@ XaraCmd_section_Fiber(ClientData context,
       iarg += 2;
     }
 
-    else if (strcmp(argv[iarg], "-wagner") == 0) {
+    else if (ArgMatch(argv[iarg], "-wagner")) {
       options.wagner = true;
       iarg += 1;
     }
@@ -484,7 +486,7 @@ XaraCmd_section_Fiber(ClientData context,
       shape_data.Ay = GAy;
       iarg += 2;
     }
-    else if (strcmp(argv[iarg], "-GAz") == 0) {
+    else if (ArgMatch(argv[iarg], "-GAz")) {
       if (iarg + 1 >= argc) {
         opserr << OpenSees::PromptValueError 
                << "GAz value missing after -GAz"
@@ -492,7 +494,7 @@ XaraCmd_section_Fiber(ClientData context,
         return TCL_ERROR;
       }
       double GAz;
-      if (Tcl_GetDouble(interp, argv[iarg + 1], &GAz) != TCL_OK) {
+      if (ReadFloat(interp, argv[iarg + 1], &GAz) != TCL_OK) {
         opserr << OpenSees::PromptValueError 
                << "invalid GAz value after -GAz"
                << OpenSees::SignalMessageEnd;
@@ -827,7 +829,8 @@ TclCommand_addPatch(ClientData clientData,
 
     if (Tcl_GetInt(interp, argv[argi++], &numSubdivJK) != TCL_OK) {
       opserr << OpenSees::PromptValueError 
-             << "invalid numSubdivJK\n";
+             << "invalid numSubdivJK"
+             << OpenSees::SignalMessageEnd;
       return TCL_ERROR;
     }
 
@@ -860,31 +863,34 @@ TclCommand_addPatch(ClientData clientData,
   }
 
   // check argv[1] for type of patch  and create the object
-  else if (strcmp(argv[1], "rect") == 0 ||
+  else if (strcasecmp(argv[1], "rect") == 0 ||
            strcmp(argv[1], "rectangular") == 0) {
-
+    //
+    // patch quad matTag numSubdivIJ numSubdivJK yVertI zVertI yVertK zVertK
+    // patch quad matTag numSubdivIJ numSubdivJK yVertI zVertI yVertJ zVertJ yVertK zVertK yVertL zVertL
+    //
     int numSubdivIJ, numSubdivJK, matTag;
     MatrixND<4,2> vertexCoords;
 
     if (argc < 9) {
       opserr << OpenSees::PromptValueError 
-             << "invalid number of parameters: patch quad matTag "
-                "numSubdivIJ numSubdivJK yVertI zVertI yVertK zVertK\n";
+             << "invalid number of parameters"
+             << OpenSees::SignalMessageEnd;
       return TCL_ERROR;
     }
 
     int argi = 2;
     if (Tcl_GetInt(interp, argv[argi++], &matTag) != TCL_OK) {
       opserr << OpenSees::PromptValueError 
-             << "invalid matTag:  " << argv[argi-1]
+             << "invalid material tag:  " << argv[argi-1]
              << OpenSees::SignalMessageEnd;
       return TCL_ERROR;
     }
 
     if (Tcl_GetInt(interp, argv[argi++], &numSubdivIJ) != TCL_OK) {
-      opserr << OpenSees::PromptValueError << "invalid numSubdivIJ: patch quad matTag numSubdivIJ "
-                "numSubdivJK yVertI zVertI yVertJ zVertJ yVertK zVertK yVertL "
-                "zVertL\n";
+      opserr << OpenSees::PromptValueError 
+             << "invalid numSubdivIJ"
+             << "\n";
       return TCL_ERROR;
     }
 
@@ -924,7 +930,10 @@ TclCommand_addPatch(ClientData clientData,
     }
   }
 
-  else if (strcmp(argv[1], "circ") == 0) {
+  else if (strcasecmp(argv[1], "circ") == 0) {
+    //
+    // patch circ matTag numSubdivCirc numSubdivRad yCenter zCenter intRad extRad startAng endAng
+    //
     int numSubdivRad, numSubdivCirc, matTag;
     VectorND<2> pcenter{};
     double intRad, extRad;
@@ -933,9 +942,8 @@ TclCommand_addPatch(ClientData clientData,
     int argi = 2;
     if (argc < 11) {
       opserr << OpenSees::PromptValueError 
-             << "invalid number of parameters: patch circ matTag "
-                "numSubdivCirc numSubdivRad yCenter zCenter intRad extRad "
-                "startAng endAng\n";
+             << "invalid number of parameters"
+             << OpenSees::SignalMessageEnd;
       return TCL_ERROR;
     }
 
@@ -947,8 +955,7 @@ TclCommand_addPatch(ClientData clientData,
     }
 
     if (Tcl_GetInt(interp, argv[argi++], &numSubdivCirc) != TCL_OK) {
-      opserr
-          << OpenSees::PromptValueError << "invalid numSubdivCirc\n";
+      opserr << OpenSees::PromptValueError << "invalid numSubdivCirc\n";
       return TCL_ERROR;
     }
 
@@ -1037,9 +1044,10 @@ TclCommand_addFiber(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
   int warp_arg = -1;
   for (int i=1; i<argc; i++) {
     if (strcmp(argv[i], "-section") == 0) {
+      // skip, we handle this elsewhere
       ++i;
     }
-    else if (strcmp(argv[i], "-warp") == 0) {
+    else if (ArgMatch(argv[i], "-warp")) {
       if (i + 1 >= argc) {
         opserr << OpenSees::PromptValueError << "missing warp argument\n";
         return TCL_ERROR;
@@ -1051,7 +1059,7 @@ TclCommand_addFiber(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
         warn_2d_z = true;
         i++;
     }
-    else if (strcmp(argv[i], "-material") == 0) {
+    else if (ArgMatch(argv[i], "-material")) {
       if (argc == ++i || Tcl_GetInt(interp, argv[i], &matTag) != TCL_OK) {
         opserr << OpenSees::PromptValueError << "invalid material tag\n";
         return TCL_ERROR;
@@ -1290,28 +1298,28 @@ TclCommand_addFiberLayer(ClientData clientData, Tcl_Interp *interp, ArgSize argc
       return TCL_ERROR;
     }
 
-    if (Tcl_GetDouble(interp, argv[argi++], &area) != TCL_OK) {
+    if (ReadFloat(interp, argv[argi++], &area) != TCL_OK) {
       opserr << OpenSees::PromptValueError << "invalid area\n";
       return TCL_ERROR;
     }
 
-    if (Tcl_GetDouble(interp, argv[argi++], &startPt[0]) != TCL_OK) {
+    if (ReadFloat(interp, argv[argi++], &startPt[0]) != TCL_OK) {
       opserr << OpenSees::PromptValueError << "invalid yStartPt\n";
       return TCL_ERROR;
     }
 
-    if (Tcl_GetDouble(interp, argv[argi++], &startPt[1]) != TCL_OK) {
+    if (ReadFloat(interp, argv[argi++], &startPt[1]) != TCL_OK) {
       opserr << OpenSees::PromptValueError << "invalid zStartPt\n"
              << OpenSees::SignalMessageEnd;
       return TCL_ERROR;
     }
 
-    if (Tcl_GetDouble(interp, argv[argi++], &endPt[0]) != TCL_OK) {
+    if (ReadFloat(interp, argv[argi++], &endPt[0]) != TCL_OK) {
       opserr << OpenSees::PromptValueError << "invalid yEndPt\n";
       return TCL_ERROR;
     }
 
-    if (Tcl_GetDouble(interp, argv[argi++], &endPt[1]) != TCL_OK) {
+    if (ReadFloat(interp, argv[argi++], &endPt[1]) != TCL_OK) {
       opserr << OpenSees::PromptValueError << "invalid zEndPt\n";
       return TCL_ERROR;
     }
