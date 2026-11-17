@@ -110,7 +110,7 @@ TclCommand_newMisesBounding(ClientData clientData,
                 << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &MatData.density) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &MatData.density) != TCL_OK) {
         opserr << OpenSees::PromptValueError
                 << "Invalid density " << argv[i] 
                 << OpenSees::SignalMessageEnd;
@@ -126,7 +126,7 @@ TclCommand_newMisesBounding(ClientData clientData,
                << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &MatData.Fy) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &MatData.Fy) != TCL_OK) {
         opserr << OpenSees::PromptValueError
                << "Invalid " << &argv[i-1][1] << " value " << argv[i] 
                << OpenSees::SignalMessageEnd;
@@ -154,7 +154,7 @@ TclCommand_newMisesBounding(ClientData clientData,
         }
         break;
       case Position::ShearModulus:
-        if (Tcl_GetDouble(interp, argv[i], &consts.G) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &consts.G) != TCL_OK) {
           opserr << OpenSees::PromptValueError
                  << "Invalid shear modulus " << argv[i]
                  << OpenSees::SignalMessageEnd;
@@ -162,7 +162,7 @@ TclCommand_newMisesBounding(ClientData clientData,
         }
         break;
       case Position::BulkModulus:
-        if (Tcl_GetDouble(interp, argv[i], &consts.K) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &consts.K) != TCL_OK) {
           opserr << OpenSees::PromptValueError
                  << "Invalid bulk modulus " << argv[i]
                  << OpenSees::SignalMessageEnd;
@@ -170,7 +170,7 @@ TclCommand_newMisesBounding(ClientData clientData,
         }
         break;
       case Position::Fy:
-        if (Tcl_GetDouble(interp, argv[i], &MatData.Fy) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &MatData.Fy) != TCL_OK) {
           opserr << OpenSees::PromptValueError
                  << "Invalid yield stress " << argv[i]
                  << OpenSees::SignalMessageEnd;
@@ -178,7 +178,7 @@ TclCommand_newMisesBounding(ClientData clientData,
         }
         break;
       case Position::Density:
-        if (Tcl_GetDouble(interp, argv[i], &MatData.density) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &MatData.density) != TCL_OK) {
           opserr << OpenSees::PromptValueError
                  << "Invalid density " << argv[i]
                  << OpenSees::SignalMessageEnd;
