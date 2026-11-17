@@ -5,7 +5,7 @@
 //
 //===----------------------------------------------------------------------===//
 //
-// Copyright (c) 2025, OpenSees/Xara Developers
+// Copyright (c) 2026, OpenSees/Xara Developers
 // All rights reserved.  No warranty, explicit or implicit, is provided.
 //
 // This source code is licensed under the BSD 2-Clause License.
@@ -59,6 +59,8 @@
 #include <multiyield/PrevostMultiYield03.h>
 #include <PressureDependMultiYield02.h>
 #include <PressureDependMultiYield03.h>
+
+using namespace Xara;
 
 // nDmaterial PressureIndependMultiYield tag nd rho G K cohesi peakShearStra <frictionAng=0. refPress=100. pressDependCoe=0. noYieldSurf=20 <r1 Gs1 …> >
 // nDmaterial PressureIndependMultiYield tag nd rho refShearModul refBulkModul cohesi peakShearStra <frictionAng=0. refPress=100. pressDependCoe=0. noYieldSurf=20 <r1 Gs1 …> >
@@ -117,7 +119,7 @@ XaraMatCmd_MultiYieldSurface(ClientData clientData,
     }
 
     for (int i = 3; (i < argc && i < 13); ++i) {
-      if (Tcl_GetDouble(interp, argv[i], &param[i - 3]) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &param[i - 3]) != TCL_OK) {
         opserr << "WARNING invalid " << arg[i - 3] << "\n";
         return TCL_ERROR;
       }
@@ -129,7 +131,7 @@ XaraMatCmd_MultiYieldSurface(ClientData clientData,
       param[9] = -int(param[9]);
       gredu = new double[int(2 * param[9])];
       for (int i = 0; i < 2 * param[9]; ++i)
-        if (Tcl_GetDouble(interp, argv[i + 13], &gredu[i]) != TCL_OK) {
+        if (ReadFloat(interp, argv[i + 13], &gredu[i]) != TCL_OK) {
           opserr << "WARNING invalid " << arg[i - 3] << "\n";
           return TCL_ERROR;
         }
@@ -183,17 +185,17 @@ XaraMatCmd_MultiYieldSurface(ClientData clientData,
       return TCL_ERROR;
     }
 
-    if (Tcl_GetDouble(interp, argv[3], &E) != TCL_OK) {
+    if (ReadFloat(interp, argv[3], &E) != TCL_OK) {
       opserr << "WARNING invalid E\n";
       return TCL_ERROR;
     }
 
-    if (Tcl_GetDouble(interp, argv[4], &v) != TCL_OK) {
+    if (ReadFloat(interp, argv[4], &v) != TCL_OK) {
       opserr << "WARNING invalid v\n";
       return TCL_ERROR;
     }
 
-    if (Tcl_GetDouble(interp, argv[5], &rho) != TCL_OK) {
+    if (ReadFloat(interp, argv[5], &rho) != TCL_OK) {
       opserr << "WARNING invalid density\n";
       return TCL_ERROR;
     }
@@ -204,7 +206,7 @@ XaraMatCmd_MultiYieldSurface(ClientData clientData,
 
     else if (argc == 7) {
       // get the exponent of the pressure sensitive elastic material)
-      if (Tcl_GetDouble(interp, argv[6], &expp) != TCL_OK) {
+      if (ReadFloat(interp, argv[6], &expp) != TCL_OK) {
         opserr << "WARNING invalid expp\n";
         return TCL_ERROR;
       }
@@ -213,12 +215,12 @@ XaraMatCmd_MultiYieldSurface(ClientData clientData,
 
     else if (argc == 8) {
       // get the exponent pressure of the pressure sensitive elastic material)
-      if (Tcl_GetDouble(interp, argv[6], &expp) != TCL_OK) {
+      if (ReadFloat(interp, argv[6], &expp) != TCL_OK) {
         opserr << "WARNING invalid expp\n";
         return TCL_ERROR;
       }
       // get the reference pressure of the pressure sensitive elastic material)
-      if (Tcl_GetDouble(interp, argv[7], &p_ref) != TCL_OK) {
+      if (ReadFloat(interp, argv[7], &p_ref) != TCL_OK) {
         opserr << "WARNING invalid p_ref\n";
         return TCL_ERROR;
       }
@@ -227,17 +229,17 @@ XaraMatCmd_MultiYieldSurface(ClientData clientData,
 
     else if (argc >= 9) {
       // get the exponent of the pressure sensitive elastic material)
-      if (Tcl_GetDouble(interp, argv[6], &expp) != TCL_OK) {
+      if (ReadFloat(interp, argv[6], &expp) != TCL_OK) {
         opserr << "WARNING invalid expp\n";
         return TCL_ERROR;
       }
       // get the reference pressure of the pressure sensitive elastic material)
-      if (Tcl_GetDouble(interp, argv[7], &p_ref) != TCL_OK) {
+      if (ReadFloat(interp, argv[7], &p_ref) != TCL_OK) {
         opserr << "WARNING invalid p_ref\n";
         return TCL_ERROR;
       }
       // get the cutoff pressure po of the pressure sensitive elastic material)
-      if (Tcl_GetDouble(interp, argv[8], &p_cut) != TCL_OK) {
+      if (ReadFloat(interp, argv[8], &p_cut) != TCL_OK) {
         opserr << "WARNING invalid pop\n";
         return TCL_ERROR;
       }
@@ -320,7 +322,7 @@ XaraMatCmd_MultiYieldSurface(ClientData clientData,
     }
 
     for (int i = 3; (i < argc && i < 19); ++i) {
-      if (Tcl_GetDouble(interp, argv[i], &param[i - 3]) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &param[i - 3]) != TCL_OK) {
         opserr << "WARNING invalid " << arg[i - 3] << "\n";
         return TCL_ERROR;
       }
@@ -333,7 +335,7 @@ XaraMatCmd_MultiYieldSurface(ClientData clientData,
       gredu = new double[int(2 * param[15])];
 
       for (int i = 0; i < 2 * param[15]; ++i)
-        if (Tcl_GetDouble(interp, argv[i + 19], &gredu[i]) != TCL_OK) {
+        if (ReadFloat(interp, argv[i + 19], &gredu[i]) != TCL_OK) {
           opserr << "WARNING invalid " << arg[i - 3] << "\n";
           return TCL_ERROR;
         }
@@ -341,7 +343,7 @@ XaraMatCmd_MultiYieldSurface(ClientData clientData,
 
     if (gredu != 0) {
       for (int i = 19 + int(2 * param[15]); i < argc; ++i)
-        if (Tcl_GetDouble(interp, argv[i],
+        if (ReadFloat(interp, argv[i],
                           &param[i - 3 - int(2 * param[15])]) != TCL_OK) {
           opserr << "WARNING invalid " << arg[i - 3 - int(2 * param[15])]
                  << "\n";
@@ -350,7 +352,7 @@ XaraMatCmd_MultiYieldSurface(ClientData clientData,
     }
     else {
       for (int i = 19; i < argc; ++i)
-        if (Tcl_GetDouble(interp, argv[i], &param[i - 3]) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &param[i - 3]) != TCL_OK) {
           opserr << "WARNING invalid " << arg[i - 3 - int(2 * param[15])]
                  << "\n";
           return TCL_ERROR;
@@ -467,7 +469,7 @@ XaraMatCmd_MultiYieldSurface(ClientData clientData,
 
     int in = 17;
     for (int i = 3; (i < argc && i < in); ++i) {
-      if (Tcl_GetDouble(interp, argv[i], &param[i - 3]) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &param[i - 3]) != TCL_OK) {
         opserr << "WARNING invalid " << arg[i - 3] << "\n";
         return TCL_ERROR;
       }
@@ -481,7 +483,7 @@ XaraMatCmd_MultiYieldSurface(ClientData clientData,
       gredu = new double[int(2 * param[numParam])];
 
       for (int i = 0; i < 2 * param[numParam]; ++i)
-        if (Tcl_GetDouble(interp, argv[i + in], &gredu[i]) != TCL_OK) {
+        if (ReadFloat(interp, argv[i + in], &gredu[i]) != TCL_OK) {
           opserr << "WARNING invalid " << arg[i - 3] << "\n";
           return TCL_ERROR;
         }
@@ -489,7 +491,7 @@ XaraMatCmd_MultiYieldSurface(ClientData clientData,
 
     if (gredu != 0) {
       for (int i = in + int(2 * param[numParam]); i < argc; ++i)
-        if (Tcl_GetDouble(interp, argv[i],
+        if (ReadFloat(interp, argv[i],
                           &param[i - 3 - int(2 * param[numParam])]) != TCL_OK) {
           opserr << "WARNING invalid " << arg[i - 3 - int(2 * param[numParam])]
                  << "\n";
@@ -497,7 +499,7 @@ XaraMatCmd_MultiYieldSurface(ClientData clientData,
         }
     } else {
       for (int i = in; i < argc; ++i)
-        if (Tcl_GetDouble(interp, argv[i], &param[i - 3]) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &param[i - 3]) != TCL_OK) {
           opserr << "WARNING invalid " << arg[i - 3 - int(2 * param[numParam])]
                  << "\n";
           return TCL_ERROR;
@@ -598,7 +600,7 @@ XaraMatCmd_MultiYieldSurface(ClientData clientData,
 
     int in = 22;
     for (int i = 3; (i < argc && i < in); ++i)
-      if (Tcl_GetDouble(interp, argv[i], &param[i - 3]) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &param[i - 3]) != TCL_OK) {
         opserr << "WARNING invalid " << arg[i - 3] << "\n";
         return TCL_ERROR;
       }
@@ -611,7 +613,7 @@ XaraMatCmd_MultiYieldSurface(ClientData clientData,
       gredu = new double[int(2 * param[numParam])];
 
       for (int i = 0; i < 2 * param[numParam]; ++i)
-        if (Tcl_GetDouble(interp, argv[i + in], &gredu[i]) != TCL_OK) {
+        if (ReadFloat(interp, argv[i + in], &gredu[i]) != TCL_OK) {
           opserr << "WARNING invalid " << arg[i - 3] << "\n";
           return TCL_ERROR;
         }
@@ -619,7 +621,7 @@ XaraMatCmd_MultiYieldSurface(ClientData clientData,
 
     if (gredu != 0) {
       for (int i = in + int(2 * param[numParam]); i < argc; ++i)
-        if (Tcl_GetDouble(interp, argv[i],
+        if (ReadFloat(interp, argv[i],
                           &param[i - 3 - int(2 * param[numParam])]) != TCL_OK) {
           opserr << "WARNING invalid " << arg[i - 3 - int(2 * param[numParam])]
                  << "\n";
@@ -628,7 +630,7 @@ XaraMatCmd_MultiYieldSurface(ClientData clientData,
         }
     } else {
       for (int i = in; i < argc; ++i)
-        if (Tcl_GetDouble(interp, argv[i], &param[i - 3]) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &param[i - 3]) != TCL_OK) {
           opserr << "WARNING invalid " << arg[i - 3 - int(2 * param[numParam])]
                  << "\n";
           opserr << "nDMaterial PressureDependMultiYield03: " << tag << "\n";
@@ -671,7 +673,7 @@ XaraMatCmd_MultiYieldSurface(ClientData clientData,
     }
 
     for (int i = 3; i < 6; ++i)
-      if (Tcl_GetDouble(interp, argv[i], &param[i - 3]) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &param[i - 3]) != TCL_OK) {
         opserr << "WARNING invalid " << arg[i - 3] << "\n";
         return TCL_ERROR;
       }
@@ -683,7 +685,7 @@ XaraMatCmd_MultiYieldSurface(ClientData clientData,
 
     param[3] = 101.;
     if (argc == 7) {
-      if (Tcl_GetDouble(interp, argv[6], &param[3]) != TCL_OK) {
+      if (ReadFloat(interp, argv[6], &param[3]) != TCL_OK) {
         opserr << "WARNING invalid " << arg[3] << "\n";
         return TCL_ERROR;
       }
