@@ -37,11 +37,13 @@
 
 #include <damage/LeeFenvesConcrete.h>
 
+using namespace Xara;
+
 int
 XaraMatCmd_LeeFenves(ClientData clientData, 
-                               Tcl_Interp *interp,
-                               ArgSize argc, 
-                               TCL_Char ** const argv)
+                      Tcl_Interp *interp,
+                      ArgSize argc, 
+                      TCL_Char ** const argv)
 {
 
   assert(clientData != nullptr);
@@ -127,7 +129,7 @@ XaraMatCmd_LeeFenves(ClientData clientData,
                 << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &MatData.density) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &MatData.density) != TCL_OK) {
         opserr << OpenSees::PromptValueError
                 << "Invalid density " << argv[i] 
                 << OpenSees::SignalMessageEnd;
@@ -143,7 +145,7 @@ XaraMatCmd_LeeFenves(ClientData clientData,
                << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &Fc) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &Fc) != TCL_OK) {
         opserr << OpenSees::PromptValueError
                << "Invalid " << &argv[i-1][1] << " value " << argv[i] 
                << OpenSees::SignalMessageEnd;
@@ -158,7 +160,7 @@ XaraMatCmd_LeeFenves(ClientData clientData,
                << "Missing value for option " << argv[i-1] << "\n";
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &Ft) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &Ft) != TCL_OK) {
         opserr << OpenSees::PromptValueError
                << "Invalid " << &argv[i-1][1] << " value " << argv[i] << "\n";
         return TCL_ERROR;
@@ -175,7 +177,7 @@ XaraMatCmd_LeeFenves(ClientData clientData,
                << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &Gc) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &Gc) != TCL_OK) {
         opserr << OpenSees::PromptValueError
                << "Invalid value for option " << argv[i-1] 
                << OpenSees::SignalMessageEnd;
@@ -190,7 +192,7 @@ XaraMatCmd_LeeFenves(ClientData clientData,
                << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &Gt) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &Gt) != TCL_OK) {
         opserr << OpenSees::PromptValueError
                << "Invalid value for option " << argv[i-1] 
                << OpenSees::SignalMessageEnd;
@@ -205,7 +207,7 @@ XaraMatCmd_LeeFenves(ClientData clientData,
                << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &MatData.Lc) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &MatData.Lc) != TCL_OK) {
         opserr << OpenSees::PromptValueError
                 << "Invalid value for option " << argv[i-1] 
                 << OpenSees::SignalMessageEnd;
@@ -223,7 +225,7 @@ XaraMatCmd_LeeFenves(ClientData clientData,
                << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &MatData.Lt) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &MatData.Lt) != TCL_OK) {
         opserr << OpenSees::PromptValueError
                 << "Invalid value for option " << argv[i-1] 
                 << OpenSees::SignalMessageEnd;
@@ -238,7 +240,7 @@ XaraMatCmd_LeeFenves(ClientData clientData,
                << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &MatData.alpha) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &MatData.alpha) != TCL_OK) {
         opserr << OpenSees::PromptValueError
                << "Invalid value for option " << argv[i-1] 
                << OpenSees::SignalMessageEnd;
@@ -253,7 +255,7 @@ XaraMatCmd_LeeFenves(ClientData clientData,
                << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &MatData.alphap) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &MatData.alphap) != TCL_OK) {
         opserr << OpenSees::PromptValueError
                << "Invalid value for option " << argv[i-1] 
                << OpenSees::SignalMessageEnd;
@@ -268,7 +270,7 @@ XaraMatCmd_LeeFenves(ClientData clientData,
                << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &MatData.Dc) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &MatData.Dc) != TCL_OK) {
         opserr << OpenSees::PromptValueError
                << "Invalid value for option " << argv[i-1] 
                << OpenSees::SignalMessageEnd;
@@ -324,7 +326,7 @@ XaraMatCmd_LeeFenves(ClientData clientData,
                << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &MatData.aC) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &MatData.aC) != TCL_OK) {
         opserr << OpenSees::PromptValueError
                 << "Invalid value for option " << argv[i-1] 
                 << OpenSees::SignalMessageEnd;
