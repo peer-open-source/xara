@@ -117,7 +117,7 @@ TclCommand_newConcreteMaterial(ClientData clientData,
                  << OpenSees::SignalMessageEnd;
           return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &density) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &density) != TCL_OK) {
           opserr << OpenSees::PromptValueError
                  << "Invalid density " << argv[i] 
                  << OpenSees::SignalMessageEnd;
@@ -138,7 +138,7 @@ TclCommand_newConcreteMaterial(ClientData clientData,
                << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &Fc) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &Fc) != TCL_OK) {
         opserr << OpenSees::PromptValueError
                << "Invalid " << &argv[i-1][1] << " value " << argv[i] 
                << OpenSees::SignalMessageEnd;
@@ -153,7 +153,7 @@ TclCommand_newConcreteMaterial(ClientData clientData,
                << "Missing value for option " << argv[i-1] << "\n";
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &Ft) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &Ft) != TCL_OK) {
         opserr << OpenSees::PromptValueError
                << "Invalid " << &argv[i-1][1] << " value " << argv[i] << "\n";
         return TCL_ERROR;
@@ -170,7 +170,7 @@ TclCommand_newConcreteMaterial(ClientData clientData,
                << "Missing value for option " << argv[i-1] << "\n";
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &beta) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &beta) != TCL_OK) {
         opserr << OpenSees::PromptValueError
                << "Invalid value for option " << argv[i-1] << "\n";
         return TCL_ERROR;
@@ -186,7 +186,7 @@ TclCommand_newConcreteMaterial(ClientData clientData,
                << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &Ap) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &Ap) != TCL_OK) {
         opserr << OpenSees::PromptValueError
                << "Invalid value for option " << argv[i-1] 
                << OpenSees::SignalMessageEnd;
@@ -201,7 +201,7 @@ TclCommand_newConcreteMaterial(ClientData clientData,
                << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &An) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &An) != TCL_OK) {
         opserr << OpenSees::PromptValueError
                 << "Invalid value for option " << argv[i-1] 
                 << OpenSees::SignalMessageEnd;
@@ -216,7 +216,7 @@ TclCommand_newConcreteMaterial(ClientData clientData,
                 << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &Bn) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &Bn) != TCL_OK) {
         opserr << OpenSees::PromptValueError
                 << "Invalid value for option " << argv[i-1] 
                 << OpenSees::SignalMessageEnd;
@@ -247,7 +247,7 @@ TclCommand_newConcreteMaterial(ClientData clientData,
         break;
 
       case Position::Density:
-        if (Tcl_GetDouble (interp, argv[i], &density) != TCL_OK) {
+        if (ReadFloat (interp, argv[i], &density) != TCL_OK) {
             opserr << OpenSees::PromptParseError 
                    << "invalid density" << argv[i]
                    << OpenSees::SignalMessageEnd;
@@ -258,7 +258,7 @@ TclCommand_newConcreteMaterial(ClientData clientData,
 
       // Isotropy
       case Position::E:
-        if (Tcl_GetDouble (interp, argv[i], &consts.E) != TCL_OK) {
+        if (ReadFloat (interp, argv[i], &consts.E) != TCL_OK) {
             opserr << OpenSees::PromptParseError 
                    << "invalid E" << argv[i]
                    << OpenSees::SignalMessageEnd;
@@ -268,7 +268,7 @@ TclCommand_newConcreteMaterial(ClientData clientData,
         break;
 
       case Position::G:
-        if (Tcl_GetDouble (interp, argv[i], &consts.G) != TCL_OK) {
+        if (ReadFloat (interp, argv[i], &consts.G) != TCL_OK) {
             opserr << OpenSees::PromptParseError << "invalid G."
                    << OpenSees::SignalMessageEnd;
             return TCL_ERROR;
@@ -277,7 +277,7 @@ TclCommand_newConcreteMaterial(ClientData clientData,
         break;
 
       case Position::K:
-        if (Tcl_GetDouble (interp, argv[i], &consts.K) != TCL_OK) {
+        if (ReadFloat (interp, argv[i], &consts.K) != TCL_OK) {
             opserr << OpenSees::PromptParseError << "invalid K."
                    << OpenSees::SignalMessageEnd;
             return TCL_ERROR;
@@ -286,7 +286,7 @@ TclCommand_newConcreteMaterial(ClientData clientData,
         break;
 
       case Position::Nu:
-        if (Tcl_GetDouble (interp, argv[i], &consts.nu) != TCL_OK) {
+        if (ReadFloat (interp, argv[i], &consts.nu) != TCL_OK) {
             opserr << OpenSees::PromptParseError << "invalid nu."
                    << OpenSees::SignalMessageEnd;
             return TCL_ERROR;
@@ -295,7 +295,7 @@ TclCommand_newConcreteMaterial(ClientData clientData,
         break;
       
       case Position::Lambda:
-        if (Tcl_GetDouble (interp, argv[i], &consts.lambda) != TCL_OK) {
+        if (ReadFloat (interp, argv[i], &consts.lambda) != TCL_OK) {
             opserr << OpenSees::PromptParseError << "invalid Lame lambda."
                    << OpenSees::SignalMessageEnd;
             return TCL_ERROR;
@@ -305,7 +305,7 @@ TclCommand_newConcreteMaterial(ClientData clientData,
     
       // Yielding
       case Position::PeakCompression:
-        if (Tcl_GetDouble(interp, argv[i], &Fc) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &Fc) != TCL_OK) {
             opserr << OpenSees::PromptParseError << "invalid Fc."
                    << OpenSees::SignalMessageEnd;
             return TCL_ERROR;           
@@ -314,7 +314,7 @@ TclCommand_newConcreteMaterial(ClientData clientData,
         break;
 
       case Position::PeakTension:
-        if (Tcl_GetDouble (interp, argv[i], &Ft) != TCL_OK) {
+        if (ReadFloat (interp, argv[i], &Ft) != TCL_OK) {
             opserr << OpenSees::PromptParseError << "invalid Ft."
                    << OpenSees::SignalMessageEnd;
             return TCL_ERROR;
@@ -322,7 +322,7 @@ TclCommand_newConcreteMaterial(ClientData clientData,
         tracker.increment();
         break;
       case Position::Beta:
-        if (Tcl_GetDouble (interp, argv[i], &beta) != TCL_OK) {
+        if (ReadFloat (interp, argv[i], &beta) != TCL_OK) {
             opserr << OpenSees::PromptParseError << "invalid beta."
                    << OpenSees::SignalMessageEnd;
             return TCL_ERROR;
@@ -330,7 +330,7 @@ TclCommand_newConcreteMaterial(ClientData clientData,
         tracker.increment();
         break;
       case Position::Ap:
-        if (Tcl_GetDouble (interp, argv[i], &Ap) != TCL_OK) {
+        if (ReadFloat (interp, argv[i], &Ap) != TCL_OK) {
             opserr << OpenSees::PromptParseError << "invalid Ap."
                    << OpenSees::SignalMessageEnd;
             return TCL_ERROR;
@@ -338,7 +338,7 @@ TclCommand_newConcreteMaterial(ClientData clientData,
         tracker.increment();
         break;
       case Position::An:
-        if (Tcl_GetDouble (interp, argv[i], &An) != TCL_OK) {
+        if (ReadFloat (interp, argv[i], &An) != TCL_OK) {
             opserr << OpenSees::PromptParseError 
                    << "invalid An."
                    << OpenSees::SignalMessageEnd;
@@ -347,7 +347,7 @@ TclCommand_newConcreteMaterial(ClientData clientData,
         tracker.increment();
         break;
       case Position::Bn:
-        if (Tcl_GetDouble (interp, argv[i], &Bn) != TCL_OK) {
+        if (ReadFloat (interp, argv[i], &Bn) != TCL_OK) {
             opserr << OpenSees::PromptParseError 
                    << "invalid Bn."
                    << OpenSees::SignalMessageEnd;
