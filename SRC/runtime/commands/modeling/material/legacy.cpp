@@ -40,13 +40,13 @@ TclDispatch_LegacyUniaxials(ClientData clientData, Tcl_Interp* interp, ArgSize a
       return TCL_ERROR;
     }
 
-    if (Tcl_GetDouble(interp, argv[3], &E) != TCL_OK) {
+    if (ReadFloat(interp, argv[3], &E) != TCL_OK) {
       opserr << OpenSees::PromptValueError << "invalid E\n";
       return TCL_ERROR;
     }
 
     if (argc == 5) {
-      if (Tcl_GetDouble(interp, argv[4], &eta) != TCL_OK) {
+      if (ReadFloat(interp, argv[4], &eta) != TCL_OK) {
         opserr << OpenSees::PromptValueError 
                << "invalid eta\n";
         return TCL_ERROR;
@@ -55,8 +55,8 @@ TclDispatch_LegacyUniaxials(ClientData clientData, Tcl_Interp* interp, ArgSize a
 
     // Parsing was successful, allocate the material
     theMaterial = new Elastic2Material(tag, E, eta);
-
-  } else if (strcmp(argv[1], "ENT") == 0) {
+  }
+  else if (strcmp(argv[1], "ENT") == 0) {
     // uniaxialMaterial ENT tag? E?
     if (argc < 4) {
       opserr << OpenSees::PromptValueError << "invalid number of arguments\n";
@@ -67,21 +67,20 @@ TclDispatch_LegacyUniaxials(ClientData clientData, Tcl_Interp* interp, ArgSize a
     double E;
     if (Tcl_GetInt(interp, argv[2], &tag) != TCL_OK) {
       opserr << OpenSees::PromptValueError 
-             << "invalid uniaxialMaterial ENT tag" << "\n";
+             << "invalid uniaxialMaterial tag" << "\n";
       return TCL_ERROR;
     }
 
-    if (Tcl_GetDouble(interp, argv[3], &E) != TCL_OK) {
+    if (ReadFloat(interp, argv[3], &E) != TCL_OK) {
       opserr << OpenSees::PromptValueError << "invalid E\n";
       return TCL_ERROR;
     }
 
     // Parsing was successful, allocate the material
     theMaterial = new ENTMaterial(tag, E);
-
   }
 
-  else if (strcmp(argv[1], "BarSlip") == 0) {
+  else if (strcasecmp(argv[1], "BarSlip") == 0) {
     if (argc != 17 && argc != 15) {
       opserr << OpenSees::PromptValueError << "insufficient arguments\n";
       opserr << "Want: uniaxialMaterial BarSlip tag? fc? fy? Es? fu? Eh? db? "
@@ -99,31 +98,31 @@ TclDispatch_LegacyUniaxials(ClientData clientData, Tcl_Interp* interp, ArgSize a
       opserr << OpenSees::PromptValueError << "invalid tag\n";
       return TCL_ERROR;
     }
-    if (Tcl_GetDouble(interp, argv[argStart++], &fc) != TCL_OK) {
+    if (ReadFloat(interp, argv[argStart++], &fc) != TCL_OK) {
       opserr << OpenSees::PromptValueError << "invalid fc\n";
       return TCL_ERROR;
     }
-    if (Tcl_GetDouble(interp, argv[argStart++], &fy) != TCL_OK) {
+    if (ReadFloat(interp, argv[argStart++], &fy) != TCL_OK) {
       opserr << OpenSees::PromptValueError << "invalid fy\n";
       return TCL_ERROR;
     }
-    if (Tcl_GetDouble(interp, argv[argStart++], &Es) != TCL_OK) {
+    if (ReadFloat(interp, argv[argStart++], &Es) != TCL_OK) {
       opserr << OpenSees::PromptValueError << "invalid Es\n";
       return TCL_ERROR;
     }
-    if (Tcl_GetDouble(interp, argv[argStart++], &fu) != TCL_OK) {
+    if (ReadFloat(interp, argv[argStart++], &fu) != TCL_OK) {
       opserr << OpenSees::PromptValueError << "invalid fu\n";
       return TCL_ERROR;
     }
-    if (Tcl_GetDouble(interp, argv[argStart++], &Eh) != TCL_OK) {
+    if (ReadFloat(interp, argv[argStart++], &Eh) != TCL_OK) {
       opserr << OpenSees::PromptValueError << "invalid Eh\n";
       return TCL_ERROR;
     }
-    if (Tcl_GetDouble(interp, argv[argStart++], &db) != TCL_OK) {
+    if (ReadFloat(interp, argv[argStart++], &db) != TCL_OK) {
       opserr << OpenSees::PromptValueError << "invalid db\n";
       return TCL_ERROR;
     }
-    if (Tcl_GetDouble(interp, argv[argStart++], &ld) != TCL_OK) {
+    if (ReadFloat(interp, argv[argStart++], &ld) != TCL_OK) {
       opserr << OpenSees::PromptValueError << "invalid ld\n";
       return TCL_ERROR;
     }
@@ -131,11 +130,11 @@ TclDispatch_LegacyUniaxials(ClientData clientData, Tcl_Interp* interp, ArgSize a
       opserr << OpenSees::PromptValueError << "invalid nbars\n";
       return TCL_ERROR;
     }
-    if (Tcl_GetDouble(interp, argv[argStart++], &width) != TCL_OK) {
+    if (ReadFloat(interp, argv[argStart++], &width) != TCL_OK) {
       opserr << OpenSees::PromptValueError << "invalid width\n";
       return TCL_ERROR;
     }
-    if (Tcl_GetDouble(interp, argv[argStart++], &depth) != TCL_OK) {
+    if (ReadFloat(interp, argv[argStart++], &depth) != TCL_OK) {
       opserr << OpenSees::PromptValueError << "invalid depth\n";
       return TCL_ERROR;
     }
@@ -154,7 +153,8 @@ TclDispatch_LegacyUniaxials(ClientData clientData, Tcl_Interp* interp, ArgSize a
       if ((strcmp(argv[y], "weak") == 0) || (strcmp(argv[y], "Weak") == 0)) {
         bsf = 1;
       }
-    } else {
+    }
+    else {
       opserr << OpenSees::PromptValueError << "invalid bond strength specified\n";
       return TCL_ERROR;
     }
@@ -304,198 +304,200 @@ TclDispatch_LegacyUniaxials(ClientData clientData, Tcl_Interp* interp, ArgSize a
       return TCL_ERROR;
     }
 
-    if (Tcl_GetDouble(interp, argv[i++], &stress1p) != TCL_OK) {
+    if (ReadFloat(interp, argv[i++], &stress1p) != TCL_OK) {
       opserr << OpenSees::PromptValueError << "invalid stress1p\n";
       return TCL_ERROR;
     }
 
-    if (Tcl_GetDouble(interp, argv[i++], &strain1p) != TCL_OK) {
+    if (ReadFloat(interp, argv[i++], &strain1p) != TCL_OK) {
       opserr << OpenSees::PromptValueError << "invalid strain1p\n";
       return TCL_ERROR;
     }
 
-    if (Tcl_GetDouble(interp, argv[i++], &stress2p) != TCL_OK) {
+    if (ReadFloat(interp, argv[i++], &stress2p) != TCL_OK) {
       opserr << OpenSees::PromptValueError << "invalid stress2p\n";
       return TCL_ERROR;
     }
 
-    if (Tcl_GetDouble(interp, argv[i++], &strain2p) != TCL_OK) {
+    if (ReadFloat(interp, argv[i++], &strain2p) != TCL_OK) {
       opserr << OpenSees::PromptValueError << "invalid strain2p\n";
       return TCL_ERROR;
     }
 
-    if (Tcl_GetDouble(interp, argv[i++], &stress3p) != TCL_OK) {
+    if (ReadFloat(interp, argv[i++], &stress3p) != TCL_OK) {
       opserr << OpenSees::PromptValueError << "invalid stress3p\n";
       return TCL_ERROR;
     }
 
-    if (Tcl_GetDouble(interp, argv[i++], &strain3p) != TCL_OK) {
+    if (ReadFloat(interp, argv[i++], &strain3p) != TCL_OK) {
       opserr << OpenSees::PromptValueError << "invalid strain3p\n";
       return TCL_ERROR;
     }
 
-    if (Tcl_GetDouble(interp, argv[i++], &stress4p) != TCL_OK) {
+    if (ReadFloat(interp, argv[i++], &stress4p) != TCL_OK) {
       opserr << OpenSees::PromptValueError << "invalid stress4p\n";
       return TCL_ERROR;
     }
 
-    if (Tcl_GetDouble(interp, argv[i++], &strain4p) != TCL_OK) {
+    if (ReadFloat(interp, argv[i++], &strain4p) != TCL_OK) {
       opserr << OpenSees::PromptValueError << "invalid strain4p\n";
       return TCL_ERROR;
     }
 
     if (argc == 42) {
-      if (Tcl_GetDouble(interp, argv[i++], &stress1n) != TCL_OK) {
+      if (ReadFloat(interp, argv[i++], &stress1n) != TCL_OK) {
         opserr << OpenSees::PromptValueError << "invalid stress1n\n";
         opserr << "ShearPanel material: " << tag << "\n";
         return TCL_ERROR;
       }
 
-      if (Tcl_GetDouble(interp, argv[i++], &strain1n) != TCL_OK) {
+      if (ReadFloat(interp, argv[i++], &strain1n) != TCL_OK) {
         opserr << OpenSees::PromptValueError << "invalid strain1n\n";
         opserr << "ShearPanel material: " << tag << "\n";
         return TCL_ERROR;
       }
 
-      if (Tcl_GetDouble(interp, argv[i++], &stress2n) != TCL_OK) {
+      if (ReadFloat(interp, argv[i++], &stress2n) != TCL_OK) {
         opserr << OpenSees::PromptValueError << "invalid stress2n\n";
         opserr << "ShearPanel material: " << tag << "\n";
         return TCL_ERROR;
       }
 
-      if (Tcl_GetDouble(interp, argv[i++], &strain2n) != TCL_OK) {
+      if (ReadFloat(interp, argv[i++], &strain2n) != TCL_OK) {
         opserr << OpenSees::PromptValueError << "invalid strain2n\n";
         opserr << "ShearPanel material: " << tag << "\n";
         return TCL_ERROR;
       }
 
-      if (Tcl_GetDouble(interp, argv[i++], &stress3n) != TCL_OK) {
-        opserr << OpenSees::PromptValueError << "invalid stress3n\n";
-        opserr << "ShearPanel material: " << tag << "\n";
+      if (ReadFloat(interp, argv[i++], &stress3n) != TCL_OK) {
+        opserr << OpenSees::PromptValueError 
+               << "invalid stress3n"
+               << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
 
-      if (Tcl_GetDouble(interp, argv[i++], &strain3n) != TCL_OK) {
-        opserr << OpenSees::PromptValueError << "invalid strain3n\n";
-        opserr << "ShearPanel material: " << tag << "\n";
+      if (ReadFloat(interp, argv[i++], &strain3n) != TCL_OK) {
+        opserr << OpenSees::PromptValueError << "invalid strain3n"
+               << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
 
-      if (Tcl_GetDouble(interp, argv[i++], &stress4n) != TCL_OK) {
-        opserr << OpenSees::PromptValueError << "invalid stress4n\n";
-        opserr << "ShearPanel material: " << tag << "\n";
+      if (ReadFloat(interp, argv[i++], &stress4n) != TCL_OK) {
+        opserr << OpenSees::PromptValueError << "invalid stress4n"
+               << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
 
-      if (Tcl_GetDouble(interp, argv[i++], &strain4n) != TCL_OK) {
-        opserr << OpenSees::PromptValueError << "invalid strain4n\n";
-        opserr << "ShearPanel material: " << tag << "\n";
+      if (ReadFloat(interp, argv[i++], &strain4n) != TCL_OK) {
+        opserr << OpenSees::PromptValueError << "invalid strain4n"
+               << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
     }
 
-    if (Tcl_GetDouble(interp, argv[i++], &rDispP) != TCL_OK) {
-      opserr << OpenSees::PromptValueError << "invalid rDispP\n";
+    if (ReadFloat(interp, argv[i++], &rDispP) != TCL_OK) {
+      opserr << OpenSees::PromptValueError << "invalid rDispP"
+             << OpenSees::SignalMessageEnd;
       return TCL_ERROR;
     }
 
-    if (Tcl_GetDouble(interp, argv[i++], &rForceP) != TCL_OK) {
+    if (ReadFloat(interp, argv[i++], &rForceP) != TCL_OK) {
       opserr << OpenSees::PromptValueError << "invalid rForceP\n";
       return TCL_ERROR;
     }
 
-    if (Tcl_GetDouble(interp, argv[i++], &uForceP) != TCL_OK) {
+    if (ReadFloat(interp, argv[i++], &uForceP) != TCL_OK) {
       opserr << OpenSees::PromptValueError << "invalid uForceP\n";
       return TCL_ERROR;
     }
 
     if (argc == 42) {
-      if (Tcl_GetDouble(interp, argv[i++], &rDispN) != TCL_OK) {
+      if (ReadFloat(interp, argv[i++], &rDispN) != TCL_OK) {
         opserr << OpenSees::PromptValueError << "invalid rDispN\n";
         opserr << "ShearPanel material: " << tag << "\n";
         return TCL_ERROR;
       }
 
-      if (Tcl_GetDouble(interp, argv[i++], &rForceN) != TCL_OK) {
+      if (ReadFloat(interp, argv[i++], &rForceN) != TCL_OK) {
         opserr << OpenSees::PromptValueError << "invalid rForceN\n";
         opserr << "ShearPanel material: " << tag << "\n";
         return TCL_ERROR;
       }
 
-      if (Tcl_GetDouble(interp, argv[i++], &uForceN) != TCL_OK) {
+      if (ReadFloat(interp, argv[i++], &uForceN) != TCL_OK) {
         opserr << OpenSees::PromptValueError << "invalid uForceN\n";
         opserr << "ShearPanel material: " << tag << "\n";
         return TCL_ERROR;
       }
     }
 
-    if (Tcl_GetDouble(interp, argv[i++], &gammaK1) != TCL_OK) {
+    if (ReadFloat(interp, argv[i++], &gammaK1) != TCL_OK) {
       opserr << OpenSees::PromptValueError << "invalid gammaK1\n";
       return TCL_ERROR;
     }
-    if (Tcl_GetDouble(interp, argv[i++], &gammaK2) != TCL_OK) {
+    if (ReadFloat(interp, argv[i++], &gammaK2) != TCL_OK) {
       opserr << OpenSees::PromptValueError << "invalid gammaK2\n";
       return TCL_ERROR;
     }
-    if (Tcl_GetDouble(interp, argv[i++], &gammaK3) != TCL_OK) {
+    if (ReadFloat(interp, argv[i++], &gammaK3) != TCL_OK) {
       opserr << OpenSees::PromptValueError << "invalid gammaK3\n";
       return TCL_ERROR;
     }
-    if (Tcl_GetDouble(interp, argv[i++], &gammaK4) != TCL_OK) {
+    if (ReadFloat(interp, argv[i++], &gammaK4) != TCL_OK) {
       opserr << OpenSees::PromptValueError << "invalid gammaK4\n";
       return TCL_ERROR;
     }
-    if (Tcl_GetDouble(interp, argv[i++], &gammaKLimit) != TCL_OK) {
+    if (ReadFloat(interp, argv[i++], &gammaKLimit) != TCL_OK) {
       opserr << OpenSees::PromptValueError << "invalid gammaKLimit\n";
       return TCL_ERROR;
     }
-    if (Tcl_GetDouble(interp, argv[i++], &gammaD1) != TCL_OK) {
+    if (ReadFloat(interp, argv[i++], &gammaD1) != TCL_OK) {
       opserr << OpenSees::PromptValueError << "invalid gammaD1\n";
       return TCL_ERROR;
     }
-    if (Tcl_GetDouble(interp, argv[i++], &gammaD2) != TCL_OK) {
+    if (ReadFloat(interp, argv[i++], &gammaD2) != TCL_OK) {
       opserr << OpenSees::PromptValueError << "invalid gammaD2\n";
       return TCL_ERROR;
     }
-    if (Tcl_GetDouble(interp, argv[i++], &gammaD3) != TCL_OK) {
+    if (ReadFloat(interp, argv[i++], &gammaD3) != TCL_OK) {
       opserr << OpenSees::PromptValueError << "invalid gammaD3\n";
       return TCL_ERROR;
     }
-    if (Tcl_GetDouble(interp, argv[i++], &gammaD4) != TCL_OK) {
+    if (ReadFloat(interp, argv[i++], &gammaD4) != TCL_OK) {
       opserr << OpenSees::PromptValueError << "invalid gammaD4\n";
       return TCL_ERROR;
     }
-    if (Tcl_GetDouble(interp, argv[i++], &gammaDLimit) != TCL_OK) {
+    if (ReadFloat(interp, argv[i++], &gammaDLimit) != TCL_OK) {
       opserr << OpenSees::PromptValueError << "invalid gammaDLimit\n";
       return TCL_ERROR;
     }
-    if (Tcl_GetDouble(interp, argv[i++], &gammaF1) != TCL_OK) {
+    if (ReadFloat(interp, argv[i++], &gammaF1) != TCL_OK) {
       opserr << OpenSees::PromptValueError << "invalid gammaF1\n";
       return TCL_ERROR;
     }
-    if (Tcl_GetDouble(interp, argv[i++], &gammaF2) != TCL_OK) {
+    if (ReadFloat(interp, argv[i++], &gammaF2) != TCL_OK) {
       opserr << OpenSees::PromptValueError << "invalid gammaF2\n";
       return TCL_ERROR;
     }
-    if (Tcl_GetDouble(interp, argv[i++], &gammaF3) != TCL_OK) {
+    if (ReadFloat(interp, argv[i++], &gammaF3) != TCL_OK) {
       opserr << OpenSees::PromptValueError << "invalid gammaF3\n";
       return TCL_ERROR;
     }
-    if (Tcl_GetDouble(interp, argv[i++], &gammaF4) != TCL_OK) {
+    if (ReadFloat(interp, argv[i++], &gammaF4) != TCL_OK) {
       opserr << OpenSees::PromptValueError << "invalid gammaF4\n";
       return TCL_ERROR;
     }
-    if (Tcl_GetDouble(interp, argv[i++], &gammaFLimit) != TCL_OK) {
+    if (ReadFloat(interp, argv[i++], &gammaFLimit) != TCL_OK) {
       opserr << OpenSees::PromptValueError << "invalid gammaFLimit\n";
       return TCL_ERROR;
     }
 
-    if (Tcl_GetDouble(interp, argv[i++], &gammaE) != TCL_OK) {
+    if (ReadFloat(interp, argv[i++], &gammaE) != TCL_OK) {
       opserr << OpenSees::PromptValueError << "invalid gammaE\n";
       return TCL_ERROR;
     }
 
-    if (Tcl_GetDouble(interp, argv[i++], &yStr) != TCL_OK) {
+    if (ReadFloat(interp, argv[i++], &yStr) != TCL_OK) {
       opserr << OpenSees::PromptValueError << "invalid yield stress\n";
       return TCL_ERROR;
     }
@@ -540,22 +542,22 @@ TclDispatch_LegacyUniaxials(ClientData clientData, Tcl_Interp* interp, ArgSize a
     // Read required Concrete01 material parameters
     double fpc, epsc0, fpcu, epscu;
 
-    if (Tcl_GetDouble(interp, argv[3], &fpc) != TCL_OK) {
+    if (ReadFloat(interp, argv[3], &fpc) != TCL_OK) {
       opserr << OpenSees::PromptValueError << "invalid fpc\n";
       return TCL_ERROR;
     }
 
-    if (Tcl_GetDouble(interp, argv[4], &epsc0) != TCL_OK) {
+    if (ReadFloat(interp, argv[4], &epsc0) != TCL_OK) {
       opserr << OpenSees::PromptValueError << "invalid epsc0\n";
       return TCL_ERROR;
     }
 
-    if (Tcl_GetDouble(interp, argv[5], &fpcu) != TCL_OK) {
+    if (ReadFloat(interp, argv[5], &fpcu) != TCL_OK) {
       opserr << OpenSees::PromptValueError << "invalid fpcu\n";
       return TCL_ERROR;
     }
 
-    if (Tcl_GetDouble(interp, argv[6], &epscu) != TCL_OK) {
+    if (ReadFloat(interp, argv[6], &epscu) != TCL_OK) {
       opserr << OpenSees::PromptValueError << "invalid epscu\n";
       return TCL_ERROR;
     }
@@ -565,12 +567,11 @@ TclDispatch_LegacyUniaxials(ClientData clientData, Tcl_Interp* interp, ArgSize a
       theMaterial = new Concrete01WithSITC(tag, fpc, epsc0, fpcu, epscu);
     else {
       double endStrainSITC;
-      if (Tcl_GetDouble(interp, argv[7], &endStrainSITC) != TCL_OK) {
+      if (ReadFloat(interp, argv[7], &endStrainSITC) != TCL_OK) {
         opserr << OpenSees::PromptValueError << "invalid epscu\n";
         return TCL_ERROR;
       }
-      theMaterial =
-          new Concrete01WithSITC(tag, fpc, epsc0, fpcu, epscu, endStrainSITC);
+      theMaterial = new Concrete01WithSITC(tag, fpc, epsc0, fpcu, epscu, endStrainSITC);
     }
   }
 
