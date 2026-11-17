@@ -98,10 +98,10 @@ namespace DomainCommands {
 }
 
 // parameter.cpp
-Tcl_CmdProc getParamTags;
-Tcl_CmdProc TclCommand_parameter;
-Tcl_CmdProc getParamValue;
-Tcl_CmdProc TclCommand_setParameter;
+Tcl_CmdProc XaraCmd_getParamTags;
+Tcl_CmdProc XaraCmd_parameter;
+Tcl_CmdProc XaraCmd_getParamValue;
+Tcl_CmdProc XaraCmd_setParameter;
 
 
 //

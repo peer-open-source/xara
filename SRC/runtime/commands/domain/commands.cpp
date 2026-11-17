@@ -62,6 +62,9 @@
 #include <Information.h>
 #include <Response.h>
 #include <packages.h>
+
+using namespace Xara;
+
 //
 // Forward declarations
 //
@@ -123,12 +126,12 @@ static struct {
   {"getNodeTags",         &XaraCmd_getNodeTags},
 
 
-  {"getParamTags",        &getParamTags},
-  {"getParamValue",       &getParamValue},
-  {"parameter",           &TclCommand_parameter},
-  {"addToParameter",      &TclCommand_parameter},
-  {"updateParameter",     &TclCommand_parameter},
-  {"setParameter",        &TclCommand_setParameter},
+  {"getParamTags",        &XaraCmd_getParamTags},
+  {"getParamValue",       &XaraCmd_getParamValue},
+  {"parameter",           &XaraCmd_parameter},
+  {"addToParameter",      &XaraCmd_parameter},
+  {"updateParameter",     &XaraCmd_parameter},
+  {"setParameter",        &XaraCmd_setParameter},
 
 
   {"getEleLoadTags",      &getEleLoadTags},
@@ -275,7 +278,8 @@ XaraCmd_getLoadFactor(ClientData clientData,
   if (the_pattern->getClassTag() != LoadPattern::PATTERN_TAG_StaticPattern) {
     opserr << OpenSees::PromptValueError 
            << "load pattern with tag " << tag
-           << " is not a StaticPattern\n";
+           << " is not a StaticPattern"
+           << OpenSees::SignalMessageEnd;
     return TCL_ERROR;
   }
 

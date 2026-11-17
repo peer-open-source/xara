@@ -38,10 +38,10 @@
 
 
 int
-TclCommand_parameter(ClientData clientData,
-                     Tcl_Interp *interp,
-                     ArgSize argc,
-                     TCL_Char ** const argv)
+XaraCmd_parameter(ClientData clientData,
+                  Tcl_Interp *interp,
+                  ArgSize argc,
+                  TCL_Char ** const argv)
 {
 //  parameter tag <specific parameter args>
   assert(clientData != nullptr);
@@ -328,9 +328,11 @@ TclCommand_parameter(ClientData clientData,
   return TCL_OK;
 }
 
+
 int
-getParamTags(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
-             TCL_Char ** const argv)
+XaraCmd_getParamTags(ClientData clientData, Tcl_Interp *interp, 
+                     ArgSize argc,
+                     TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
   Domain* the_domain = (Domain*)clientData; 
@@ -351,8 +353,8 @@ getParamTags(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
 
 
 int
-getParamValue(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
-              TCL_Char ** const argv)
+XaraCmd_getParamValue(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
+                      TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
   Domain* the_domain = (Domain*)clientData; 
@@ -377,7 +379,7 @@ getParamValue(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
 
 
 int
-TclCommand_setParameter(ClientData clientData,
+XaraCmd_setParameter(ClientData clientData,
                         Tcl_Interp *interp,
                         ArgSize argc,
                         TCL_Char ** const argv)
