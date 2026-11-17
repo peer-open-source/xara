@@ -36,7 +36,8 @@ XaraMatCmd_DruckerPrager02(ClientData clientData,
 
   const bool legacy = std::strcmp(argv[1], "CapPlasticity") == 0;
   if (!legacy && std::strcmp(argv[1], "DruckerPlasticity02") != 0) {
-    opserr << OpenSees::PromptValueError << "Unknown material type " << argv[1]
+    opserr << OpenSees::PromptValueError 
+           << "Unknown material type " << argv[1]
            << OpenSees::SignalMessageEnd;
     return TCL_ERROR;
   }
@@ -104,7 +105,7 @@ XaraMatCmd_DruckerPrager02(ClientData clientData,
                << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &density) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &density) != TCL_OK) {
         opserr << OpenSees::PromptValueError
                << "Invalid " << &argv[i-1][1] << " value " << argv[i]
                << OpenSees::SignalMessageEnd;
@@ -119,7 +120,7 @@ XaraMatCmd_DruckerPrager02(ClientData clientData,
                << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &X) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &X) != TCL_OK) {
         opserr << OpenSees::PromptValueError
                << "Invalid " << &argv[i-1][1] << " value " << argv[i]
                << OpenSees::SignalMessageEnd;
@@ -134,7 +135,7 @@ XaraMatCmd_DruckerPrager02(ClientData clientData,
                << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &D) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &D) != TCL_OK) {
         opserr << OpenSees::PromptValueError
                << "Invalid " << &argv[i-1][1] << " value " << argv[i]
                << OpenSees::SignalMessageEnd;
@@ -149,7 +150,7 @@ XaraMatCmd_DruckerPrager02(ClientData clientData,
                << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &W) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &W) != TCL_OK) {
         opserr << OpenSees::PromptValueError
                << "Invalid " << &argv[i-1][1] << " value " << argv[i]
                << OpenSees::SignalMessageEnd;
@@ -164,7 +165,7 @@ XaraMatCmd_DruckerPrager02(ClientData clientData,
                << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &R) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &R) != TCL_OK) {
         opserr << OpenSees::PromptValueError
                << "Invalid " << &argv[i-1][1] << " value " << argv[i]
                << OpenSees::SignalMessageEnd;
@@ -179,7 +180,7 @@ XaraMatCmd_DruckerPrager02(ClientData clientData,
                << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &gamma) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &gamma) != TCL_OK) {
         opserr << OpenSees::PromptValueError
                << "Invalid " << &argv[i-1][1] << " value " << argv[i]
                << OpenSees::SignalMessageEnd;
@@ -194,7 +195,7 @@ XaraMatCmd_DruckerPrager02(ClientData clientData,
                << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &theta) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &theta) != TCL_OK) {
         opserr << OpenSees::PromptValueError
                << "Invalid " << &argv[i-1][1] << " value " << argv[i]
                << OpenSees::SignalMessageEnd;
@@ -209,7 +210,7 @@ XaraMatCmd_DruckerPrager02(ClientData clientData,
                << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &beta) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &beta) != TCL_OK) {
         opserr << OpenSees::PromptValueError
                << "Invalid " << &argv[i-1][1] << " value " << argv[i]
                << OpenSees::SignalMessageEnd;
@@ -224,7 +225,7 @@ XaraMatCmd_DruckerPrager02(ClientData clientData,
                << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &alpha) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &alpha) != TCL_OK) {
         opserr << OpenSees::PromptValueError
                << "Invalid " << &argv[i-1][1] << " value " << argv[i]
                << OpenSees::SignalMessageEnd;
@@ -239,7 +240,7 @@ XaraMatCmd_DruckerPrager02(ClientData clientData,
                << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &T) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &T) != TCL_OK) {
         opserr << OpenSees::PromptValueError
                << "Invalid " << &argv[i-1][1] << " value " << argv[i]
                << OpenSees::SignalMessageEnd;
@@ -254,7 +255,7 @@ XaraMatCmd_DruckerPrager02(ClientData clientData,
                << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &tol) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &tol) != TCL_OK) {
         opserr << OpenSees::PromptValueError
                << "Invalid " << &argv[i-1][1] << " value " << argv[i]
                << OpenSees::SignalMessageEnd;
@@ -307,7 +308,7 @@ XaraMatCmd_DruckerPrager02(ClientData clientData,
         }
         break;
       case Position::Density:
-        if (Tcl_GetDouble(interp, argv[i], &density) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &density) != TCL_OK) {
           opserr << OpenSees::PromptValueError
                  << "Invalid density value " << argv[i]
                  << OpenSees::SignalMessageEnd;
@@ -315,7 +316,7 @@ XaraMatCmd_DruckerPrager02(ClientData clientData,
         }
         break;
       case Position::G:
-        if (Tcl_GetDouble(interp, argv[i], &G) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &G) != TCL_OK) {
           opserr << OpenSees::PromptValueError
                  << "Invalid G value " << argv[i]
                  << OpenSees::SignalMessageEnd;
@@ -323,7 +324,7 @@ XaraMatCmd_DruckerPrager02(ClientData clientData,
         }
         break;
       case Position::K:
-        if (Tcl_GetDouble(interp, argv[i], &K) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &K) != TCL_OK) {
           opserr << OpenSees::PromptValueError
                  << "Invalid K value " << argv[i]
                  << OpenSees::SignalMessageEnd;
@@ -331,7 +332,7 @@ XaraMatCmd_DruckerPrager02(ClientData clientData,
         }
         break;
       case Position::X:
-        if (Tcl_GetDouble(interp, argv[i], &X) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &X) != TCL_OK) {
           opserr << OpenSees::PromptValueError
                  << "Invalid X value " << argv[i]
                  << OpenSees::SignalMessageEnd;
@@ -339,7 +340,7 @@ XaraMatCmd_DruckerPrager02(ClientData clientData,
         }
         break;
       case Position::D:
-        if (Tcl_GetDouble(interp, argv[i], &D) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &D) != TCL_OK) {
           opserr << OpenSees::PromptValueError
                  << "Invalid D value " << argv[i]
                  << OpenSees::SignalMessageEnd;
@@ -347,7 +348,7 @@ XaraMatCmd_DruckerPrager02(ClientData clientData,
         }
         break;
       case Position::W:
-        if (Tcl_GetDouble(interp, argv[i], &W) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &W) != TCL_OK) {
           opserr << OpenSees::PromptValueError
                  << "Invalid W value " << argv[i]
                  << OpenSees::SignalMessageEnd;
@@ -355,7 +356,7 @@ XaraMatCmd_DruckerPrager02(ClientData clientData,
         }
         break;
       case Position::R:
-        if (Tcl_GetDouble(interp, argv[i], &R) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &R) != TCL_OK) {
           opserr << OpenSees::PromptValueError
                  << "Invalid R value " << argv[i]
                  << OpenSees::SignalMessageEnd;
@@ -363,7 +364,7 @@ XaraMatCmd_DruckerPrager02(ClientData clientData,
         }
         break;
       case Position::Gamma:
-        if (Tcl_GetDouble(interp, argv[i], &gamma) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &gamma) != TCL_OK) {
           opserr << OpenSees::PromptValueError
                  << "Invalid gamma value " << argv[i]
                  << OpenSees::SignalMessageEnd;
@@ -371,7 +372,7 @@ XaraMatCmd_DruckerPrager02(ClientData clientData,
         }
         break;
       case Position::Theta:
-        if (Tcl_GetDouble(interp, argv[i], &theta) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &theta) != TCL_OK) {
           opserr << OpenSees::PromptValueError
                  << "Invalid theta value " << argv[i]
                  << OpenSees::SignalMessageEnd;
@@ -379,7 +380,7 @@ XaraMatCmd_DruckerPrager02(ClientData clientData,
         }
         break;
       case Position::Beta:
-        if (Tcl_GetDouble(interp, argv[i], &beta) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &beta) != TCL_OK) {
           opserr << OpenSees::PromptValueError
                  << "Invalid beta value " << argv[i]
                  << OpenSees::SignalMessageEnd;
@@ -387,7 +388,7 @@ XaraMatCmd_DruckerPrager02(ClientData clientData,
         }
         break;
       case Position::Alpha:
-        if (Tcl_GetDouble(interp, argv[i], &alpha) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &alpha) != TCL_OK) {
           opserr << OpenSees::PromptValueError
                  << "Invalid alpha value " << argv[i]
                  << OpenSees::SignalMessageEnd;
@@ -395,7 +396,7 @@ XaraMatCmd_DruckerPrager02(ClientData clientData,
         }
         break;
       case Position::T:
-        if (Tcl_GetDouble(interp, argv[i], &T) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &T) != TCL_OK) {
           opserr << OpenSees::PromptValueError
                  << "Invalid T value " << argv[i]
                  << OpenSees::SignalMessageEnd;
@@ -403,7 +404,7 @@ XaraMatCmd_DruckerPrager02(ClientData clientData,
         }
         break;
       case Position::Tol:
-        if (Tcl_GetDouble(interp, argv[i], &tol) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &tol) != TCL_OK) {
           opserr << OpenSees::PromptValueError
                  << "Invalid tol value " << argv[i]
                  << OpenSees::SignalMessageEnd;
