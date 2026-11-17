@@ -5,7 +5,7 @@
 //
 //===----------------------------------------------------------------------===//
 //
-// Copyright (c) 2026, OpenSees/Xara Developers
+// Copyright (c) 2025, OpenSees/Xara Developers
 // All rights reserved.  No warranty, explicit or implicit, is provided.
 //
 // This source code is licensed under the BSD 2-Clause License.
@@ -16,12 +16,14 @@
 // 
 //
 #include <string.h>
-#ifdef _MSC_VER 
+
+#if defined(_MSC_VER) && !defined(strcasecmp)
 #  include <string.h>
 #  define strcasecmp _stricmp
 #else
 #  include <strings.h>
 #endif
+
 #include <set>
 #include <array>
 #include <cstdlib>
@@ -44,6 +46,8 @@
 #include <FourNodeTetrahedron.h>
 #include <TenNodeTetrahedron.h>
 #include <element/community/UWelements/SSPbrick.h>
+
+using namespace Xara;
 
 class SolidElement {
 public:
@@ -188,7 +192,7 @@ CreateSolidElement(ClientData clientData,
   std::array<double, 3> body_force = {0.0, 0.0, 0.0};
   // keyword pass
   for (int i=argi; i<argc; i++) {
-    if (strcasecmp(argv[i], "-material") == 0) {
+    if (ArgMatch(argv[i], "-material")) {
       if (i+1 >= argc) {
         opserr << OpenSees::PromptValueError << "expected material tag after -material\n";
         return TCL_ERROR;
@@ -202,18 +206,21 @@ CreateSolidElement(ClientData clientData,
     }
     else if (strcasecmp(argv[i], "-b") == 0) {
       if (i+1 >= argc) {
-        opserr << OpenSees::PromptValueError << "expected 3 body force components after -b\n";
+        opserr << OpenSees::PromptValueError 
+               << "expected 3 body force components after -b\n";
         return TCL_ERROR;
       }
-      int argc_b;
+      ArgSize argc_b;
       TCL_Char **argv_b;
       if (Tcl_SplitList(interp, argv[i+1], &argc_b, &argv_b) != TCL_OK || argc_b != 3) {
         opserr << OpenSees::PromptValueError << "expected 3 body force components after -b\n";
         return TCL_ERROR;
       }
       for (int j=0; j<3; j++) {
-        if (Tcl_GetDouble(interp, argv_b[j], &body_force[j]) != TCL_OK) {
-          opserr << OpenSees::PromptValueError << "invalid body force component " << argv_b[j] << "\n";
+        if (ReadFloat(interp, argv_b[j], &body_force[j]) != TCL_OK) {
+          opserr << OpenSees::PromptValueError 
+                 << "invalid body force component " << argv_b[j] 
+                 << OpenSees::SignalMessageEnd;
           return TCL_ERROR;
         }
       }
@@ -243,21 +250,21 @@ CreateSolidElement(ClientData clientData,
         tracker.consume(Position::Material);
         break;
       case Position::B1:
-        if (Tcl_GetDouble(interp, argv[i], &body_force[0]) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &body_force[0]) != TCL_OK) {
           opserr << OpenSees::PromptValueError << "invalid body force component " << argv[i] << "\n";
           return TCL_ERROR;
         }
         tracker.consume(Position::B1);
         break;
       case Position::B2:
-        if (Tcl_GetDouble(interp, argv[i], &body_force[1]) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &body_force[1]) != TCL_OK) {
           opserr << OpenSees::PromptValueError << "invalid body force component " << argv[i] << "\n";
           return TCL_ERROR;
         }
         tracker.consume(Position::B2);
         break;
       case Position::B3:
-        if (Tcl_GetDouble(interp, argv[i], &body_force[2]) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &body_force[2]) != TCL_OK) {
           opserr << OpenSees::PromptValueError << "invalid body force component " << argv[i] << "\n";
           return TCL_ERROR;
         }
@@ -472,45 +479,45 @@ XaraElemCmd_H8UP(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
     return TCL_ERROR;
   }
 
-  if (Tcl_GetDouble(interp, argv[10 + argStart], &bk) != TCL_OK) {
+  if (ReadFloat(interp, argv[10 + argStart], &bk) != TCL_OK) {
     opserr << "WARNING invalid fluid bulk modulus\n";
     return TCL_ERROR;
   }
 
-  if (Tcl_GetDouble(interp, argv[11 + argStart], &r) != TCL_OK) {
+  if (ReadFloat(interp, argv[11 + argStart], &r) != TCL_OK) {
     opserr << "WARNING invalid fluid mass density\n";
     return TCL_ERROR;
   }
 
-  if (Tcl_GetDouble(interp, argv[12 + argStart], &perm1) != TCL_OK) {
+  if (ReadFloat(interp, argv[12 + argStart], &perm1) != TCL_OK) {
     opserr << "WARNING invalid permeability_x\n";
     return TCL_ERROR;
   }
 
-  if (Tcl_GetDouble(interp, argv[13 + argStart], &perm2) != TCL_OK) {
+  if (ReadFloat(interp, argv[13 + argStart], &perm2) != TCL_OK) {
     opserr << "WARNING invalid permeability_y\n";
     return TCL_ERROR;
   }
 
-  if (Tcl_GetDouble(interp, argv[14 + argStart], &perm3) != TCL_OK) {
+  if (ReadFloat(interp, argv[14 + argStart], &perm3) != TCL_OK) {
     opserr << "WARNING invalid permeability_z\n";
     return TCL_ERROR;
   }
 
   if ((argc - argStart) >= 16) {
-    if (Tcl_GetDouble(interp, argv[15 + argStart], &b1) != TCL_OK) {
+    if (ReadFloat(interp, argv[15 + argStart], &b1) != TCL_OK) {
       opserr << "WARNING invalid b1\n";
       return TCL_ERROR;
     }
   }
   if ((argc - argStart) >= 17) {
-    if (Tcl_GetDouble(interp, argv[16 + argStart], &b2) != TCL_OK) {
+    if (ReadFloat(interp, argv[16 + argStart], &b2) != TCL_OK) {
       opserr << "WARNING invalid b2\n";
       return TCL_ERROR;
     }
   }
   if ((argc - argStart) >= 18) {
-    if (Tcl_GetDouble(interp, argv[17 + argStart], &b3) != TCL_OK) {
+    if (ReadFloat(interp, argv[17 + argStart], &b3) != TCL_OK) {
       opserr << "WARNING invalid b3\n";
       return TCL_ERROR;
     }
@@ -538,7 +545,7 @@ XaraElemCmd_H8UP(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
 
 int
 TclBasicBuilder_addTwentyEightNodeBrickUP(ClientData clientData, Tcl_Interp *interp,
-                                          int argc, TCL_Char ** const argv)
+                                          ArgSize argc, TCL_Char ** const argv)
 
 {
   ModelRegistry *builder = (ModelRegistry*)clientData;
@@ -585,45 +592,45 @@ TclBasicBuilder_addTwentyEightNodeBrickUP(ClientData clientData, Tcl_Interp *int
     return TCL_ERROR;
   }
 
-  if (Tcl_GetDouble(interp, argv[22 + argStart], &bk) != TCL_OK) {
+  if (ReadFloat(interp, argv[22 + argStart], &bk) != TCL_OK) {
     opserr << "WARNING invalid fluid bulk modulus\n";
     return TCL_ERROR;
   }
 
-  if (Tcl_GetDouble(interp, argv[23 + argStart], &r) != TCL_OK) {
+  if (ReadFloat(interp, argv[23 + argStart], &r) != TCL_OK) {
     opserr << "WARNING invalid fluid mass density\n";
     return TCL_ERROR;
   }
 
-  if (Tcl_GetDouble(interp, argv[24 + argStart], &perm1) != TCL_OK) {
+  if (ReadFloat(interp, argv[24 + argStart], &perm1) != TCL_OK) {
     opserr << "WARNING invalid permeability_x\n";
     return TCL_ERROR;
   }
 
-  if (Tcl_GetDouble(interp, argv[25 + argStart], &perm2) != TCL_OK) {
+  if (ReadFloat(interp, argv[25 + argStart], &perm2) != TCL_OK) {
     opserr << "WARNING invalid permeability_y\n";
     return TCL_ERROR;
   }
 
-  if (Tcl_GetDouble(interp, argv[26 + argStart], &perm3) != TCL_OK) {
+  if (ReadFloat(interp, argv[26 + argStart], &perm3) != TCL_OK) {
     opserr << "WARNING invalid permeability_z\n";
     return TCL_ERROR;
   }
 
   if ((argc - argStart) >= 28) {
-    if (Tcl_GetDouble(interp, argv[27 + argStart], &b1) != TCL_OK) {
+    if (ReadFloat(interp, argv[27 + argStart], &b1) != TCL_OK) {
       opserr << "WARNING invalid b1\n";
       return TCL_ERROR;
     }
   }
   if ((argc - argStart) >= 29) {
-    if (Tcl_GetDouble(interp, argv[28 + argStart], &b2) != TCL_OK) {
+    if (ReadFloat(interp, argv[28 + argStart], &b2) != TCL_OK) {
       opserr << "WARNING invalid b2\n";
       return TCL_ERROR;
     }
   }
   if ((argc - argStart) >= 30) {
-    if (Tcl_GetDouble(interp, argv[29 + argStart], &b3) != TCL_OK) {
+    if (ReadFloat(interp, argv[29 + argStart], &b3) != TCL_OK) {
       opserr << "WARNING invalid b3\n";
       return TCL_ERROR;
     }
@@ -713,45 +720,45 @@ TclBasicBuilder_addBBarBrickUP(ClientData clientData, Tcl_Interp *interp, ArgSiz
     return TCL_ERROR;
   }
 
-  if (Tcl_GetDouble(interp, argv[10 + argStart], &bk) != TCL_OK) {
+  if (ReadFloat(interp, argv[10 + argStart], &bk) != TCL_OK) {
     opserr << "WARNING invalid fluid bulk modulus\n";
     return TCL_ERROR;
   }
 
-  if (Tcl_GetDouble(interp, argv[11 + argStart], &r) != TCL_OK) {
+  if (ReadFloat(interp, argv[11 + argStart], &r) != TCL_OK) {
     opserr << "WARNING invalid fluid mass density\n";
     return TCL_ERROR;
   }
 
-  if (Tcl_GetDouble(interp, argv[12 + argStart], &perm1) != TCL_OK) {
+  if (ReadFloat(interp, argv[12 + argStart], &perm1) != TCL_OK) {
     opserr << "WARNING invalid permeability_x\n";
     return TCL_ERROR;
   }
 
-  if (Tcl_GetDouble(interp, argv[13 + argStart], &perm2) != TCL_OK) {
+  if (ReadFloat(interp, argv[13 + argStart], &perm2) != TCL_OK) {
     opserr << "WARNING invalid permeability_y\n";
     return TCL_ERROR;
   }
 
-  if (Tcl_GetDouble(interp, argv[14 + argStart], &perm3) != TCL_OK) {
+  if (ReadFloat(interp, argv[14 + argStart], &perm3) != TCL_OK) {
     opserr << "WARNING invalid permeability_z\n";
     return TCL_ERROR;
   }
 
   if ((argc - argStart) >= 16) {
-    if (Tcl_GetDouble(interp, argv[15 + argStart], &b1) != TCL_OK) {
+    if (ReadFloat(interp, argv[15 + argStart], &b1) != TCL_OK) {
       opserr << "WARNING invalid b1\n";
       return TCL_ERROR;
     }
   }
   if ((argc - argStart) >= 17) {
-    if (Tcl_GetDouble(interp, argv[16 + argStart], &b2) != TCL_OK) {
+    if (ReadFloat(interp, argv[16 + argStart], &b2) != TCL_OK) {
       opserr << "WARNING invalid b2\n";
       return TCL_ERROR;
     }
   }
   if ((argc - argStart) >= 18) {
-    if (Tcl_GetDouble(interp, argv[17 + argStart], &b3) != TCL_OK) {
+    if (ReadFloat(interp, argv[17 + argStart], &b3) != TCL_OK) {
       opserr << "WARNING invalid b3\n";
       return TCL_ERROR;
     }
