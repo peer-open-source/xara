@@ -204,8 +204,9 @@ TclDispatch_LegacyUniaxials(ClientData clientData, Tcl_Interp* interp, ArgSize a
         if ((strcmp(argv[y], "damage1") == 0) ||
             (strcmp(argv[y], "Damage1") == 0)) {
           dmg = 1;
-        } else if ((strcmp(argv[y], "damage2") == 0) ||
-                   (strcmp(argv[y], "Damage2") == 0)) {
+        }
+        else if ((strcmp(argv[y], "damage2") == 0) ||
+                 (strcmp(argv[y], "Damage2") == 0)) {
           dmg = 2;
         } else if ((strcmp(argv[y], "nodamage") == 0) ||
                    (strcmp(argv[y], "Nodamage") == 0) ||

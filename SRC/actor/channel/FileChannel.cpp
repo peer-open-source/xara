@@ -34,19 +34,19 @@ FileChannel::FileChannel( int readWrite )
 
   sprintf(fileName, "%s%d", fileNameBase,commitStep);
   if (fileType ==  FILE_READ )
-	theFile = fopen(fileName, "rb");
+    theFile = fopen(fileName, "rb");
   else 
-	theFile = fopen(fileName, "wb");
+    theFile = fopen(fileName, "wb");
 
   if (theFile == NULL) 
-	opserr << "FileChannel::Unable to open " << fileName <<"\n";
+    opserr << "FileChannel::Unable to open " << fileName <<"\n";
 }  
      
 FileChannel::FileChannel( const char * filename, int readWrite){
 
   if (strlen(filename) > 199 ) {
-	strncpy(fileNameBase, filename, 199 );
-	opserr << " File name over 199 chars, using " << fileNameBase << "\n"; 
+    strncpy(fileNameBase, filename, 199 );
+    opserr << " File name over 199 chars, using " << fileNameBase << "\n"; 
   }
   else strcpy(fileNameBase,filename); 
   commitStep = 0;
@@ -56,12 +56,12 @@ FileChannel::FileChannel( const char * filename, int readWrite){
   fileType = readWrite;
 
   if (fileType ==  FILE_READ )
-	theFile = fopen(fileName, "rb");
+    theFile = fopen(fileName, "rb");
   else 
-	theFile = fopen(fileName, "wb");
+    theFile = fopen(fileName, "wb");
 
   if (theFile == NULL) 
-	opserr << "FileChannel::Unable to open " << fileName <<"\n";
+    opserr << "FileChannel::Unable to open " << fileName <<"\n";
 
 }  
   
@@ -69,7 +69,9 @@ FileChannel::FileChannel( const char * filename, int readWrite){
  * Next commitStep increment, create a new file for writing
  * named with  appended commitStep number 
  */
-int FileChannel::nextFile() {
+int 
+FileChannel::nextFile() 
+{
   commitStep++;
 
   closeFile();
@@ -82,14 +84,15 @@ int FileChannel::nextFile() {
 	theFile = fopen(fileName, "wb");
 
   if (theFile == NULL) {
-	opserr << "FileChannel::Unable to open " << fileName <<"\n";
+    opserr << "FileChannel::Unable to open " << fileName <<"\n";
 
-	return -1;
+    return -1;
   }
   return 0;
 }
 
-int FileChannel::setCommitStep(int commitTag) {
+int FileChannel::setCommitStep(int commitTag) 
+{
   commitStep = commitTag;
   closeFile();
 
@@ -101,9 +104,9 @@ int FileChannel::setCommitStep(int commitTag) {
 	theFile = fopen(fileName, "wb");
 
   if (theFile == NULL) {
-	opserr << "FileChannel::Unable to open " << fileName <<"\n";
+    opserr << "FileChannel::Unable to open " << fileName <<"\n";
 
-	return -1;
+    return -1;
   }
   return 0;
 }
@@ -116,12 +119,13 @@ void
 FileChannel::closeFile()
 {
   if (theFile != NULL) {
-	fclose(theFile);
-	theFile = NULL;
+    fclose(theFile);
+    theFile = NULL;
   }
 }
 
-FileChannel::~FileChannel(){
+FileChannel::~FileChannel()
+{
   closeFile();
 }
 
@@ -143,7 +147,8 @@ int FileChannel::setNextAddress(const ChannelAddress &otherChannelAddress)
 }
 
 
-int  FileChannel::sendDomain( int commitTag, Domain * theDomain ) 
+int
+FileChannel::sendDomain(int commitTag, Domain * theDomain ) 
 {
   if ( !theFile )
 	return -1;
@@ -151,7 +156,8 @@ int  FileChannel::sendDomain( int commitTag, Domain * theDomain )
   return theDomain->sendSelf(commitTag, *this);
 }
 
-int  FileChannel::recvDomain( int commitTag, Domain * theDomain )
+int
+FileChannel::recvDomain( int commitTag, Domain * theDomain )
 {
   FEM_ObjectBroker theBroker;
   
@@ -176,9 +182,9 @@ int FileChannel::sendObj(int commitTag,
 
 
 int FileChannel::recvObj(int commitTag,
-			MovableObject &theObject, 
-			FEM_ObjectBroker &theBroker,
-						  ChannelAddress *theAddress) 
+                          MovableObject &theObject, 
+                          FEM_ObjectBroker &theBroker,
+                          ChannelAddress *theAddress) 
 {
   if ( !theFile )
 	return -1;
@@ -207,12 +213,11 @@ FileChannel::recvMsg(int dbTag, int commitTag, Message &, ChannelAddress *theAdd
 * Implemented to match Channel superclass API, returns -1 for error.
 */
 int FileChannel::recvMsgUnknownSize(int dbTag, int commitTag,
-
                 Message & theMessage, ChannelAddress *theAddress)
 {
-opserr << "FileChannel::recvMsgUnknownSize, error, a FileChannel should not "
-                                << "receive a message\n";
-        return -1;
+  opserr << "FileChannel::recvMsgUnknownSize, error, a FileChannel should not "
+                                  << "receive a message\n";
+  return -1;
 }
 int FileChannel::sendMatrix(int dbTag, int commitTag, 
 			    const Matrix &theMatrix, 
@@ -241,9 +246,10 @@ int FileChannel::sendMatrix(int dbTag, int commitTag,
 	return 0;
 
 }
+
 int FileChannel::recvMatrix(int dbTag, int commitTag, 
-			   Matrix &theMatrix, 
-			   ChannelAddress *theAddress)
+                            Matrix &theMatrix, 
+                            ChannelAddress *theAddress)
 {
    // if o.k. get a ponter to the data in the Matrix and 
     // place the incoming data there
@@ -420,7 +426,6 @@ FileChannel::recvnDarray(int dbTag, int commitTag, nDarray &theNDarray, ChannelA
 {
   int rank, elem, i, j;
 
-  double db;
   double *n_data = (theNDarray.pc_nDarray_rep)->pd_nDdata;
   void *gmsg = (void *)n_data;
 
@@ -443,9 +448,8 @@ FileChannel::recvnDarray(int dbTag, int commitTag, nDarray &theNDarray, ChannelA
 
   //receive the length of the data array
   if ( fread( (void *)&elem, sizeof(int), 1, theFile ) != 1 ) {
-  	opserr << 
-	  "FileChannel::receivenDarray, error writing num elements to file\n";
-	return -1;
+    opserr << "FileChannel::receivenDarray, error writing num elements to file\n";
+    return -1;
   } 
 
   if ( elem != n_elem )	{
@@ -462,14 +466,11 @@ FileChannel::recvnDarray(int dbTag, int commitTag, nDarray &theNDarray, ChannelA
     }
     n_dim[i] = j;
   }
-  
-  //receive the data in the array
-   if ( fread( gmsg, sizeof(double), elem, theFile) != elem ){
-    opserr << 
-      "FileChannel::receivenDarray, error writing array elements to file\n";
+
+  if ( fread( gmsg, sizeof(double), elem, theFile) != elem ){
+    opserr << "FileChannel::receivenDarray, error writing array elements to file\n";
     return -1;
-    } 
- 
- 
+  } 
+
   return 0;
 }

@@ -15,7 +15,6 @@
 //
 #include "Renderer.h"
 #include "ColorMap.h"
-#include <string.h>
 
 #include <Matrix.h>
 #include <Vector.h>
