@@ -7,11 +7,10 @@ inline int sgn(double x) { return (x > 0) - (x < 0); }
 
 struct DirectionState
 {
-    /*=== I/O STATE (all passed by reference) =======================*/
     double& V;                        // current shear force (was f)
     double&    slopeSign;                // +1 up, -1 down
-    double&    loadingFlag;              // 1 after first “bottom→top” pass
-    double&    unloadingFlag;            // 1 after first “top→bottom” pass
+    double&    loadingFlag;              // 1 after first "bottom -> top" pass
+    double&    unloadingFlag;            // 1 after first "top -> bottom" pass
     double&    signV;                    // saved sign of first cycle (+/-)
 
     /* displacement DOFs */
@@ -28,7 +27,7 @@ struct DirectionState
     double& u1_st; double& u2_st; double& u3_st; double& u4_st;
 };
 
-/* utility lambdas local to this TU */
+// utility lambdas local to this TU
 namespace _dirdetail {
     inline double lim(double val, double lim) {
         return std::fabs(val) > lim ? sgn(val) * lim : val;
@@ -109,8 +108,8 @@ inline void updateDirection(
      * 3.  SUBSEQUENT LOOPS:   s.slopeSign  (+1 up or -1 down)
      *------------------------------------------------------------*/
     /* Which half of the hysteresis loop are we on? */
-    const bool climbing   = (s.slopeSign == +1);   // bottom→top
-    const bool descending = (s.slopeSign == -1);   // top→bottom
+    const bool climbing   = (s.slopeSign == +1);   // bottom -> top
+    const bool descending = (s.slopeSign == -1);   // top -> bottom
 
     /* Mark that we have completed at least one half-loop */
     if (climbing)   s.loadingFlag   = 1;
