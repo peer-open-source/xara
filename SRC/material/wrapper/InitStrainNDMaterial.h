@@ -17,11 +17,7 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
-// $Revision$
-// $Date$
-// $Source$
-
+//
 // Written: Massimo Petracca - ASDEA Software, Italy
 // Created: 03/2024
 //
@@ -29,10 +25,7 @@
 // InitStrainNDMaterial.  InitStrainNDMaterial wraps an NDMaterial
 // and imposes an initial strain
 
-
-#ifndef InitStrainNDMaterial_h
-#define InitStrainNDMaterial_h
-
+#pragma once
 #include <NDMaterial.h>
 #include <Vector.h>
 
@@ -44,34 +37,30 @@ class InitStrainNDMaterial : public NDMaterial
     InitStrainNDMaterial();
     ~InitStrainNDMaterial();
     
-    const char *getClassType(void) const { return "InitStrainNDMaterial"; }
+    const char *getClassType() const { return "InitStrainNDMaterial"; }
 
     int setTrialStrain(const Vector &strain); 
     int setTrialStrain(const Vector &strain, const Vector &rate); 
     int setTrialStrainIncr(const Vector &strain); 
     int setTrialStrainIncr(const Vector &strain, const Vector &rate); 
 
-    const Vector &getStress(void);
-    const Vector &getStrain(void);          
+    const Vector &getStress() override;
+    const Vector &getStrain() override;          
 
-    const Matrix &getTangent(void);
-    const Matrix &getInitialTangent(void);
+    const Matrix &getTangent() override;
+    const Matrix &getInitialTangent();
 
-    int commitState(void);
-    int revertToLastCommit(void);
-    int revertToStart(void);
+    int commitState() override;
+    int revertToLastCommit() override;
+    int revertToStart() override;
 
-    // send mass density to element in dynamic analysis
-    double getRho(void);
+    double getRho() override;
 
-    NDMaterial *getCopy(void);
+    NDMaterial *getCopy();
     NDMaterial *getCopy(const char *type);
-    const char *getType(void) const;
-    int getOrder(void) const;
+    const char *getType() const override;
+    int getOrder() const override;
 
-    int sendSelf(int commitTag, Channel &theChannel);
-    int recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker);    
-    
     void Print(OPS_Stream &, int flag) final;
     
     int setParameter(const char **argv, int argc, Parameter &param);
@@ -79,16 +68,11 @@ class InitStrainNDMaterial : public NDMaterial
 
     Response* setResponse(const char** argv, int argc, OPS_Stream& output);
 
-    // AddingSensitivity:BEGIN //////////////////////////////////////////
+    // AddingSensitivity
     const Vector &getStressSensitivity(int gradIndex, bool conditional);
     int commitSensitivity(const Vector &depsdh, int gradIndex, int numGrads);
-    // AddingSensitivity:END ///////////////////////////////////////////
 
   private:
     NDMaterial *theMaterial;
     Vector epsInit;
 };
-
-
-#endif
-
