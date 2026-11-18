@@ -28,25 +28,23 @@
 // Plane Stress User Defined Material
 //
 
+#include <stdlib.h> 
+#include <math.h> 
 #include <PlaneStressUserMaterial.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <MaterialResponse.h>
+
+// #define _HAVE_PSUMAT
 
 #ifdef _HAVE_PSUMAT
 
-#ifdef _WIN32
-
-#else
-#define PSUMAT psumat_
-#endif
-
+# ifdef _WIN32
+# else
+#  define PSUMAT psumat_
+# endif
 extern "C" 
-{
-  void PSUMAT(int *nstatev, int *nprops, double *props,
-              double *stress, double *strain0, double *strain1, double *dstrain,
-              double *statev, double *tangent);
-}
+void PSUMAT(int *nstatev, int *nprops, double *props,
+            double *stress, double *strain0, double *strain1, double *dstrain,
+            double *statev, double *tangent);
 #else
 void PSUMAT(int *nstatev, int *nprops, double *props,
 	    double *stress, double *strain0, double *strain1, double *dstrain,
@@ -98,9 +96,9 @@ nstatevs(istatevs), nprops(iprops)
 }
 
 
-//destructor
-PlaneStressUserMaterial::~PlaneStressUserMaterial( ) 
-{ 
+// destructor
+PlaneStressUserMaterial::~PlaneStressUserMaterial() 
+{
   if (props != 0)
     delete [] props;
   if (vprops != 0)
@@ -140,7 +138,7 @@ void PlaneStressUserMaterial::setInitials()
 }
 
 NDMaterial*
-PlaneStressUserMaterial::getCopy( ) 
+PlaneStressUserMaterial::getCopy() 
 {
   PlaneStressUserMaterial *clone ;   //new instance of this class
   clone = new PlaneStressUserMaterial(this->getTag(), nstatevs, nprops, props);
@@ -160,23 +158,23 @@ PlaneStressUserMaterial::getCopy( const char *type )
 
 
 int 
-PlaneStressUserMaterial::getOrder( ) const
+PlaneStressUserMaterial::getOrder() const
 {
-  return 3 ;
+  return 3;
 }
 
 
 const char*
-PlaneStressUserMaterial::getType( ) const 
+PlaneStressUserMaterial::getType() const 
 {
-  return "PlaneStress" ; 
+  return "PlaneStress";
 }
 
 
 
 //swap history variables
 int 
-PlaneStressUserMaterial::commitState( ) 
+PlaneStressUserMaterial::commitState() 
 {
   stress0 = stress;
   strain0 = strain;
@@ -186,14 +184,14 @@ PlaneStressUserMaterial::commitState( )
 
 
 int 
-PlaneStressUserMaterial::revertToLastCommit( )
+PlaneStressUserMaterial::revertToLastCommit()
 {
   return 0;
 }
 
 
 int
-PlaneStressUserMaterial::revertToStart( )
+PlaneStressUserMaterial::revertToStart()
 {
   strain0.Zero();
   strain.Zero();
@@ -206,11 +204,11 @@ PlaneStressUserMaterial::revertToStart( )
 
 //receive the strain
 int 
-PlaneStressUserMaterial::setTrialStrain( const Vector &strainFromElement )
+PlaneStressUserMaterial::setTrialStrain(const Vector &strainFromElement)
 {
-  strain(0) = strainFromElement(0) ;
-  strain(1) = strainFromElement(1) ;
-  strain(2) = strainFromElement(2) ;
+  strain(0) = strainFromElement(0);
+  strain(1) = strainFromElement(1);
+  strain(2) = strainFromElement(2);
 
   tangent = eTangent;
 
@@ -241,28 +239,27 @@ PlaneStressUserMaterial::setTrialStrain( const Vector &strainFromElement )
 const Vector& 
 PlaneStressUserMaterial::getStrain( )
 {
-  return strain ;
+  return strain;
 }
 
 
 const Vector&  
 PlaneStressUserMaterial::getStress( )
 {
-  return stress ;
+  return stress;
 }
 
 
 const Matrix&  
 PlaneStressUserMaterial::getTangent( )
 {
-  return tangent ;
+  return tangent;
 }
 
 const Matrix&  
-PlaneStressUserMaterial::getInitialTangent
-( )
+PlaneStressUserMaterial::getInitialTangent()
 {
-  return eTangent ;
+  return eTangent;
 }
 
 
@@ -276,7 +273,7 @@ PlaneStressUserMaterial::Print( OPS_Stream &s, int flag )
     }
     
     if (flag == OPS_PRINT_PRINTMODEL_JSON) {
-        s << "\t\t\t{";
+        s << OPS_PRINT_JSON_MATE_INDENT << "{";
         s << "\"name\": \"" << this->getTag() << "\", ";
         s << "\"type\": \"PlaneStressUserMaterial\", ";
         s << "\"properties\": [";
@@ -287,167 +284,65 @@ PlaneStressUserMaterial::Print( OPS_Stream &s, int flag )
 }
 
 
-int 
-PlaneStressUserMaterial::sendSelf(int commitTag, Channel &theChannel) 
+//cracking output - added by V.K. Papanikolaou [AUTh] - start
+const Vector&
+PlaneStressUserMaterial::getCracking()
 {
-  int res = 0;
+    static Vector vec = Vector(3);
 
-  int dataTag = this->getDbTag();
+    vec(0) = statevdata[27];                          // crack 0/1 in direction 1
 
-  static ID idData(3);
+    if ((vec(0) != 0) && (vec(0) != 1)) vec(0) = 0;   // clean unwanted values
 
-  idData(0) = this->getTag();
-  idData(1) = nstatevs;
-  idData(2) = nprops;
+    vec(1) = statevdata[38];                          // crack 0/1 in direction 2
 
-  res = theChannel.sendID(dataTag, commitTag, idData);
-  if (res < 0) 
-    opserr << "PlaneStressUserMaterial::sendSelf() - failed to send ID" << endln;
+    if ((vec(1) != 0) && (vec(1) != 1)) vec(1) = 0;   // clean unwanted values
 
-  res = theChannel.sendVector(dataTag, commitTag, strain0);
-  if (res < 0) 
-    opserr << "PlaneStressUserMaterial::sendSelf() - failed to send data" << endln;
+    vec(2) = statevdata[15] * 180 / 3.14159;          // crack angle (degrees)
 
-  res = theChannel.sendVector(dataTag, commitTag, stress0);
-  if (res < 0) 
-    opserr << "PlaneStressUserMaterial::sendSelf() - failed to send data" << endln;
+    vec(2) = (int)(vec(2) * 100.0) / 100.0;           // round to 2 decimals    
 
-  res = theChannel.sendVector(dataTag, commitTag, *statev0);
-  if (res < 0) 
-    opserr << "PlaneStressUserMaterial::sendSelf() - failed to send data" << endln;
+    if (vec(2) >= 360) vec(2) -= 360;                 // fix angle for over 360 degrees
 
-  res = theChannel.sendVector(dataTag, commitTag, *vprops);
-  if (res < 0) 
-    opserr << "PlaneStressUserMaterial::sendSelf() - failed to send data" << endln;
+    if ((vec(0) == 0) && (vec(1) == 0)) vec(2) = 0;   // zero angle for no cracking
 
-  return res;
+    return vec;
 }
-
-int 
-PlaneStressUserMaterial::recvSelf(int commitTag, Channel& theChannel, FEM_ObjectBroker& theBroker)
-{
-    int res = 0;
-
-    int dataTag = this->getDbTag();
-
-    static ID idData(3);
-
-    res = theChannel.recvID(dataTag, commitTag, idData);
-    if (res < 0) {
-        opserr << "PlaneStressUserMaterial::recvSelf -- could not recv ID" << endln;
-        return res;
-    }
-
-    this->setTag(idData(0));
-
-    if (nstatevs != idData(1))
-    {
-        nstatevs = idData(1);
-        if (statev0 != 0) delete statev0;
-        statev0 = new Vector(nstatevs);
-        if (statev != 0) delete statev;
-        statev = new Vector(nstatevs);
-        if (statevdata != 0) delete statevdata;
-        statevdata = new double[nstatevs];
-    }
-
-    if (nprops != idData(2))
-    {
-        nprops = idData(2);
-        if (vprops != 0) delete vprops;
-        vprops = new Vector(nprops);
-        if (props != 0) delete props;
-        props = new double[nprops];
-    }
-
-    res = theChannel.recvVector(dataTag, commitTag, strain0);
-    if (res < 0) {
-        opserr << "PlaneStressUserMaterial::recvSelf -- could not recv data" << endln;
-        return res;
-    }
-
-    res = theChannel.recvVector(dataTag, commitTag, stress0);
-    if (res < 0) {
-        opserr << "PlaneStressUserMaterial::recvSelf -- could not recv data" << endln;
-        return res;
-    }
-
-    res = theChannel.recvVector(dataTag, commitTag, *statev0);
-    if (res < 0) {
-        opserr << "PlaneStressUserMaterial::recvSelf -- could not recv data" << endln;
-        return res;
-    }
-
-    res = theChannel.recvVector(dataTag, commitTag, *vprops);
-    if (res < 0) {
-        opserr << "PlaneStressUserMaterial::recvSelf -- could not recv data" << endln;
-        return res;
-    }
-
-    setInitials();
-
-    return res;
-}
-
-  //cracking output - added by V.K. Papanikolaou [AUTh] - start
-  const Vector& PlaneStressUserMaterial::getCracking()
-  {
-      static Vector vec = Vector(3);
-
-      vec(0) = statevdata[27];                          // crack 0/1 in direction 1
-
-      if ((vec(0) != 0) && (vec(0) != 1)) vec(0) = 0;   // clean unwanted values
-
-      vec(1) = statevdata[38];                          // crack 0/1 in direction 2
-
-      if ((vec(1) != 0) && (vec(1) != 1)) vec(1) = 0;   // clean unwanted values
-
-      vec(2) = statevdata[15] * 180 / 3.14159;          // crack angle (degrees)
-
-      vec(2) = (int)(vec(2) * 100.0) / 100.0;           // round to 2 decimals    
-
-      if (vec(2) >= 360) vec(2) -= 360;                 // fix angle for over 360 degrees
-
-      if ((vec(0) == 0) && (vec(1) == 0)) vec(2) = 0;   // zero angle for no cracking
-
-      return vec;
-  }
   //cracking output - added by V.K. Papanikolaou [AUTh] - end
 
-  //set/getresponse - added by V.K. Papanikolaou [AUTh] - start
-  Response*
-  PlaneStressUserMaterial::setResponse(const char** argv, int argc, OPS_Stream& output)
-  {
-      // Massimo Petracca - 28/12/2021:
-      // this should be handled by the PlaneStressUserMaterial... moved here from the NDMaterial
-      if ((argc == 1) && ((strcmp(argv[0], "Damage") == 0) || (strcmp(argv[0], "damage") == 0))) {
-          output.tag("NdMaterialOutput");
-          output.attr("matType", this->getClassType());
-          output.attr("matTag", this->getTag());
-          output.tag("ResponseType", "Crack1");
-          output.tag("ResponseType", "Crack2");
-          output.tag("ResponseType", "CAngle");
-          output.endTag();
-          static Vector vec(3);
-          // use a number not used in the NDMaterial..
-          // 5 is too likely to be used if someone will implement another response there.
-          return new MaterialResponse(this, 5555, vec);
-      }
+//set/getresponse - added by V.K. Papanikolaou [AUTh] - start
+Response*
+PlaneStressUserMaterial::setResponse(const char** argv, int argc, OPS_Stream& output)
+{
+    // Massimo Petracca - 28/12/2021:
+    // this should be handled by the PlaneStressUserMaterial... moved here from the NDMaterial
+    if ((argc == 1) && ((strcmp(argv[0], "Damage") == 0) || (strcmp(argv[0], "damage") == 0))) {
+        output.tag("NdMaterialOutput");
+        output.attr("matType", this->getClassType());
+        output.attr("matTag", this->getTag());
+        output.tag("ResponseType", "Crack1");
+        output.tag("ResponseType", "Crack2");
+        output.tag("ResponseType", "CAngle");
+        output.endTag();
+        static Vector vec(3);
+        // use a number not used in the NDMaterial..
+        // 5 is too likely to be used if someone will implement another response there.
+        return new MaterialResponse(this, 5555, vec);
+    }
 
-      // otherwise call base class
-      return NDMaterial::setResponse(argv, argc, output);
-  }
+    // otherwise call base class
+    return NDMaterial::setResponse(argv, argc, output);
+}
 
-  int
-  PlaneStressUserMaterial::getResponse(int responseID, Information & matInfo)
-  {
-      switch (responseID) {
-      case 5555:
-          return matInfo.setVector(this->getCracking());
+int
+PlaneStressUserMaterial::getResponse(int responseID, Information & matInfo)
+{
+    switch (responseID) {
+    case 5555:
+        return matInfo.setVector(this->getCracking());
 
-      default:
-          return -1;
-      }
-  }
-  //set/getResponse - added by V.K. Papanikolaou [AUTh] - end
- 
+    default:
+        return -1;
+    }
+}
+
