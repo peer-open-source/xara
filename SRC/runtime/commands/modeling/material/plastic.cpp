@@ -19,12 +19,14 @@
 // April 2025
 //
 #include <set>
-#ifdef _MSC_VER 
+
+#if defined(_MSC_VER) && !defined(strcasecmp)
 #  include <string.h>
 #  define strcasecmp _stricmp
 #else
 #  include <strings.h>
 #endif
+
 #include <string.h>
 #include <Logging.h>
 #include <Parsing.h>
@@ -150,14 +152,14 @@ ParsePlasticity(ClientData clientData, Tcl_Interp *interp,
       continue;
     }
 
-    else if (strcmp(argv[i], "-rho") == 0 || 
-             strcmp(argv[i], "-density") == 0) {
+    else if (ArgMatch(argv[i], "-rho")      || 
+             ArgMatch(argv[i], "-density")) {
       if (++i >= argc) {
         opserr << "Missing value for option " << argv[i-1] << "\n";
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &density) != TCL_OK) {
-        opserr << "Invalid density value for option " << argv[i-1] << "\n";
+      if (ReadFloat(interp, argv[i], &density) != TCL_OK) {
+        opserr << "Invalid value for option " << argv[i-1] << "\n";
         return TCL_ERROR;
       }
     }
@@ -170,9 +172,9 @@ ParsePlasticity(ClientData clientData, Tcl_Interp *interp,
                << "Missing value for option " << argv[i-1] << "\n";
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &Fy) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &Fy) != TCL_OK) {
         opserr << OpenSees::PromptValueError
-               << "Invalid yield stress value for option " << argv[i-1] << "\n";
+               << "Invalid value for option " << argv[i-1] << "\n";
         return TCL_ERROR;
       }
       tracker.consume(Position::YieldStress);
@@ -185,7 +187,7 @@ ParsePlasticity(ClientData clientData, Tcl_Interp *interp,
                << "\n";
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &Fo) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &Fo) != TCL_OK) {
         opserr << OpenSees::PromptValueError
                << "Invalid initial saturation stress value " 
                << argv[i] 
@@ -208,8 +210,8 @@ ParsePlasticity(ClientData clientData, Tcl_Interp *interp,
         opserr << "Missing value for option " << argv[i-1] << "\n";
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &Fsat) != TCL_OK) {
-        opserr << "Invalid saturation stress value for option " << argv[i-1] << "\n";
+      if (ReadFloat(interp, argv[i], &Fsat) != TCL_OK) {
+        opserr << "Invalid value for option " << argv[i-1] << "\n";
         return TCL_ERROR;
       }
       // TODO: this breaks if Fy is not specified before Fsat. 
@@ -223,7 +225,7 @@ ParsePlasticity(ClientData clientData, Tcl_Interp *interp,
         opserr << "Missing value for option " << argv[i-1] << "\n";
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &overstress.limit) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &overstress.limit) != TCL_OK) {
         opserr << "Invalid overstress limit value " << argv[i-1] << "\n";
         return TCL_ERROR;
       }
@@ -233,8 +235,8 @@ ParsePlasticity(ClientData clientData, Tcl_Interp *interp,
         opserr << "Missing value for option " << argv[i-1] << "\n";
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &overstress.speed) != TCL_OK) {
-        opserr << "Invalid overstress speed value " << argv[i-1] << "\n";
+      if (ReadFloat(interp, argv[i], &overstress.speed) != TCL_OK) {
+        opserr << "Invalid value " << argv[i-1] << "\n";
         return TCL_ERROR;
       }
       if (overstress.speed < 0.0) {
@@ -249,8 +251,8 @@ ParsePlasticity(ClientData clientData, Tcl_Interp *interp,
         opserr << "Missing value for option " << argv[i-1] << "\n";
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &yield_tol) != TCL_OK) {
-        opserr << "Invalid yield tolerance value " << argv[i-1] << "\n";
+      if (ReadFloat(interp, argv[i], &yield_tol) != TCL_OK) {
+        opserr << "Invalid yield tolerance " << argv[i-1] << "\n";
         return TCL_ERROR;
       }
     }
@@ -261,7 +263,7 @@ ParsePlasticity(ClientData clientData, Tcl_Interp *interp,
         return TCL_ERROR;
       }
       if ((Tcl_GetInt(interp, argv[i], &max_iter) != TCL_OK) || (max_iter < 0)) {
-        opserr << "Invalid max iterations value " << argv[i-1] << "\n";
+        opserr << "Invalid value " << argv[i-1] << "\n";
         return TCL_ERROR;
       }
     }
@@ -283,7 +285,7 @@ ParsePlasticity(ClientData clientData, Tcl_Interp *interp,
       int argc_iso;
       TCL_Char** argv_iso;
       if (Tcl_SplitList(interp, argv[i], &argc_iso, &argv_iso) != TCL_OK) {
-        if (Tcl_GetDouble(interp, argv[i], &isotropic.Q[0]) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &isotropic.Q[0]) != TCL_OK) {
           opserr << "Invalid value for option " << argv[i-1] << "\n";
           return TCL_ERROR;
         }
@@ -292,7 +294,7 @@ ParsePlasticity(ClientData clientData, Tcl_Interp *interp,
         isotropic.Q.resize(argc_iso);
         for (int j=0; j<argc_iso; j++) {
           double val;
-          if (Tcl_GetDouble(interp, argv_iso[j], &val) != TCL_OK) {
+          if (ReadFloat(interp, argv_iso[j], &val) != TCL_OK) {
             opserr << "Invalid value for option " << argv[i-1] << "\n";
             return TCL_ERROR;
           }
@@ -315,7 +317,7 @@ ParsePlasticity(ClientData clientData, Tcl_Interp *interp,
       int argc_iso;
       TCL_Char** argv_iso;
       if (Tcl_SplitList(interp, argv[i], &argc_iso, &argv_iso) != TCL_OK) {
-        if (Tcl_GetDouble(interp, argv[i], &isotropic.b[0]) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &isotropic.b[0]) != TCL_OK) {
           opserr << OpenSees::PromptValueError
                  << "Invalid value for option " << argv[i-1] 
                  << " " << argv[i]
@@ -327,8 +329,8 @@ ParsePlasticity(ClientData clientData, Tcl_Interp *interp,
         isotropic.b.resize(argc_iso);
         for (int j=0; j<argc_iso; j++) {
           double val;
-          if (Tcl_GetDouble(interp, argv_iso[j], &val) != TCL_OK) {
-            opserr << "Invalid value for option " << argv[i-1] << "\n";
+          if (ReadFloat(interp, argv_iso[j], &val) != TCL_OK) {
+            opserr << "Invalid value for " << argv[i-1] << "\n";
             return TCL_ERROR;
           }
           isotropic.b[j] = val;
@@ -342,14 +344,14 @@ ParsePlasticity(ClientData clientData, Tcl_Interp *interp,
              (strcmp(argv[i], "-Hkin") == 0) || 
              (strcmp(argv[i], "-kinematic-hardening") == 0)) {
       if (++i >= argc) {
-        opserr << "Missing value for option " << argv[i-1] << "\n";
+        opserr << "Missing value for " << argv[i-1] << "\n";
         return TCL_ERROR;
       }
 
       int argc_kin;
       TCL_Char** argv_kin;
       if (Tcl_SplitList(interp, argv[i], &argc_kin, &argv_kin) != TCL_OK) {
-        if (Tcl_GetDouble(interp, argv[i], &kinematic.C[0]) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &kinematic.C[0]) != TCL_OK) {
           opserr << "Invalid value for option " << argv[i-1] << "\n";
           return TCL_ERROR;
         }
@@ -358,7 +360,7 @@ ParsePlasticity(ClientData clientData, Tcl_Interp *interp,
         kinematic.C.resize(argc_kin);
         for (int j=0; j<argc_kin; j++) {
           double val;
-          if (Tcl_GetDouble(interp, argv_kin[j], &val) != TCL_OK) {
+          if (ReadFloat(interp, argv_kin[j], &val) != TCL_OK) {
             opserr << "Invalid value for option " << argv[i-1] << "\n";
             return TCL_ERROR;
           }
@@ -377,7 +379,7 @@ ParsePlasticity(ClientData clientData, Tcl_Interp *interp,
       int argc_kin;
       TCL_Char** argv_kin;
       if (Tcl_SplitList(interp, argv[i], &argc_kin, &argv_kin) != TCL_OK) {
-        if (Tcl_GetDouble(interp, argv[i], &kinematic.gamma[0]) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &kinematic.gamma[0]) != TCL_OK) {
           opserr << "Invalid value for option " << argv[i-1] << "\n";
           return TCL_ERROR;
         }
@@ -386,7 +388,7 @@ ParsePlasticity(ClientData clientData, Tcl_Interp *interp,
         kinematic.gamma.resize(argc_kin);
         for (int j=0; j<argc_kin; j++) {
           double val;
-          if (Tcl_GetDouble(interp, argv_kin[j], &val) != TCL_OK) {
+          if (ReadFloat(interp, argv_kin[j], &val) != TCL_OK) {
             opserr << "Invalid value for option " << argv[i-1] << "\n";
             return TCL_ERROR;
           }
@@ -403,7 +405,7 @@ ParsePlasticity(ClientData clientData, Tcl_Interp *interp,
                << "Missing value for option " << argv[i-1] << "\n";
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &Hiso) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &Hiso) != TCL_OK) {
         opserr << OpenSees::PromptValueError
                << "Invalid value for option " << argv[i-1] << "\n";
         return TCL_ERROR;
@@ -417,7 +419,7 @@ ParsePlasticity(ClientData clientData, Tcl_Interp *interp,
     //     opserr << "Missing value for option " << argv[i-1] << "\n";
     //     return TCL_ERROR;
     //   }
-    //   if (Tcl_GetDouble(interp, argv[i], &kinematic.C[0]) != TCL_OK) {
+    //   if (ReadFloat(interp, argv[i], &kinematic.C[0]) != TCL_OK) {
     //     opserr << "Invalid value for option " << argv[i-1] << "\n";
     //     return TCL_ERROR;
     //   }
@@ -429,8 +431,8 @@ ParsePlasticity(ClientData clientData, Tcl_Interp *interp,
         opserr << "Missing value for option " << argv[i-1] << "\n";
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &hard.Hmix) != TCL_OK) {
-        opserr << "Invalid value for option " << argv[i-1] << "\n";
+      if (ReadFloat(interp, argv[i], &hard.Hmix) != TCL_OK) {
+        opserr << "Invalid value for " << argv[i-1] << "\n";
         return TCL_ERROR;
       }
       mix = true;
@@ -444,8 +446,8 @@ ParsePlasticity(ClientData clientData, Tcl_Interp *interp,
         opserr << "Missing value for option " << argv[i-1] << "\n";
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &hard.theta) != TCL_OK) {
-        opserr << "Invalid value for option " << argv[i-1] << "\n";
+      if (ReadFloat(interp, argv[i], &hard.theta) != TCL_OK) {
+        opserr << "Invalid value for " << argv[i-1] << "\n";
         return TCL_ERROR;
       }
       tracker.consume(Position::Theta);
@@ -457,7 +459,7 @@ ParsePlasticity(ClientData clientData, Tcl_Interp *interp,
     //     opserr << "Missing value for option " << argv[i-1] << "\n";
     //     return TCL_ERROR;
     //   }
-    //   if (Tcl_GetDouble(interp, argv[i], &isotropic.b[0]) != TCL_OK) {
+    //   if (ReadFloat(interp, argv[i], &isotropic.b[0]) != TCL_OK) {
     //     opserr << "Invalid value for option " << argv[i-1] << "\n";
     //     return TCL_ERROR;
     //   }
@@ -470,7 +472,7 @@ ParsePlasticity(ClientData clientData, Tcl_Interp *interp,
         opserr << "Missing value for option " << argv[i-1] << "\n";
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &delta2) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &delta2) != TCL_OK) {
         opserr << "Invalid value for option " << argv[i-1] << "\n";
         return TCL_ERROR;
       }
@@ -481,7 +483,7 @@ ParsePlasticity(ClientData clientData, Tcl_Interp *interp,
         opserr << "Missing value for option " << argv[i-1] << "\n";
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &atm) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &atm) != TCL_OK) {
         opserr << "Invalid value for option " << argv[i-1] << "\n";
         return TCL_ERROR;
       }
@@ -492,7 +494,7 @@ ParsePlasticity(ClientData clientData, Tcl_Interp *interp,
         opserr << "Missing value for option " << argv[i-1] << "\n";
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &drucker.alpha) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &drucker.alpha) != TCL_OK) {
         opserr << "Invalid value for option " << argv[i-1] << "\n";
         return TCL_ERROR;
       }
@@ -505,7 +507,7 @@ ParsePlasticity(ClientData clientData, Tcl_Interp *interp,
         opserr << "Missing value for option " << argv[i-1] << "\n";
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &drucker.alpha_p) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &drucker.alpha_p) != TCL_OK) {
         opserr << "Invalid value for option " << argv[i-1] << "\n";
         return TCL_ERROR;
       }
@@ -517,7 +519,7 @@ ParsePlasticity(ClientData clientData, Tcl_Interp *interp,
         opserr << "Missing value for option " << argv[i-1] << "\n";
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &eta) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &eta) != TCL_OK) {
         opserr << "Invalid value for option " << argv[i-1] << "\n";
         return TCL_ERROR;
       }
@@ -550,7 +552,7 @@ ParsePlasticity(ClientData clientData, Tcl_Interp *interp,
         break;
 
       case Position::Density:
-        if (Tcl_GetDouble (interp, argv[i], &density) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &density) != TCL_OK) {
             opserr << OpenSees::PromptParseError << "invalid density.\n";
             return TCL_ERROR;
         }
@@ -559,7 +561,7 @@ ParsePlasticity(ClientData clientData, Tcl_Interp *interp,
 
       // Isotropy
       case Position::E:
-        if (Tcl_GetDouble (interp, argv[i], &consts.E) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &consts.E) != TCL_OK) {
             opserr << OpenSees::PromptParseError << "invalid E.\n";
             return TCL_ERROR;
         }
@@ -567,7 +569,7 @@ ParsePlasticity(ClientData clientData, Tcl_Interp *interp,
         break;
 
       case Position::G:
-        if (Tcl_GetDouble (interp, argv[i], &consts.G) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &consts.G) != TCL_OK) {
             opserr << OpenSees::PromptParseError << "invalid G.\n";
             return TCL_ERROR;
         }
@@ -575,7 +577,7 @@ ParsePlasticity(ClientData clientData, Tcl_Interp *interp,
         break;
 
       case Position::K:
-        if (Tcl_GetDouble (interp, argv[i], &consts.K) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &consts.K) != TCL_OK) {
             opserr << OpenSees::PromptParseError << "invalid K.\n";
             return TCL_ERROR;
         }
@@ -583,7 +585,7 @@ ParsePlasticity(ClientData clientData, Tcl_Interp *interp,
         break;
 
       case Position::Nu:
-        if (Tcl_GetDouble (interp, argv[i], &consts.nu) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &consts.nu) != TCL_OK) {
             opserr << OpenSees::PromptParseError << "invalid nu.\n";
             return TCL_ERROR;
         }
@@ -591,7 +593,7 @@ ParsePlasticity(ClientData clientData, Tcl_Interp *interp,
         break;
       
       case Position::Lambda:
-        if (Tcl_GetDouble (interp, argv[i], &consts.lambda) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &consts.lambda) != TCL_OK) {
             opserr << OpenSees::PromptParseError << "invalid Lame lambda.\n";
             return TCL_ERROR;
         }
@@ -600,7 +602,7 @@ ParsePlasticity(ClientData clientData, Tcl_Interp *interp,
 
       // Yielding
       case Position::YieldStress:
-        if (Tcl_GetDouble(interp, argv[i], &Fy) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &Fy) != TCL_OK) {
             opserr << OpenSees::PromptParseError 
                    << "invalid yield stress."
                    << OpenSees::SignalMessageEnd;
@@ -609,7 +611,7 @@ ParsePlasticity(ClientData clientData, Tcl_Interp *interp,
         tracker.increment();
         break;
       case Position::SatStress:
-        if (Tcl_GetDouble (interp, argv[i], &Fsat) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &Fsat) != TCL_OK) {
           opserr << OpenSees::PromptParseError 
                   << "invalid saturation stress " 
                   << argv[i]
@@ -620,67 +622,65 @@ ParsePlasticity(ClientData clientData, Tcl_Interp *interp,
         break;
       
       case Position::SatStress0:
-        if (Tcl_GetDouble (interp, argv[i], &Fo) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &Fo) != TCL_OK) {
           opserr << OpenSees::PromptParseError 
                   << "invalid initial saturation stress.\n";
           return TCL_ERROR;
         }
         tracker.increment();
         break;
+
       // Hardening
       case Position::Hiso:
-        if (Tcl_GetDouble (interp, argv[i], &Hiso) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &Hiso) != TCL_OK) {
           opserr << OpenSees::PromptParseError 
                   << "invalid Hiso.\n";
           return TCL_ERROR;
-        } else {
-          tracker.consume(Position::Hiso);
-          tracker.consume(Position::Theta);
-          break;
         }
+        tracker.consume(Position::Hiso);
+        tracker.consume(Position::Theta);
+        break;
       case Position::Hkin:
-        if (Tcl_GetDouble (interp, argv[i], &kinematic.C[0]) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &kinematic.C[0]) != TCL_OK) {
           opserr << OpenSees::PromptParseError
                  << "invalid Hkin.\n";
           return TCL_ERROR;
-        } else {
-          tracker.consume(Position::Hkin);
-          tracker.consume(Position::Theta);
-          break;
         }
+        tracker.consume(Position::Hkin);
+        tracker.consume(Position::Theta);
+        break;
       case Position::Hsat:
-        if (Tcl_GetDouble (interp, argv[i], &isotropic.b[0]) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &isotropic.b[0]) != TCL_OK) {
           opserr << OpenSees::PromptParseError
                  << "invalid Hsat.\n";
           return TCL_ERROR;
         }
         tracker.increment();
         break;
+
       case Position::Hmix:
-        if (Tcl_GetDouble (interp, argv[i], &hard.Hmix) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &hard.Hmix) != TCL_OK) {
           opserr << OpenSees::PromptParseError
                  << "invalid Hmix.\n";
           return TCL_ERROR;
-        } else {
-          mix = true;
-          tracker.consume(Position::Hmix);
-          tracker.consume(Position::Hiso);
-          tracker.consume(Position::Hkin);
-          break;
         }
+        mix = true;
+        tracker.consume(Position::Hmix);
+        tracker.consume(Position::Hiso);
+        tracker.consume(Position::Hkin);
+        break;
       case Position::Theta:
-        if (Tcl_GetDouble (interp, argv[i], &hard.theta) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &hard.theta) != TCL_OK) {
           opserr << OpenSees::PromptParseError 
                  << "invalid hardening theta.\n";
           return TCL_ERROR;
-        } else {
-          tracker.consume(Position::Theta);
-          break;
         }
+        tracker.consume(Position::Theta);
+        break;
 
       // Drucker 
       case Position::Delta2:
-        if (Tcl_GetDouble (interp, argv[i], &delta2) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &delta2) != TCL_OK) {
           opserr << OpenSees::PromptParseError 
                  << "invalid delta2.\n";
           return TCL_ERROR;
@@ -688,7 +688,7 @@ ParsePlasticity(ClientData clientData, Tcl_Interp *interp,
         tracker.increment();
         break;
       case Position::Rho:
-        if (Tcl_GetDouble (interp, argv[i], &drucker.alpha) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &drucker.alpha) != TCL_OK) {
           opserr << OpenSees::PromptParseError 
                   << "invalid Rvol.\n";
           return TCL_ERROR;
@@ -696,7 +696,7 @@ ParsePlasticity(ClientData clientData, Tcl_Interp *interp,
         tracker.increment();
         break;
       case Position::Atm:
-        if (Tcl_GetDouble (interp, argv[i], &atm) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &atm) != TCL_OK) {
           opserr << OpenSees::PromptParseError 
                   << "invalid atm.\n";
           return TCL_ERROR;
@@ -704,7 +704,7 @@ ParsePlasticity(ClientData clientData, Tcl_Interp *interp,
         tracker.increment();
         break;
       case Position::RhoBar:
-        if (Tcl_GetDouble (interp, argv[i], &drucker.alpha_p) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &drucker.alpha_p) != TCL_OK) {
           opserr << OpenSees::PromptParseError 
                  << "invalid Rbar.\n";
           return TCL_ERROR;
@@ -713,7 +713,7 @@ ParsePlasticity(ClientData clientData, Tcl_Interp *interp,
         break;
       // Viscosity
       case Position::Eta:
-        if (Tcl_GetDouble (interp, argv[i], &eta) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &eta) != TCL_OK) {
           opserr << OpenSees::PromptParseError 
                  << "invalid eta.\n";
           return TCL_ERROR;
@@ -935,6 +935,7 @@ ParsePlasticity(ClientData clientData, Tcl_Interp *interp,
     }
     else if (tracker.contains(Position::SatStress))
       Fsat = Fy;
+
     NDMaterial* theMaterial = new J2ThreeDimensional(tag, consts.K, consts.G, 
                                                Fy, Fsat, 
                                                isotropic.b[0], 
@@ -1040,8 +1041,8 @@ ParsePlasticity(ClientData clientData, Tcl_Interp *interp,
     return TCL_OK;
   }
 
-  else if ((strcmp(argv[1], "J2PlasticityThermal") == 0) ||
-           (strcmp(argv[1], "J2Thermal") == 0)) {
+  else if ((strcasecmp(argv[1], "J2PlasticityThermal") == 0) ||
+           (strcasecmp(argv[1], "J2Thermal") == 0)) {
     NDMaterial* theMaterial = new J2PlasticityThermal(tag, 0, consts.K, consts.G, 
               Fy, 
               Fsat,
@@ -1053,7 +1054,7 @@ ParsePlasticity(ClientData clientData, Tcl_Interp *interp,
     }
     return TCL_OK;
   }
-  else if (strcmp(argv[1], "DruckerPrager") == 0 ||
+  else if (strcasecmp(argv[1], "DruckerPrager") == 0 ||
            strcmp(argv[1], "DP") == 0) {
 
     NDMaterial* theMaterial = new DruckerPrager3D(
@@ -1074,7 +1075,7 @@ ParsePlasticity(ClientData clientData, Tcl_Interp *interp,
     }
     return TCL_OK;
   }
-  else if (strcmp(argv[1], "DruckerPrager01") == 0) {
+  else if (strcasecmp(argv[1], "DruckerPrager01") == 0) {
 
     NDMaterial* theMaterial = new DruckerPlasticity01(
                                     tag,
@@ -1125,7 +1126,7 @@ TclCommand_newPlasticMaterial(ClientData clientData, Tcl_Interp *interp,
     return ParsePlasticity<Position>(clientData, interp, argc, argv);
   }
   else if ((strcmp(argv[1], "J2BeamFiber") == 0) ||
-           (strcmp(argv[1], "J2BeamThread") == 0)) {
+           (strcasecmp(argv[1], "J2BeamThread") == 0)) {
     // J2BeamFiber $tag $E $v $sigmaY $Hiso $Hkin <$rho>
     enum class Position : int {
       Tag, E, G, YieldStress, 
@@ -1226,7 +1227,7 @@ TclCommand_newPlasticMaterial(ClientData clientData, Tcl_Interp *interp,
     };
     return ParsePlasticity<Position>(clientData, interp, argc, argv);
   }
-  else if (strcmp(argv[1], "GeneralizedJ2") == 0) {
+  else if (strcasecmp(argv[1], "GeneralizedJ2") == 0) {
 
     // "GeneralizedJ2" tag? E? nu? sig0?  Hiso? Hkin? sigInf? <density?>
     enum class Position : int {
@@ -1286,7 +1287,7 @@ TclCommand_newPlasticMaterial(ClientData clientData, Tcl_Interp *interp,
   }
 
   else if (strcmp(argv[1], "DP") == 0 ||
-           strcmp(argv[1], "DruckerPrager")  == 0) {
+           strcasecmp(argv[1], "DruckerPrager")  == 0) {
 
     // DruckerPrager tag? K? G? sigma_y? rho? rho_bar? Kinf? Ko? delta1? delta2? H? theta? <massDensity? atm?>
     enum class Position : int {
@@ -1302,7 +1303,7 @@ TclCommand_newPlasticMaterial(ClientData clientData, Tcl_Interp *interp,
     };
     return ParsePlasticity<Position>(clientData, interp, argc, argv);
   }
-  else if (strcmp(argv[1], "DruckerPrager01") == 0) {
+  else if (strcasecmp(argv[1], "DruckerPrager01") == 0) {
 
     // DruckerPrager tag? K? G? sigma_y? rho? rho_bar? Kinf? Ko? delta1? delta2? H? theta? <massDensity? atm?>
     enum class Position : int {
