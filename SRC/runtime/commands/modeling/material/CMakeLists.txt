@@ -28,4 +28,8 @@ target_sources(XaraCmds_Modeling PRIVATE
   isotropy.cpp
   boucwen.cpp
   multiyield.cpp
+  mises_bounding.cpp
+  cam_clay.cpp
+  drucker.cpp
+  montans.cpp
 )
