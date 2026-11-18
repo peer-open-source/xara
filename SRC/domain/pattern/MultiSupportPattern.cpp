@@ -140,7 +140,7 @@ MultiSupportPattern::sendSelf(int commitTag, Channel &theChannel)
   if (dbMotions == 0)
     dbMotions = theChannel.getDbTag();
   myData(1) = dbMotions;
-  
+
   if (theChannel.sendID(myDbTag, commitTag, myData) < 0) {
     opserr << "MultiSupportPattern::sendSelf - channel failed to send the initial ID\n";
     return -1;
@@ -187,8 +187,7 @@ MultiSupportPattern::sendSelf(int commitTag, Channel &theChannel)
 }
 
 int 
-MultiSupportPattern::recvSelf(int commitTag, Channel &theChannel, 
-			 FEM_ObjectBroker &theBroker)
+MultiSupportPattern::recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker)
 {
   // get my current database tag
   // NOTE - dbTag equals 0 if not sending to a database OR has not yet been sent

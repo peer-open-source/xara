@@ -65,7 +65,7 @@ ShellDKGQ::ShellDKGQ()
 // full constructor
 ShellDKGQ::ShellDKGQ(int tag, int node1, int node2, int node3, int node4,
                      SectionForceDeformation &theMaterial)
-    : Element(tag, ELE_TAG_ShellDKGQ), connectedExternalNodes(4), load(0), Ki(0)
+  : Element(tag, ELE_TAG_ShellDKGQ), connectedExternalNodes(4), load(0), Ki(0)
 {
 
   connectedExternalNodes(0) = node1;
@@ -355,7 +355,7 @@ ShellDKGQ::getResponse(int responseID, Information &eleInfo)
   switch (responseID) {
   case 1: // global forces
     return eleInfo.setVector(this->getResistingForce());
-    break;
+
 
   case 2: // stresses
     for (int i = 0; i < 4; i++) {
@@ -373,7 +373,7 @@ ShellDKGQ::getResponse(int responseID, Information &eleInfo)
       cnt += 8;
     }
     return eleInfo.setVector(stresses);
-    break;
+
   case 3: //strain
     for (int i = 0; i < 4; i++) {
 
@@ -390,7 +390,7 @@ ShellDKGQ::getResponse(int responseID, Information &eleInfo)
       cnt += 8;
     }
     return eleInfo.setVector(strains);
-    break;
+
   default:
     return -1;
   }
@@ -399,10 +399,11 @@ ShellDKGQ::getResponse(int responseID, Information &eleInfo)
   //return 0;
 }
 
-//return stiffness matrix
-const Matrix &ShellDKGQ::getTangentStiff()
+
+const Matrix &
+ShellDKGQ::getTangentStiff()
 {
-  int tang_flag = 1; // get the tangent
+  int tang_flag = 1;
 
   // do tangent and residual here
   formResidAndTangent(tang_flag);
@@ -576,13 +577,13 @@ ShellDKGQ::getInitialStiff()
       kk = 0;
       for (int k = 0; k < ShellDKGQ::numberNodes; k++) {
 
-        //extract BK
+        // extract BK
         for (int p = 0; p < nstress; p++) {
           for (int q = 0; q < ndf; q++)
             BK(p, q) = saveB[p][q][k];
         }
 
-        //stiffJKlocal = BJtranD * BK
+        // stiffJKlocal = BJtranD * BK
         stiffJKlocal.addMatrixProduct(0.0, BJtranD, BK, 1.0);
 
         //transpose dof and coordinates
@@ -591,7 +592,7 @@ ShellDKGQ::getInitialStiff()
         stiffJK3.addMatrixProduct(0.0, TmatTran, stiffJK2, 1.0);
         stiffJK.addMatrixProduct(0.0, stiffJK3, Tmat, 1.0);
 
-        //generate stiff
+        // generate stiff
         for (int p = 0; p < ndf; p++) {
           for (int q = 0; q < ndf; q++) {
             stiff(jj + p, kk + q) += stiffJK(p, q);
@@ -611,8 +612,9 @@ ShellDKGQ::getInitialStiff()
   return stiff;
 }
 
-//return mass matrix
-const Matrix &ShellDKGQ::getMass()
+
+const Matrix &
+ShellDKGQ::getMass()
 {
   int tangFlag = 1;
 
@@ -629,14 +631,16 @@ void ShellDKGQ::zeroLoad()
   return;
 }
 
-int ShellDKGQ::addLoad(ElementalLoad *theLoad, double loadFactor)
+int 
+ShellDKGQ::addLoad(ElementalLoad *theLoad, double loadFactor)
 {
   opserr << "ShellDKGQ::addLoad - load type unknown for ele with tag: "
          << this->getTag() << endln;
   return -1;
 }
 
-int ShellDKGQ::addInertiaLoadToUnbalance(const Vector &accel)
+int 
+ShellDKGQ::addInertiaLoadToUnbalance(const Vector &accel)
 {
   int tangFlag = 1;
 
@@ -745,7 +749,7 @@ ShellDKGQ::formInertiaTerms(int tangFlag)
       //momentum += ( shp[massIndex][j] * nodePointers[j]->getTrialAccel() ) ;
       momentum.addVector(1.0, nodePointers[j]->getTrialAccel(), shp[massIndex][j]);
 
-    //density
+    // density
     rhoH = materialPointers[i]->getRho();
 
     //multiply acceleration by density to form momentum
@@ -781,10 +785,10 @@ ShellDKGQ::formInertiaTerms(int tangFlag)
   } //end for i gauss loop
 }
 
-//*********************************************************************
 
-//form residual and tangent
-void ShellDKGQ::formResidAndTangent(int tang_flag)
+
+void
+ShellDKGQ::formResidAndTangent(int tang_flag)
 {
   //
   //  six(6) nodal dof's ordered:
@@ -823,12 +827,11 @@ void ShellDKGQ::formResidAndTangent(int tang_flag)
   //  Shear strains gamma02, gamma12 constant through cross section
   //     neglected in this shell element   Zero();
   //
-  static const int ndf      = 6; // 2 membrane + 3 moment + drill
-  static const int nstress  = 8; // 3 membrane , 3 moment, 2 shear
+  static constexpr int ndf      = 6; // 2 membrane + 3 moment + drill
+  static constexpr int nstress  = 8; // 3 membrane , 3 moment, 2 shear
 
   int jj, kk;
   int i, j, k, p, q;
-  int p1, q1, p2, q2;
 
   int success;
 
@@ -867,7 +870,7 @@ void ShellDKGQ::formResidAndTangent(int tang_flag)
 
   Matrix Tmat(6, 6); //local-global coordinates transform matrix
 
-  Matrix TmatTran(6, 6);
+  Matrix TmatTran(6,6);
 
   Matrix Pmat(6, 6); //transform dofs order
 
@@ -885,8 +888,7 @@ void ShellDKGQ::formResidAndTangent(int tang_flag)
 
   static Matrix BJP(nstress, ndf); //BJ * Pmat, transform the dof order
 
-  static Matrix BJPT(
-      nstress, ndf); //BJP * Tmmat, from global coordinates to local coordinates
+  static Matrix BJPT(nstress, ndf); //BJP * Tmmat, from global coordinates to local coordinates
 
   static Matrix Bmembrane(3, 3); //membrane B matrix
 
@@ -897,7 +899,7 @@ void ShellDKGQ::formResidAndTangent(int tang_flag)
   static double saveB[nstress][ShellDKGQ::ndf][ShellDKGQ::numberNodes];
   //---------------------------------------------------------------
 
-  //zero stiffness and residual
+  // zero stiffness and residual
   stiff.Zero();
   resid.Zero();
 
@@ -966,7 +968,7 @@ void ShellDKGQ::formResidAndTangent(int tang_flag)
     //zero the strains
     strain.Zero();
 
-    // j-node loop to compute strain
+    // compute strain
     for (int j = 0; j < ShellDKGQ::numberNodes; j++) {
 
       //compute B matrix
@@ -982,7 +984,7 @@ void ShellDKGQ::formResidAndTangent(int tang_flag)
         }
       }
 
-      // nodal "displacements"
+      // nodal displacements
       const Vector &ul = nodePointers[j]->getTrialDisp();
 
       //compute the strain
@@ -993,7 +995,7 @@ void ShellDKGQ::formResidAndTangent(int tang_flag)
       //strain += (BJ*ul);
       strain.addMatrixVector(1.0, BJPT, ul, 1.0);
 
-    } //end j-node loop
+    }
 
     //send the strain to the material
     success = materialPointers[i]->setTrialSectionDeformation(strain);
@@ -1012,20 +1014,20 @@ void ShellDKGQ::formResidAndTangent(int tang_flag)
     //residual and tangent calculations node loops
 
     jj = 0;
-    for (j = 0; j < ShellDKGQ::numberNodes; j++) {
+    for (int j = 0; j < ShellDKGQ::numberNodes; j++) {
 
-      //extract BJ
-      for (p = 0; p < nstress; p++) {
+      // extract BJ
+      for (int p = 0; p < nstress; p++) {
         for (q = 0; q < ndf; q++)
           BJ(p, q) = saveB[p][q][j];
-      } // end for p
+      }
       //multiply bending terms by -1.0 for correct statement of equilibrium
-      for (p = 3; p < 6; p++) {
+      for (int p = 3; p < 6; p++) {
         for (q = 3; q < 6; q++)
           BJ(p, q) *= (-1.0);
       }
 
-      //transpose BJtran=transpose(BJ);
+      // transpose BJtran=transpose(BJ);
       for (p = 0; p < ndf; p++) {
         for (q = 0; q < nstress; q++)
           BJtran(p, q) = BJ(q, p);
@@ -1053,7 +1055,7 @@ void ShellDKGQ::formResidAndTangent(int tang_flag)
           for (p = 0; p < nstress; p++) {
             for (q = 0; q < ndf; q++)
               BK(p, q) = saveB[p][q][k];
-          } // end for p
+          }
 
           //stiffJKlocal = BJtranD * BK
           stiffJKlocal.addMatrixProduct(0.0, BJtranD, BK, 1.0);
@@ -1106,11 +1108,8 @@ void ShellDKGQ::computeBasis()
   // nodal coordinate differences
 
   const Vector &coor0 = nodePointers[0]->getCrds();
-
   const Vector &coor1 = nodePointers[1]->getCrds();
-
   const Vector &coor2 = nodePointers[2]->getCrds();
-
   const Vector &coor3 = nodePointers[3]->getCrds();
 
   v1.Zero();
@@ -1284,21 +1283,21 @@ const Matrix &ShellDKGQ::assembleB(const Matrix &Bmembrane, const Matrix &Bbend,
   B.Zero();
   //assemble B from sub-matrices
 
-  //membrane parts
+  // membrane
   for (int p = 0; p < 3; p++) {
 
     for (int q = 0; q < 3; q++)
       B(p, q) = Bmembrane(p, q);
   }
 
-  //bending parts
+  // bending
   for (int p = 3; p < 6; p++) {
     pp = p - 3;
     for (int q = 3; q < 6; q++)
       B(p, q) = Bbend(pp, q - 3);
   }
 
-  //shear parts
+  // shear
   for (int p = 0; p < 2; p++) {
     pp = p + 6;
 
@@ -1312,8 +1311,9 @@ const Matrix &ShellDKGQ::assembleB(const Matrix &Bmembrane, const Matrix &Bbend,
 //***********************************************************************
 //compute Bmembrane matrix
 
-const Matrix &ShellDKGQ::computeBmembrane(int node, const double shp[3][4],
-                                          const double shpDrill[4][4])
+const Matrix &
+ShellDKGQ::computeBmembrane(int node, const double shp[3][4],
+                            const double shpDrill[4][4])
 {
   static Matrix Bmembrane(3, 3);
 
@@ -1337,10 +1337,10 @@ const Matrix &ShellDKGQ::computeBmembrane(int node, const double shp[3][4],
   return Bmembrane;
 }
 
-//***********************************************************************
-//compute Bbend matrix
 
-const Matrix &ShellDKGQ::computeBbend(int node, const double shpBend[6][12])
+
+const Matrix &
+ShellDKGQ::computeBbend(int node, const double shpBend[6][12])
 {
   static Matrix Bbend(3, 3);
 
@@ -1436,7 +1436,7 @@ void ShellDKGQ::shape2d(double ss, double tt, const double x[2][4],
     temp      = shp[0][i] * sx[0][0] + shp[1][i] * sx[1][0];
     shp[1][i] = shp[0][i] * sx[0][1] + shp[1][i] * sx[1][1];
     shp[0][i] = temp;
-  } // end for i
+  }
 
   return;
 }
@@ -1495,12 +1495,11 @@ void ShellDKGQ::shapeDrill(double ss, double tt, const double x[2][4],
   //           |  Nv,1  |
   //           |  Nv,2  |
   for (int k = 0; k < 4; k++) {
-
     shpDrill[0][k] = shptemp[0][k] * sx[0][0] + shptemp[1][k] * sx[1][0];
     shpDrill[1][k] = shptemp[0][k] * sx[0][1] + shptemp[1][k] * sx[1][1];
     shpDrill[2][k] = shptemp[2][k] * sx[0][0] + shptemp[3][k] * sx[1][0];
     shpDrill[3][k] = shptemp[2][k] * sx[0][1] + shptemp[3][k] * sx[1][1];
-  } //end for k
+  }
 
   return;
 }

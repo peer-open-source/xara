@@ -1251,70 +1251,66 @@ TwentySevenNodeBrick::getMassTensor()
 ////#############################################################################
 
 tensor TwentySevenNodeBrick::stiffness_matrix(const tensor & K)
-  {
+{
 //    int K_dim[] = {20,3,3,20};
 //    tensor K(4,K_dim,0.0);
-    BJmatrix Kmatrix(81,81,0.0);
+  BJmatrix Kmatrix(81,81,0.0);
 
-    int Ki=0;
-    int Kj=0;
+  int Ki=0;
+  int Kj=0;
 
-    for ( int i=1 ; i<=27 ; i++ )
+  for (int i=1 ; i<=27 ; i++ ) {
+    for ( int j=1 ; j<=27 ; j++ )
+    {
+      for ( int k=1 ; k<=3 ; k++ )
       {
-        for ( int j=1 ; j<=27 ; j++ )
-          {
-            for ( int k=1 ; k<=3 ; k++ )
-              {
-                for ( int l=1 ; l<=3 ; l++ )
-                  {
-                    Ki = k+3*(i-1);
-                    Kj = l+3*(j-1);
-                    //::printf("i=%d k=%d  Ki=%d       j=%d l=%d  Kj=%d\n",i,k,Ki,j,l,Kj);
+        for ( int l=1 ; l<=3 ; l++ )
+        {
+          Ki = k+3*(i-1);
+          Kj = l+3*(j-1);
 
-                    Kmatrix.val( Ki , Kj ) = K.cval(i,k,l,j);
-                  }
-              }
-          }
+          Kmatrix.val( Ki , Kj ) = K.cval(i,k,l,j);
+        }
       }
-    return Kmatrix;
+    }
   }
+  return Kmatrix;
+}
 
-//#############################################################################
 
-////#############################################################################
 tensor TwentySevenNodeBrick::mass_matrix(const tensor & M)
-  {
-    //    int K_dim[] = {20,3,3,20};
-    //    tensor K(4,K_dim,0.0);
-    BJmatrix Mmatrix(81,81,0.0);
+{
+  //    int K_dim[] = {20,3,3,20};
+  //    tensor K(4,K_dim,0.0);
+  BJmatrix Mmatrix(81,81,0.0);
 
-    for ( int i=1 ; i<=81 ; i++ )
-      {
-        for ( int j=1 ; j<=81 ; j++ )
-          {
-             Mmatrix.val( i , j ) = M.cval(i,j);
-             //  ::printf("Mi Mj %d %d %+6.2e ",Mi,Mj,Mmatrix.val( Mi , Mj ) );
-          }
-      }
-    return Mmatrix;
-  }
+  for ( int i=1 ; i<=81 ; i++ )
+    {
+      for ( int j=1 ; j<=81 ; j++ )
+        {
+            Mmatrix.val( i , j ) = M.cval(i,j);
+            //  ::printf("Mi Mj %d %d %+6.2e ",Mi,Mj,Mmatrix.val( Mi , Mj ) );
+        }
+    }
+  return Mmatrix;
+}
 ////#############################################################################
 
 ////#############################################################################
 tensor TwentySevenNodeBrick::Jacobian_3D(tensor dh)
-  {
-     tensor N_C = Nodal_Coordinates();
-     tensor Jacobian_3D = dh("ij") * N_C("ik");
-     return Jacobian_3D;
-  }
+{
+    tensor N_C = Nodal_Coordinates();
+    tensor Jacobian_3D = dh("ij") * N_C("ik");
+    return Jacobian_3D;
+}
 
 //#############################################################################
 tensor TwentySevenNodeBrick::Jacobian_3Dinv(tensor dh)
-  {
-     tensor N_C = Nodal_Coordinates();
-     tensor Jacobian_3Dinv = (dh("ij") * N_C("ik")).inverse();
-     return Jacobian_3Dinv;
-  }
+{
+    tensor N_C = Nodal_Coordinates();
+    tensor Jacobian_3Dinv = (dh("ij") * N_C("ik")).inverse();
+    return Jacobian_3Dinv;
+}
 
 
 ////#############################################################################

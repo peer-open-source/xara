@@ -22,10 +22,6 @@
 // 9-node lagrandian shell element with membrane and drill
 //
 
-#include <stdio.h> 
-#include <stdlib.h> 
-#include <math.h> 
-
 #include <ID.h> 
 #include <Vector.h>
 #include <Matrix.h>

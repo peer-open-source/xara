@@ -68,9 +68,9 @@ double ShellNLDKGQThermal::wg[4];
 
 //null constructor
 ShellNLDKGQThermal::ShellNLDKGQThermal()
-    : Element(0, ELE_TAG_ShellNLDKGQThermal), connectedExternalNodes(4),
-      CstrainGauss(32), TstrainGauss(32), load(0),
-      Ki(0) //modify for geometric nonlinearity
+  : Element(0, ELE_TAG_ShellNLDKGQThermal), connectedExternalNodes(4),
+    CstrainGauss(32), TstrainGauss(32), load(0),
+    Ki(0)
 {
   for (int i = 0; i < 4; i++)
     materialPointers[i] = 0;
@@ -91,8 +91,8 @@ ShellNLDKGQThermal::ShellNLDKGQThermal()
   wg[3] = 1.0;
 }
 
-//*********************************************************************
-//full constructor
+
+
 ShellNLDKGQThermal::ShellNLDKGQThermal(int tag, int node1, int node2, int node3,
                                        int node4,
                                        SectionForceDeformation &theMaterial)
@@ -100,23 +100,22 @@ ShellNLDKGQThermal::ShellNLDKGQThermal(int tag, int node1, int node2, int node3,
       CstrainGauss(32), TstrainGauss(32), load(0),
       Ki(0) //modify for geometric nonlinearity
 {
-  int i;
 
   connectedExternalNodes(0) = node1;
   connectedExternalNodes(1) = node2;
   connectedExternalNodes(2) = node3;
   connectedExternalNodes(3) = node4;
 
-  for (i = 0; i < 4; i++) {
+  for (int i = 0; i < 4; i++) {
 
     materialPointers[i] = theMaterial.getCopy();
 
     if (materialPointers[i] == 0) {
       opserr << "ShellNLDKGQThermal::constructor - failed to get a material of "
                 "type: ShellSection\n";
-    } //end if
+    }
 
-  } //end for i
+  }
 
   sg[0] = -one_over_root3;
   sg[1] = one_over_root3;
@@ -143,20 +142,17 @@ ShellNLDKGQThermal::ShellNLDKGQThermal(int tag, int node1, int node2, int node3,
 
   counterTemperature = 0;
 }
-//******************************************************************
 
-//destructor
+
 ShellNLDKGQThermal::~ShellNLDKGQThermal()
 {
-  int i;
-  for (i = 0; i < 4; i++) {
+  for (int i = 0; i < 4; i++) {
 
     delete materialPointers[i];
     materialPointers[i] = 0;
 
-    nodePointers[i] = 0;
-
-  } //end for i
+    nodePointers[i] = nullptr;
+  }
 
   if (load != 0)
     delete load;
@@ -164,9 +160,9 @@ ShellNLDKGQThermal::~ShellNLDKGQThermal()
   if (Ki != 0)
     delete Ki;
 }
-//**************************************************************************
 
-//set domain
+
+
 void ShellNLDKGQThermal::setDomain(Domain *theDomain)
 {
   int i;
@@ -197,10 +193,14 @@ void ShellNLDKGQThermal::setDomain(Domain *theDomain)
 }
 
 //get the number of external nodes
-int ShellNLDKGQThermal::getNumExternalNodes() const { return 4; }
+int ShellNLDKGQThermal::getNumExternalNodes() const 
+{
+  return 4;
+}
 
-//return connected external nodes
-const ID &ShellNLDKGQThermal::getExternalNodes()
+
+const ID &
+ShellNLDKGQThermal::getExternalNodes()
 {
   return connectedExternalNodes;
 }
@@ -229,13 +229,12 @@ int ShellNLDKGQThermal::commitState()
   return success;
 }
 
-//revert to last commit
+
 int ShellNLDKGQThermal::revertToLastCommit()
 {
-  int i;
   int success = 0;
 
-  for (i = 0; i < 4; i++)
+  for (int i = 0; i < 4; i++)
     success += materialPointers[i]->revertToLastCommit();
 
   //add for geometric nonlinearity
@@ -479,20 +478,20 @@ int ShellNLDKGQThermal::getResponse(int responseID, Information &eleInfo)
 }
 
 //return stiffness matrix
-const Matrix &ShellNLDKGQThermal::getTangentStiff()
+const Matrix &
+ShellNLDKGQThermal::getTangentStiff()
 {
   int tang_flag = 1; //get the tangent
 
   //do tangent and residual here
   formResidAndTangent(tang_flag);
-#ifdef _SDEBUG
-  // opserr<<stiff<<endln;
-#endif
+
   return stiff;
 }
 
 //return secant matrix
-const Matrix &ShellNLDKGQThermal::getInitialStiff()
+const Matrix &
+ShellNLDKGQThermal::getInitialStiff()
 {
   if (Ki != 0)
     return *Ki;
@@ -510,12 +509,9 @@ const Matrix &ShellNLDKGQThermal::getInitialStiff()
   int jlast, jnew; //add for geometric nonlinearity
 
   int p1, q1;
-
   int p2, q2;
-
   int p3, q3;
 
-  int pp, qq;
 
   int success;
 
@@ -528,8 +524,7 @@ const Matrix &ShellNLDKGQThermal::getInitialStiff()
   //add for geometric nonlinearity
   static Vector incrDisp(ndf); //total displacement
 
-  static Vector Cstrain(
-      nstress); //commit strain last step/ add for geometric nonlinearity
+  static Vector Cstrain(nstress); //commit strain last step/ add for geometric nonlinearity
 
   static Vector strain(nstress); //strain
   //add for geometric nonlinearity
@@ -539,8 +534,7 @@ const Matrix &ShellNLDKGQThermal::getInitialStiff()
 
   static double shp[3][numnodes]; //shape function 2d at a gauss point
 
-  static double
-      shpDrill[4][numnodes]; //shape function drilling dof at a gauss point
+  static double shpDrill[4][numnodes]; //shape function drilling dof at a gauss point
 
   static double shpBend[6][12]; //shape function - bending part at a gauss point
 
@@ -555,11 +549,8 @@ const Matrix &ShellNLDKGQThermal::getInitialStiff()
   static Matrix stiffJKgeo(3, 3); //nodeJK stiffness,for geometric nonlinearity
 
   static Matrix stiffJKlocal(ndf, ndf); //nodeJK stiffness, local coordinates
-
   static Matrix stiffJK1(ndf, ndf);
-
   static Matrix stiffJK2(ndf, ndf);
-
   static Matrix stiffJK3(ndf, ndf);
 
   //static Vector residJ1(ndf);
@@ -607,15 +598,12 @@ const Matrix &ShellNLDKGQThermal::getInitialStiff()
   //static Matrix BJPT(nstress,ndf); //BJP * Tmat, from global coordinates to local coordinates
 
   static Matrix Bmembrane(3, 3); //membrane B matrix
-
   static Matrix Bbend(3, 3); //bending B matrix
-
   static Matrix Bshear(2, 3); //shear B matrix (zero)
 
   static double saveB[nstress][ndf][numnodes];
 
   //Added for geometric nonlinearity
-  //BG
   static Matrix BGJ(2, 3);
 
   static Matrix BGJtran(3, 2);
@@ -643,8 +631,8 @@ const Matrix &ShellNLDKGQThermal::getInitialStiff()
   Pmat(4, 3) = one;
   Pmat(5, 4) = one;
   //transpose PmatTran=transpose(Pmat)
-  for (p1 = 0; p1 < 6; p1++) {
-    for (q1 = 0; q1 < 6; q1++) {
+  for (int p1 = 0; p1 < 6; p1++) {
+    for (int q1 = 0; q1 < 6; q1++) {
       PmatTran(p1, q1) = Pmat(q1, p1);
     }
   }
@@ -1076,13 +1064,6 @@ int ShellNLDKGQThermal::addLoad(ElementalLoad *theLoad, double loadFactor)
                         shapefn2d(xi, eta, 4) * theNode4Crds(i);
       }
 
-#ifdef _SDEBUG
-      if (this->getTag() == 1) {
-        opserr << "ShellMITC4Thermal::addLoad at the section " << j
-               << " --theIntCrds" << theIntCrds << endln;
-      }
-#endif
-
       Vector dataMixV =
           ((ThermalActionWrapper *)theLoad)->getIntData(theIntCrds);
 
@@ -1090,7 +1071,7 @@ int ShellNLDKGQThermal::addLoad(ElementalLoad *theLoad, double loadFactor)
       residThermal[2 * j] = s(0);
       residThermal[2 * j + 1] = s(1);
 
-    } //end of for loop
+    }
 
   }
   //end of thermalActionWrapper
@@ -1139,7 +1120,8 @@ int ShellNLDKGQThermal::addInertiaLoadToUnbalance(const Vector &accel)
 }
 
 //get residual
-const Vector &ShellNLDKGQThermal::getResistingForce()
+const Vector &
+ShellNLDKGQThermal::getResistingForce()
 {
   int tang_flag = 0; //don't get the tangent
 
@@ -1155,9 +1137,7 @@ const Vector &ShellNLDKGQThermal::getResistingForce()
 //	resid[i] +=residThermal[i];
 //}
 //counterTemperature++;
-#ifdef _SDEBUG
-  opserr << "ShellNL Resid " << resid << endln;
-#endif
+
   return resid;
 }
 
@@ -1535,11 +1515,6 @@ int ShellNLDKGQThermal::formResidAndTangent(int tang_flag)
       Bmembrane = computeBmembrane(j, shp, shpDrill);
 
       Bbend = computeBbend(j, shpBend);
-#ifdef _SDEBUG
-      if (this->getTag() == 1 && i == 3)
-        opserr << "ShellNLDKGQ " << this->getTag() << " Bbend  " << Bbend
-               << endln;
-#endif
 
       BJ = assembleB(Bmembrane, Bbend, Bshear);
 
@@ -1653,14 +1628,7 @@ int ShellNLDKGQThermal::formResidAndTangent(int tang_flag)
 
     stress *= dvol[i];        //for Resid integration
     membraneForce *= dvol[i]; //for stiffJKgeo integration
-#ifdef _SDEBUG
-    if (this->getTag() == 1) {
-      if (tang_flag == 0)
-        opserr << "Shell UL resid---";
-      else if (tang_flag == 1)
-        opserr << "Shell UL tangent---";
-    }
-#endif
+
     //dd *= dvol[i];
     if (tang_flag == 1) {
       dd = materialPointers[i]->getSectionTangent();

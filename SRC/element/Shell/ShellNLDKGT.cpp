@@ -41,9 +41,6 @@
 #include <ElementResponse.h>
 #include <Parameter.h>
 
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
-
 using OpenSees::VectorND;
 using OpenSees::MatrixND;
 
@@ -702,7 +699,7 @@ ShellNLDKGT::getInitialStiff()
 
       BGJ = computeBG(j, shpBend);
 
-      //nodal "displacements"  - need to be modified for geometric nonlinearity
+      // nodal displacements  - need to be modified for geometric nonlinearity
       //delta displacements
       //in global coordinates
       const Vector &TrialDisp  = nodePointers[j]->getTrialDisp();
@@ -818,7 +815,7 @@ ShellNLDKGT::getInitialStiff()
         for (int p = 0; p < nstress; p++) {
           for (int q = 0; q < ndf; q++)
             BK(p, q) = saveB[p][q][k];
-        } // end for p
+        }
 
         //stiffJKlinear = BJtranD * BK - modify for geometric nonlinearity
         stiffJKlinear.addMatrixProduct(0.0, BJtranD, BK, 1.0);
@@ -860,34 +857,38 @@ ShellNLDKGT::getInitialStiff()
   return stiff;
 }
 
-//return mass matrix
-const Matrix &ShellNLDKGT::getMass()
+
+const Matrix &
+ShellNLDKGT::getMass()
 {
   int tangFlag = 1;
   formInertiaTerms(tangFlag);
   return mass;
 }
 
-void ShellNLDKGT::zeroLoad()
+
+void 
+ShellNLDKGT::zeroLoad()
 {
   if (load != 0)
     load->Zero();
   return;
 }
 
-int ShellNLDKGT::addLoad(ElementalLoad *theLoad, double loadFactor)
+int 
+ShellNLDKGT::addLoad(ElementalLoad *theLoad, double loadFactor)
 {
   opserr << "ShellNLDKGT::addLoad - load type unknown for ele with tag: "
          << this->getTag() << endln;
   return -1;
 }
 
-int ShellNLDKGT::addInertiaLoadToUnbalance(const Vector &accel)
+int 
+ShellNLDKGT::addInertiaLoadToUnbalance(const Vector &accel)
 {
   int tangFlag = 1;
   static Vector r(18);
 
-  int i;
 
   int allRhoZero = 0;
   for (int i = 0; i < 4; i++) {
@@ -971,7 +972,7 @@ void ShellNLDKGT::formInertiaTerms(int tangFlag)
 
   static VectorND<ndf> momentum;
 
-  int i, j, k, p;
+  int j, k;
   int jj, kk;
 
   double temp, rhoH, massJK;
@@ -1057,7 +1058,7 @@ ShellNLDKGT::formResidAndTangent(int tang_flag)
   static constexpr int ngauss = 4;
   static constexpr int numnodes = 3;
 
-  int i, j, k, p, q;
+  int j, k, p, q;
   int jj, kk;
   int jlast, jnew; //add for geometric nonlinearity
 
@@ -1125,16 +1126,14 @@ ShellNLDKGT::formResidAndTangent(int tang_flag)
   static Matrix BK(nstress, ndf);      // B matrix node K
   static Matrix BJtranD(ndf, nstress); //BJtran * dd
   static Matrix BJP(nstress, ndf);     //BJ * Pmat, transform the dof order
-  static Matrix BJPT(
-      nstress, ndf); //BJP * Tmmat, from global coordinates to local coordinates
+  static Matrix BJPT(nstress, ndf);    //BJP * Tmmat, from global coordinates to local coordinates
 
   static Matrix Bmembrane(3, 3); //membrane B matrix
   static Matrix Bbend(3, 3);     //bending B matrix
   static Matrix Bshear(2, 3);    //shear B matrix (zero)
   static double saveB[nstress][ndf][numnodes];
 
-  //Added for geometric nonlinearity
-  //BG
+  // Added for geometric nonlinearity
   static Matrix BGJ(2, 3);
   static Matrix BGJtran(3, 2);
   static Matrix stiffBGM(3, 2); // BGJtran * membraneForce
@@ -1159,7 +1158,7 @@ ShellNLDKGT::formResidAndTangent(int tang_flag)
   Pmat(3, 2) = 1.0;
   Pmat(4, 3) = 1.0;
   Pmat(5, 4) = 1.0;
-  //transpose PmatTran=transpose(Pmat)
+  // transpose PmatTran=transpose(Pmat)
   for (p1 = 0; p1 < 6; p1++) {
     for (q1 = 0; q1 < 6; q1++) {
       PmatTran(p1, q1) = Pmat(q1, p1);
@@ -1514,14 +1513,9 @@ void ShellNLDKGT::updateBasis()
   //get two vectors (v1, v2) in plane of shell by
   // nodal coordinate differences
 
-  const Vector &coor0 =
-      nodePointers[0]->getCrds() + nodePointers[0]->getTrialDisp();
-
-  const Vector &coor1 =
-      nodePointers[1]->getCrds() + nodePointers[1]->getTrialDisp();
-
-  const Vector &coor2 =
-      nodePointers[2]->getCrds() + nodePointers[2]->getTrialDisp();
+  const Vector &coor0 = nodePointers[0]->getCrds() + nodePointers[0]->getTrialDisp();
+  const Vector &coor1 = nodePointers[1]->getCrds() + nodePointers[1]->getTrialDisp();
+  const Vector &coor2 = nodePointers[2]->getCrds() + nodePointers[2]->getTrialDisp();
 
   v1.Zero();
   v1 = coor1;
@@ -1535,7 +1529,7 @@ void ShellNLDKGT::updateBasis()
   double length = v1.Norm();
   v1 /= length;
 
-  //Gram-Schmidt process for v2
+  // Gram-Schmidt process for v2
 
   double alpha = v2 ^ v1;
 
@@ -1551,9 +1545,8 @@ void ShellNLDKGT::updateBasis()
   //cross product for v3
   v3 = LovelyCrossProduct(v1, v2);
 
-  //local nodal coordinates in plane of shell
+  // local nodal coordinates in plane of shell
 
-  int i;
   for (int i = 0; i < 3; i++) {
 
     const Vector &coorI = nodePointers[i]->getCrds() +
@@ -1563,7 +1556,7 @@ void ShellNLDKGT::updateBasis()
   }
 
   //basis vectors stored as array of doubles
-  for (i = 0; i < 3; i++) {
+  for (int i = 0; i < 3; i++) {
     g1[i] = v1(i);
     g2[i] = v2(i);
     g3[i] = v3(i);
@@ -2031,176 +2024,6 @@ void ShellNLDKGT::shapeBend(double ss, double tt, double qq,
   return;
 }
 
-int
-ShellNLDKGT::sendSelf(int commitTag, Channel &theChannel)
-{
-  int res = 0;
-
-  // note: we don't check for dataTag == 0 for Element
-  // objects as that is taken care of in a commit by the Domain
-  // object - don't want to have to do the check if sending data
-  int dataTag = this->getDbTag();
-
-  // Now quad sends the ids of its materials
-  int matDbTag;
-
-  static ID idData(12);
-
-  int i;
-  for (i = 0; i < 4; i++) {
-    idData(i) = materialPointers[i]->getClassTag();
-    matDbTag  = materialPointers[i]->getDbTag();
-    // NOTE: we do have to ensure that the material has a database
-    // tag if we are sending to a database channel.
-    if (matDbTag == 0) {
-      matDbTag = theChannel.getDbTag();
-      if (matDbTag != 0)
-        materialPointers[i]->setDbTag(matDbTag);
-    }
-    idData(i + 4) = matDbTag;
-  }
-
-  idData(8)  = this->getTag();
-  idData(9)  = connectedExternalNodes(0);
-  idData(10) = connectedExternalNodes(1);
-  idData(11) = connectedExternalNodes(2);
-
-  res += theChannel.sendID(dataTag, commitTag, idData);
-  if (res < 0) {
-    opserr << "WARNING ShellNLDKGT::sendSelf() - " << this->getTag()
-           << " failed to send ID\n";
-    return res;
-  }
-
-  static Vector vectData(4); //????
-  //vectData(0) = Ktt;
-  vectData(0) = alphaM;
-  vectData(1) = betaK;
-  vectData(2) = betaK0;
-  vectData(3) = betaKc;
-
-  res += theChannel.sendVector(dataTag, commitTag, vectData);
-  if (res < 0) {
-    opserr << "WARNING ShellNLDKGT::sendSelf() - " << this->getTag()
-           << " failed to send ID\n";
-    return res;
-  }
-
-  res += theChannel.sendVector(dataTag, commitTag, CstrainGauss);
-  if (res < 0) {
-    opserr << "WARNING ShellNLDKGT::sendSelf() - " << this->getTag() << " failed to send committed strains\n";
-    return res;
-  }
-
-  // Finally, have material objects send themselves
-  for (i = 0; i < 4; i++) {
-    res += materialPointers[i]->sendSelf(commitTag, theChannel);
-    if (res < 0) {
-      opserr << "WARNING ShellNLDKGT::sendSelf() - " << this->getTag()
-             << " failed to send its Material\n";
-      return res;
-    }
-  }
-
-  return res;
-}
-
-int ShellNLDKGT::recvSelf(int commitTag, Channel &theChannel,
-                          FEM_ObjectBroker &theBroker)
-{
-  int res = 0;
-
-  int dataTag = this->getDbTag();
-
-  static ID idData(12);
-  // Quad now receives the tags of its four external nodes
-  res += theChannel.recvID(dataTag, commitTag, idData);
-  if (res < 0) {
-    opserr << "WARNING ShellNLDKGT::recvSelf() - " << this->getTag()
-           << " failed to receive ID\n";
-    return res;
-  }
-
-  this->setTag(idData(8));
-  connectedExternalNodes(0) = idData(9);
-  connectedExternalNodes(1) = idData(10);
-  connectedExternalNodes(2) = idData(11);
-
-  static Vector vectData(4);
-  res += theChannel.recvVector(dataTag, commitTag, vectData);
-  if (res < 0) {
-    opserr << "WARNING ShellNLDKGT::recvSelf() - " << this->getTag()
-           << " failed to send ID\n";
-    return res;
-  }
-
-  //Ktt = vectData(0);
-  alphaM = vectData(0);
-  betaK  = vectData(1);
-  betaK0 = vectData(2);
-  betaKc = vectData(3);
-
-  res += theChannel.recvVector(dataTag, commitTag, CstrainGauss);
-  if (res < 0) {
-    opserr << "WARNING ShellNLDKGT::recvSelf() - " << this->getTag() << " failed to send ID\n";
-    return res;
-  }
-  TstrainGauss = CstrainGauss;
-
-  int i;
-
-  if (materialPointers[0] == nullptr) {
-    for (i = 0; i < 4; i++) {
-      int matClassTag = idData(i);
-      int matDbTag    = idData(i + 4);
-      // Allocate new material with the sent class tag
-      materialPointers[i] = theBroker.getNewSection(matClassTag);
-      if (materialPointers[i] == 0) {
-        opserr << "ShellNLDKGT::recvSelf() - Broker could not create "
-                  "NDMaterial of class type"
-               << matClassTag << endln;
-        return -1;
-      }
-      // Now receive materials into the newly allocated space
-      materialPointers[i]->setDbTag(matDbTag);
-      res += materialPointers[i]->recvSelf(commitTag, theChannel, theBroker);
-      if (res < 0) {
-        opserr << "ShellNLDKGT::recvSelf() - material " << i
-               << "failed to recv itself\n";
-        return res;
-      }
-    }
-  }
-  // Number of materials is the same, receive materials into current space
-  else {
-    for (i = 0; i < 4; i++) {
-      int matClassTag = idData(i);
-      int matDbTag    = idData(i + 4);
-      // Check that material is of the right type; if not,
-      // delete it and create a new one of the right type
-      if (materialPointers[i]->getClassTag() != matClassTag) {
-        delete materialPointers[i];
-        materialPointers[i] = theBroker.getNewSection(matClassTag);
-        if (materialPointers[i] == 0) {
-          opserr << "ShellNLDKGT::recvSelf() - Broker could not create "
-                    "NDMaterial of class type"
-                 << matClassTag << endln;
-          exit(-1);
-        }
-      }
-      // Receive the material
-      materialPointers[i]->setDbTag(matDbTag);
-      res += materialPointers[i]->recvSelf(commitTag, theChannel, theBroker);
-      if (res < 0) {
-        opserr << "ShellNLDKGT::recvSelf() - material " << i
-               << "failed to recv itself\n";
-        return res;
-      }
-    }
-  }
-
-  return res;
-}
 
 int
 ShellNLDKGT::setParameter(const char **argv, int argc, Parameter &param)

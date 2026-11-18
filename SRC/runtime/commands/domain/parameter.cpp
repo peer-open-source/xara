@@ -77,7 +77,7 @@ XaraCmd_parameter(ClientData clientData,
     Parameter *newParameter = new Parameter(paramTag, 0, 0, 0);
 
     double value;
-    if (Tcl_GetDouble(interp, argv[2], &value) != TCL_OK)
+    if (ReadFloat(interp, argv[2], &value) != TCL_OK)
       return TCL_ERROR;
 
     newParameter->setValue(value);
@@ -316,7 +316,7 @@ XaraCmd_parameter(ClientData clientData,
     }
 
     double newValue;
-    if (Tcl_GetDouble(interp, argv[2], &newValue) != TCL_OK) {
+    if (ReadFloat(interp, argv[2], &newValue) != TCL_OK) {
       opserr << "WARNING updateParameter -- invalid parameter value\n";
       return TCL_ERROR;
     }
@@ -394,7 +394,7 @@ XaraCmd_setParameter(ClientData clientData,
   int argLoc = 1;
   if ((strstr(argv[argLoc], "-val") != 0) ||
       (strcmp(argv[argLoc], "-value") == 0)) {
-    if (Tcl_GetDouble(interp, argv[argLoc + 1], &newValue) != TCL_OK) {
+    if (ReadFloat(interp, argv[argLoc + 1], &newValue) != TCL_OK) {
       opserr << "WARNING invalid parameter value"
              << OpenSees::SignalMessageEnd;
       return TCL_ERROR;

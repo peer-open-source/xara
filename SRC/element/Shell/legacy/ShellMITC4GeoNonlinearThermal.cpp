@@ -1466,9 +1466,9 @@ ShellMITC4GeoNonlinearThermal::update(void)
       //drilling B matrix
       drillPointer = computeBdrill( j, shp ) ;
       for (p=0; p<ndf; p++ ) {
-	//BdrillJ[p] = *drillPointer++ ;
-	BdrillJ[p] = *drillPointer ; //set p-th component
-	drillPointer++ ;             //pointer arithmetic
+        //BdrillJ[p] = *drillPointer++ ;
+        BdrillJ[p] = *drillPointer ; //set p-th component
+        drillPointer++ ;             //pointer arithmetic
       }//end for p
 
       //drilling "strain" 

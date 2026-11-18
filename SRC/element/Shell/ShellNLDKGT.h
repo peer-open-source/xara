@@ -27,6 +27,7 @@
 // 
 // Modified: Yuli Huang (yulihuang@gmail.com) & Xinzheng Lu (luxz@tsinghua.edu.cn)
 //
+#pragma once
 #include <ID.h> 
 #include <Vector.h>
 #include <Matrix.h>
@@ -37,7 +38,7 @@
 class ShellNLDKGT : public Element {
 
  public:
-  ShellNLDKGT( );
+  ShellNLDKGT();
 
   ShellNLDKGT(int tag, 
               int node1,
@@ -76,16 +77,11 @@ class ShellNLDKGT : public Element {
   int addInertiaLoadToUnbalance( const Vector &accel );
 
 
-  // MovableObject
-  int sendSelf ( int commitTag, Channel & ) final;
-  int recvSelf ( int commitTag, Channel &, FEM_ObjectBroker &) final;
-
-
   Response* setResponse( const char **argv, int argc, OPS_Stream & ) final;
   int getResponse( int responseID, Information & ) final;
   int setParameter(const char **argv, int argc, Parameter &param) final;
 
-private : 
+private:
   constexpr static int nip = 4;
 
   // static data

@@ -28,9 +28,7 @@
 //
 // Written: Lisha Wang, Xinzheng Lu, Linlin Xie, Song Cen & Quan Gu
 //
-#include <stdio.h> 
-#include <stdlib.h> 
-#include <math.h> 
+#pragma once
 
 #include <ID.h> 
 #include <Vector.h>
@@ -48,41 +46,35 @@ class ShellNLDKGQ : public Element,
   //null constructor
   ShellNLDKGQ( );
   
-  //full constructor
+  // full constructor
   ShellNLDKGQ( int tag, 
                int node1,
                int node2,
                int node3,
                int node4,
-               SectionForceDeformation &theMaterial ) ;
+               SectionForceDeformation &) ;
   
   //destructor 
-  virtual ~ShellNLDKGQ( ) ;
+  virtual ~ShellNLDKGQ( );
 
   //set domain because frank is a dumb ass 
-  void setDomain( Domain *theDomain ) ;
+  void setDomain(Domain *theDomain);
   
   //get the number of external nodes
-  int getNumExternalNodes( ) const ;
+  int getNumExternalNodes( ) const override;
     
     //return connected external nodes
-    const ID &getExternalNodes( ) ;
+    const ID &getExternalNodes( ) override;
     Node **getNodePtrs( );
+    int getNumDOF() override;
 
-    //return number of dofs
-    int getNumDOF( ) ;
-
-    //commit state
-    int commitState( ) ;
-    
-    //revert to last commit 
-    int revertToLastCommit( ) ;
-    
-    //revert to start 
-    int revertToStart( ) ;
+    // state
+    int commitState( ) override;
+    int revertToLastCommit() override;
+    int revertToStart() override;
 
     //print out element data
-    void Print( OPS_Stream &s, int flag ) ;
+    void Print(OPS_Stream &s, int flag ) ;
     
     //return stiffness matrix 
     const Matrix &getTangentStiff( ) ;

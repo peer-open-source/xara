@@ -42,8 +42,6 @@
 #include <ElementResponse.h>
 #include <Parameter.h>
 
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 
 #include <ElementalLoad.h>
 
@@ -578,7 +576,7 @@ ShellDKGT::getInitialStiff()
   Tmat(5, 4) = g2[2];
   Tmat(5, 5) = g3[2];
 
-  //transpose TmatTran=transpose(Tmat)
+  // transpose TmatTran = transpose(Tmat)
   for (int p2 = 0; p2 < 6; p2++) {
     for (int q2 = 0; q2 < 6; q2++) {
       TmatTran(p2, q2) = Tmat(q2, p2);
@@ -623,36 +621,36 @@ ShellDKGT::getInitialStiff()
     jj = 0;
     for (int j = 0; j < ShellDKGT::numberNodes; j++) {
 
-      //extract BJ
+      // extract BJ
       for (p = 0; p < nstress; p++) {
         for (q = 0; q < ndf; q++)
           BJ(p, q) = saveB[p][q][j];
       }
 
-      //multiply bending terms by -1.0 for correct statement of equilibrium
+      // multiply bending terms by -1.0 for correct statement of equilibrium
       for (p = 3; p < 6; p++) {
         for (q = 3; q < 6; q++)
           BJ(p, q) *= (-1.0);
       }
 
-      //transpose BJtran=transpose(BJ);
+      // transpose BJtran=transpose(BJ);
       for (int p = 0; p < ndf; p++) {
         for (int q = 0; q < nstress; q++)
           BJtran(p, q) = BJ(q, p);
       }
 
-      //BJtranD = BJtran *dd;
+      // BJtranD = BJtran*dd;
       BJtranD.addMatrixProduct(0.0, BJtran, dd, 1.0);
 
-      //k loop
+
       kk = 0;
       for (k = 0; k < ShellDKGT::numberNodes; k++) {
 
         //extract BK
-        for (p = 0; p < nstress; p++) {
-          for (q = 0; q < ndf; q++)
+        for (int p = 0; p < nstress; p++) {
+          for (int q = 0; q < ndf; q++)
             BK(p, q) = saveB[p][q][k];
-        } // end for p
+        }
 
         //stiffJKlocal = BJtranD * BK
         stiffJKlocal.addMatrixProduct(0.0, BJtranD, BK, 1.0);
@@ -663,11 +661,11 @@ ShellDKGT::getInitialStiff()
         stiffJK3.addMatrixProduct(0.0, TmatTran, stiffJK2, 1.0);
         stiffJK.addMatrixProduct(0.0, stiffJK3, Tmat, 1.0);
 
-        //generate stiff
-        for (p = 0; p < ndf; p++) {
-          for (q = 0; q < ndf; q++) {
+        // generate stiff
+        for (int p = 0; p < ndf; p++) {
+          for (int q = 0; q < ndf; q++) {
             stiff(jj + p, kk + q) += stiffJK(p, q);
-          } //end for q
+          }
         }
 
         kk += ndf;
@@ -684,11 +682,9 @@ ShellDKGT::getInitialStiff()
   return stiff;
 }
 
-//**********************************************************************
-// shape function for drill dof
 
-//return mass matrix
-const Matrix &ShellDKGT::getMass()
+const Matrix &
+ShellDKGT::getMass()
 {
   int tangFlag = 1;
 
@@ -709,7 +705,8 @@ void ShellDKGT::zeroLoad()
   return;
 }
 
-int ShellDKGT::addLoad(ElementalLoad *theLoad, double loadFactor)
+int 
+ShellDKGT::addLoad(ElementalLoad *theLoad, double loadFactor)
 {
   int type;
   const Vector &data = theLoad->getData(type, loadFactor);
@@ -724,18 +721,17 @@ int ShellDKGT::addLoad(ElementalLoad *theLoad, double loadFactor)
   }
 
   opserr << "ShellDKGT::addLoad - load type unknown for ele with tag: "
-         << this->getTag() << endln;
+         << this->getTag() << "\n";
   return -1;
 }
 
-int ShellDKGT::addInertiaLoadToUnbalance(const Vector &accel)
+int 
+ShellDKGT::addInertiaLoadToUnbalance(const Vector &accel)
 {
   int tangFlag = 1;
 
-  int i;
-
   int allRhoZero = 0;
-  for (i = 0; i < 4; i++) {
+  for (int i = 0; i < 4; i++) {
     if (materialPointers[i]->getRho() != 0.0)
       allRhoZero = 1;
   }
@@ -744,7 +740,7 @@ int ShellDKGT::addInertiaLoadToUnbalance(const Vector &accel)
     return 0;
 
   int count = 0;
-  for (i = 0; i < 3; i++) {
+  for (int i = 0; i < 3; i++) {
     const Vector &Raccel = nodePointers[i]->getRV(accel);
     for (int j = 0; j < 6; j++)
       resid(count++) = Raccel(i);
@@ -758,8 +754,9 @@ int ShellDKGT::addInertiaLoadToUnbalance(const Vector &accel)
   return 0;
 }
 
-//get residual
-const Vector &ShellDKGT::getResistingForce()
+
+const Vector &
+ShellDKGT::getResistingForce()
 {
   int tang_flag = 0; //don't get the tangent
 
@@ -772,8 +769,10 @@ const Vector &ShellDKGT::getResistingForce()
   return resid;
 }
 
-//get residual with inertia terms
-const Vector &ShellDKGT::getResistingForceIncInertia()
+
+
+const Vector &
+ShellDKGT::getResistingForceIncInertia()
 {
   static Vector res(18);
   int tang_flag = 0; //don't get the tangent
@@ -795,13 +794,10 @@ const Vector &ShellDKGT::getResistingForceIncInertia()
   return res;
 }
 
-//*********************************************************************
-//form inertia terms
 
-void ShellDKGT::formInertiaTerms(int tangFlag)
-
+void 
+ShellDKGT::formInertiaTerms(int tangFlag)
 {
-
   //translational mass only
   //rotational inertia terms are neglected
 
@@ -824,8 +820,8 @@ void ShellDKGT::formInertiaTerms(int tangFlag)
   //zero mass
   mass.Zero();
 
-  //gauss loop
-  for (i = 0; i < ShellDKGT::numberGauss; i++) {
+  // gauss loop
+  for (int i = 0; i < ShellDKGT::numberGauss; i++) {
 
     //get shape functions
     shape2d(sg[i], tg[i], qg[i], xl, shp, xsj, sx);
@@ -847,11 +843,11 @@ void ShellDKGT::formInertiaTerms(int tangFlag)
     momentum *= rhoH;
 
     //residual and tangent calculations node loops
-    for (j = 0, jj = 0; j < ShellDKGT::numberNodes; j++, jj += ndf) {
+    for (int j = 0, jj = 0; j < ShellDKGT::numberNodes; j++, jj += ndf) {
 
       temp = shp[massIndex][j] * dvol;
 
-      for (p = 0; p < 3; p++)
+      for (int p = 0; p < 3; p++)
         resid(jj + p) += (temp * momentum(p));
 
       if (tangFlag == 1 && rhoH != 0.0) {
@@ -867,7 +863,7 @@ void ShellDKGT::formInertiaTerms(int tangFlag)
           for (p = 0; p < 3; p++)
             mass(jj + p, kk + p) += massJK;
 
-        } // end for k loop
+        }
 
       } // end if tang_flag
 
@@ -876,10 +872,9 @@ void ShellDKGT::formInertiaTerms(int tangFlag)
   } //end for i gauss loop
 }
 
-//*********************************************************************
 
-//form residual and tangent
-void ShellDKGT::formResidAndTangent(int tang_flag)
+int 
+ShellDKGT::formResidAndTangent(int tang_flag)
 {
   //
   //six(6) nodal dof's ordered:
@@ -895,19 +890,14 @@ void ShellDKGT::formResidAndTangent(int tang_flag)
   //|----------|
 
 
-  static const int nstress = 8; //3 membrane , 3 moment, 2 shear
-
-  static const int ngauss = 4;
+  static constexpr int nstress = 8; //3 membrane , 3 moment, 2 shear
+  static constexpr int ngauss = 4;
 
 
   int i, j, k, p, q;
   int jj, kk;
 
-  int p1, q1;
-
   int p2, q2;
-
-  int success;
 
   double volume = 0.0;
 
@@ -927,9 +917,7 @@ void ShellDKGT::formResidAndTangent(int tang_flag)
   static Vector residJ(ndf); //nodeJ residual, global coordinates
 
   static Matrix stiffJK(ndf, ndf); //nodeJK stiffness, global coordinates
-
   static Vector residJlocal(ndf); //nodeJ residual, local coordinates
-
   static Matrix stiffJKlocal(ndf, ndf); //nodeJK stiffness, local coordinates
 
   static Matrix stiffJK1(ndf, ndf);
@@ -963,17 +951,13 @@ void ShellDKGT::formResidAndTangent(int tang_flag)
 
   static Matrix BJtran(ndf, nstress);
   static Matrix BJt(nstress, ndf);
-
   static Matrix BK(nstress, ndf); // B matrix node K
-
   static Matrix BJtranD(ndf, nstress); //BJtran * dd
+  static Matrix BJP(nstress, ndf); // BJ * Pmat, transform the dof order
 
-  static Matrix BJP(nstress, ndf); //BJ * Pmat, transform the dof order
+  static Matrix BJPT(nstress, ndf); // BJP * Tmmat, from global coordinates to local coordinates
 
-  static Matrix BJPT(
-      nstress, ndf); //BJP * Tmmat, from global coordinates to local coordinates
-
-  static Matrix Bmembrane(3, 3); //membrane B matrix
+  static Matrix Bmembrane(3, 3); // membrane B matrix
 
   static Matrix Bbend(3, 3); //bending B matrix
 
@@ -982,12 +966,12 @@ void ShellDKGT::formResidAndTangent(int tang_flag)
   static double saveB[nstress][ShellDKGT::ndf][ShellDKGT::numberNodes];
   //---------------------------------------------------------------
 
-  //zero stiffness and residual
+  // zero stiffness and residual
   stiff.Zero();
   resid.Zero();
 
   //start Yuli Huang & Xinzheng Lu
-  //updateBasis( );
+  //updateBasis();
   computeBasis();
 
   //end Yuli Huang & Xinzheng Lu
@@ -1037,6 +1021,7 @@ void ShellDKGT::formResidAndTangent(int tang_flag)
     }
   }
 
+  int success = 0;
   //------------gauss loop--------------------------
   for (i = 0; i < ShellDKGT::numberGauss; i++) {
 
@@ -1058,7 +1043,7 @@ void ShellDKGT::formResidAndTangent(int tang_flag)
     strain.Zero();
 
     // j-node loop to compute strain
-    for (j = 0; j < ShellDKGT::numberNodes; j++) {
+    for (int j = 0; j < ShellDKGT::numberNodes; j++) {
 
       //compute B matrix
       Bmembrane = computeBmembrane(j, shp, shpDrill);
@@ -1072,7 +1057,7 @@ void ShellDKGT::formResidAndTangent(int tang_flag)
         }
       }
 
-      //nodal "displacements"
+      // nodal "displacements"
       const Vector &ul = nodePointers[j]->getTrialDisp();
 
       //compute the strain
@@ -1096,10 +1081,8 @@ void ShellDKGT::formResidAndTangent(int tang_flag)
 
     if (tang_flag == 1) {
       dd = materialPointers[i]->getSectionTangent();
-
       dd *= dvol[i];
-
-    } //end if tang_flag
+    }
 
     //residual and tangent calculations node loops
 
@@ -1110,14 +1093,14 @@ void ShellDKGT::formResidAndTangent(int tang_flag)
       for (p = 0; p < nstress; p++) {
         for (q = 0; q < ndf; q++)
           BJ(p, q) = saveB[p][q][j];
-      } // end for p
-      //multiply bending terms by -1.0 for correct statement of equilibrium
+      }
+      // multiply bending terms by -1.0 for correct statement of equilibrium
       for (p = 3; p < 6; p++) {
         for (q = 3; q < 6; q++)
           BJ(p, q) *= (-1.0);
       }
 
-      //transpose BJtran=transpose(BJ);
+      // transpose BJtran=transpose(BJ);
       for (p = 0; p < ndf; p++) {
         for (q = 0; q < nstress; q++)
           BJtran(p, q) = BJ(q, p);
@@ -1132,8 +1115,8 @@ void ShellDKGT::formResidAndTangent(int tang_flag)
         resid(jj + p) += residJ(p);
       }
 
-      //BJtranD = BJtran *dd;
-      //BJtranD.addMatrixProduct(0.0,BJtran,dd,1.0);
+      // BJtranD = BJtran *dd;
+      // BJtranD.addMatrixProduct(0.0,BJtran,dd,1.0);
       if (tang_flag == 1) {
 
         BJtranD.addMatrixProduct(0.0, BJtran, dd, 1.0);
@@ -1146,7 +1129,7 @@ void ShellDKGT::formResidAndTangent(int tang_flag)
           for (p = 0; p < nstress; p++) {
             for (q = 0; q < ndf; q++)
               BK(p, q) = saveB[p][q][k];
-          } // end for p
+          }
 
           //stiffJKlocal = BJtranD * BK
           stiffJKlocal.addMatrixProduct(0.0, BJtranD, BK, 1.0);
@@ -1162,7 +1145,7 @@ void ShellDKGT::formResidAndTangent(int tang_flag)
           for (p = 0; p < ndf; p++) {
             for (q = 0; q < ndf; q++) {
               stiff(jj + p, kk + q) += stiffJK(p, q);
-            } //end for q
+            }
           }
 
           kk += ndf;
@@ -1214,7 +1197,7 @@ void ShellDKGT::formResidAndTangent(int tang_flag)
     }
   }
 
-  return;
+  return 0;
 }
 
 //************************************************************************
@@ -1362,169 +1345,6 @@ void ShellDKGT::updateBasis()
   }
 }
 
-//**********************************************************************
-
-int ShellDKGT::sendSelf(int commitTag, Channel &theChannel)
-{
-  int res = 0;
-
-  // note: we don't check for dataTag == 0 for Element
-  // objects as that is taken care of in a commit by the Domain
-  // object - don't want to have to do the check if sending data
-  int dataTag = this->getDbTag();
-
-  // Now quad sends the ids of its materials
-  int matDbTag;
-
-  static ID idData(15);
-
-  int i;
-  for (i = 0; i < 4; i++) {
-    idData(i) = materialPointers[i]->getClassTag();
-    matDbTag  = materialPointers[i]->getDbTag();
-    // NOTE: we do have to ensure that the material has a database
-    // tag if we are sending to a database channel.
-    if (matDbTag == 0) {
-      matDbTag = theChannel.getDbTag();
-      if (matDbTag != 0)
-        materialPointers[i]->setDbTag(matDbTag);
-    }
-    idData(i + 4) = matDbTag;
-  }
-
-  idData(8)  = this->getTag();
-  idData(9)  = connectedExternalNodes(0);
-  idData(10) = connectedExternalNodes(1);
-  idData(11) = connectedExternalNodes(2); 
-  idData(12) = 0;
-  idData(13) = 0;
-  idData(14) = applyLoad;
-
-  res += theChannel.sendID(dataTag, commitTag, idData);
-  if (res < 0) {
-    opserr << "WARNING ShellDKGT::sendSelf() - " << this->getTag()
-           << " failed to send ID\n";
-    return res;
-  }
-
-  static Vector vectData(4); //????
-  //vectData(0) = Ktt;
-  vectData(0) = alphaM;
-  vectData(1) = betaK;
-  vectData(2) = betaK0;
-  vectData(3) = betaKc;
-
-  res += theChannel.sendVector(dataTag, commitTag, vectData);
-  if (res < 0) {
-    opserr << "WARNING ShellDKGT::sendSelf() - " << this->getTag()
-           << " failed to send ID\n";
-    return res;
-  }
-
-  // Finally, quad asks its material objects to send themselves
-  for (i = 0; i < 4; i++) {
-    res += materialPointers[i]->sendSelf(commitTag, theChannel);
-    if (res < 0) {
-      opserr << "WARNING ShellDKGT::sendSelf() - " << this->getTag()
-             << " failed to send its Material\n";
-      return res;
-    }
-  }
-
-  return res;
-}
-
-int ShellDKGT::recvSelf(int commitTag, Channel &theChannel,
-                        FEM_ObjectBroker &theBroker)
-{
-  int res = 0;
-
-  int dataTag = this->getDbTag();
-
-  static ID idData(14);
-  // Quad now receives the tags of its four external nodes
-  res += theChannel.recvID(dataTag, commitTag, idData);
-  if (res < 0) {
-    opserr << "WARNING ShellDKGT::recvSelf() - " << this->getTag()
-           << " failed to receive ID\n";
-    return res;
-  }
-
-  this->setTag(idData(8));
-  connectedExternalNodes(0) = idData(9);
-  connectedExternalNodes(1) = idData(10);
-  connectedExternalNodes(2) = idData(11);
-  applyLoad                 = idData(14);
-
-  static Vector vectData(4);
-  res += theChannel.recvVector(dataTag, commitTag, vectData);
-  if (res < 0) {
-    opserr << "WARNING ShellDKGT::sendSelf() - " << this->getTag()
-           << " failed to send ID\n";
-    return res;
-  }
-
-  //Ktt = vectData(0);
-  alphaM = vectData(0);
-  betaK  = vectData(1);
-  betaK0 = vectData(2);
-  betaKc = vectData(3);
-
-
-  if (materialPointers[0] == 0) {
-    for (int i = 0; i < 4; i++) {
-      int matClassTag = idData(i);
-      int matDbTag    = idData(i + 4);
-      // Allocate new material with the sent class tag
-      materialPointers[i] = theBroker.getNewSection(matClassTag);
-      if (materialPointers[i] == 0) {
-        opserr << "ShellDKGT::recvSelf() - Broker could not create NDMaterial "
-                  "of class type"
-               << matClassTag << endln;
-        ;
-        return -1;
-      }
-      // Now receive materials into the newly allocated space
-      materialPointers[i]->setDbTag(matDbTag);
-      res += materialPointers[i]->recvSelf(commitTag, theChannel, theBroker);
-      if (res < 0) {
-        opserr << "ShellDKGT::recvSelf() - material " << i
-               << "failed to recv itself\n";
-        return res;
-      }
-    }
-  }
-  // Number of materials is the same, receive materials into current space
-  else {
-    for (int i = 0; i < 4; i++) {
-      int matClassTag = idData(i);
-      int matDbTag    = idData(i + 4);
-      // Check that material is of the right type; if not,
-      // delete it and create a new one of the right type
-      if (materialPointers[i]->getClassTag() != matClassTag) {
-        delete materialPointers[i];
-        materialPointers[i] = theBroker.getNewSection(matClassTag);
-        if (materialPointers[i] == 0) {
-          opserr << "ShellDKGT::recvSelf() - Broker could not create "
-                    "NDMaterial of class type"
-                 << matClassTag << endln;
-          return -1;
-        }
-      }
-      // Receive the material
-      materialPointers[i]->setDbTag(matDbTag);
-      res += materialPointers[i]->recvSelf(commitTag, theChannel, theBroker);
-      if (res < 0) {
-        opserr << "ShellDKGT::recvSelf() - material " << i
-               << "failed to recv itself\n";
-        return res;
-      }
-    }
-  }
-
-  return res;
-}
-//**************************************************************************
 
 void ShellDKGT::shape2d(double ss, double tt, double qq, const double x[2][3],
                         double shp[3][3], double &xsj, double sx[2][2])

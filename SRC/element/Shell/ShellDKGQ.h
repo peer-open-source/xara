@@ -28,10 +28,6 @@
 // Ref: Plate Bending Part - DKQ, thin plate element
 //      Membrane Part - GQ12, a membrane element with drilling DOF
 
-#include <stdio.h> 
-#include <stdlib.h> 
-#include <math.h> 
-
 #include <ID.h> 
 #include <Vector.h>
 #include <Matrix.h>
