@@ -485,8 +485,6 @@ TclCommand_addFlatSliderBearing(ClientData clientData, Tcl_Interp *interp,
     return TCL_ERROR;
   }
 
-  // if get here we have successfully created the flatSliderBearing and added it
-  // to the domain
   return TCL_OK;
 }
 
@@ -514,7 +512,7 @@ TclCommand_addFlatSliderBearing(ClientData clientData, Tcl_Interp *interp,
 
 int
 TclBasicBuilder_addRJWatsonEqsBearing(ClientData clientData, Tcl_Interp *interp,
-                                      int argc, TCL_Char ** const argv)
+                                      ArgSize argc, TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
   ModelRegistry *builder = (ModelRegistry*)clientData;
@@ -992,10 +990,9 @@ TclBasicBuilder_addRJWatsonEqsBearing(ClientData clientData, Tcl_Interp *interp,
     return TCL_ERROR;
   }
 
-  // if get here we have successfully created the RJWatsonEqsBearing and added
-  // it to the domain
   return TCL_OK;
 }
+
 /* ****************************************************************** **
 **    OpenSees - Open System for Earthquake Engineering Simulation    **
 **          Pacific Earthquake Engineering Research Center            **
@@ -1041,7 +1038,7 @@ TclBasicBuilder_addRJWatsonEqsBearing(ClientData clientData, Tcl_Interp *interp,
 
 int
 TclCommand_addSingleFPBearing(ClientData clientData, Tcl_Interp *interp,
-                              int argc, TCL_Char ** const argv)
+                              ArgSize argc, TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
   ModelRegistry *builder = (ModelRegistry*)clientData;
@@ -1502,8 +1499,6 @@ TclCommand_addSingleFPBearing(ClientData clientData, Tcl_Interp *interp,
     return TCL_ERROR;
   }
 
-  // if get here we have successfully created the singleFPBearing and added it
-  // to the domain
   return TCL_OK;
 }
 
@@ -1518,7 +1513,7 @@ TclCommand_addSingleFPBearing(ClientData clientData, Tcl_Interp *interp,
 
 int
 TclCommand_addFrictionModel(ClientData clientData, Tcl_Interp *interp,
-                            int argc, TCL_Char ** const argv)
+                            ArgSize argc, TCL_Char ** const argv)
 {
   ModelRegistry* builder = (ModelRegistry*)clientData;
 
@@ -1557,142 +1552,143 @@ TclCommand_addFrictionModel(ClientData clientData, Tcl_Interp *interp,
   
   // ----------------------------------------------------------------------------	
   if (strcmp(argv[1],"VelDependent") == 0 || strcmp(argv[1],"VDependent") == 0)  {
-      if (argc != 6)  {
-          opserr << "WARNING invalid number of arguments\n";
-          opserr << "Want: frictionModel VelDependent tag muSlow muFast transRate\n";
-          return TCL_ERROR;
-      }    
-      
-      int tag;
-      double muSlow, muFast, transRate;
-      
-      if (Tcl_GetInt(interp, argv[2], &tag) != TCL_OK)  {
-          opserr << "WARNING invalid VelDependent friction model tag\n";
-          return TCL_ERROR;
-      }
-      if (Tcl_GetDouble(interp, argv[3], &muSlow) != TCL_OK)  {
-          opserr << "WARNING invalid muSlow\n";
-          return TCL_ERROR;
-      }
-      if (Tcl_GetDouble(interp, argv[4], &muFast) != TCL_OK)  {
-          opserr << "WARNING invalid muFast\n";
-          return TCL_ERROR;
-      }
-      if (Tcl_GetDouble(interp, argv[5], &transRate) != TCL_OK)  {
-          opserr << "WARNING invalid transRate\n";
-          return TCL_ERROR;
-      }
-      
-      // parsing was successful, allocate the friction model
-      theFrnMdl = new VelDependent(tag, muSlow, muFast, transRate);
+    if (argc != 6)  {
+      opserr << "WARNING invalid number of arguments\n";
+      opserr << "Want: frictionModel VelDependent tag muSlow muFast transRate\n";
+      return TCL_ERROR;
+    }    
+    
+    int tag;
+    double muSlow, muFast, transRate;
+    
+    if (Tcl_GetInt(interp, argv[2], &tag) != TCL_OK)  {
+        opserr << "WARNING invalid VelDependent friction model tag\n";
+        return TCL_ERROR;
+    }
+    if (Tcl_GetDouble(interp, argv[3], &muSlow) != TCL_OK)  {
+        opserr << "WARNING invalid muSlow\n";
+        return TCL_ERROR;
+    }
+    if (Tcl_GetDouble(interp, argv[4], &muFast) != TCL_OK)  {
+        opserr << "WARNING invalid muFast\n";
+        return TCL_ERROR;
+    }
+    if (Tcl_GetDouble(interp, argv[5], &transRate) != TCL_OK)  {
+        opserr << "WARNING invalid transRate\n";
+        return TCL_ERROR;
+    }
+
+    // parsing was successful, allocate the friction model
+    theFrnMdl = new VelDependent(tag, muSlow, muFast, transRate);
   }
   
   // ----------------------------------------------------------------------------	
   if (strcmp(argv[1],"VelPressureDep") == 0 || strcmp(argv[1],"VPDependent") == 0)  {
-      if (argc != 9)  {
-          opserr << "WARNING invalid number of arguments\n";
-          opserr << "Want: frictionModel VelPressureDep tag muSlow muFast0 A deltaMu alpha transRate\n";
-          return TCL_ERROR;
-      }    
-      
-      int tag;
-      double muSlow, muFast0, A, deltaMu, alpha, transRate;
-      
-      if (Tcl_GetInt(interp, argv[2], &tag) != TCL_OK)  {
-          opserr << "WARNING invalid VelPressureDep friction model tag\n";
-          return TCL_ERROR;
-      }
-      if (Tcl_GetDouble(interp, argv[3], &muSlow) != TCL_OK)  {
-          opserr << "WARNING invalid muSlow\n";
-          return TCL_ERROR;
-      }
-      if (Tcl_GetDouble(interp, argv[4], &muFast0) != TCL_OK)  {
-          opserr << "WARNING invalid muFast0\n";
-          return TCL_ERROR;
-      }
-      if (Tcl_GetDouble(interp, argv[5], &A) != TCL_OK)  {
-          opserr << "WARNING invalid A\n";
-          return TCL_ERROR;
-      }
-      if (Tcl_GetDouble(interp, argv[6], &deltaMu) != TCL_OK)  {
-          opserr << "WARNING invalid deltaMu\n";
-          return TCL_ERROR;
-      }
-      if (Tcl_GetDouble(interp, argv[7], &alpha) != TCL_OK)  {
-          opserr << "WARNING invalid alpha\n";
-          return TCL_ERROR;
-      }
-      if (Tcl_GetDouble(interp, argv[8], &transRate) != TCL_OK)  {
-          opserr << "WARNING invalid transRate\n";
-          return TCL_ERROR;
-      }
-      
-      // parsing was successful, allocate the friction model
-      theFrnMdl = new VelPressureDep(tag, muSlow, muFast0, A, deltaMu, alpha, transRate);
+    if (argc != 9)  {
+      opserr << "WARNING invalid number of arguments\n";
+      opserr << "Want: frictionModel VelPressureDep tag muSlow muFast0 A deltaMu alpha transRate\n";
+      return TCL_ERROR;
+    }    
+    
+    int tag;
+    double muSlow, muFast0, A, deltaMu, alpha, transRate;
+    
+    if (Tcl_GetInt(interp, argv[2], &tag) != TCL_OK)  {
+        opserr << "WARNING invalid VelPressureDep friction model tag\n";
+        return TCL_ERROR;
+    }
+    if (Tcl_GetDouble(interp, argv[3], &muSlow) != TCL_OK)  {
+        opserr << "WARNING invalid muSlow\n";
+        return TCL_ERROR;
+    }
+    if (Tcl_GetDouble(interp, argv[4], &muFast0) != TCL_OK)  {
+        opserr << "WARNING invalid muFast0\n";
+        return TCL_ERROR;
+    }
+    if (Tcl_GetDouble(interp, argv[5], &A) != TCL_OK)  {
+        opserr << "WARNING invalid A\n";
+        return TCL_ERROR;
+    }
+    if (Tcl_GetDouble(interp, argv[6], &deltaMu) != TCL_OK)  {
+        opserr << "WARNING invalid deltaMu\n";
+        return TCL_ERROR;
+    }
+    if (Tcl_GetDouble(interp, argv[7], &alpha) != TCL_OK)  {
+        opserr << "WARNING invalid alpha\n";
+        return TCL_ERROR;
+    }
+    if (Tcl_GetDouble(interp, argv[8], &transRate) != TCL_OK)  {
+        opserr << "WARNING invalid transRate\n";
+        return TCL_ERROR;
+    }
+    
+    // parsing was successful, allocate the friction model
+    theFrnMdl = new VelPressureDep(tag, muSlow, muFast0, A, deltaMu, alpha, transRate);
   }
   
   // ----------------------------------------------------------------------------	
-  if (strcmp(argv[1],"VelDepMultiLinear") == 0 || strcmp(argv[1],"VDependentMultiLinear") == 0)  {
-      if (argc < 9)  {
-          opserr << "WARNING invalid number of arguments\n";
-          opserr << "Want: frictionModel VelDepMultiLinear tag ";
-          opserr << "-vel velocityPoints -frn frictionPoints  ";
-          opserr << "(with at least two friction-velocity points)";
-          return TCL_ERROR;
-      }    
-      
-      int tag, numVelPts, numFrnPts, i;
-      double velData[64];
-      double frnData[64];
-      
-      if (Tcl_GetInt(interp, argv[2], &tag) != TCL_OK)  {
-          opserr << "WARNING invalid VelDepMultiLinear friction model tag\n";
-          return TCL_ERROR;
+  else if (strcmp(argv[1],"VelDepMultiLinear") == 0 || strcmp(argv[1],"VDependentMultiLinear") == 0)  {
+    if (argc < 9)  {
+      opserr << "WARNING invalid number of arguments\n";
+      opserr << "Want: frictionModel VelDepMultiLinear tag ";
+      opserr << "-vel velocityPoints -frn frictionPoints  ";
+      opserr << "(with at least two friction-velocity points)";
+      return TCL_ERROR;
+    }    
+    
+    int tag, numVelPts, numFrnPts, i;
+    double velData[64];
+    double frnData[64];
+    
+    if (Tcl_GetInt(interp, argv[2], &tag) != TCL_OK)  {
+        opserr << "WARNING invalid VelDepMultiLinear friction model tag\n";
+        return TCL_ERROR;
+    }
+    
+    // get velocity data points
+    i = 3;
+    if (strcmp(argv[i],"-vel") == 0)  {
+      i++;
+      numVelPts = 0;
+      while (i < argc && strcmp(argv[i],"-frn") != 0)  {
+        if (Tcl_GetDouble(interp, argv[i], (velData+numVelPts)) != TCL_OK)  {
+            opserr << "WARNING invalid velocity value" << OpenSees::SignalMessageEnd;
+            return TCL_ERROR;
+        }
+        numVelPts++;
+        i++;
       }
-      
-      // get velocity data points
-      i = 3;
-      if (strcmp(argv[i],"-vel") == 0)  {
-          i++;
-          numVelPts = 0;
-          while (i < argc && strcmp(argv[i],"-frn") != 0)  {
-            if (Tcl_GetDouble(interp, argv[i], (velData+numVelPts)) != TCL_OK)  {
-                opserr << "WARNING invalid velocity value" << OpenSees::SignalMessageEnd;
-                return TCL_ERROR;
-            }
-            numVelPts++;
-            i++;
-          }
-      } else  {
-          opserr << "WARNING expecting -vel but got " << argv[i] << OpenSees::SignalMessageEnd;
-          return TCL_ERROR;
+    }
+    else  {
+      opserr << "WARNING expecting -vel but got " << argv[i] << OpenSees::SignalMessageEnd;
+      return TCL_ERROR;
+    }
+    Vector velocityPts(velData,numVelPts);
+    
+    // get friction data points
+    if (strcmp(argv[i],"-frn") == 0)  {
+      i++;
+      numFrnPts = 0;
+      while (i < argc)  {
+        if (Tcl_GetDouble(interp, argv[i], (frnData+numFrnPts)) != TCL_OK)  {
+            opserr << "WARNING invalid friction value" << OpenSees::SignalMessageEnd;
+            return TCL_ERROR;
+        }
+        numFrnPts++;
+        i++;
       }
-      Vector velocityPts(velData,numVelPts);
-      
-      // get friction data points
-      if (strcmp(argv[i],"-frn") == 0)  {
-          i++;
-          numFrnPts = 0;
-          while (i < argc)  {
-              if (Tcl_GetDouble(interp, argv[i], (frnData+numFrnPts)) != TCL_OK)  {
-                  opserr << "WARNING invalid friction value" << OpenSees::SignalMessageEnd;
-                  return TCL_ERROR;
-              }
-              numFrnPts++;
-              i++;
-          }
-      } else  {
-          opserr << "WARNING expecting -frn but got " << argv[i] << OpenSees::SignalMessageEnd;
-          return TCL_ERROR;
-      }
-      if (numVelPts != numFrnPts)  {
-          opserr << "WARNING velocity and friction arrays have different length" << OpenSees::SignalMessageEnd;
-          return TCL_ERROR;
-      }
-      Vector frictionPts(frnData,numFrnPts);
-      
-      // parsing was successful, allocate the friction model
-      theFrnMdl = new VelDepMultiLinear(tag, velocityPts, frictionPts);
+    } else  {
+      opserr << "WARNING expecting -frn but got " << argv[i] << OpenSees::SignalMessageEnd;
+      return TCL_ERROR;
+    }
+    if (numVelPts != numFrnPts)  {
+      opserr << "WARNING velocity and friction arrays have different length" << OpenSees::SignalMessageEnd;
+      return TCL_ERROR;
+    }
+    Vector frictionPts(frnData,numFrnPts);
+
+    // parsing was successful, allocate the friction model
+    theFrnMdl = new VelDepMultiLinear(tag, velocityPts, frictionPts);
   }
   
   // ----------------------------------------------------------------------------	
@@ -1751,8 +1747,8 @@ TclCommand_addFrictionModel(ClientData clientData, Tcl_Interp *interp,
   
   // ----------------------------------------------------------------------------	
   if (theFrnMdl == 0)  {
-      opserr << "WARNING could not create friction model " << argv[1] << OpenSees::SignalMessageEnd;
-      return TCL_ERROR;
+    opserr << "WARNING could not create friction model " << argv[1] << OpenSees::SignalMessageEnd;
+    return TCL_ERROR;
   }
   // now add the friction model to the modelBuilder
   if (builder->addTypedObject<FrictionModel>(theFrnMdl->getTag(), theFrnMdl) < 0) {

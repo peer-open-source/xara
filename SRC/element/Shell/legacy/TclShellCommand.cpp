@@ -100,7 +100,6 @@ TclModelBuilder_addShellMITC4(ClientData clientData, Tcl_Interp *interp,  int ar
     return TCL_ERROR;
   }
 
-  // if get here we have successfully created the node and added it to the domain
   return TCL_OK;
 }
 
@@ -167,9 +166,8 @@ TclModelBuilder *theTclBuilder, int eleArgStart)
 		opserr << "WARNING could not add element to the domain\n";
 		delete theShell02;
 		return TCL_ERROR;
-		}
+	}
 
-	// if get here we have successfully created the node and added it to the domain
 	return TCL_OK;
 }
 

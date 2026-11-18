@@ -55,7 +55,7 @@
 
 int
 TclBasicBuilder_addElastomericBearingBoucWen(
-    ClientData clientData, Tcl_Interp *interp, int argc, TCL_Char ** const argv)
+    ClientData clientData, Tcl_Interp *interp, ArgSize argc, TCL_Char ** const argv)
 {
   constexpr static int eleArgStart = 1;
 
@@ -525,8 +525,6 @@ TclBasicBuilder_addElastomericBearingBoucWen(
     return TCL_ERROR;
   }
 
-  // if get here we have successfully created the elastomericBearingBoucWen and
-  // added it to the domain
   return TCL_OK;
 }
 
@@ -535,7 +533,7 @@ TclBasicBuilder_addElastomericBearingBoucWen(
 
 int
 TclBasicBuilder_addElastomericBearingPlasticity(
-    ClientData clientData, Tcl_Interp *interp, int argc, TCL_Char ** const argv)
+    ClientData clientData, Tcl_Interp *interp, ArgSize argc, TCL_Char ** const argv)
 {
   constexpr static int eleArgStart = 1;
   ModelRegistry *builder = (ModelRegistry*)clientData;
@@ -580,37 +578,30 @@ TclBasicBuilder_addElastomericBearingPlasticity(
     }
     if (Tcl_GetInt(interp, argv[2 + eleArgStart], &iNode) != TCL_OK) {
       opserr << "WARNING invalid iNode\n";
-      opserr << "elastomericBearing element: " << tag << "\n";
       return TCL_ERROR;
     }
     if (Tcl_GetInt(interp, argv[3 + eleArgStart], &jNode) != TCL_OK) {
       opserr << "WARNING invalid jNode\n";
-      opserr << "elastomericBearing element: " << tag << "\n";
       return TCL_ERROR;
     }
     if (Tcl_GetDouble(interp, argv[4 + eleArgStart], &kInit) != TCL_OK) {
       opserr << "WARNING invalid kInit\n";
-      opserr << "elastomericBearing element: " << tag << "\n";
       return TCL_ERROR;
     }
     if (Tcl_GetDouble(interp, argv[5 + eleArgStart], &qd) != TCL_OK) {
       opserr << "WARNING invalid qd\n";
-      opserr << "elastomericBearing element: " << tag << "\n";
       return TCL_ERROR;
     }
     if (Tcl_GetDouble(interp, argv[6 + eleArgStart], &alpha1) != TCL_OK) {
       opserr << "WARNING invalid alpha1\n";
-      opserr << "elastomericBearing element: " << tag << "\n";
       return TCL_ERROR;
     }
     if (Tcl_GetDouble(interp, argv[7 + eleArgStart], &alpha2) != TCL_OK) {
       opserr << "WARNING invalid alpha2\n";
-      opserr << "elastomericBearing element: " << tag << "\n";
       return TCL_ERROR;
     }
     if (Tcl_GetDouble(interp, argv[8 + eleArgStart], &mu) != TCL_OK) {
       opserr << "WARNING invalid mu\n";
-      opserr << "elastomericBearing element: " << tag << "\n";
       return TCL_ERROR;
     }
     UniaxialMaterial *theMaterials[2];
@@ -648,7 +639,6 @@ TclBasicBuilder_addElastomericBearingPlasticity(
     if (recvMat != 2) {
       opserr << "WARNING wrong number of materials\n";
       opserr << "got " << recvMat << " materials, but want 2 materials\n";
-      opserr << "elastomericBearing element: " << tag << "\n";
       return TCL_ERROR;
     }
 
@@ -732,7 +722,6 @@ TclBasicBuilder_addElastomericBearingPlasticity(
     // then add the elastomericBearing to the domain
     if (theTclDomain->addElement(theElement) == false) {
       opserr << "WARNING could not add element to the domain\n";
-      opserr << "elastomericBearing element: " << tag << "\n";
       delete theElement;
       return TCL_ERROR;
     }
@@ -771,37 +760,30 @@ TclBasicBuilder_addElastomericBearingPlasticity(
     }
     if (Tcl_GetInt(interp, argv[2 + eleArgStart], &iNode) != TCL_OK) {
       opserr << "WARNING invalid iNode\n";
-      opserr << "elastomericBearing element: " << tag << "\n";
       return TCL_ERROR;
     }
     if (Tcl_GetInt(interp, argv[3 + eleArgStart], &jNode) != TCL_OK) {
       opserr << "WARNING invalid jNode\n";
-      opserr << "elastomericBearing element: " << tag << "\n";
       return TCL_ERROR;
     }
     if (Tcl_GetDouble(interp, argv[4 + eleArgStart], &kInit) != TCL_OK) {
       opserr << "WARNING invalid kInit\n";
-      opserr << "elastomericBearing element: " << tag << "\n";
       return TCL_ERROR;
     }
     if (Tcl_GetDouble(interp, argv[5 + eleArgStart], &qd) != TCL_OK) {
       opserr << "WARNING invalid qd\n";
-      opserr << "elastomericBearing element: " << tag << "\n";
       return TCL_ERROR;
     }
     if (Tcl_GetDouble(interp, argv[6 + eleArgStart], &alpha1) != TCL_OK) {
       opserr << "WARNING invalid alpha1\n";
-      opserr << "elastomericBearing element: " << tag << "\n";
       return TCL_ERROR;
     }
     if (Tcl_GetDouble(interp, argv[7 + eleArgStart], &alpha2) != TCL_OK) {
       opserr << "WARNING invalid alpha2\n";
-      opserr << "elastomericBearing element: " << tag << "\n";
       return TCL_ERROR;
     }
     if (Tcl_GetDouble(interp, argv[8 + eleArgStart], &mu) != TCL_OK) {
       opserr << "WARNING invalid mu\n";
-      opserr << "elastomericBearing element: " << tag << "\n";
       return TCL_ERROR;
     }
     UniaxialMaterial *theMaterials[4];
@@ -874,7 +856,6 @@ TclBasicBuilder_addElastomericBearingPlasticity(
     if (recvMat != 4) {
       opserr << "WARNING wrong number of materials\n";
       opserr << "got " << recvMat << " materials, but want 4 materials\n";
-      opserr << "elastomericBearing element: " << tag << "\n";
       return TCL_ERROR;
     }
 
@@ -973,7 +954,6 @@ TclBasicBuilder_addElastomericBearingPlasticity(
     // then add the elastomericBearing to the domain
     if (theTclDomain->addElement(theElement) == false) {
       opserr << "WARNING could not add element to the domain\n";
-      opserr << "elastomericBearing element: " << tag << "\n";
       delete theElement;
       return TCL_ERROR;
     }
@@ -986,8 +966,6 @@ TclBasicBuilder_addElastomericBearingPlasticity(
     return TCL_ERROR;
   }
 
-  // if get here we have successfully created the elastomericBearing and added
-  // it to the domain
   return TCL_OK;
 }
 
@@ -1007,7 +985,7 @@ TclBasicBuilder_addElastomericBearingPlasticity(
 
 int
 TclBasicBuilder_addElastomericBearingUFRP(ClientData clientData, Tcl_Interp *interp,
-                                          int argc, TCL_Char ** const argv)
+                                          ArgSize argc, TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
   constexpr static int eleArgStart = 1;
@@ -1058,67 +1036,54 @@ TclBasicBuilder_addElastomericBearingUFRP(ClientData clientData, Tcl_Interp *int
     }
     if (Tcl_GetInt(interp, argv[2 + eleArgStart], &iNode) != TCL_OK) {
       opserr << "WARNING invalid iNode\n";
-      opserr << "elastomericBearingUFRP element: " << tag << "\n";
       return TCL_ERROR;
     }
     if (Tcl_GetInt(interp, argv[3 + eleArgStart], &jNode) != TCL_OK) {
       opserr << "WARNING invalid jNode\n";
-      opserr << "elastomericBearingUFRP element: " << tag << "\n";
       return TCL_ERROR;
     }
     if (Tcl_GetDouble(interp, argv[4 + eleArgStart], &uy) != TCL_OK) {
       opserr << "WARNING invalid uy\n";
-      opserr << "elastomericBearingUFRP element: " << tag << "\n";
       return TCL_ERROR;
     }
     if (Tcl_GetDouble(interp, argv[5 + eleArgStart], &a1) != TCL_OK) {
       opserr << "WARNING invalid a1\n";
-      opserr << "elastomericBearingUFRP element: " << tag << "\n";
       return TCL_ERROR;
     }
     if (Tcl_GetDouble(interp, argv[6 + eleArgStart], &a2) != TCL_OK) {
       opserr << "WARNING invalid a2\n";
-      opserr << "elastomericBearingUFRP element: " << tag << "\n";
       return TCL_ERROR;
     }
     if (Tcl_GetDouble(interp, argv[7 + eleArgStart], &a3) != TCL_OK) {
       opserr << "WARNING invalid a3\n";
-      opserr << "elastomericBearingUFRP element: " << tag << "\n";
       return TCL_ERROR;
     }
     if (Tcl_GetDouble(interp, argv[8 + eleArgStart], &a4) != TCL_OK) {
       opserr << "WARNING invalid a4\n";
-      opserr << "elastomericBearingUFRP element: " << tag << "\n";
       return TCL_ERROR;
     }
     if (Tcl_GetDouble(interp, argv[9 + eleArgStart], &a5) != TCL_OK) {
       opserr << "WARNING invalid a5\n";
-      opserr << "elastomericBearingUFRP element: " << tag << "\n";
       return TCL_ERROR;
     }
     if (Tcl_GetDouble(interp, argv[10 + eleArgStart], &b) != TCL_OK) {
       opserr << "WARNING invalid b\n";
-      opserr << "elastomericBearingUFRP element: " << tag << "\n";
       return TCL_ERROR;
     }
     if (Tcl_GetDouble(interp, argv[11 + eleArgStart], &c) != TCL_OK) {
       opserr << "WARNING invalid c\n";
-      opserr << "elastomericBearingUFRP element: " << tag << "\n";
       return TCL_ERROR;
     }
     if (Tcl_GetDouble(interp, argv[12 + eleArgStart], &eta) != TCL_OK) {
       opserr << "WARNING invalid eta\n";
-      opserr << "elastomericBearingUFRP element: " << tag << "\n";
       return TCL_ERROR;
     }
     if (Tcl_GetDouble(interp, argv[13 + eleArgStart], &beta) != TCL_OK) {
       opserr << "WARNING invalid beta\n";
-      opserr << "elastomericBearingUFRP element: " << tag << "\n";
       return TCL_ERROR;
     }
     if (Tcl_GetDouble(interp, argv[14 + eleArgStart], &gamma) != TCL_OK) {
       opserr << "WARNING invalid gamma\n";
-      opserr << "elastomericBearingUFRP element: " << tag << "\n";
       return TCL_ERROR;
     }
     UniaxialMaterial *theMaterials[2];
@@ -1127,14 +1092,11 @@ TclBasicBuilder_addElastomericBearingUFRP(ClientData clientData, Tcl_Interp *int
         theMaterials[0] = 0;
         if (Tcl_GetInt(interp, argv[i + 1], &matTag) != TCL_OK) {
           opserr << "WARNING invalid matTag\n";
-          opserr << "elastomericBearingUFRP element: " << tag << "\n";
           return TCL_ERROR;
         }
         theMaterials[0] = builder->getTypedObject<UniaxialMaterial>(matTag);
         if (theMaterials[0] == 0) {
           opserr << "WARNING material model not found\n";
-          opserr << "uniaxialMaterial: " << matTag << "\n";
-          opserr << "elastomericBearingUFRP element: " << tag << "\n";
           return TCL_ERROR;
         }
         recvMat++;
@@ -1144,14 +1106,11 @@ TclBasicBuilder_addElastomericBearingUFRP(ClientData clientData, Tcl_Interp *int
       if (i + 1 < argc && strcmp(argv[i], "-Mz") == 0) {
         if (Tcl_GetInt(interp, argv[i + 1], &matTag) != TCL_OK) {
           opserr << "WARNING invalid matTag\n";
-          opserr << "elastomericBearingUFRP element: " << tag << "\n";
           return TCL_ERROR;
         }
         theMaterials[1] = builder->getTypedObject<UniaxialMaterial>(matTag);
         if (theMaterials[1] == 0) {
           opserr << "WARNING material model not found\n";
-          opserr << "uniaxialMaterial: " << matTag << "\n";
-          opserr << "elastomericBearingUFRP element: " << tag << "\n";
           return TCL_ERROR;
         }
         recvMat++;
@@ -1160,7 +1119,6 @@ TclBasicBuilder_addElastomericBearingUFRP(ClientData clientData, Tcl_Interp *int
     if (recvMat != 2) {
       opserr << "WARNING wrong number of materials\n";
       opserr << "got " << recvMat << " materials, but want 2 materials\n";
-      opserr << "elastomericBearingUFRP element: " << tag << "\n";
       return TCL_ERROR;
     }
 
@@ -1186,7 +1144,6 @@ TclBasicBuilder_addElastomericBearingUFRP(ClientData clientData, Tcl_Interp *int
           for (int j = 0; j < 3; j++) {
             if (Tcl_GetDouble(interp, argv[argi], &value) != TCL_OK) {
               opserr << "WARNING invalid -orient value\n";
-              opserr << "elastomericBearingUFRP element: " << tag << "\n";
               return TCL_ERROR;
             } else {
               argi++;
@@ -1197,7 +1154,6 @@ TclBasicBuilder_addElastomericBearingUFRP(ClientData clientData, Tcl_Interp *int
           for (int j = 0; j < 3; j++) {
             if (Tcl_GetDouble(interp, argv[argi], &value) != TCL_OK) {
               opserr << "WARNING invalid -orient value\n";
-              opserr << "elastomericBearingUFRP element: " << tag << "\n";
               return TCL_ERROR;
             } else {
               argi++;
@@ -1206,7 +1162,6 @@ TclBasicBuilder_addElastomericBearingUFRP(ClientData clientData, Tcl_Interp *int
           }
         } else {
           opserr << "WARNING insufficient arguments after -orient flag\n";
-          opserr << "elastomericBearingUFRP element: " << tag << "\n";
           return TCL_ERROR;
         }
       }
@@ -1215,7 +1170,6 @@ TclBasicBuilder_addElastomericBearingUFRP(ClientData clientData, Tcl_Interp *int
       if (i + 1 < argc && strcmp(argv[i], "-shearDist") == 0) {
         if (Tcl_GetDouble(interp, argv[i + 1], &shearDistI) != TCL_OK) {
           opserr << "WARNING invalid -shearDist value\n";
-          opserr << "elastomericBearingUFRP element: " << tag << "\n";
           return TCL_ERROR;
         }
       }
@@ -1228,7 +1182,6 @@ TclBasicBuilder_addElastomericBearingUFRP(ClientData clientData, Tcl_Interp *int
       if (i + 1 < argc && strcmp(argv[i], "-mass") == 0) {
         if (Tcl_GetDouble(interp, argv[i + 1], &mass) != TCL_OK) {
           opserr << "WARNING invalid -mass value\n";
-          opserr << "elastomericBearingUFRP element: " << tag << "\n";
           return TCL_ERROR;
         }
       }
@@ -1237,12 +1190,10 @@ TclBasicBuilder_addElastomericBearingUFRP(ClientData clientData, Tcl_Interp *int
       if (i + 2 < argc && strcmp(argv[i], "-iter") == 0) {
         if (Tcl_GetInt(interp, argv[i + 1], &maxIter) != TCL_OK) {
           opserr << "WARNING invalid maxIter\n";
-          opserr << "elastomericBearingUFRP element: " << tag << "\n";
           return TCL_ERROR;
         }
         if (Tcl_GetDouble(interp, argv[i + 2], &tol) != TCL_OK) {
           opserr << "WARNING invalid tol\n";
-          opserr << "elastomericBearingUFRP element: " << tag << "\n";
           return TCL_ERROR;
         }
       }
@@ -1257,7 +1208,6 @@ TclBasicBuilder_addElastomericBearingUFRP(ClientData clientData, Tcl_Interp *int
     // then add the elastomericBearingUFRP to the domain
     if (theTclDomain->addElement(theElement) == false) {
       opserr << "WARNING could not add element to the domain\n";
-      opserr << "elastomericBearingUFRP element: " << tag << "\n";
       delete theElement;
       return TCL_ERROR;
     }
@@ -1302,67 +1252,54 @@ TclBasicBuilder_addElastomericBearingUFRP(ClientData clientData, Tcl_Interp *int
 
       if (Tcl_GetInt(interp, argv[2+eleArgStart], &iNode) != TCL_OK)  {
           opserr << "WARNING invalid iNode\n";
-          opserr << "elastomericBearingUFRP element: " << tag << "\n";
           return TCL_ERROR;
       }
       if (Tcl_GetInt(interp, argv[3+eleArgStart], &jNode) != TCL_OK)  {
           opserr << "WARNING invalid jNode\n";
-          opserr << "elastomericBearingUFRP element: " << tag << "\n";
           return TCL_ERROR;
       }
       if (Tcl_GetDouble(interp, argv[4+eleArgStart], &uy) != TCL_OK)  {
           opserr << "WARNING invalid uy\n";
-          opserr << "elastomericBearingUFRP element: " << tag << "\n";
           return TCL_ERROR;
       }
       if (Tcl_GetDouble(interp, argv[5+eleArgStart], &a1) != TCL_OK)  {
           opserr << "WARNING invalid a1\n";
-          opserr << "elastomericBearingUFRP element: " << tag << "\n";
           return TCL_ERROR;
       }
       if (Tcl_GetDouble(interp, argv[6+eleArgStart], &a2) != TCL_OK)  {
           opserr << "WARNING invalid a2\n";
-          opserr << "elastomericBearingUFRP element: " << tag << "\n";
           return TCL_ERROR;
       }
       if (Tcl_GetDouble(interp, argv[7+eleArgStart], &a3) != TCL_OK)  {
           opserr << "WARNING invalid a3\n";
-          opserr << "elastomericBearingUFRP element: " << tag << "\n";
           return TCL_ERROR;
       }
       if (Tcl_GetDouble(interp, argv[8+eleArgStart], &a4) != TCL_OK)  {
           opserr << "WARNING invalid a4\n";
-          opserr << "elastomericBearingUFRP element: " << tag << "\n";
           return TCL_ERROR;
       }
       if (Tcl_GetDouble(interp, argv[9+eleArgStart], &a5) != TCL_OK)  {
           opserr << "WARNING invalid a5\n";
-          opserr << "elastomericBearingUFRP element: " << tag << "\n";
           return TCL_ERROR;
       }
       if (Tcl_GetDouble(interp, argv[10+eleArgStart], &b) != TCL_OK)  {
           opserr << "WARNING invalid b\n";
-          opserr << "elastomericBearingUFRP element: " << tag << "\n";
           return TCL_ERROR;
       }
       if (Tcl_GetDouble(interp, argv[11+eleArgStart], &c) != TCL_OK)  {
           opserr << "WARNING invalid c\n";
-          opserr << "elastomericBearingUFRP element: " << tag << "\n";
           return TCL_ERROR;
       }
       if (Tcl_GetDouble(interp, argv[12+eleArgStart], &eta) != TCL_OK)  {
           opserr << "WARNING invalid eta\n";
-          opserr << "elastomericBearingUFRP element: " << tag << "\n";
           return TCL_ERROR;
       }
       if (Tcl_GetDouble(interp, argv[13+eleArgStart], &beta) != TCL_OK)  {
           opserr << "WARNING invalid beta\n";
-          opserr << "elastomericBearingUFRP element: " << tag << "\n";
           return TCL_ERROR;
       }
       if (Tcl_GetDouble(interp, argv[14+eleArgStart], &gamma) != TCL_OK)  {
           opserr << "WARNING invalid gamma\n";
-          opserr << "elastomericBearingUFRP element: " << tag << "\n";
           return TCL_ERROR;
       }
       UniaxialMaterial *theMaterials[4];
@@ -1370,14 +1307,12 @@ TclBasicBuilder_addElastomericBearingUFRP(ClientData clientData, Tcl_Interp *int
           if (i+1 < argc && strcmp(argv[i], "-P") == 0)  {
               if (Tcl_GetInt(interp, argv[i+1], &matTag) != TCL_OK)  {
                   opserr << "WARNING invalid axial matTag\n";
-                  opserr << "elastomericBearingUFRP element: " << tag << "\n";
                   return TCL_ERROR;
               }
               theMaterials[0] = builder->getTypedObject<UniaxialMaterial>(matTag);
               if (theMaterials[0] == 0)  {
                   opserr << "WARNING material model not found\n";
                   opserr << "uniaxialMaterial: " << matTag << "\n";
-                  opserr << "elastomericBearingUFRP element: " << tag << "\n";
                   return TCL_ERROR;
               }
               recvMat++;
@@ -1387,14 +1322,12 @@ TclBasicBuilder_addElastomericBearingUFRP(ClientData clientData, Tcl_Interp *int
           if (i+1 < argc && strcmp(argv[i], "-T") == 0)  {
               if (Tcl_GetInt(interp, argv[i+1], &matTag) != TCL_OK)  {
                   opserr << "WARNING invalid torsional matTag\n";
-                  opserr << "elastomericBearingUFRP element: " << tag << "\n";
                   return TCL_ERROR;
               }
               theMaterials[1] = builder->getTypedObject<UniaxialMaterial>(matTag);
               if (theMaterials[1] == 0)  {
                   opserr << "WARNING material model not found\n";
                   opserr << "uniaxialMaterial: " << matTag << "\n";
-                  opserr << "elastomericBearingUFRP element: " << tag << "\n";
                   return TCL_ERROR;
               }
               recvMat++;
@@ -1404,14 +1337,12 @@ TclBasicBuilder_addElastomericBearingUFRP(ClientData clientData, Tcl_Interp *int
           if (i+1 < argc && strcmp(argv[i], "-My") == 0)  {
               if (Tcl_GetInt(interp, argv[i+1], &matTag) != TCL_OK)  {
                   opserr << "WARNING invalid moment y matTag\n";
-                  opserr << "elastomericBearingUFRP element: " << tag << "\n";
                   return TCL_ERROR;
               }
               theMaterials[2] = builder->getTypedObject<UniaxialMaterial>(matTag);
               if (theMaterials[2] == 0)  {
                   opserr << "WARNING material model not found\n";
                   opserr << "uniaxialMaterial: " << matTag << "\n";
-                  opserr << "elastomericBearingUFRP element: " << tag << "\n";
                   return TCL_ERROR;
               }
               recvMat++;
@@ -1421,14 +1352,12 @@ TclBasicBuilder_addElastomericBearingUFRP(ClientData clientData, Tcl_Interp *int
           if (i+1 < argc && strcmp(argv[i], "-Mz") == 0)  {
               if (Tcl_GetInt(interp, argv[i+1], &matTag) != TCL_OK)  {
                   opserr << "WARNING invalid moment z matTag\n";
-                  opserr << "elastomericBearingUFRP element: " << tag << "\n";
                   return TCL_ERROR;
               }
               theMaterials[3] = builder->getTypedObject<UniaxialMaterial>(matTag);
               if (theMaterials[3] == 0)  {
                   opserr << "WARNING material model not found\n";
                   opserr << "uniaxialMaterial: " << matTag << "\n";
-                  opserr << "elastomericBearingUFRP element: " << tag << "\n";
                   return TCL_ERROR;
               }
               recvMat++;
@@ -1437,7 +1366,6 @@ TclBasicBuilder_addElastomericBearingUFRP(ClientData clientData, Tcl_Interp *int
       if (recvMat != 4)  {
           opserr << "WARNING wrong number of materials\n";
           opserr << "got " << recvMat << " materials, but want 4 materials\n";
-          opserr << "elastomericBearingUFRP element: " << tag << "\n";
           return TCL_ERROR;
       }
 
@@ -1463,7 +1391,6 @@ TclBasicBuilder_addElastomericBearingUFRP(ClientData clientData, Tcl_Interp *int
                   for (j=0; j<3; j++)  {
                       if (Tcl_GetDouble(interp, argv[argi], &value) != TCL_OK) {
                           opserr << "WARNING invalid -orient value\n";
-                          opserr << "elastomericBearingUFRP element: " << tag <<  "\n"; 
                           return TCL_ERROR; 
                       } else  { 
                         argi++; 
@@ -1477,30 +1404,28 @@ TclBasicBuilder_addElastomericBearingUFRP(ClientData clientData, Tcl_Interp *int
                   double value;
                   // read the x values
                   for (j=0; j<3; j++)  {
-                      if (Tcl_GetDouble(interp, argv[argi], &value) != TCL_OK) {
-                          opserr << "WARNING invalid -orient value\n";
-                          opserr << "elastomericBearingUFRP element: " << tag <<  "\n"; 
-                          return TCL_ERROR; 
-                      } else  { 
-                        argi++; 
-                        x(j) = value;
-                      }
+                    if (Tcl_GetDouble(interp, argv[argi], &value) != TCL_OK) {
+                      opserr << "WARNING invalid -orient value\n";
+                      return TCL_ERROR; 
+                    } else  { 
+                      argi++; 
+                      x(j) = value;
+                    }
                   }
                   // read the y values
                   for (j=0; j<3; j++)  {
-                      if (Tcl_GetDouble(interp, argv[argi], &value) != TCL_OK) {
-                          opserr << "WARNING invalid -orient value\n";
-                          opserr << "elastomericBearingUFRP element: " << tag << "\n"; 
-                          return TCL_ERROR; 
-                      } else  {
-                        argi++; 
-                        y(j) = value;
-                      }
+                    if (Tcl_GetDouble(interp, argv[argi], &value) != TCL_OK) {
+                      opserr << "WARNING invalid -orient value\n";
+                      opserr << "elastomericBearingUFRP element: " << tag << "\n"; 
+                      return TCL_ERROR; 
+                    } else  {
+                      argi++; 
+                      y(j) = value;
+                    }
                   }
               } else  {
-                  opserr << "WARNING insufficient arguments after -orientflag\n"; 
-                  opserr << "elastomericBearingUFRP element: " << tag << "\n"; 
-                  return  TCL_ERROR;
+                opserr << "WARNING insufficient arguments after -orientflag\n";  
+                return  TCL_ERROR;
               }
           }
       }
@@ -1508,7 +1433,6 @@ TclBasicBuilder_addElastomericBearingUFRP(ClientData clientData, Tcl_Interp *int
           if (i+1 < argc && strcmp(argv[i], "-shearDist") == 0)  {
               if (Tcl_GetDouble(interp, argv[i+1], &shearDistI) != TCL_OK)  {
                   opserr << "WARNING invalid -shearDist value\n";
-                  opserr << "elastomericBearingUFRP element: " << tag << "\n";
                   return TCL_ERROR;
               }
           }
@@ -1518,27 +1442,24 @@ TclBasicBuilder_addElastomericBearingUFRP(ClientData clientData, Tcl_Interp *int
               doRayleigh = 1;
       }
       for (int i = 15+eleArgStart; i < argc; i++)  {
-          if (i+1 < argc && strcmp(argv[i], "-mass") == 0)  {
-              if (Tcl_GetDouble(interp, argv[i+1], &mass) != TCL_OK)  {
-                  opserr << "WARNING invalid -mass value\n";
-                  opserr << "elastomericBearingUFRP element: " << tag << "\n";
-                  return TCL_ERROR;
-              }
-          }
+        if (i+1 < argc && strcmp(argv[i], "-mass") == 0)  {
+            if (Tcl_GetDouble(interp, argv[i+1], &mass) != TCL_OK)  {
+                opserr << "WARNING invalid -mass value\n";
+                return TCL_ERROR;
+            }
+        }
       }
       for (int i = 15+eleArgStart; i < argc; i++)  {
-          if (i+2 < argc && strcmp(argv[i], "-iter") == 0)  {
-              if (Tcl_GetInt(interp, argv[i+1], &maxIter) != TCL_OK)  {
-                  opserr << "WARNING invalid maxIter\n";
-                  opserr << "elastomericBearingUFRP element: " << tag << "\n";
-                  return TCL_ERROR;
-              }
-              if (Tcl_GetDouble(interp, argv[i+2], &tol) != TCL_OK)  {
-                  opserr << "WARNING invalid tol\n";
-                  opserr << "elastomericBearingUFRP element: " << tag << "\n";
-                  return TCL_ERROR;
-              }
-          }
+        if (i+2 < argc && strcmp(argv[i], "-iter") == 0)  {
+            if (Tcl_GetInt(interp, argv[i+1], &maxIter) != TCL_OK)  {
+                opserr << "WARNING invalid maxIter\n";
+                return TCL_ERROR;
+            }
+            if (Tcl_GetDouble(interp, argv[i+2], &tol) != TCL_OK)  {
+                opserr << "WARNING invalid tol\n";
+                return TCL_ERROR;
+            }
+        }
       }
 
       // now create the elastomericBearingUFRP
@@ -1550,7 +1471,6 @@ TclBasicBuilder_addElastomericBearingUFRP(ClientData clientData, Tcl_Interp *int
       // then add the elastomericBearingUFRP to the domain
       if (theTclDomain->addElement(theElement) == false)  {
           opserr << "WARNING could not add element to the domain\n";
-          opserr << "elastomericBearingUFRP element: " << tag << "\n";
           delete theElement;
           return TCL_ERROR;
       }
@@ -1564,7 +1484,5 @@ TclBasicBuilder_addElastomericBearingUFRP(ClientData clientData, Tcl_Interp *int
     return TCL_ERROR;
   }
 
-  // if get here we have successfully created the elastomericBearingUFRP and
-  // added it to the domain
   return TCL_OK;
 }

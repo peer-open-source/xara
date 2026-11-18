@@ -113,9 +113,10 @@ TclCommand_addActuator(ClientData clientData,
   return TCL_OK;
 }
 
+
 int
 TclCommand_addActuatorCorot(ClientData clientData, Tcl_Interp *interp,
-                                 int argc, TCL_Char ** const argv)
+                            ArgSize argc, TCL_Char ** const argv)
 {
   constexpr static int eleArgStart = 1;
   assert(clientData != nullptr);
@@ -191,8 +192,8 @@ TclCommand_addActuatorCorot(ClientData clientData, Tcl_Interp *interp,
 
 
 int
-TclCommand_addAdapter(ClientData clientData, Tcl_Interp *interp, int argc,
-                           TCL_Char ** const argv)
+TclCommand_addAdapter(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
+                      TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
   ModelRegistry *builder = (ModelRegistry*)clientData;
@@ -256,8 +257,7 @@ TclCommand_addAdapter(ClientData clientData, Tcl_Interp *interp, int argc,
     }
     argi++;
     i = argi;
-    while (strcmp(argv[i], "-dof") != 0 && strcmp(argv[i], "-stif") != 0 &&
-           i < argc) {
+    while (strcmp(argv[i], "-dof") != 0 && strcmp(argv[i], "-stif") != 0 &&  i < argc) {
       numDOFj++;
       numDOF++;
       i++;
@@ -347,7 +347,5 @@ TclCommand_addAdapter(ClientData clientData, Tcl_Interp *interp, int argc,
     return TCL_ERROR;
   }
 
-  // if get here we have successfully created the adapter and added it to the
-  // domain
   return TCL_OK;
 }

@@ -749,8 +749,6 @@ error:
     return TCL_ERROR;
   }
 
-  // if get here we have successfully created the multipleNormalSpring and added
-  // it to the domain
   return TCL_OK;
 }
 

@@ -141,11 +141,7 @@ TclModelBuilder_addTLFD20nBrick(ClientData clientData,
                                                                           bodyforces[1],
                                                                           bodyforces[2]);
 
-  if (theEle == 0)
-  {
-    opserr << "command: element TotalLagrangianFD20nbrick " << eleID << " - out of memory \n";
-    return TCL_ERROR;
-  }
+
 
   if (theTclDomain->addElement(theEle) == false)
   {
@@ -154,7 +150,6 @@ TclModelBuilder_addTLFD20nBrick(ClientData clientData,
     return TCL_ERROR;
   }
 
-   // if get here we have sucessfully created the node and added it to the domain
   return TCL_OK;
 }
 
@@ -163,7 +158,7 @@ TclModelBuilder_addTLFD20nBrick(ClientData clientData,
 int
 TclModelBuilder_addTLFD8nBrick(ClientData clientData,
                                 Tcl_Interp *interp,
-                                int argc,
+                                ArgSize argc,
                                 TCL_Char **argv,
                                 Domain*theTclDomain,
                                 TclModelBuilder *theTclBuilder,
@@ -249,11 +244,6 @@ TclModelBuilder_addTLFD8nBrick(ClientData clientData,
                                                                           bodyforces[1],
                                                                           bodyforces[2]);
 
-  if (theEle == 0)
-  {
-    opserr << "command: element TotalLagrangianFD8nbrick " << eleID << " - out of memory \n";
-    return TCL_ERROR;
-  }
 
   if (theTclDomain->addElement(theEle) == false)
   {
@@ -262,7 +252,6 @@ TclModelBuilder_addTLFD8nBrick(ClientData clientData,
     return TCL_ERROR;
   }
 
-   // if get here we have sucessfully created the node and added it to the domain
   return TCL_OK;
 }
 

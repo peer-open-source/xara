@@ -136,7 +136,6 @@ OPS_ADD_RUNTIME_VPV(OPS_DispBeamColumn2dInt)
     if (theTransf == 0) {
       opserr << "WARNING transformation not found\n";
       opserr << "transformation: " << transfTag;
-      opserr << "\ndispBeamColumn element: " << eleTag << endln;
       return 0;
     }
     // now create the DispBeamColumn and add it to the Domain
@@ -144,7 +143,7 @@ OPS_ADD_RUNTIME_VPV(OPS_DispBeamColumn2dInt)
                                          C1, massDens);
     delete[] sections;
   }
-  // if get here we have successfully created the element and added it to the domain
+
   return theElement;
 }
 
@@ -167,7 +166,7 @@ DispBeamColumn2dInt::DispBeamColumn2dInt(int tag, int nd1, int nd2, int numSec,
     // Get copies of the material model for each integration point
     SectionForceDeformation *theSection = s[i]->getCopy();
     if (theSections == 0 || theSection->getClassTag() != SEC_TAG_FiberSection2dInt) {
-      opserr << "DispBeamColumn2dInt::DispBeamColumn2dInt -- failed to get a copy of "
+      opserr << "failed to get a copy of "
                 "section model\n";
       exit(-1);
     } else
@@ -177,8 +176,7 @@ DispBeamColumn2dInt::DispBeamColumn2dInt(int tag, int nd1, int nd2, int numSec,
 
   CrdTransf *theCoord = coordTransf.getCopy2d();
   if (theCoord == 0 || theCoord->getClassTag() != CRDTR_TAG_LinearCrdTransf2dInt) {
-    opserr << "DispBeamColumn2dInt::DispBeamColumn2dInt -- failed to get a copy of "
-              "coordinate transformation\n";
+    opserr << "failed to get a copy of coordinate transformation\n";
     if (theCoord == 0)
       opserr << "COPY ZERO\n";
     else

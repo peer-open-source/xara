@@ -108,10 +108,6 @@ TclModelBuilder_addTwentySevenNodeBrick(ClientData clientData, Tcl_Interp *inter
                                                       nodes[25], nodes[26],
                   theMaterial, bodyforces[0], bodyforces[1], bodyforces[2], massDensity, 0.0);
 
-  if (theEle == 0) {
-    opserr << "command: element Brick27N " << eleID << " - out of memory\n";
-      return TCL_ERROR;
-  }
 
   if (theTclDomain->addElement(theEle) == false) {
     opserr << "command: element Brick27N  - could not add ele: " << eleID << " to domain\n";
@@ -119,7 +115,6 @@ TclModelBuilder_addTwentySevenNodeBrick(ClientData clientData, Tcl_Interp *inter
     return TCL_ERROR;
   }
 
-  // if get here we have sucessfully created the node and added it to the domain
   return TCL_OK;
 }
 

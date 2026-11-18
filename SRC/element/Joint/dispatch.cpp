@@ -46,7 +46,7 @@
 
 int
 TclBasicBuilder_addBeamColumnJoint(ClientData clientData, Tcl_Interp *interp,
-                                   int argc, TCL_Char ** const argv)
+                                   ArgSize argc, TCL_Char ** const argv)
 {
   ModelRegistry* builder = (ModelRegistry*)clientData;
   Domain* domain = builder->getDomain();
@@ -538,8 +538,6 @@ TclBasicBuilder_addJoint2D(ClientData clientData, Tcl_Interp *interp, ArgSize ar
       return TCL_ERROR;
     }
 
-    // if get here we have successfully created the element and added it to the
-    // domain
     return TCL_OK;
   }
 
@@ -767,7 +765,8 @@ TclBasicBuilder_addJoint2D(ClientData clientData, Tcl_Interp *interp, ArgSize ar
 
 
 int
-TclBasicBuilder_addJoint3D(ClientData clientData, Tcl_Interp *interp, int argc,
+TclBasicBuilder_addJoint3D(ClientData clientData, 
+                           Tcl_Interp *interp, ArgSize argc,
                            TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
@@ -906,8 +905,6 @@ TclBasicBuilder_addJoint3D(ClientData clientData, Tcl_Interp *interp, int argc,
       return TCL_ERROR;
     }
 
-    // if get here we have successfully created the element and added it to the
-    // domain
     return TCL_OK;
   }
 
