@@ -46,7 +46,7 @@ public:
   int setTrial(const Vector &trialVector );
   int setTrial(); 
   
-  int setInputResponse (Element *elem , const char **argv , int argc, int ndof );
+  int setInputResponse(Element *elem , const char **argv , int argc, int ndof );
   
   double getDamage();
   double getPosDamage();

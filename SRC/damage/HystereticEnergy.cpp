@@ -272,15 +272,16 @@ HystereticEnergy::getResponse(int responseID, Information &info)
 
 
 void
-HystereticEnergy::Print(OPS_Stream &s, int flag )
+HystereticEnergy::Print(OPS_Stream &s, int flag)
 {
-    s << "HystereticEnergy tag: " << this->getTag() << endln;
-    s << "  Etotal: " << Etotal << " Cpower: " << Cpower << endln;
+  s << "HystereticEnergy tag: " << this->getTag() << "\n";
+  s << "  Etotal: " << Etotal << " Cpower: " << Cpower << "\n";
 }
 
 
 
-int HystereticEnergy::setInputResponse ( Element *elem , const char **argv , int argc, int ndof )
+int
+HystereticEnergy::setInputResponse( Element *elem , const char **argv , int argc, int ndof )
 {
 	return -1;
 }
