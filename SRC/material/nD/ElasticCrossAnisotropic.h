@@ -28,7 +28,6 @@
 #ifndef ElasticCrossAnisotropic_h
 #define ElasticCrossAnisotropic_h
 
-
 #include <Matrix.h>
 #include <Vector.h>
 #include <Tensor.h>
@@ -50,23 +49,23 @@ public:
   ElasticCrossAnisotropic ();
   ~ElasticCrossAnisotropic ();
 
-  const char *getClassType(void) const {return "ElasticCrossAnisotropic";}
+  const char *getClassType() const {return "ElasticCrossAnisotropic";}
 
   double getRho();
   double getMatParameter(int MatParameterID);
 
-  int setTrialStrain (const Tensor &v);
-  int setTrialStrain (const Tensor &v, const Tensor &r);
-  int setTrialStrainIncr (const Tensor &v);
-  int setTrialStrainIncr (const Tensor &v, const Tensor &r);
+  int setTrialStrain(const Tensor &v);
+  int setTrialStrain(const Tensor &v, const Tensor &r);
+  int setTrialStrainIncr(const Tensor &v);
+  int setTrialStrainIncr(const Tensor &v, const Tensor &r);
 
-  const Tensor &getTangentTensor (void);
-  const stresstensor& getStressTensor (void);
-  const straintensor& getStrainTensor (void);
+  const Tensor &getTangentTensor();
+  const stresstensor& getStressTensor();
+  const straintensor& getStrainTensor();
 
-  int commitState (void);
-  int revertToLastCommit (void);
-  int revertToStart (void);
+  int commitState();
+  int revertToLastCommit();
+  int revertToStart();
 
   NDMaterial *getCopy ();
   NDMaterial *getCopy (const char *type);
@@ -74,8 +73,6 @@ public:
 
   void Print(OPS_Stream &s, int flag);
 
-  int sendSelf(int commitTag, Channel &);
-  int recvSelf(int commitTag, Channel &, FEM_ObjectBroker &);
 
 private:
   static stresstensor Stress;   // Stress tensor
