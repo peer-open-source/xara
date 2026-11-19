@@ -21,19 +21,16 @@
 // Written: Chris McGann
 //          February 2011
 
-#include <stdio.h> 
-#include <stdlib.h> 
-#include <math.h> 
-
+#pragma once
 #include <NDMaterial.h>
 #include <Vector.h>
 #include <Matrix.h>
 
 #include "DruckerPrager.h"
 
-class DruckerPragerPlaneStrain : public DruckerPrager {
-
-  public : 
+class DruckerPragerPlaneStrain : public DruckerPrager
+{
+public:
 
   //null constructor
   DruckerPragerPlaneStrain();
@@ -63,7 +60,7 @@ class DruckerPragerPlaneStrain : public DruckerPrager {
   const Matrix& getTangent();
   const Matrix& getInitialTangent();
 
-  private :
+private:
 
   // static vectors and matrices
   static Vector strain;
@@ -71,5 +68,3 @@ class DruckerPragerPlaneStrain : public DruckerPrager {
   static Matrix tangent;
 
 }; 
-
-
