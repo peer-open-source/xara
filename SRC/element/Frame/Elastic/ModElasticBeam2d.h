@@ -55,29 +55,27 @@ class ModElasticBeam2d : public Element
     const ID &getExternalNodes();
     Node **getNodePtrs();
 
-    int getNumDOF(void);
+    int getNumDOF();
     void setDomain(Domain *theDomain);
     
-    int commitState(void);
-    int revertToLastCommit(void);        
-    int revertToStart(void);
+    int commitState();
+    int revertToLastCommit();        
+    int revertToStart();
     
-    int update(void);
-    const Matrix &getTangentStiff(void);
-    const Matrix &getInitialStiff(void);
-    const Matrix &getMass(void);    
+    int update();
+    const Matrix &getTangentStiff();
+    const Matrix &getInitialStiff();
+    const Matrix &getMass();
 
-    void zeroLoad(void);	
+    void zeroLoad();	
     int addLoad(ElementalLoad *theLoad, double loadFactor);
     int addInertiaLoadToUnbalance(const Vector &accel);
 
     const Vector &getResistingForce(void);
     const Vector &getResistingForceIncInertia(void);            
     
-    int sendSelf(int commitTag, Channel &theChannel);
-    int recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker);
-    
-    void Print(OPS_Stream &s, int flag = 0);    
+
+    void Print(OPS_Stream &s, int flag);    
 
     Response *setResponse (const char **argv, int argc, OPS_Stream &s);
     int getResponse (int responseID, Information &info);
