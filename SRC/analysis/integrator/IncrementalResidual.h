@@ -17,6 +17,6 @@ class Vector;
 
 class IncrementalResidual {
 public:
-    virtual int update(const Vector &dx) = 0;
-    virtual int formUnbalance(Vector&) = 0;
+  virtual int update(const Vector &dx) = 0;
+  virtual int formUnbalance(Vector&) = 0;
 };

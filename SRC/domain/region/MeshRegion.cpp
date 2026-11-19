@@ -42,7 +42,6 @@
 #include <Channel.h>
 #include <FEM_ObjectBroker.h>
 #include <SP_Constraint.h>
-#include <elementAPI.h>
 
 MeshRegion::MeshRegion(int tag) 
   :DomainComponent(tag, REGION_TAG_MeshRegion), 
@@ -149,20 +148,16 @@ MeshRegion::setNodesOnly(const ID &theNods)
   
   int numNodes = theNods.Size();
   theNodes = new ID(0, numNodes);
-  if (theNodes == 0) {
-      opserr << "MeshRegion::setNodesOnly() - ran out of memory\n";
-      return -1;
-  }
   
   // add nodes to the node list if in the domain
   int loc = 0;
   for (int i = 0; i<numNodes; i++) {
-      int nodeTag = theNods(i);
-      Node *theNode = theDomain->getNode(nodeTag);
-      if (theNode != 0) {
-          if (theNodes->getLocation(nodeTag) < 0)
-              (*theNodes)[loc++] = nodeTag;
-      }
+    int nodeTag = theNods(i);
+    Node *theNode = theDomain->getNode(nodeTag);
+    if (theNode != 0) {
+      if (theNodes->getLocation(nodeTag) < 0)
+          (*theNodes)[loc++] = nodeTag;
+    }
   }
   
   return 0;
@@ -387,7 +382,7 @@ MeshRegion::sendSelf(int commitTag, Channel &theChannel)
   lpData(5) = dbEle;
 
   if (theChannel.sendID(myDbTag, commitTag, lpData) < 0) {
-   opserr << "MeshRegion::sendSelf - channel failed to send the initial ID\n";
+    opserr << "MeshRegion::sendSelf - channel failed to send the initial ID\n";
     return -1;
   }
 

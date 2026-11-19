@@ -17,11 +17,11 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
+//
 // $Revision: 1.0 $
 // $Date: 2012-06-08 21:11:45 $
 // $Source: /usr/local/cvs/OpenSees/SRC/material/nD/PlaneStressUserMaterial.h,v $
-
+//
 // Yuli Huang (yulihuang@gmail.com) & Xinzheng Lu (luxz@tsinghua.edu.cn)
 //
 // Plane Stress User Defined Material
@@ -33,20 +33,22 @@
 #include <NDMaterial.h>
 
 
-
-class PlaneStressUserMaterial: public NDMaterial {
+class PlaneStressUserMaterial: public NDMaterial 
+{
 public:
   PlaneStressUserMaterial();
-  PlaneStressUserMaterial(int tag, int istatevs, int iprops, double *props) ;
+  PlaneStressUserMaterial(int tag, int istatevs, int iprops, double *props);
 
   virtual ~PlaneStressUserMaterial();
+
+  const char* getClassType() const override {return "PlaneStressUserMaterial";}
 
   NDMaterial *getCopy();
   NDMaterial *getCopy( const char *type );
 
-  int getOrder() const ;
+  int getOrder() const override;
 
-  const char *getType() const ;
+  const char *getType() const override;
 
   void setInitials();
 
@@ -71,7 +73,7 @@ public:
   //set/getResponse - added by V.K. Papanikolaou [AUTh] - end
 
 private:
-  //cracking output - added by V.K. Papanikolaou [AUTh] - start
+  // cracking output - added by V.K. Papanikolaou [AUTh] - start
   const Vector& getCracking();
 
   Vector strain0, strain, stress0, stress;

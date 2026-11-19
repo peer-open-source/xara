@@ -47,30 +47,25 @@ enum DamageType {
 
 class DamageModel :  public TaggedObject, public MovableObject
 {
- public:
-    DamageModel(int tag, int classTag);    
-    virtual ~DamageModel();
+public:
+  DamageModel(int tag, int classTag);    
+  virtual ~DamageModel();
 
-    virtual int setTrial(const Vector &trialVector) = 0;
-    virtual double getDamage () = 0;
-    virtual double getPosDamage () = 0;
-    virtual double getNegDamage () = 0;
+  virtual int setTrial(const Vector &trialVector) = 0;
+  virtual double getDamage () = 0;
+  virtual double getPosDamage () = 0;
+  virtual double getNegDamage () = 0;
 
-    virtual int commitState () = 0;
-    virtual int revertToLastCommit () = 0;    
-    virtual int revertToStart() = 0;        
-    
-    virtual DamageModel *getCopy() = 0;
-    
-    virtual Response *setResponse(const char **argv, int argc, OPS_Stream &theOutputStream);
-    virtual int getResponse(int responseID, Information &info);
-    
-    virtual int sendSelf(int commitTag, Channel &theChannel) = 0;  
-    virtual int recvSelf(int commitTag, Channel &theChannel, 
-			 FEM_ObjectBroker &theBroker) = 0;
-    virtual void Print(OPS_Stream &s, int flag =0) =0;
-    
-  private:
+  virtual int commitState () = 0;
+  virtual int revertToLastCommit () = 0;    
+  virtual int revertToStart() = 0;        
+  
+  virtual DamageModel *getCopy() = 0;
+  
+  virtual Response *setResponse(const char **argv, int argc, OPS_Stream &theOutputStream);
+  virtual int getResponse(int responseID, Information &info);
+  
+  virtual void Print(OPS_Stream &s, int flag) =0;
 
 };
 

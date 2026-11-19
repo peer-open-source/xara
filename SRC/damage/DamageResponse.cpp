@@ -17,11 +17,11 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
+//
 // $Revision: 1.1 $
 // $Date: 2004-09-01 03:54:28 $
 // $Source: /usr/local/cvs/OpenSees/SRC/damage/DamageResponse.cpp,v $
-                                                                        
+//
 // Written: Arash Altoontash, Gregory Deierlein
 // Created: Aug 2002
 //

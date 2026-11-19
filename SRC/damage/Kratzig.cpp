@@ -199,20 +199,20 @@ Kratzig::setTrial ( const Vector & trialVector )
 
 
 double
-Kratzig::getDamage (void)
+Kratzig::getDamage()
 {
 	return TrialInfo[9];
 }
     
 
-double Kratzig::getPosDamage (void)
+double Kratzig::getPosDamage()
 {
 	double PosDamage = ( TrialInfo[4] + TrialInfo[3] ) / ( UltimatePosValue + TrialInfo[3] ) ;
 	return PosDamage;
 }
 
 
-double Kratzig::getNegDamage (void)
+double Kratzig::getNegDamage()
 {
 	double 	NegDamage = ( fabs(TrialInfo[6]) + fabs(TrialInfo[5]) ) / ( fabs(UltimateNegValue) + fabs(TrialInfo[5]) ) ;
 	return NegDamage;
@@ -220,7 +220,7 @@ double Kratzig::getNegDamage (void)
 
 
 int
-Kratzig::commitState (void)
+Kratzig::commitState()
 {
 	for ( int i=0 ; i<10 ; i++ )
 	{
@@ -232,7 +232,7 @@ Kratzig::commitState (void)
 }
 
 int
-Kratzig::revertToLastCommit (void)
+Kratzig::revertToLastCommit(void)
 {
 	for ( int i=0 ; i<10 ; i++ )
 	{
@@ -243,7 +243,7 @@ Kratzig::revertToLastCommit (void)
 }
 
 int
-Kratzig::revertToStart (void)
+Kratzig::revertToStart()
 {
 	for ( int i = 0 ; i< 10 ; i++ ){
 		TrialInfo[i] = 0.0;
@@ -276,19 +276,14 @@ Kratzig::setResponse(const char **argv, int argc, OPS_Stream &info)
 //
 // we compare argv[0] for known response types for the Truss
 //
-
-	if ( strcmp(argv[0],"damage") == 0 || strcmp(argv[0],"damageindex") == 0 )
+  if ( strcmp(argv[0],"damage") == 0 || strcmp(argv[0],"damageindex") == 0 )
     return new DamageResponse( this , 1 , 0.0 );
-
-	else if ( strcmp(argv[0],"defo") == 0 || strcmp(argv[0],"deformation") == 0 )
+  else if ( strcmp(argv[0],"defo") == 0 || strcmp(argv[0],"deformation") == 0 )
     return new DamageResponse( this , 2 , 0.0 );
-
-	else if (strcmp(argv[0],"trial") == 0 || strcmp(argv[0],"trialinfo") == 0 )
+  else if (strcmp(argv[0],"trial") == 0 || strcmp(argv[0],"trialinfo") == 0 )
     return new DamageResponse( this , 3 , Vector(4) );
-
-	else 
-		return 0;
-
+  else 
+    return 0;
 }
 
 int 
@@ -322,20 +317,6 @@ Kratzig::getResponse(int responseID, Information &info)
 }
 
 
-int
-Kratzig::sendSelf(int commitTag, Channel &theChannel)
-{
-	return 0;
-}
-
-
-int
-Kratzig::recvSelf(int commitTag, Channel &theChannel,
-								FEM_ObjectBroker &theBroker)
-{
-	return 0;
-}
-
 
 void
 Kratzig::Print(OPS_Stream &s, int flag )
@@ -345,7 +326,8 @@ Kratzig::Print(OPS_Stream &s, int flag )
 }
 
 
-int Kratzig::setInputResponse ( Element *elem , const char **argv , int argc, int ndof )
+int
+Kratzig::setInputResponse( Element *elem , const char **argv , int argc, int ndof )
 {
 	return -1;
 }

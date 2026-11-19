@@ -45,11 +45,11 @@ ConvergenceTest*
 NormDispAndUnbalance::getCopy(int iterations)
 {
   return new NormDispAndUnbalance(this->tolDisp,
-                                   this->tolUnbalance,
-                                   iterations,
-                                   this->printFlag,
-                                   this->nType,
-                                   this->maxIncr);
+                                  this->tolUnbalance,
+                                  iterations,
+                                  this->printFlag,
+                                  this->nType,
+                                  this->maxIncr);
 }
 
 

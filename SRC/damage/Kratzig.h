@@ -28,7 +28,6 @@
 // functions which must be implemented in it's derived classes. 
 
 #pragma once
-#include <ErrorHandler.h>
 #include <DamageModel.h>
 
 class DamageResponse;
@@ -52,26 +51,23 @@ public:
   double getDamage(void);
   double getPosDamage (void);
   double getNegDamage (void);
-    
-    int commitState(void);
-    int revertToLastCommit (void);
-    int revertToStart (void);
+  
+  int commitState(void);
+  int revertToLastCommit (void);
+  int revertToStart (void);
 
-    DamageModel *getCopy (void);
+  DamageModel *getCopy (void);
 
-    Response *setResponse(const char **argv, int argc, OPS_Stream &info);
-    int getResponse(int responseID, Information &info);
+  Response *setResponse(const char **argv, int argc, OPS_Stream &info);
+  int getResponse(int responseID, Information &info);
 
-    int sendSelf(int commitTag, Channel &theChannel);  
-    int recvSelf(int commitTag, Channel &theChannel, 
-		 FEM_ObjectBroker &theBroker);
 
-    void Print(OPS_Stream &s, int flag);
+  void Print(OPS_Stream &s, int flag);
 
-    // method for this damage model to update itself according to its new parameters
-    void update(void) {return;}
+  // method for this damage model to update itself according to its new parameters
+  void update(void) {return;}
 
-  private:
+private:
 	
 	// Model parameters
 	double UltimatePosValue , UltimateNegValue;

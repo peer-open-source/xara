@@ -252,7 +252,6 @@ TclCommand_newMisesBounding(ClientData clientData,
 
   if (builder->addTaggedObject<NDMaterial>(*theMaterial) != TCL_OK ) {
     // Failed to add; likely due to user passing a tag that already exists. 
-    // Free memory and return an error.
     delete theMaterial;
     return TCL_ERROR;
   }

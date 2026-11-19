@@ -238,7 +238,7 @@ XaraCmd_element(ClientData clientData, Tcl_Interp *interp, ArgSize argc, TCL_Cha
 
 static int
 XaraCmd_addMultipleShearSpring(ClientData context, Tcl_Interp *interp,
-                                       ArgSize argc, TCL_Char ** const argv)
+                               ArgSize argc, TCL_Char ** const argv)
 {
   ModelRegistry *builder = static_cast<ModelRegistry*>(context);
 
@@ -532,10 +532,9 @@ TclBasicBuilder_addMultipleNormalSpring(ClientData clientData, Tcl_Interp *inter
   bool ifNoError = true;
 
   if (argc < 6) { // element multipleNormalSpring eleTag? iNode? jNode? nDivide?
-
     ifNoError = errDetected(ifNoError, "insufficient arguments");
-
-  } else {
+  }
+  else {
 
     // argv[2~5]
     if (Tcl_GetInt(interp, argv[2], &eleTag) != TCL_OK) {
@@ -756,6 +755,9 @@ int
 TclBasicBuilder_addKikuchiBearing(ClientData clientData, Tcl_Interp *interp,
                                   ArgSize argc, TCL_Char ** const argv)
 {
+  //
+  // element KikuchiBearing eleTag? iNode? jNode?
+  //
   assert(clientData != nullptr);
   ModelRegistry *builder = static_cast<ModelRegistry*>(clientData);
 
@@ -829,10 +831,11 @@ TclBasicBuilder_addKikuchiBearing(ClientData clientData, Tcl_Interp *interp,
   // error flag
   bool ifNoError = true;
 
-  if (argc < 5) { // element KikuchiBearing eleTag? iNode? jNode?
+  if (argc < 5) {
     ifNoError = errDetected(ifNoError, "insufficient arguments");
 
-  } else {
+  }
+  else {
 
     // argv[2~4]
     if (Tcl_GetInt(interp, argv[2], &eleTag) != TCL_OK) {
@@ -1037,9 +1040,9 @@ TclBasicBuilder_addKikuchiBearing(ClientData clientData, Tcl_Interp *interp,
 
         recvIfTl++;
         i += 0;
-
-      } else if (strcmp(argv[i], "-adjustPDOutput") == 0 &&
-                 (i + 2) <= (argc - 1)) { // -adjustPDOutput ci? cj?
+      }
+      else if (strcmp(argv[i], "-adjustPDOutput") == 0 && (i + 2) <= (argc - 1)) {
+        // -adjustPDOutput ci? cj?
 
         if (Tcl_GetDouble(interp, argv[i + 1], &adjCi) != TCL_OK) {
           ifNoError = errDetected(ifNoError, "invalid ci");
@@ -1051,8 +1054,8 @@ TclBasicBuilder_addKikuchiBearing(ClientData clientData, Tcl_Interp *interp,
 
         recvAdj++;
         i += 2;
-
-      } else if (strcmp(argv[i], "-doBalance") == 0 &&
+      }
+      else if (strcmp(argv[i], "-doBalance") == 0 &&
                  (i + 3) <= (argc - 1)) { // -doBalance limFo? limFi? nIter?
 
         if (Tcl_GetDouble(interp, argv[i + 1], &limFo) != TCL_OK || limFo <= 0) {
@@ -1233,7 +1236,6 @@ TclBasicBuilder_addKikuchiBearing(ClientData clientData, Tcl_Interp *interp,
   // then add the KikuchiBearing to the domain
   if (builder->getDomain()->addElement(theElement) == false) {
     opserr << OpenSees::PromptValueError << "could not add element to the domain\n";
-    opserr << "KikuchiBearing element: " << eleTag << OpenSees::SignalMessageEnd;
     delete theElement;
     return TCL_ERROR;
   }
@@ -1400,8 +1402,8 @@ TclBasicBuilder_addYamamotoBiaxialHDR(ClientData clientData, Tcl_Interp *interp,
         }
 
         i += 1;
-
-      } else if (strcmp(argv[i], "-coRS") == 0 && (i + 2) <= (argc - 1)) {
+      }
+      else if (strcmp(argv[i], "-coRS") == 0 && (i + 2) <= (argc - 1)) {
         // <-coRS cr? cs?>
 
         if (Tcl_GetDouble(interp, argv[i + 1], &Cr) != TCL_OK || Cr <= 0) {
@@ -1558,11 +1560,8 @@ TclBasicBuilder_addWheelRail(ClientData clientData, Tcl_Interp *interp, ArgSize 
     Vector *pDeltaYLocationList = nullptr;
 
     if (strcmp(argv[12 + eleArgStart], "-NodeList") == 0) {
-      int pathSize;
+      ArgSize pathSize;
       TCL_Char **pathStrings;
-
-      // int debug =
-      //     Tcl_SplitList(interp, argv[13 + eleArgStart], &pathSize, &pathStrings);
 
       if (Tcl_SplitList(interp, argv[13 + eleArgStart], &pathSize, &pathStrings) !=
           TCL_OK) {
@@ -1574,7 +1573,6 @@ TclBasicBuilder_addWheelRail(ClientData clientData, Tcl_Interp *interp, ArgSize 
       pNodeList = new Vector(pathSize);
       for (int i = 0; i < pathSize; ++i) {
         double value;
-        // int debug = Tcl_GetDouble(interp, pathStrings[i], &value);
         if (Tcl_GetDouble(interp, pathStrings[i], &value) != TCL_OK) {
           opserr << OpenSees::PromptValueError << "problem reading path data value " << pathStrings[i]
                  << " - ";
@@ -1582,10 +1580,10 @@ TclBasicBuilder_addWheelRail(ClientData clientData, Tcl_Interp *interp, ArgSize 
           return 0;
         }
         (*pNodeList)(i) = value;
-      } // for
+      }
     }
     if (strcmp(argv[14 + eleArgStart], "-DeltaYList") == 0) {
-      int pathSize;
+      ArgSize pathSize;
       TCL_Char **pathStrings;
       if (Tcl_SplitList(interp, argv[15 + eleArgStart], &pathSize, &pathStrings) !=
           TCL_OK) {
@@ -1607,7 +1605,7 @@ TclBasicBuilder_addWheelRail(ClientData clientData, Tcl_Interp *interp, ArgSize 
       } // for
     }
     if (strcmp(argv[16 + eleArgStart], "-LocationList") == 0) {
-      int pathSize;
+      ArgSize pathSize;
       TCL_Char **pathStrings;
       if (Tcl_SplitList(interp, argv[17 + eleArgStart], &pathSize, &pathStrings) !=
           TCL_OK) {

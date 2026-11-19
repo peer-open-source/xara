@@ -10,27 +10,28 @@
 // anonymous namespace for utilities
 namespace {
 
-  double bezier3(double xi,
+double
+bezier3(double xi,
     double x0, double x1, double x2,
     double y0, double y1, double y2)
-  {
-    double A = x0 - 2.0 * x1 + x2;
-    double B = 2.0 * (x1 - x0);
-    double C = x0 - xi;
-    if (fabs(A) < 1.0e-12) {
-      x1 = x1 + 1.0E-6 * (x2 - x0);
-      A = x0 - 2.0 * x1 + x2;
-      B = 2.0 * (x1 - x0);
-      C = x0 - xi;
-    }
-    if (A == 0.0)
-      return 0.0;
-
-    double D = B * B - 4.0 * A * C;
-    double t = (sqrt(D) - B) / (2.0 * A);
-
-    return (y0 - 2.0 * y1 + y2) * t * t + 2.0 * (y1 - y0) * t + y0;
+{
+  double A = x0 - 2.0 * x1 + x2;
+  double B = 2.0 * (x1 - x0);
+  double C = x0 - xi;
+  if (fabs(A) < 1.0e-12) {
+    x1 = x1 + 1.0E-6 * (x2 - x0);
+    A = x0 - 2.0 * x1 + x2;
+    B = 2.0 * (x1 - x0);
+    C = x0 - xi;
   }
+  if (A == 0.0)
+    return 0.0;
+
+  double D = B * B - 4.0 * A * C;
+  double t = (sqrt(D) - B) / (2.0 * A);
+
+  return (y0 - 2.0 * y1 + y2) * t * t + 2.0 * (y1 - y0) * t + y0;
+}
 
 struct ConcreteBackbone {
   std::vector<double> Te;

@@ -31,7 +31,6 @@
 #include <DamageResponse.h>
 #include <math.h>
 
-#define DEBG   0
 
 Mehanny::Mehanny(int tag, double alpha, double beta, double gamma,
 		 double ultimatePosValue , double ultimateNegValue, double abstol, double reltol, 
@@ -55,17 +54,6 @@ Mehanny::Mehanny(int tag, double alpha, double beta, double gamma,
   if ( NegModifier < 0.0 ) NegModifier = 1.0;
   
   this->revertToStart();
-
-  /*
-  if ( DEBG ==1 )
-    {
-      // Open an output file for debugging
-      char FileName[20];						// debugging
-      sprintf(FileName, "Mehanny%d.out", tag);
-      OutputFile = fopen ( FileName , "w" );	// debugging
-      fprintf( OutputFile , "\t dp\t\t pcyc\t\t pFHC\t\t pPHC\t\t ncyc\t\t nFHC\t\t nPHC\t\t dmg \n" ) ;
-    }
-  */
 }
 
 Mehanny::Mehanny()
@@ -76,16 +64,10 @@ Mehanny::Mehanny()
 
 Mehanny::~Mehanny()
 {
-  /*
-  if ( DEBG == 1 )
-    {
-      fclose( OutputFile );						// debugging
-    }
-  */
 }
 
 
-int Mehanny::setTrial (const Vector & trialVector )
+int Mehanny::setTrial(const Vector & trialVector )
 {
   if ( trialVector.Size() != 3 ) {
     opserr << "WARNING: Mehanny::setTrial Wrong vector size for trial data" << endln;
@@ -99,21 +81,20 @@ int Mehanny::setTrial (const Vector & trialVector )
   double TrialScalar = 0.0;
   
   // calculate the plastic deformation once the unloading stiffness is defined as non zero
-  if ( TrialKU != 0.0 )
-    {
-      TrialScalar = TrialDefo - TrialForce/TrialKU;
-    } else {
-      
-      // use the elastic deformation instead
-      TrialScalar = TrialDefo;
-    }
+  if ( TrialKU != 0.0 ) {
+    TrialScalar = TrialDefo - TrialForce/TrialKU;
+  }
+  else {
+    // use the elastic deformation instead
+    TrialScalar = TrialDefo;
+  }
   
-  return this->processData( TrialScalar );
+  return this->processData(TrialScalar );
 }
 
 
 double
-Mehanny::getDamage (void)
+Mehanny::getDamage()
 {
   double PosDamage , NegDamage , OveralDamage;
   
@@ -128,7 +109,8 @@ Mehanny::getDamage (void)
 }
 
 
-double Mehanny::getPosDamage (void)
+double 
+Mehanny::getPosDamage()
 {
   double PosDamage , NegDamage , OveralDamage;
   
@@ -157,14 +139,8 @@ double Mehanny::getNegDamage (void)
 
     
 int
-Mehanny::commitState (void)
+Mehanny::commitState()
 {
-  /*
-  if ( DEBG ==1 )
-    {		
-      fprintf( OutputFile , "\t %f\t %f\t %f\t %f\t %f\t %f\t %f\t %f \n",	TrialPlasticDefo, TrialPosCycle, TrialSumPosFHC, TrialPosPHC, TrialNegCycle, TrialSumNegFHC, TrialNegPHC, this->getDamage() ) ;
-    }
-  */
   LCommPlasticDefo = CommPlasticDefo;
   LCommDefoIncr = CommDefoIncr;
   LCommTempPDefo = CommTempPDefo;
@@ -191,7 +167,7 @@ Mehanny::commitState (void)
 }
 
 int
-Mehanny::revertToLastCommit (void)
+Mehanny::revertToLastCommit()
 {
   CommPlasticDefo = LCommPlasticDefo;
   CommDefoIncr = LCommDefoIncr;
@@ -208,7 +184,7 @@ Mehanny::revertToLastCommit (void)
 }
 
 int
-Mehanny::revertToStart (void)
+Mehanny::revertToStart()
 {
   CommPlasticDefo = LCommPlasticDefo = 0.0;
   CommDefoIncr = LCommDefoIncr = 0.0;
@@ -225,7 +201,7 @@ Mehanny::revertToStart (void)
 }
 
 DamageModel*
-Mehanny::getCopy (void)
+Mehanny::getCopy()
 {
   Mehanny *theCopy = new Mehanny(this->getTag(), Alpha , Beta , Gamma , UltimatePosValue , UltimateNegValue, AbsTol, RelTol, PosModifier, NegModifier );
   
@@ -318,21 +294,6 @@ Mehanny::getResponse(int responseID, Information &info)
 }
 
 
-int
-Mehanny::sendSelf(int commitTag, Channel &theChannel)
-{
-  return 0;
-}
-
-
-int
-Mehanny::recvSelf(int commitTag, Channel &theChannel,
-		  FEM_ObjectBroker &theBroker)
-{
-  return 0;
-}
-
-
 void
 Mehanny::Print(OPS_Stream &s, int flag )
 {
@@ -356,114 +317,110 @@ int Mehanny::processData (double PDefo)
   TrialNegPHC = CommNegPHC;
   TrialDamage = CommDamage;
   
-  if ( TrialDefoIncr != 0.0 ) 
-    {
-      // For a non-zero step
-      if ( ( (TrialDefoIncr >= AbsTol) && (TrialDefoIncr >= RelTol*TrialPosPHC) ) ||
+  if ( TrialDefoIncr != 0.0 )  {
+    // For a non-zero step
+    if ( ( (TrialDefoIncr >= AbsTol) && (TrialDefoIncr >= RelTol*TrialPosPHC) ) ||
 	   ( (TrialDefoIncr+TrialTempPDefo) >= AbsTol && (TrialDefoIncr+TrialTempPDefo) >= RelTol*TrialPosPHC )  ||
 	   ( (TrialDefoIncr <= -AbsTol) && (TrialDefoIncr >= -RelTol*TrialPosPHC) ) ||
 	   ( (TrialDefoIncr+TrialTempPDefo) <= -AbsTol && (TrialDefoIncr+TrialTempPDefo) <= -RelTol*TrialPosPHC ) 	)
-	{
-	  // in case the plastic deformation increament is significant enough
-	  // or the current increment is larger than the tolerence
-	  
-	  if ( TrialPosCycle == 0.0 && TrialNegCycle == 0.0 )
-	    {
+    {
+      // in case the plastic deformation increament is significant enough
+      // or the current increment is larger than the tolerence
+      
+      if ( TrialPosCycle == 0.0 && TrialNegCycle == 0.0 )  {
 	      // For a brand new cycle
 	      if ( TrialDefoIncr > 0.0 )
-		{ 
-		  TrialPosCycle = TrialDefoIncr;
-		} 
-	      else
-		{ 
-		  TrialNegCycle = TrialDefoIncr;
-		}
+        { 
+          TrialPosCycle = TrialDefoIncr;
+        } 
+        else
+        { 
+          TrialNegCycle = TrialDefoIncr;
+        }
 	    }
-	  else if ( TrialPosCycle > 0.0 && TrialNegCycle == 0.0 )
+      else if ( TrialPosCycle > 0.0 && TrialNegCycle == 0.0 )
 	    {
 	      // Check the status for a positive half cycle
 	      // Determine the status of this step, if a new cycle has started
 	      // or still on the last cycle
 	      //
 	      if ( TrialDefoIncr + TrialTempPDefo >= 0.0 )
-		{
-		  // just add the temporarily saved and recent cycle to the current positive cycle
-		  TrialPosCycle = TrialPosCycle + TrialDefoIncr + TrialTempPDefo;			
-		}
+        {
+          // just add the temporarily saved and recent cycle to the current positive cycle
+          TrialPosCycle = TrialPosCycle + TrialDefoIncr + TrialTempPDefo;			
+        }
 	      else
-		{
-		  // end this positive half cycle and initiate a new negative half cycle
-		  TrialPosCycle = 0.0;
-		  TrialNegCycle = TrialDefoIncr + TrialTempPDefo;	
-		}
+        {
+          // end this positive half cycle and initiate a new negative half cycle
+          TrialPosCycle = 0.0;
+          TrialNegCycle = TrialDefoIncr + TrialTempPDefo;	
+        }
 	    }
-	  else if ( TrialPosCycle == 0.0 && TrialNegCycle < 0.0 )
-	    {
+      else if ( TrialPosCycle == 0.0 && TrialNegCycle < 0.0 ) {
 	      // Check the status for a negative half cycle
 	      // Determine the status of this step, if a new cycle has started
 	      // or still on the last cycle
 	      //
 	      
 	      if ( TrialDefoIncr+TrialTempPDefo <= 0.0 )
-		{
-		  // just add the temporarily saved and recent cycle to the current negative cycle
-		  TrialNegCycle = TrialNegCycle + TrialDefoIncr + TrialTempPDefo;			
-		} else
-		  {
-		    // end this negative half cycle and initiate a new positive half cycle
-		    TrialNegCycle = 0.0;
-		    TrialPosCycle = TrialDefoIncr + TrialTempPDefo;	
-		  }
-	    }
-	  else 
-	    {
+        {
+          // just add the temporarily saved and recent cycle to the current negative cycle
+          TrialNegCycle = TrialNegCycle + TrialDefoIncr + TrialTempPDefo;			
+        }
+        else
+        {
+          // end this negative half cycle and initiate a new positive half cycle
+          TrialNegCycle = 0.0;
+          TrialPosCycle = TrialDefoIncr + TrialTempPDefo;	
+        }
+      }
+      else {
 	      // This is an internal error case
 	      opserr << "Mehanny::processData :Error, Can not detect a half cycle" << endln;
 	      return -1;
-	    }
-	  
-	  // reset the temporary plastic deformation
-	  TrialTempPDefo = 0.0;
-	} else 
-	  {
-	    // for very small increments, the increment is only added to the temporary plastic deformation
-	    TrialTempPDefo = TrialTempPDefo + TrialDefoIncr;
-	    
-	  }
+      }
       
-      // Process the current step
-      // now detect the peaks
-      if ( TrialPosCycle > 0.0 && TrialNegCycle == 0.0 )
-	{
-	  // deal with a positive half cycle
-	  if ( TrialPosCycle > TrialPosPHC)
-	    {
-	      TrialPosPHC = TrialPosCycle;
-	    }
-	  else 
-	    {
-	      TrialSumPosFHC = TrialSumPosFHC - CommPosCycle + TrialPosCycle;
-	    }
-	}
-      else if ( TrialPosCycle == 0.0 && TrialNegCycle < 0.0 )
-	{
-	  // deal with a negative half cycle
-	  if ( TrialNegCycle < TrialNegPHC)
-	    {
-	      TrialNegPHC = TrialNegCycle;
-	    }
-	  else 
-	    {
-	      TrialSumNegFHC = TrialSumNegFHC - CommNegCycle + TrialNegCycle;
-	    }
-	}
+      // reset the temporary plastic deformation
+      TrialTempPDefo = 0.0;
     }
+    else {
+      // for very small increments, the increment is only added to the temporary plastic deformation
+      TrialTempPDefo = TrialTempPDefo + TrialDefoIncr;
+    }
+
+    // Process the current step
+    // now detect the peaks
+    if ( TrialPosCycle > 0.0 && TrialNegCycle == 0.0 )
+    {
+      // deal with a positive half cycle
+      if ( TrialPosCycle > TrialPosPHC)
+        {
+          TrialPosPHC = TrialPosCycle;
+        }
+      else 
+        {
+          TrialSumPosFHC = TrialSumPosFHC - CommPosCycle + TrialPosCycle;
+        }
+    }
+    else if ( TrialPosCycle == 0.0 && TrialNegCycle < 0.0 )
+    {
+      // deal with a negative half cycle
+      if ( TrialNegCycle < TrialNegPHC)
+      {
+        TrialNegPHC = TrialNegCycle;
+      }
+      else 
+      {
+        TrialSumNegFHC = TrialSumNegFHC - CommNegCycle + TrialNegCycle;
+      }
+    }
+  }
   
   return 0;
 }
 
 
-int Mehanny::setInputResponse ( Element *elem , const char **argv , int argc, int ndof )
+int Mehanny::setInputResponse( Element *elem , const char **argv , int argc, int ndof )
 {
   return -1;
 }
