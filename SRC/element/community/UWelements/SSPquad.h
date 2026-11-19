@@ -90,9 +90,6 @@ class SSPquad : public Element
     const Vector &getResistingForce();
     const Vector &getResistingForceIncInertia();
 
-    // public methods for element output
-    int sendSelf(int commitTag, Channel &);
-    int recvSelf(int commitTag, Channel &, FEM_ObjectBroker &);
     void Print(OPS_Stream &s, int flag);
 
     Response *setResponse(const char **argv, int argc, OPS_Stream &);
@@ -105,7 +102,7 @@ class SSPquad : public Element
     // allow PyLiq1 and TzLiq1 classes to get stresses from SSPquadUP class
     friend class PyLiq1;
     friend class TzLiq1;
-    friend class QzLiq1; // Sumeet
+    friend class QzLiq1;
 
   private:
 
