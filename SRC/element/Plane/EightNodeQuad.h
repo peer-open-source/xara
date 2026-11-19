@@ -83,7 +83,7 @@ public:
   // stresses.
   friend class PyLiq1;
   friend class TzLiq1;
-  friend class QzLiq1; // Sumeet
+  friend class QzLiq1;
 
 private:
   // private attributes - a copy for each object of the class
