@@ -36,12 +36,9 @@
 #include <PinchingDamage.h>
 #include <damage/DamageModel.h>
 #include <stdlib.h>
-#include <Channel.h>
 #include <math.h>
 #include <Logging.h>
 #include <string.h>
-
-#define DEBG 0
 
 //////////////////////////////////////////////////////////////////////
 // Construction/Destruction
@@ -216,17 +213,6 @@ int PinchingDamage::revertToStart()
 }
 
 
-void PinchingDamage::Print(OPS_Stream &s, int flag)
-{
-
-	s << "BondSlipMaterial Tag: " << this->getTag() << endln;
-	s << "D : " << hsTrial[0] << endln;
-	s << "F : " << hsTrial[1] << endln;
-	s << "EK: " << hsTrial[2]  << endln;
-	s << "Input Parameters:\n";
-	s << endln;
-}
-
 
 int PinchingDamage::revertToLastCommit()
 {
@@ -259,26 +245,15 @@ double PinchingDamage::getStress()
 }
 
 
-double PinchingDamage::getStrain (void)
+double PinchingDamage::getStrain()
 {
 	return hsTrial[0];
 }
 
 
-int PinchingDamage::recvSelf(int cTag, Channel &theChannel, 
-			       FEM_ObjectBroker &theBroker)
-{
-	return 0;
-}
 
-
-int PinchingDamage::sendSelf(int cTag, Channel &theChannel)
-{
-	return 0;
-}
-
-
-UniaxialMaterial *PinchingDamage::getCopy(void)
+UniaxialMaterial *
+PinchingDamage::getCopy()
 {
 	Vector inp(11);
 	
@@ -719,12 +694,11 @@ int PinchingDamage::setTrialStrain( double d, double strainRate)
 int PinchingDamage::commitState()
 {
 
-  int i;
-  for( i=0; i<24 ; i++ ) {
+  for(int i=0; i<24 ; i++ ) {
 	  hsLastCommit[i] = hsCommit[i];
 	  hsCommit[i] = hsTrial[i];
   }
-  
+
   	// Calling the damage object
 	Vector InforForDamage(3);
 	InforForDamage(0) = hsCommit[0];
@@ -758,7 +732,7 @@ int PinchingDamage::commitState()
 }
 
 
-void PinchingDamage::recordInfo(int cond )
+void PinchingDamage::recordInfo(int cond)
 {
 
 }
@@ -936,4 +910,16 @@ void PinchingDamage::envelNegCap( double fy, double alphaNeg, double alphaCap,
 		}
     }
 	return;
+}
+
+
+void 
+PinchingDamage::Print(OPS_Stream &s, int flag)
+{
+	s << "BondSlipMaterial Tag: " << this->getTag() << endln;
+	s << "D : " << hsTrial[0] << endln;
+	s << "F : " << hsTrial[1] << endln;
+	s << "EK: " << hsTrial[2]  << endln;
+	s << "Input Parameters:\n";
+	s << endln;
 }
