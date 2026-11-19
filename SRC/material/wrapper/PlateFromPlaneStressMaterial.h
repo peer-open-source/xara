@@ -44,7 +44,8 @@
 #include <NDMaterial.h>
 
 
-class PlateFromPlaneStressMaterial : public NDMaterial {
+class PlateFromPlaneStressMaterial : public NDMaterial 
+{
 public:
   PlateFromPlaneStressMaterial();
   PlateFromPlaneStressMaterial(int tag, NDMaterial&, double G);
@@ -71,9 +72,6 @@ public:
   double getRho();
 
   void Print(OPS_Stream& s, int flag);
-
-  int sendSelf(int commitTag, Channel& theChannel);
-  int recvSelf(int commitTag, Channel& theChannel, FEM_ObjectBroker& theBroker);
 
   Response* setResponse(const char** argv, int argc, OPS_Stream& s);
 
