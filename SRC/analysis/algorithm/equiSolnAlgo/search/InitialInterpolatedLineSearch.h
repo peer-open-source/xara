@@ -37,7 +37,7 @@ class OPS_Stream;
 
 class InitialInterpolatedLineSearch: public LineSearch
 {
-  public:
+public:
   InitialInterpolatedLineSearch(
           double tolerance,  // = 0.8, 
           int    maxIter  ,  // = 10,
@@ -45,22 +45,22 @@ class InitialInterpolatedLineSearch: public LineSearch
           double maxEta   ,  // = 10.0, 
           int    printFlag); // = 1
 
-    ~InitialInterpolatedLineSearch();
+  ~InitialInterpolatedLineSearch();
 
-    int newStep(const Vector &) override;
-    int search(double s0, 
-               double s1, 
-               const Vector& dU,
-               Vector& G,
-               Vector& dUs,
-               IncrementalResidual &) override;
+  int newStep(const Vector &) override;
+  int search(double s0, 
+              double s1, 
+              const Vector& dU,
+              Vector& G,
+              Vector& dUs,
+              IncrementalResidual &) override;
 
-    void Print(OPS_Stream &s, int flag) override;
-    
-  private:
-    double tolerance;
-    int    maxIter;
-    double minEta;
-    double maxEta;
-    int    printFlag;
+  void Print(OPS_Stream &s, int flag) override;
+  
+private:
+  double tolerance;
+  int    maxIter;
+  double minEta;
+  double maxEta;
+  int    printFlag;
 };
