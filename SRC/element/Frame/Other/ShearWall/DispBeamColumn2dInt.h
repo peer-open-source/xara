@@ -71,11 +71,6 @@ public:
 
   const Vector &getResistingForceIncInertia();
 
-  // public methods for element output
-
-  int sendSelf(int commitTag, Channel &);
-  int recvSelf(int commitTag, Channel &, FEM_ObjectBroker &);
-
 
   void Print(OPS_Stream &s, int flag);
 
@@ -83,12 +78,11 @@ public:
 
   int getResponse(int responseID, Information &eleInfo);
 
-  // AddingSensitivity:BEGIN //////////////////////////////////////////
+  // Sensitivity
   const Vector &getResistingForceSensitivity(int gradNumber);
   const Matrix &getKiSensitivity(int gradNumber);
   const Matrix &getMassSensitivity(int gradNumber);
   int commitSensitivity(int gradNumber, int numGrads);
-  // AddingSensitivity:END ///////////////////////////////////////////
 
 private:
   const Matrix &getInitialBasicStiff();
@@ -117,9 +111,8 @@ private:
 
   static LegendreBeamIntegration quadRule;
 
-  // AddingSensitivity:BEGIN //////////////////////////////////////////
+  // Sensitivity
   int parameterID;
-  // AddingSensitivity:END ///////////////////////////////////////////
 };
 
 #endif
