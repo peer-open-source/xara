@@ -69,7 +69,7 @@ class DowelType : public UniaxialMaterial
     DowelType();
     ~DowelType();
 
-    const char *getClassType(void) const { return "DowelType"; };
+    const char *getClassType(void) const { return "DowelType"; }
 
     // Rewrite base class methods
     int setTrialStrain(double strain, double strainRate = 0.0);
@@ -81,10 +81,8 @@ class DowelType : public UniaxialMaterial
     int revertToLastCommit(void);
     int revertToStart(void);
     UniaxialMaterial *getCopy(void);
-    int sendSelf(int commitTag, Channel &theChannel);
-    int recvSelf(int commitTag, Channel &theChannel,
-        FEM_ObjectBroker &theBroker);
-    void Print(OPS_Stream &s, int flag =0);
+
+    void Print(OPS_Stream &s, int flag);
 
   private:
     // 11 parameters for hysteresis
