@@ -98,7 +98,8 @@ BWBF::setTrialStrain(double strain, double strainRate)
     h = pinch.update(sgn, z, e, u);
     
     double ve = delta_v;
-    ue = -(beta + gamma)/n*std::pow(Ae/(nu*(beta + gamma)), 1+1./n)*ve;
+//  ue = -(beta + gamma)/n*std::pow(Ae/(nu*(beta + gamma)), 1+1./n)*ve;
+    ue = 1./n*std::pow(Ae/(nu*(beta + gamma)), 1./n - 1.)*(-delta_a*nu - Ae*ve)/(nu*nu*(beta + gamma));
 
     // set hz, az;
     {
