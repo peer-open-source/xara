@@ -17,11 +17,7 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
-// $Revision$
-// $Date$
-// $Source$
-
+//
 // Written: MHS
 // Created: August 2000
 //
@@ -168,46 +164,6 @@ DuctilityStiffnessDegradation::getCopy(void)
   return theCopy;
 }
 
-int
-DuctilityStiffnessDegradation::sendSelf(int commitTag, Channel &theChannel)
-{
-  static Vector data(5);
-  
-  data(0) = this->getTag();
-  data(1) = alpha;
-  data(2) = beta;
-  data(3) = Cductility;
-  data(4) = (isNegative) ? -1.0 : 1.0;
-  
-  int res = theChannel.sendVector(this->getDbTag(), commitTag, data);
-  
-  if (res < 0) 
-    opserr << "DuctilityStiffnessDegradation::sendSelf() - failed to send data\n";
-  
-  return res;
-}
-
-int
-DuctilityStiffnessDegradation::recvSelf(int commitTag, Channel &theChannel, 
-					FEM_ObjectBroker &theBroker)
-{
-  static Vector data(5);
-  int res = theChannel.recvVector(this->getDbTag(), commitTag, data);
-  
-  if (res < 0) {
-    opserr << "DuctilityStiffnessDegradation::recvSelf() - failed to receive data\n";
-    this->setTag(0);      
-  }
-  else {
-    this->setTag(int(data(0)));
-    alpha = data(1);
-    beta = data(2);
-    Cductility = data(3);
-    isNegative = (data(4) < 0.0) ? true : false;
-  }
-  
-	return res;
-}
 
 void
 DuctilityStiffnessDegradation::Print(OPS_Stream &s, int flag)
