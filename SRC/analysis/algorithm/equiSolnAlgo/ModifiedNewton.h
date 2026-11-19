@@ -43,13 +43,13 @@ public:
 
   void Print(OPS_Stream &, int flag) const final;
 
-    
-  private:
-    int tangent;
-    int numIterations;
-    Vector G, dX;
 
-    double iFactor;
-    double cFactor;
+private:
+  int tangent;
+  int numIterations;
+  Vector G, dX;
+
+  double iFactor;
+  double cFactor;
 };
 
