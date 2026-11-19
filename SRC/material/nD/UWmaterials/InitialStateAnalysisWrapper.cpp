@@ -33,8 +33,6 @@
 #include <ID.h>
 
 #include <string.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <Logging.h>
 
 #include <elementAPI.h>
@@ -228,118 +226,6 @@ InitialStateAnalysisWrapper::getMainClassTag()
 	return theMainMaterial->getClassTag();
 }
 
-int
-InitialStateAnalysisWrapper::sendSelf(int commitTag, Channel &theChannel)
-{
-  int res;
-  int dataTag = this->getDbTag();
-  
-  static ID data(4);
-  data(0) = this->getTag();
-  data(1) = theMainMaterial->getClassTag();
-  
-  int matDbTag = theMainMaterial->getDbTag();
-  if (matDbTag == 0) {
-    matDbTag = theChannel.getDbTag();
-    if (matDbTag != 0) {
-      theMainMaterial->setDbTag(matDbTag);
-    }
-  }
-  data(2) = matDbTag;
-  data(3) = mDIM;
-  
-  res = theChannel.sendID(dataTag, commitTag, data);
-  if (res < 0) {
-    opserr << "WARNING InitialStateAnalysisWrapper::sendSelf() - " << this->getTag() << " failed to send data\n";
-    return -1;
-  }
-
-
-  int dim = 3*mDIM-3;
-  Vector oData(2*dim);
-  for (int i=0; i<dim; i++) {			
-    oData(i) = mStrain(i);
-    oData(i+dim) = mEpsilon_o(i);
-  }
-  
-  res = theChannel.sendVector(dataTag, commitTag, oData);
-  if (res < 0) {
-    opserr << "WARNING InitialStateAnalysisWrapper::sendSelf() - " << this->getTag() << " failed to send Initial State\n";
-    return -1;
-  }
-  
-  res = theMainMaterial->sendSelf(commitTag, theChannel);
-  if (res < 0) {
-    opserr << "WARNING: InitialStateAnalysisWrapper - " << this->getTag() << " - failed to send vector data to channel" << endln;
-    return res;
-  }
-  
-  return res;
-}
-
-int
-InitialStateAnalysisWrapper::recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker)
-{
-
-  int res;
-  int dataTag = this->getDbTag();
-  
-  
-  static ID data(4);
-  res = theChannel.recvID(dataTag, commitTag, data);
-  if (res < 0) {
-    opserr << "WARNING InitialStateAnalysisWrapper::recvSelf() - failed to receive Vector\n";
-    return -1;
-  }
-  
-  this->setTag(data(0));
-  int matClassTag = data(1);
-  int matDbTag = data(2);
-  
-  mDIM = data(3);
-  mEpsilon_o.resize(3*mDIM-3);
-  mStrain.resize(3*mDIM-3);
-
-  int dim = 3*mDIM-3;
-  Vector oData(2*dim);
-  res = theChannel.recvVector(dataTag, commitTag, oData);
-  if (res < 0) {
-    opserr << "WARNING InitialStateAnalysisWrapper::recvSelf() - failed to receive Vector\n";
-    return -1;
-  }
-
-  for (int i=0; i<dim; i++) {			
-    mStrain(i) = oData(i);
-    mEpsilon_o(i) = oData(i+dim);
-  }
-  
-  // check if material object exists and that it is the right type
-  if ((theMainMaterial == 0) || (theMainMaterial->getClassTag() != matClassTag)) {
-    
-    // if old, delete
-    if (theMainMaterial != 0) {
-      delete theMainMaterial;
-    }
-    
-    // create new material object
-    theMainMaterial = theBroker.getNewNDMaterial(matClassTag);
-    if (theMainMaterial == 0) {
-      opserr << "InitialStateAnalysisWrapper::recvSelf() - " <<
-	"Broker could not create nDMaterial of classType: " << matClassTag << endln;
-      exit(-1);
-    }
-  }
-  
-  // set material dBtag and receive the material
-  theMainMaterial->setDbTag(matDbTag);
-  res = theMainMaterial->recvSelf(commitTag, theChannel, theBroker);
-  if (res < 0) {
-    opserr << "WARNING InitialStateAnalysisWrapper::recvSelf() - " << this->getTag() << " failed to receive its Material\n";
-    return -3;
-  }
-  
-  return res;
-}
 
 void
 InitialStateAnalysisWrapper::Print(OPS_Stream &s, int flag)
