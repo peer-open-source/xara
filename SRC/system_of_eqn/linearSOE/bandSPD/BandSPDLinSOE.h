@@ -69,6 +69,4 @@ class BandSPDLinSOE : public LinearSOE
     int Asize;
     int aFactored;
     bool factored;
-    
-  private:
 };

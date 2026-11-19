@@ -29,8 +29,6 @@
 //
 #include <MumpsSolver.h>
 #include <MumpsSOE.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <Logging.h>
 
 #define ICNTL(I) icntl[(I)-1] /* macro s.t. indices match documentation */
@@ -271,16 +269,4 @@ MumpsSolver::setLinearSOE(MumpsSOE &theSOE)
   theMumpsSOE = &theSOE;
   return 0;
 }
-
-
-
-
-
-
-
-
-
-
-
-
 

@@ -18,7 +18,6 @@
 **                                                                    **
 ** ****************************************************************** */
 //
-
 // Written: fmk 
 // Created: 11/96
 //
@@ -46,64 +45,64 @@ class OPS_Stream;
 
 class LinearSOE : public MovableObject
 {
-  public:
-    LinearSOE(LinearSOESolver &, int classTag);    
-    LinearSOE(int classTag);    
-    virtual ~LinearSOE();
-    const char *getClassType() const override {return "LinearSOE";}
+public:
+  LinearSOE(LinearSOESolver &, int classTag);    
+  LinearSOE(int classTag);    
+  virtual ~LinearSOE();
+  const char *getClassType() const override {return "LinearSOE";}
 
-    virtual int solve();
-    virtual int solve(const Vector& B, Vector& X) final;
+  virtual int solve();
+  virtual int solve(const Vector& B, Vector& X) final;
 
-    virtual int setInverseUpdate(LinearAction * update);
-    virtual int setForwardUpdate(LinearAction * update);
+  virtual int setInverseUpdate(LinearAction * update);
+  virtual int setForwardUpdate(LinearAction * update);
 
-    // pure virtual functions
-    virtual int setSize(Graph &) =0;    
-    virtual int getNumEqn() const =0;
+  // pure virtual functions
+  virtual int setSize(Graph &) =0;    
+  virtual int getNumEqn() const =0;
 
-    // virtual bool symmetric() const =0;
-    
-    virtual int addA(const Matrix &, const ID &, double fact = 1.0) =0;
-    virtual int addB(const Vector &, const ID &, double fact = 1.0) =0;
-    virtual int addX(const Vector &) { return -1; }
-    virtual int setB(const Vector &, double fact = 1.0) =0;        
-
-    virtual int addA(const Matrix &);
-
-    virtual void zeroA() =0;
-    virtual void zeroB() =0;
-
-    virtual int formAp(const Vector &p, Vector &Ap) {return -1;};
-
-    virtual const Vector &getX() = 0;
-    virtual const Vector &getB() = 0;    
-    virtual const Matrix *getA() {return nullptr;}
-    virtual int   getA(int row, int col, double &value) const {return -2;}
+  // virtual bool symmetric() const =0;
   
-    virtual double getDeterminant();
-    // turn on determinant calculation in the solve; return false if not supported
-    virtual bool   requireDeterminant();
+  virtual int addA(const Matrix &, const ID &, double fact = 1.0) =0;
+  virtual int addB(const Vector &, const ID &, double fact = 1.0) =0;
+  virtual int addX(const Vector &) { return -1; }
+  virtual int setB(const Vector &, double fact = 1.0) =0;        
+
+  virtual int addA(const Matrix &);
+
+  virtual void zeroA() =0;
+  virtual void zeroB() =0;
+
+  virtual int formAp(const Vector &p, Vector &Ap) {return -1;};
+
+  virtual const Vector &getX() = 0;
+  virtual const Vector &getB() = 0;    
+  virtual const Matrix *getA() {return nullptr;}
+  virtual int   getA(int row, int col, double &value) const {return -2;}
+
+  virtual double getDeterminant();
+  // turn on determinant calculation in the solve; return false if not supported
+  virtual bool   requireDeterminant();
+
+  virtual double normRHS() {return this->getB().Norm();}
+
+  virtual void setX(int loc, double value) =0;
+  virtual void setX(const Vector &X) =0;
+
+  virtual int saveSparseA(OPS_Stream& output, int baseIndex = 0); 
+  virtual int getSparseA(ID& rowIndices, ID& colIndices, Vector& values, int baseIndex = 0);
+  virtual int getSparseA(std::vector<int>& rowIndices, std::vector<int>& colIndices, std::vector<double>& values, int baseIndex = 0);
   
-    virtual double normRHS() {return this->getB().Norm();}
+  
+  virtual int setProcessID(int processTag) {return -1;}
+  virtual int setChannels(int numChannels, Channel **theChannels) {return -1;}
 
-    virtual void setX(int loc, double value) =0;
-    virtual void setX(const Vector &X) =0;
+protected:
+  LinearSOESolver *getSolver();
+  int setSolver(LinearSOESolver &);
 
-    virtual int saveSparseA(OPS_Stream& output, int baseIndex = 0); 
-    virtual int getSparseA(ID& rowIndices, ID& colIndices, Vector& values, int baseIndex = 0);
-    virtual int getSparseA(std::vector<int>& rowIndices, std::vector<int>& colIndices, std::vector<double>& values, int baseIndex = 0);
-    
-    
-    virtual int setProcessID(int processTag) {return -1;}
-    virtual int setChannels(int numChannels, Channel **theChannels) {return -1;}
-
-  protected:
-    LinearSOESolver *getSolver();
-    int setSolver(LinearSOESolver &);
-
-  private:
-    LinearSOESolver *theSolver;
-    LinearAction *m_fwd_update;
-    LinearAction *m_inv_update;
+private:
+  LinearSOESolver *theSolver;
+  LinearAction *m_fwd_update;
+  LinearAction *m_inv_update;
 };
