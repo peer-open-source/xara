@@ -34,7 +34,6 @@
 // Cimbined damage model. It is a subclass od DamageModel
 //
 
-#include <ErrorHandler.h>
 #include <DamageModel.h>
 
 class DamageResponse;
@@ -56,15 +55,15 @@ public:
   
   int setInputResponse ( Element *elem , const char **argv , int argc, int ndof );
   
-  double getDamage(void);
-  double getPosDamage (void);
-  double getNegDamage (void);
+  double getDamage();
+  double getPosDamage();
+  double getNegDamage();
   
-  int commitState(void);
-  int revertToLastCommit (void);
-  int revertToStart (void);
+  int commitState();
+  int revertToLastCommit();
+  int revertToStart();
   
-  DamageModel *getCopy (void);
+  DamageModel *getCopy();
   
   Response *setResponse(const char **argv, int argc, OPS_Stream &info);
   int getResponse(int responseID, Information &info);
@@ -72,10 +71,10 @@ public:
   void Print(OPS_Stream &s, int flag);    
   
   // method for this damage model to update itself according to its new parameters
-  void update(void) {return;}
-  
- private:
-  int processData (double PDefo);
+  void update() {return;}
+
+private:
+  int processData(double PDefo);
   // Model parameters
   
   double Alpha , Beta , Gamma , UltimatePosValue , UltimateNegValue;
@@ -117,8 +116,7 @@ public:
   double LCommSumNegFHC;
   double LCommNegPHC;
   double LCommDamage;
-  
-  //  FILE *OutputFile;		// For debugging
+
 };
 
 
