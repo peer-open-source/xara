@@ -36,12 +36,10 @@
 #include <CloughDamage.h>
 #include <damage/DamageModel.h>
 #include <stdlib.h>
-#include <Channel.h>
 #include <math.h>
 #include <Logging.h>
 #include <string.h>
 
-#define DEBG 0
 
 //////////////////////////////////////////////////////////////////////
 // Construction/Destruction
@@ -147,7 +145,6 @@ CloughDamage::CloughDamage()
 
 CloughDamage::~CloughDamage()
 {
-	
   	if ( StrDamage != 0 ) delete StrDamage;
 	if ( StfDamage != 0 ) delete StfDamage;
 	if ( AccDamage != 0 ) delete AccDamage;
@@ -203,17 +200,6 @@ int CloughDamage::revertToStart()
 	return 0;
 }
 
-void CloughDamage::Print(OPS_Stream &s, int flag)
-{
-
-	s << "BondSlipMaterial Tag: " << this->getTag() << endln;
-	s << "D : " << hsTrial[0] << endln;
-	s << "F : " << hsTrial[1] << endln;
-	s << "EK: " << hsTrial[2]  << endln;
-	
-	s << endln;
-}
-
 
 int CloughDamage::revertToLastCommit()
 {
@@ -231,15 +217,16 @@ int CloughDamage::revertToLastCommit()
 }
 
 
-double CloughDamage::getTangent()
+double
+CloughDamage::getTangent()
 {
-
 	return hsTrial[2];
 }
 
-double CloughDamage::getInitialTangent (void)
-{
 
+double
+CloughDamage::getInitialTangent()
+{
 	return elstk;
 }
 
@@ -250,27 +237,14 @@ double CloughDamage::getStress()
 }
 
 
-double CloughDamage::getStrain (void)
+double CloughDamage::getStrain()
 {
-
 	return hsTrial[0];
 }
 
 
-int CloughDamage::recvSelf(int cTag, Channel &theChannel, 
-			       FEM_ObjectBroker &theBroker)
-{
-	return 0;
-}
 
-
-int CloughDamage::sendSelf(int cTag, Channel &theChannel)
-{
-	return 0;
-}
-
-
-UniaxialMaterial *CloughDamage::getCopy(void)
+UniaxialMaterial *CloughDamage::getCopy()
 {
 
 	Vector inp(8);
@@ -579,7 +553,7 @@ int CloughDamage::setTrialStrain( double d, double strainRate)
 
 	//	UPDATING OF DETERIORATION PARAMETERS ----------------------------
 	//	Check the remaining capacity of the system
-	
+
 	if( flagDeg == 1 || flagDeg == 2 ) {
 
 		//	Update beta values for strength, acc. stiff. and capping
@@ -889,4 +863,17 @@ void CloughDamage::envelNegCap( double fy, double alphaNeg, double alphaCap,
 	}
     }
   return;
+}
+
+
+void
+CloughDamage::Print(OPS_Stream &s, int flag)
+{
+
+	s << "BondSlipMaterial Tag: " << this->getTag() << endln;
+	s << "D : " << hsTrial[0] << endln;
+	s << "F : " << hsTrial[1] << endln;
+	s << "EK: " << hsTrial[2]  << endln;
+	
+	s << "\n";
 }

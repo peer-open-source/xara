@@ -55,21 +55,17 @@ public:
 	const char *getClassType() const override {return "CloughDamage";}
 	
 	int setTrialStrain(double d, double strainRate = 0.0);
-	double getStrain(void);
+	double getStrain();
 	
-	double getStress(void);
-	double getTangent(void);
-	double getInitialTangent(void);
-	int commitState(void);
-	int revertToLastCommit(void);    
-	int revertToStart(void);  
-	
-	//virtual
+	double getStress();
+	double getTangent();
+	double getInitialTangent();
+	int commitState();
+	int revertToLastCommit();    
+	int revertToStart();  
+
 	UniaxialMaterial *getCopy();
-	
-	int sendSelf(int commitTag, Channel &theChannel);  
-	int recvSelf(int commitTag, Channel &theChannel,FEM_ObjectBroker &theBroker);
-	
+
 	void Print(OPS_Stream &s, int flag);
 	
 protected:
