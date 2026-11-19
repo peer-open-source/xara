@@ -36,8 +36,6 @@
 
 #include <Matrix.h>
 #include <Vector.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <Information.h>
 #include <Parameter.h>
 #include <math.h>
@@ -46,45 +44,45 @@
 
 void* OPS_HingeEndpointBeamIntegration(int& integrationTag, ID& secTags)
 {
-    if(OPS_GetNumRemainingInputArgs() < 6) {
-	opserr<<"insufficient arguments:integrationTag,secTagI,lpI,secTagJ,lpJ,secTagE\n";
-	return 0;
-    }
+  if(OPS_GetNumRemainingInputArgs() < 6) {
+    opserr<<"insufficient arguments:integrationTag,secTagI,lpI,secTagJ,lpJ,secTagE\n";
+    return 0;
+  }
 
-    // inputs: 
-    int iData[4];
-    double dData[2];
-    int numData = 2;
-    if(OPS_GetIntInput(&numData,&iData[0]) < 0) {
-	opserr << "WARNING: failed to get tag and secTagI\n";
-	return 0;
-    }
-    numData = 1;
-    if(OPS_GetDoubleInput(&numData,&dData[0]) < 0) {
-	opserr << "WARNING: failed to get lpI\n";
-	return 0;
-    }
-    if(OPS_GetIntInput(&numData,&iData[2]) < 0) {
-	opserr << "WARNING: failed to get secTagJ\n";
-	return 0;
-    }
-    if(OPS_GetDoubleInput(&numData,&dData[1]) < 0) {
-	opserr << "WARNING: failed to get lpJ\n";
-	return 0;
-    }
-    if(OPS_GetIntInput(&numData,&iData[3]) < 0) {
-	opserr << "WARNING: failed to get secTagE\n";
-	return 0;
-    }
+  // inputs: 
+  int iData[4];
+  double dData[2];
+  int numData = 2;
+  if(OPS_GetIntInput(&numData,&iData[0]) < 0) {
+    opserr << "WARNING: failed to get tag and secTagI\n";
+    return 0;
+  }
+  numData = 1;
+  if(OPS_GetDoubleInput(&numData,&dData[0]) < 0) {
+    opserr << "WARNING: failed to get lpI\n";
+    return 0;
+  }
+  if(OPS_GetIntInput(&numData,&iData[2]) < 0) {
+    opserr << "WARNING: failed to get secTagJ\n";
+    return 0;
+  }
+  if(OPS_GetDoubleInput(&numData,&dData[1]) < 0) {
+    opserr << "WARNING: failed to get lpJ\n";
+    return 0;
+  }
+  if(OPS_GetIntInput(&numData,&iData[3]) < 0) {
+    opserr << "WARNING: failed to get secTagE\n";
+    return 0;
+  }
 
-    integrationTag = iData[0];
-    secTags.resize(4);
-    secTags(0) = iData[1];
-    secTags(1) = iData[3];
-    secTags(2) = iData[3];
-    secTags(3) = iData[2];
+  integrationTag = iData[0];
+  secTags.resize(4);
+  secTags(0) = iData[1];
+  secTags(1) = iData[3];
+  secTags(2) = iData[3];
+  secTags(3) = iData[2];
 
-    return new HingeEndpointBeamIntegration(dData[0],dData[1]);
+  return new HingeEndpointBeamIntegration(dData[0],dData[1]);
 
 }
 
