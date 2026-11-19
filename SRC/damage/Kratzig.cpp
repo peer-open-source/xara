@@ -62,7 +62,7 @@ Kratzig::~Kratzig()
 
 
 int
-Kratzig::setTrial ( const Vector & trialVector )
+Kratzig::setTrial(const Vector & trialVector)
 {
 	// Trial step variables
 	double TDefo, TForce, TKunload, TSumPosFHC, TPosPHC, TSumNegFHC, TNegPHC, TMaxPosDefo, TMinNegDefo, TDamage;
@@ -122,7 +122,7 @@ Kratzig::setTrial ( const Vector & trialVector )
 		TPosPHC = CPosPHC + 0.5*( TForce + MaxDispForce )*( TDefo - CMaxPosDefo);
 		TSumPosFHC = CSumPosFHC + 0.5*( MaxDispForce + CForce )*( CMaxPosDefo - CDefo);
 		TMaxPosDefo = TDefo;
-	      }			
+	      }
 	  }
 	  
 	} else if (TDefo < 0.0 ) {
@@ -205,14 +205,16 @@ Kratzig::getDamage()
 }
     
 
-double Kratzig::getPosDamage()
+double
+Kratzig::getPosDamage()
 {
 	double PosDamage = ( TrialInfo[4] + TrialInfo[3] ) / ( UltimatePosValue + TrialInfo[3] ) ;
 	return PosDamage;
 }
 
 
-double Kratzig::getNegDamage()
+double
+Kratzig::getNegDamage()
 {
 	double 	NegDamage = ( fabs(TrialInfo[6]) + fabs(TrialInfo[5]) ) / ( fabs(UltimateNegValue) + fabs(TrialInfo[5]) ) ;
 	return NegDamage;
@@ -222,7 +224,7 @@ double Kratzig::getNegDamage()
 int
 Kratzig::commitState()
 {
-	for ( int i=0 ; i<10 ; i++ )
+	for (int i=0 ; i<10 ; i++ )
 	{
 		LastCommitInfo[i] = CommitInfo[i];
 		CommitInfo[i] = TrialInfo[i];
@@ -232,7 +234,7 @@ Kratzig::commitState()
 }
 
 int
-Kratzig::revertToLastCommit(void)
+Kratzig::revertToLastCommit()
 {
 	for ( int i=0 ; i<10 ; i++ )
 	{
@@ -256,11 +258,11 @@ Kratzig::revertToStart()
 
 
 DamageModel*
-Kratzig::getCopy (void)
+Kratzig::getCopy()
 {
 	Kratzig *theCopy = new Kratzig(this->getTag() , UltimatePosValue , UltimateNegValue );
     
-	for ( int i=0 ; i<10 ; i++ )
+	for (int i=0 ; i<10 ; i++ )
 	{
 		theCopy->TrialInfo[i] = TrialInfo[i];
 		theCopy->CommitInfo[i] = CommitInfo[i];

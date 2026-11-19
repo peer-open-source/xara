@@ -46,17 +46,17 @@ public:
 	int setTrial (const Vector &trialVector );
 	int setTrial () { return -1; } 
 
-	int setInputResponse ( Element *elem , const char **argv , int argc, int ndof );
+	int setInputResponse(Element *elem , const char **argv , int argc, int ndof );
 
-  double getDamage(void);
-  double getPosDamage (void);
-  double getNegDamage (void);
+  double getDamage();
+  double getPosDamage();
+  double getNegDamage();
   
-  int commitState(void);
-  int revertToLastCommit (void);
-  int revertToStart (void);
+  int commitState();
+  int revertToLastCommit();
+  int revertToStart();
 
-  DamageModel *getCopy (void);
+  DamageModel *getCopy();
 
   Response *setResponse(const char **argv, int argc, OPS_Stream &info);
   int getResponse(int responseID, Information &info);
@@ -65,7 +65,7 @@ public:
   void Print(OPS_Stream &s, int flag);
 
   // method for this damage model to update itself according to its new parameters
-  void update(void) {return;}
+  void update() {return;}
 
 private:
 	
