@@ -108,7 +108,7 @@ public:
 
     const Vector& getStress( ) ;
 
-    int commitState(void);
+    int commitState();
 
     const Matrix& getTangent( ) ;
     const Matrix& getInitialTangent( ) ; 
@@ -143,6 +143,6 @@ public:
 
     // member functions
     void initialise();
-    void CalInitialTangent(void);
-	void GetCurrentStress(void);
+    void CalInitialTangent();
+	void GetCurrentStress();
 };
