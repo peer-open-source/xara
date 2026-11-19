@@ -16,8 +16,6 @@
 #include "ElastomericBearingBoucWenMod3d.h"
 #include <Domain.h>
 #include <Node.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <Information.h>
 #include <ElementResponse.h>
 #include <UniaxialMaterial.h>
@@ -555,7 +553,8 @@ int ElastomericBearingBoucWenMod3d::update()
 }
 
 
-const Matrix& ElastomericBearingBoucWenMod3d::getTangentStiff()
+const Matrix& 
+ElastomericBearingBoucWenMod3d::getTangentStiff()
 {
     // zero the matrix
     theMatrix.Zero();
@@ -762,102 +761,6 @@ const Vector& ElastomericBearingBoucWenMod3d::getResistingForceIncInertia()
     
     return theVector;
 }
-
-
-int ElastomericBearingBoucWenMod3d::sendSelf(int commitTag, Channel &sChannel)
-{
-    // send element parameters
-    static Vector data(17);
-    data(0) = this->getTag();
-    data(1) = k0;
-    data(2) = qYield;
-    data(3) = k2;
-    data(4) = k3;
-    data(5) = mu;
-    data(6) = eta;
-    data(7) = beta;
-    data(8) = gamma;
-    data(9) = A;
-    data(10) = shearDistI;
-    data(11) = addRayleigh;
-    data(12) = mass;
-    data(13) = maxIter;
-    data(14) = tol;
-    data(15) = x.Size();
-    data(16) = y.Size();
-    sChannel.sendVector(0, commitTag, data);
-    
-    // send the two end nodes
-    sChannel.sendID(0, commitTag, connectedExternalNodes);
-    
-    
-    
-    
-    // send remaining data
-    if (x.Size() == 3)
-        sChannel.sendVector(0, commitTag, x);
-    if (y.Size() == 3)
-        sChannel.sendVector(0, commitTag, y);
-    
-    return -1;
-}
-
-
-int ElastomericBearingBoucWenMod3d::recvSelf(int commitTag, Channel &rChannel,
-    FEM_ObjectBroker &theBroker)
-{
-    
-    
-    // receive element parameters
-    static Vector data(17);
-    rChannel.recvVector(0, commitTag, data);
-    this->setTag((int)data(0));
-    k0 = data(1);
-    qYield = data(2);
-    k2 = data(3);
-    k3 = data(4);
-    mu = data(5);
-    eta = data(6);
-    beta = data(7);
-    gamma = data(8);
-    A = data(9);
-    shearDistI = data(10);
-    addRayleigh = (int)data(11);
-    mass = data(12);
-    maxIter = (int)data(13);
-    tol = data(14);
-    
-    // receive the two end nodes
-    rChannel.recvID(0, commitTag, connectedExternalNodes);
-    
-   
-    
-    // receive remaining data
-    if ((int)data(15) == 3)  {
-        x.resize(3);
-        rChannel.recvVector(0, commitTag, x);
-    }
-    if ((int)data(16) == 3)  {
-        y.resize(3);
-        rChannel.recvVector(0, commitTag, y);
-    }
-    onP0 = false;
-    
-    // initialize initial stiffness matrix
-    kbInit.Zero();
-    kbInit.Zero();
-    kbInit(0,0) = Kv0;
-    kbInit(1,1) = kbInit(2,2) = A*k0 + k2;
-    kbInit(3,3) = Kt;
-    kbInit(4,4) = Kr;
-    kbInit(5,5) = Kr;
-    
-    // initialize variables
-    this->revertToStart();
-    
-    return -1;
-}
-
 
 
 void ElastomericBearingBoucWenMod3d::Print(OPS_Stream &s, int flag)

@@ -49,7 +49,7 @@ public:
   ~ElastomericBearingBoucWenMod3d();
   
   // method to get class type
-  const char *getClassType() const {return "ElastomericBearingBoucWenMod3d";};
+  const char *getClassType() const {return "ElastomericBearingBoucWenMod3d";}
   
   // public methods to obtain information about dof & connectivity
   int getNumExternalNodes() const;
@@ -76,17 +76,14 @@ public:
   
   const Vector &getResistingForce();
   const Vector &getResistingForceIncInertia();
-  
-  // public methods for element output
-  int sendSelf(int commitTag, Channel &theChannel);
-  int recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker);
+
   void Print(OPS_Stream &s, int flag);
   
   // public methods for element recorder
   Response *setResponse(const char **argv, int argc, OPS_Stream &s);
   int getResponse(int responseID, Information &eleInfo);
-  
- private:
+
+private:
   // private methods
   void setUp();
   double sgn(double x);
@@ -131,8 +128,8 @@ public:
   double Ec;			// Compression modulus
   double Kv0;			// Stiffness at zero horizontal displacement
   double Kt, Kr;		// Torsional and rotational stiffness of bearing
-  
-  
+
+
   // state variables
   Vector ub;          // displacements in basic system
   Vector z;           // hysteretic evolution parameters
