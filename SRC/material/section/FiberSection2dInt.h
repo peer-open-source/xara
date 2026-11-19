@@ -69,9 +69,7 @@ class FiberSection2dInt : public FrameSection
     const ID &getType();
     int getOrder (void) const;
 
-    int sendSelf(int cTag, Channel &theChannel);
-    int recvSelf(int cTag, Channel &theChannel, 
-		 FEM_ObjectBroker &theBroker);
+
     void Print(OPS_Stream &s, int flag) final;
 
     Response *setResponse(const char **argv, int argc, OPS_Stream &s);
