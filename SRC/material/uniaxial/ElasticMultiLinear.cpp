@@ -28,7 +28,6 @@
 #include <ElasticMultiLinear.h>
 
 #include <Vector.h>
-#include <Channel.h>
 #include <elementAPI.h>
 
 #include <math.h>
@@ -248,55 +247,6 @@ UniaxialMaterial *ElasticMultiLinear::getCopy()
     return theCopy;
 }
 
-
-int ElasticMultiLinear::sendSelf(int cTag, Channel &theChannel)
-{
-    int res = 0;
-    static Vector data(6);
-    data(0) = this->getTag();
-    data(1) = trialIDmin;
-    data(2) = trialIDmax;
-    data(3) = numDataPoints;
-    data(4) = initTangent;
-    data(5) = eta;
-    
-    res = theChannel.sendVector(this->getDbTag(), cTag, data);
-    res += theChannel.sendVector(this->getDbTag(), cTag, strainPoints);
-    res += theChannel.sendVector(this->getDbTag(), cTag, stressPoints);
-    if (res < 0) 
-        opserr << "ElasticMultiLinear::sendSelf() - failed to send data.\n";
-    
-    return res;
-}
-
-
-int ElasticMultiLinear::recvSelf(int cTag, Channel &theChannel, 
-    FEM_ObjectBroker &theBroker)
-{
-    int res = 0;
-    static Vector data(6);
-    res = theChannel.recvVector(this->getDbTag(), cTag, data);
-    if (res < 0) 
-        opserr << "ElasticMultiLinear::recvSelf() - failed to recv data.\n";
-    else {
-        this->setTag((int)data(0));
-        trialIDmin    = (int)data(1);
-        trialIDmax    = (int)data(2);
-        numDataPoints = (int)data(3);
-        initTangent   = data(4);
-        eta           = data(5);
-        
-        // receive the strain and stress arrays
-        strainPoints.resize(numDataPoints);
-        stressPoints.resize(numDataPoints);
-        res += theChannel.recvVector(this->getDbTag(), cTag, strainPoints);
-        res += theChannel.recvVector(this->getDbTag(), cTag, stressPoints);
-        if (res < 0) 
-            opserr << "ElasticMultiLinear::recvSelf() - failed to recv arrays.\n";
-    }
-
-    return res;
-}
 
 
 void
