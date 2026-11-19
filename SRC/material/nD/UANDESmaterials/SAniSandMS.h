@@ -45,8 +45,6 @@
 //#include <MaterialResponse.h>
 #include <Parameter.h>
 
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <string.h>
 
 
@@ -116,10 +114,7 @@ class SAniSandMS : public NDMaterial
     Response *setResponse (const char **argv, int argc, OPS_Stream &output);
     int getResponse (int responseID, Information &matInformation);
 
-    int sendSelf(int commitTag, Channel &theChannel);  
-    int recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker); 
-
-    void Print(OPS_Stream &s, int flag =0);
+    void Print(OPS_Stream &s, int flag);
 
 	int setParameter(const char **argv, int argc, Parameter &param);
 	int updateParameter(int responseID, Information &info);
