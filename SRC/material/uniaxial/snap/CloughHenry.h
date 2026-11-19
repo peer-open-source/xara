@@ -52,8 +52,7 @@ class CloughHenry : public UniaxialMaterial
   int commitState() override;
   int revertToLastCommit() override;    
   int revertToStart() override;  
-	
-  //virtual
+
   UniaxialMaterial *getCopy();
   
 

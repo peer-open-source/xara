@@ -35,12 +35,9 @@
 
 #include <CloughHenry.h>
 #include <stdlib.h>
-#include <Channel.h>
 #include <math.h>
 #include <Logging.h>
 #include <string.h>
-
-#define DEBG 0
 
 //////////////////////////////////////////////////////////////////////
 // Construction/Destruction
