@@ -17,14 +17,11 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
+//
 // $Revision: 1.00 $
 // $Date: 2022-Apr-22 12:15:00 $
 // $Source: /usr/local/cvs/OpenSees/SRC/material/uniaxial/HystereticAsym.cpp,v $
-
-
-                                                                        
-                                                                        
+//
 #ifndef HystereticAsym_h
 #define HystereticAsym_h
 
@@ -68,8 +65,7 @@ class HystereticAsym : public UniaxialMaterial
 		 FEM_ObjectBroker &theBroker);  
 
 
-//	Response *setResponse(const char **argv, int argc,
-    void Print(OPS_Stream &s, int flag =0);
+    void Print(OPS_Stream &s, int flag);
 
 
 // AddingSensitivity:BEGIN //////////////////////////////////////////

@@ -58,7 +58,7 @@ public:
 	virtual ~SteelFractureDI();
 
 
-	const char *getClassType() const { return "SteelFractureDI"; };
+	const char *getClassType() const { return "SteelFractureDI"; }
 
 	double getInitialTangent();
 	UniaxialMaterial *getCopy();

@@ -36,7 +36,5 @@ private:
     double* b;
     double* xOrig;
     double* yOrig;*/
-
-
 };
 

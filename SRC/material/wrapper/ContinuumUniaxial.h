@@ -36,7 +36,7 @@
 
 #include <Vector.h>
 #include <Matrix.h>
-#include <ID.h> 
+#include <ID.h>
 #include <UniaxialMaterial.h>
 
 class MaterialBuilder;
@@ -64,11 +64,10 @@ class ContinuumUniaxial: public UniaxialMaterial
 
   void Print(OPS_Stream &s, int flag);
 
-  // AddingSensitivity:BEGIN //////////////////////////////////////////
+
   int setParameter (const char **argv, int argc, Parameter &param);
   double getStressSensitivity(int gradIndex, bool conditional);
   int commitSensitivity(double strainGradient, int gradIndex, int numGrads);
-  // AddingSensitivity:END ///////////////////////////////////////////
   
 
 private:
