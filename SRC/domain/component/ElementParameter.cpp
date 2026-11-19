@@ -17,18 +17,16 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
+//
 // $Revision: 1.9 $
 // $Date: 2008-08-26 15:43:43 $
 // $Source: /usr/local/cvs/OpenSees/SRC/domain/component/ElementParameter.cpp,v $
-
+//
 #include <classTags.h>
 #include <ElementParameter.h>
 #include <DomainComponent.h>
 #include <Domain.h>
 #include <Element.h>
-#include <Channel.h>
-#include <Message.h>
 
 ElementParameter::ElementParameter(int passedTag,
 				   int eleTag,
@@ -162,108 +160,3 @@ ElementParameter::setDomain(Domain *aDomain)
 	  }
   }
 }
-
-int 
-ElementParameter::sendSelf(int commitTag, Channel &theChannel)
-{
-  ID idData(4);
-  idData(0) = this->getTag();
-  idData(1) = eleTags.Size();
-  idData(2) = argvSize;
-  idData(3) = argc; 
-
-  if (theChannel.sendID(0, commitTag, idData) < 0) {
-
-  }
-
-  if (theChannel.sendID(0, commitTag, eleTags) < 0) {
-
-  }
-  /*
-  ID argData(argc-1);
-
-  for (int i=0; i<argc-1; i++) {
-    argData(i) = argv[i+1]-argv[i];
-  }
-
-  if (theChannel.sendID(0, commitTag, argData) < 0) {
-
-  }
-  */
-  Message msgData(argv[0], argvSize);
-  if (theChannel.sendMsg(0, commitTag, msgData) < 0) {
-
-  }
-  
-
-  //
-  // add the channel to theChanels array
-  //
-
-  Channel **newChannels = new Channel *[numChannels+1];
-  for (int i=0; i<numChannels; i++)
-    newChannels[i] = theChannels[i];
-  
-  newChannels[numChannels] = &theChannel;
-  numChannels++;
-  
-  if (theChannels != 0)
-    delete [] theChannels;
-  theChannels = newChannels;
-  return 0;
-}
-
-int 
-ElementParameter::recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker)
-{
-  ID idData(4);
-
-  if (theChannel.recvID(0, commitTag, idData) < 0) {
-
-  }
-
-  this->setTag(idData(0));
-
-  eleTags.resize(idData(1));
-
-  if (theChannel.recvID(0, commitTag, eleTags) < 0) {
-
-  }
-
-  if (argv != 0) {
-    if (argv[0] != 0)
-      delete [] argv[0];
-
-    delete [] argv;
-  }
-
-  argc = idData(3);
-  argvSize = idData(2);
- 
-  /*
-  ID argData(argc-1);
-  if (theChannel.recvID(0, commitTag, argData) < 0) {
-
-  }
-  */
-
-  argv = new char *[argc];
-  argv[0] = new char[argvSize];
-  Message msgData(argv[0], argvSize);
-  if (theChannel.recvMsg(0, commitTag, msgData) < 0) {
-
-  } 
-  
-  for (int i=0; i<argc-1; i++)
-    argv[i+1] = argv[i] + strlen(argv[i])+1;
-
-  if (theChannels != 0)
-    delete [] theChannels;
-
-  theChannels = new Channel *[1];
-  theChannels[0] = &theChannel;
-  numChannels = -1;
- 
-  return 0;
-}
-

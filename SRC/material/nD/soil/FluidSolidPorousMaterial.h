@@ -53,45 +53,34 @@ class FluidSolidPorousMaterial : public NDMaterial
 
      double getRho();
 
-     // Calculates the corresponding stress increment (rate), for a given strain increment. 
      const Vector &getStress();
      const Vector &getStrain();
      const Vector &getCommittedStress();
      const Vector &getCommittedStrain();
      const Vector &getCommittedPressure();
 
-     // Accepts the current trial strain values as being on the solution path, and updates 
-     // all model parameters related to stress/strain states. Return 0 on success.
      int commitState();
-
-     // Revert the stress/strain states to the last committed states. Return 0 on success.
      int revertToLastCommit();
      int revertToStart();
 
-     // Return an exact copy of itself.
      NDMaterial *getCopy();
-
-     // Return a copy of itself if "code"="PlainStrain" or "ThreeDimensional", otherwise return null.
      NDMaterial *getCopy(const char *code);
-
-     // Return the string "PlaneStrain" or "ThreeDimensional".
      const char *getType() const ;
 
-     // Return 3 or 6.
      int getOrder() const ;
 
 
      Response *setResponse (const char **argv, int argc, OPS_Stream &s);
-     int getResponse (int responseID, Information &matInformation);
+     int getResponse (int responseID, Information &minfo);
      void Print(OPS_Stream &s, int flag =0);
 
      int setParameter(const char **argv, int argc, Parameter &param);
-     int updateParameter(int responseID, Information &eleInformation);
+     int updateParameter(int responseID, Information &einfo);
 
      // RWB; PyLiq1 & TzLiq1 need to see the excess pore pressure and initial stresses.
     friend class PyLiq1;
     friend class TzLiq1;
-    friend class QzLiq1; // Sumeet
+    friend class QzLiq1;
 
    private:
      static int matCount;

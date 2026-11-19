@@ -21,8 +21,6 @@
 #include <ErrorHandler.h>
 #include <EnhancedQuad.h>
 #include <ElementResponse.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 
 using namespace OpenSees;
 
@@ -156,7 +154,6 @@ computeBenhanced(int node,
 
 
 
-// full constructor
 EnhancedQuad::EnhancedQuad(int tag, 
                            const std::array<int,4>& nodes,
                            NDMaterial &theMaterial,
@@ -492,7 +489,7 @@ EnhancedQuad::formInertiaTerms( int tangFlag )
 
 // form residual and tangent
 int
-EnhancedQuad::formResidAndTangent( int tang_flag ) 
+EnhancedQuad::formResidAndTangent(int tang_flag ) 
 {
 
   static constexpr double tolerance = 1.0e-08 ;

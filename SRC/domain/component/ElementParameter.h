@@ -17,11 +17,11 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
+//
 // $Revision: 1.7 $
 // $Date: 2008-08-26 15:38:37 $
 // $Source: /usr/local/cvs/OpenSees/SRC/domain/component/Parameter.h,v $
-
+//
 #ifndef ElementParameter_h
 #define ElementParameter_h
 
@@ -45,10 +45,7 @@ class ElementParameter : public Parameter
 
   void setDomain(Domain *);
 
-  virtual int sendSelf(int commitTag, Channel &theChannel);  
-  virtual int recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker);
-
- private:
+private:
   Domain *theDomain;
   ID eleTags; // for each ele a tuple: eleTags, args index;
   char **argv;

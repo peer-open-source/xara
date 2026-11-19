@@ -19,7 +19,6 @@
 
 class ConstantPressureVolumeQuad : public Element 
 {
-
 public:
 
   ConstantPressureVolumeQuad();
@@ -36,13 +35,13 @@ public:
   const ID &getExternalNodes( ) ;
   Node **getNodePtrs();   
 
-  int getNumDOF( ) ;
-  void setDomain( Domain *theDomain ) ;
+  int getNumDOF() ;
+  void setDomain(Domain *);
 
   // public methods to set the state of the element    
-  int commitState( );
-  int revertToLastCommit( ) ;
-  int revertToStart( ) ;
+  int commitState();
+  int revertToLastCommit();
+  int revertToStart();
   int update();   
 
   // public methods to obtain stiffness, mass, damping and residual information    
@@ -51,7 +50,7 @@ public:
   const Matrix &getMass();
 
   // public methods for updating ele load information
-  void zeroLoad( ) ;
+  void zeroLoad();
   int addLoad(ElementalLoad *theLoad, double loadFactor);
   int addInertiaLoadToUnbalance(const Vector &accel);
 

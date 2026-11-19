@@ -67,18 +67,14 @@ class ShellMITC4 : public Element {
     
     //return connected external nodes
     const ID &getExternalNodes( ) ;
-    Node **getNodePtrs( );
+    Node **getNodePtrs();
 
     //return number of dofs
-    int getNumDOF( ) ;
+    int getNumDOF();
 
     //commit state
-    int commitState( ) ;
-    
-    //revert to last commit 
-    int revertToLastCommit( ) ;
-    
-    //revert to start 
+    int commitState() ;
+    int revertToLastCommit() ;
     int revertToStart( ) ;
 
     //print out element data
