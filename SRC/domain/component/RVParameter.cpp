@@ -17,12 +17,11 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
+//
 // $Revision: 1.9 $
 // $Date: 2008-08-26 15:43:43 $
 // $Source: /usr/local/cvs/OpenSees/SRC/domain/component/RVParameter.cpp,v $
-
-#include <classTags.h>
+//
 #include <RVParameter.h>
 #include <RandomVariable.h>
 
@@ -93,7 +92,7 @@ RVParameter::setValue(double newValue)
 }
 
 bool
-RVParameter::isImplicit(void)
+RVParameter::isImplicit()
 {
   return false;
 }
@@ -105,15 +104,15 @@ RVParameter::getSensitivity(int index)
 }
 
 double
-RVParameter::getPerturbation(void)
+RVParameter::getPerturbation()
 {
   return 0.001*myRV->getStdv();
 }
 
 int 
-RVParameter::getPointerTag(void) 
+RVParameter::getPointerTag() 
 {
-    return myRV->getTag();
+  return myRV->getTag();
 }
 
 void
@@ -151,14 +150,3 @@ RVParameter::setDomain(Domain *theDomain)
 	myParam->setDomain(theDomain);
 }
 
-int 
-RVParameter::sendSelf(int commitTag, Channel &theChannel)
-{
-  return 0;
-}
-
-int 
-RVParameter::recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker)
-{
-  return 0;
-}
