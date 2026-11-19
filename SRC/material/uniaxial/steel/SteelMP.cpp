@@ -27,7 +27,6 @@
 #include <SteelMP.h>
 #include <Vector.h>
 #include <Matrix.h>
-#include <Channel.h>
 #include <Information.h>
 #include <Parameter.h>
 #include <math.h>
@@ -430,108 +429,6 @@ UniaxialMaterial* SteelMP::getCopy ()
    return theCopy;
 }
 
-int SteelMP::sendSelf(int commitTag, Channel& theChannel)
-{
-   int res = 0;
-   static Vector data(20);
-   data(0) = this->getTag();
-
-   // Material properties
-   data(1) = fy;
-   data(2) = E0;
-   data(3) = b;
-   data(4) = r0;
-   data(5) = coeffR1;
-   data(6) = coeffR2;
-   data(7) = a1;
-   data(8) = a2;
-
-   // History variables from last converged state
-   data(9) = CminStrain;
-   data(10) = CmaxStrain;
-   data(11) = Cloading;
-   data(12) = CYieldStrain;
-   data(13) = CYieldStress;
-   data(14) = CReverStrain;
-   data(15) = CReverStress;
-   data(16) = CPlasticExcursion;
-
-   // State variables from last converged state
-   data(17) = Cstrain;
-   data(18) = Cstress;
-   data(19) = Ctangent;
-   
-
-   // Data is only sent after convergence, so no trial variables
-   // need to be sent through data vector
-
-   res = theChannel.sendVector(this->getDbTag(), commitTag, data);
-   if (res < 0) 
-      opserr << "SteelMP::sendSelf() - failed to send data\n";
-
-   return res;
-}
-
-int SteelMP::recvSelf (int commitTag, Channel& theChannel,
-                                FEM_ObjectBroker& theBroker)
-{
-   int res = 0;
-   static Vector data(20);
-   res = theChannel.recvVector(this->getDbTag(), commitTag, data);
-  
-   if (res < 0) {
-      opserr << "SteelMP::recvSelf() - failed to receive data\n";
-      this->setTag(0);      
-   }
-   else {
-      this->setTag(int(data(0)));
-
-      // Material properties
-      fy = data(1);
-      E0 = data(2);
-      b = data(3);
-      r0 = data(4);
-	  coeffR1=data(5);
-	  coeffR2=data(6);
-      a1 = data(7);
-      a2 = data(8);
-      
-      // History variables from last converged state
-      CminStrain = data(9);
-      CmaxStrain = data(10);
-      Cloading = int(data(11));
-      CYieldStrain = data(12);
-      CYieldStress = data(13);
-      CReverStrain = data(14);
-      CReverStress = data(15);
-      CPlasticExcursion = data(16);
-
-      // Copy converged history values into trial values since data is only
-      // sent (received) after convergence
-      TminStrain = CminStrain;
-      TmaxStrain = CmaxStrain;
-      Tloading = Cloading;
-      TYieldStrain = CYieldStrain;
-      TYieldStress = CYieldStress;
-      TReverStrain = CReverStrain;
-      TReverStress = CReverStress;
-      TPlasticExcursion = CPlasticExcursion;
-
-      // State variables from last converged state
-      Cstrain = data(17);
-      Cstress = data(18);
-      Ctangent = data(19);
-      
-
-      // Copy converged state values into trial values
-      Tstrain = Cstrain;
-      Tstress = Cstress;
-      Ttangent = Ctangent;
-   
-   }
-    
-   return res;
-}
 
 void SteelMP::Print (OPS_Stream& s, int flag)
 {
@@ -546,8 +443,8 @@ void SteelMP::Print (OPS_Stream& s, int flag)
    s << "  a2: " << a2 << " ";
 
 }
- 
-// AddingSensitivity:BEGIN ///////////////////////////////////
+
+
 int
 SteelMP::setParameter(const char **argv, int argc, Parameter &param)
 {
@@ -620,9 +517,8 @@ double SteelMP::getStrainSensitivity(int gradNumber){
 }
 
 double
-SteelMP::getStressSensitivity(int gradNumber, bool conditional){
-
-
+SteelMP::getStressSensitivity(int gradNumber, bool conditional)
+{
 
 /*	if (conditional==false)     {
 		if (SHVs ==0) {
