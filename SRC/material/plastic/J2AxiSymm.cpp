@@ -45,7 +45,6 @@
 //
 // Written: Ed "C++" Love
 //
-#include <stdlib.h> 
 #include <math.h> 
 #include <Logging.h>
 #include <J2AxiSymm.h>
@@ -92,13 +91,13 @@ NDMaterial*
 J2AxiSymm::getCopy() 
 { 
   J2AxiSymm  *clone;
-  clone = new J2AxiSymm() ;   //new instance of this class
-  *clone = *this ;          //asignment to make copy
+  clone = new J2AxiSymm() ;   // new instance of this class
+  *clone = *this ;          // asignment to make copy
   return clone ;
 }
 
 
-// send back type of material
+
 const char* 
 J2AxiSymm::getType() const 
 {
@@ -218,11 +217,10 @@ J2AxiSymm::getInitialTangent()
 
   this->doInitialTangent();
 
-  int ii, jj ;
   int i, j, k, l ;
 
-  for ( ii = 0; ii < 4; ii++ ) {
-    for ( jj = 0; jj < 4; jj++ ) {
+  for (int ii = 0; ii < 4; ii++ ) {
+    for (int jj = 0; jj < 4; jj++ ) {
       index_map( ii, i, j ) ;
       index_map( jj, k, l ) ;
       tangent_matrix(ii,jj) = initialTangent[i][j][k][l] ;
@@ -232,7 +230,7 @@ J2AxiSymm::getInitialTangent()
   return tangent_matrix ;
 } 
 
-// swap history variables
+
 int
 J2AxiSymm::commitState()
 {
