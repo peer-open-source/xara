@@ -21,7 +21,7 @@
 #include <ArgumentTracker.h>
 #include <ModelRegistry.h>
 
-#include <switching/MisesBoundingSurface.h>
+#include <bounding/MisesBoundingSurface.h>
 #include "isotropy.h"
 
 int
