@@ -22,7 +22,9 @@
 //
 // Written: Leopoldo Tesser, Diego Talledo
 //
-#include <math.h>
+#include <stdio.h> 
+#include <stdlib.h> 
+#include <math.h> 
 #include <ID.h>
 #include <Vector.h>
 #include <Vector3D.h>
@@ -39,8 +41,6 @@
 #include <ElementResponse.h>
 #include <Parameter.h>
 
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #define min(a, b) ((a) < (b) ? (a) : (b))
 
 using namespace OpenSees;
@@ -60,7 +60,7 @@ double ShellMITC9::tg[9];
 
 // null constructor
 ShellMITC9::ShellMITC9()
-    : Element(0, ELE_TAG_ShellMITC9), connectedExternalNodes(9), load(0), Ki(0)
+  : Element(0, ELE_TAG_ShellMITC9), connectedExternalNodes(9), load(0), Ki(0)
 {
   for (int i = 0; i < nip; i++)
     materialPointers[i] = nullptr;
@@ -87,13 +87,13 @@ ShellMITC9::ShellMITC9()
 
 }
 
-//*********************************************************************
+
 // full constructor
 ShellMITC9::ShellMITC9(int tag, int node1, int node2, int node3, int node4,
                        int node5, int node6, int node7, int node8, int node9,
                        SectionForceDeformation &theMaterial)
-    : Element(tag, ELE_TAG_ShellMITC9), connectedExternalNodes(9), load(0),
-      Ki(0)
+  : Element(tag, ELE_TAG_ShellMITC9), connectedExternalNodes(9), load(0),
+    Ki(0)
 {
 
   connectedExternalNodes(0) = node1;
@@ -134,12 +134,10 @@ ShellMITC9::ShellMITC9(int tag, int node1, int node2, int node3, int node4,
   tg[7] = 0;
   tg[8] = 0;
 }
-//******************************************************************
 
 
 ShellMITC9::~ShellMITC9()
 {
-  int i;
 
   for (int i = 0; i < nip; i++) {
     delete materialPointers[i];
@@ -152,14 +150,11 @@ ShellMITC9::~ShellMITC9()
   if (Ki != nullptr)
     delete Ki;
 }
-//**************************************************************************
 
 
 void
 ShellMITC9::setDomain(Domain *theDomain)
 {
-  Vector3D eig;
-  Matrix3D ddMembrane;
 
   // node pointers
   for (int i = 0; i < NEN; i++) {
@@ -174,6 +169,8 @@ ShellMITC9::setDomain(Domain *theDomain)
   // compute drilling stiffness penalty parameter
   const Matrix &dd = materialPointers[0]->getInitialTangent();
 
+
+  Matrix3D ddMembrane;
   // assemble ddMembrane ;
   for (int i = 0; i < 3; i++) {
     for (int j = 0; j < 3; j++) {
@@ -204,14 +201,14 @@ ShellMITC9::setDomain(Domain *theDomain)
     this->Element::link(*theDomain);
 }
 
-// get the number of external nodes
+
 int 
 ShellMITC9::getNumExternalNodes() const 
 {
   return NEN;
 }
 
-// return connected external nodes
+
 const ID &
 ShellMITC9::getExternalNodes()
 {
@@ -319,7 +316,7 @@ void ShellMITC9::Print(OPS_Stream &s, int flag)
     s << "Material Information : \n ";
     materialPointers[0]->Print(s, flag);
 
-    s << endln;
+    s << "\n";
   }
 
   if (flag == OPS_PRINT_PRINTMODEL_JSON) {
@@ -382,13 +379,12 @@ ShellMITC9::setResponse(const char **argv, int argc,
       output.attr("eta", sg[pointNum - 1]);
       output.attr("neta", tg[pointNum - 1]);
 
-      theResponse = materialPointers[pointNum - 1]->setResponse(
-          &argv[2], argc - 2, output);
+      theResponse = materialPointers[pointNum - 1]->setResponse(&argv[2], argc - 2, output);
 
       output.endTag();
     }
-
-  } else if (strcmp(argv[0], "stresses") == 0) {
+  }
+  else if (strcmp(argv[0], "stresses") == 0) {
 
     for (int i = 0; i < nip; i++) {
       output.tag("GaussPoint");
@@ -414,8 +410,8 @@ ShellMITC9::setResponse(const char **argv, int argc,
     }
 
     theResponse = new ElementResponse(this, 2, Vector(72));
-
-  } else if (strcmp(argv[0], "strains") == 0) {
+  }
+  else if (strcmp(argv[0], "strains") == 0) {
 
     for (int i = 0; i < 9; i++) {
       output.tag("GaussPoint");
@@ -447,7 +443,8 @@ ShellMITC9::setResponse(const char **argv, int argc,
   return theResponse;
 }
 
-int ShellMITC9::getResponse(int responseID, Information &eleInfo)
+int
+ShellMITC9::getResponse(int responseID, Information &eleInfo)
 {
   int i;
   int cnt = 0;
@@ -797,7 +794,7 @@ ShellMITC9::formInertiaTerms(int tangFlag)
   mass.Zero();
 
   // gauss loop
-  for (i = 0; i < numberGauss; i++) {
+  for (int i = 0; i < numberGauss; i++) {
 
     // get shape functions
     shape2d(sg[i], tg[i], xl, shp, xsj);
@@ -807,7 +804,7 @@ ShellMITC9::formInertiaTerms(int tangFlag)
 
     // node loop to compute accelerations
     momentum.Zero();
-    for (j = 0; j < numberNodes; j++)
+    for (int j = 0; j < numberNodes; j++)
       // momentum += ( shp[massIndex][j] * theNodes[j]->getTrialAccel() ) ;
       momentum.addVector(1.0, theNodes[j]->getTrialAccel(),
                          shp[massIndex][j]);
@@ -820,11 +817,11 @@ ShellMITC9::formInertiaTerms(int tangFlag)
 
     // residual and tangent calculations node loops
     // jj = 0 ;
-    for (j = 0, jj = 0; j < numberNodes; j++, jj += NDF) {
+    for (int j = 0, jj = 0; j < numberNodes; j++, jj += NDF) {
 
       temp = shp[massIndex][j] * dvol;
 
-      for (p = 0; p < 3; p++)
+      for (int p = 0; p < 3; p++)
         resid(jj + p) += (temp * momentum(p));
 
       if (tangFlag == 1 && rhoH != 0.0) {
@@ -834,11 +831,11 @@ ShellMITC9::formInertiaTerms(int tangFlag)
 
         // node-node translational mass
         // kk = 0 ;
-        for (k = 0, kk = 0; k < numberNodes; k++, kk += NDF) {
+        for (int k = 0, kk = 0; k < numberNodes; k++, kk += NDF) {
 
           massJK = temp * shp[massIndex][k];
 
-          for (p = 0; p < 3; p++)
+          for (int p = 0; p < 3; p++)
             mass(jj + p, kk + p) += massJK;
 
         } // end for k loop
@@ -925,7 +922,7 @@ ShellMITC9::formResidAndTangent(int tang_flag)
   double L1 = 0.0;
   double L2 = 0.0;
 
-  int k, p, q;
+  int p, q;
   int jj, kk;
 
   // double epsDrill = 0.0; // drilling "strain"
@@ -968,7 +965,7 @@ ShellMITC9::formResidAndTangent(int tang_flag)
         }
       }
 
-      // nodal "displacements"
+      // nodal displacements
       const Vector &ul = theNodes[j]->getTrialDisp();
 
       // compute the strain
@@ -984,7 +981,7 @@ ShellMITC9::formResidAndTangent(int tang_flag)
       }
 
       // drilling "strain"
-      for (p = 0; p < NDF; p++)
+      for (int p = 0; p < NDF; p++)
         epsDrill += BdrillJ[p] * ul(p);
 
     } // end for j
@@ -1084,7 +1081,7 @@ ShellMITC9::formResidAndTangent(int tang_flag)
   return;
 }
 
-//************************************************************************
+
 // compute local coordinates and basis
 void
 ShellMITC9::computeBasis()
@@ -1152,7 +1149,7 @@ ShellMITC9::computeBasis()
   }
 }
 
-//*************************************************************************
+
 // compute Bdrill
 double *
 ShellMITC9::computeBdrill(int node, const double shp[3][9])
@@ -1436,170 +1433,6 @@ void ShellMITC9::shape2d(double ss, double tt, const double x[2][9],
 }
 
 
-int 
-ShellMITC9::sendSelf(int commitTag, Channel &theChannel)
-{
-  int res = 0;
-  // note: we don't check for dataTag == 0 for Element
-  // objects as that is taken care of in a commit by the Domain
-  // object - don't want to have to do the check if sending data
-  int dataTag = this->getDbTag();
-  // Now quad sends the ids of its materials
-  int matDbTag;
-  static ID idData(28);
-  int i;
-
-  for (i = 0; i < nip; i++) {
-    idData(i) = materialPointers[i]->getClassTag();
-    matDbTag  = materialPointers[i]->getDbTag();
-    // NOTE: we do have to ensure that the material has a database
-    // tag if we are sending to a database channel.
-    if (matDbTag == 0) {
-      matDbTag = theChannel.getDbTag();
-      if (matDbTag != 0)
-        materialPointers[i]->setDbTag(matDbTag);
-    }
-    idData(i + 9) = matDbTag;
-  }
-
-  idData(18) = this->getTag();
-  idData(19) = connectedExternalNodes(0);
-  idData(20) = connectedExternalNodes(1);
-  idData(21) = connectedExternalNodes(2);
-  idData(22) = connectedExternalNodes(3);
-  idData(23) = connectedExternalNodes(4);
-  idData(24) = connectedExternalNodes(5);
-  idData(25) = connectedExternalNodes(6);
-  idData(26) = connectedExternalNodes(7);
-  idData(27) = connectedExternalNodes(8);
-  res += theChannel.sendID(dataTag, commitTag, idData);
-  if (res < 0) {
-    opserr << "WARNING ShellMITC9::sendSelf() - " << this->getTag()
-           << " failed to send ID\n";
-    return res;
-  }
-
-  static Vector vectData(5);
-  vectData(0) = Ktt;
-  vectData(1) = alphaM;
-  vectData(2) = betaK;
-  vectData(3) = betaK0;
-  vectData(4) = betaKc;
-
-  res += theChannel.sendVector(dataTag, commitTag, vectData);
-  if (res < 0) {
-    opserr << "WARNING ShellMITC9::sendSelf() - " << this->getTag()
-           << " failed to send ID\n";
-    return res;
-  }
-
-  // Finally, quad asks its material objects to send themselves
-  for (i = 0; i < nip; i++) {
-    res += materialPointers[i]->sendSelf(commitTag, theChannel);
-    if (res < 0) {
-      opserr << "WARNING ShellMITC9::sendSelf() - " << this->getTag()
-             << " failed to send its Material\n";
-      return res;
-    }
-  }
-  return res;
-}
-
-
-int 
-ShellMITC9::recvSelf(int commitTag, Channel &theChannel,
-                         FEM_ObjectBroker &theBroker)
-{
-  int res     = 0;
-  int dataTag = this->getDbTag();
-  static ID idData(28);
-  // Quad now receives the tags of its four external nodes
-  res += theChannel.recvID(dataTag, commitTag, idData);
-  if (res < 0) {
-    opserr << "WARNING ShellMITC9::recvSelf() - " << this->getTag()
-           << " failed to receive ID\n";
-    return res;
-  }
-
-  this->setTag(idData(18));
-  connectedExternalNodes(0) = idData(19);
-  connectedExternalNodes(1) = idData(20);
-  connectedExternalNodes(2) = idData(21);
-  connectedExternalNodes(3) = idData(22);
-  connectedExternalNodes(4) = idData(23);
-  connectedExternalNodes(5) = idData(24);
-  connectedExternalNodes(6) = idData(25);
-  connectedExternalNodes(7) = idData(26);
-  connectedExternalNodes(8) = idData(27);
-  static Vector vectData(5);
-  res += theChannel.recvVector(dataTag, commitTag, vectData);
-  if (res < 0) {
-    opserr << "WARNING ShellMITC9::sendSelf() - " << this->getTag()
-           << " failed to send ID\n";
-    return res;
-  }
-
-  Ktt    = vectData(0);
-  alphaM = vectData(1);
-  betaK  = vectData(2);
-  betaK0 = vectData(3);
-  betaKc = vectData(4);
-
-  int i;
-
-  if (materialPointers[0] == nullptr) {
-    for (i = 0; i < nip; i++) {
-      int matClassTag = idData(i);
-      int matDbTag    = idData(i + 9);
-      // Allocate new material with the sent class tag
-      materialPointers[i] = theBroker.getNewSection(matClassTag);
-      if (materialPointers[i] == 0) {
-        opserr << "ShellMITC9::recvSelf() - Broker could not create NDMaterial "
-                  "of class type"
-               << matClassTag << endln;
-        ;
-        return -1;
-      }
-      // Now receive materials into the newly allocated space
-      materialPointers[i]->setDbTag(matDbTag);
-      res += materialPointers[i]->recvSelf(commitTag, theChannel, theBroker);
-      if (res < 0) {
-        opserr << "ShellMITC9::recvSelf() - material " << i
-               << "failed to recv itself\n";
-        return res;
-      }
-    }
-  }
-  // Number of materials is the same, receive materials into current space
-  else {
-    for (int i = 0; i < nip; i++) {
-      int matClassTag = idData(i);
-      int matDbTag    = idData(i + 9);
-      // Check that material is of the right type; if not,
-      // delete it and create a new one of the right type
-      if (materialPointers[i]->getClassTag() != matClassTag) {
-        delete materialPointers[i];
-        materialPointers[i] = theBroker.getNewSection(matClassTag);
-        if (materialPointers[i] == nullptr) {
-          opserr << "ShellMITC9::recvSelf() - Broker could not create "
-                    "NDMaterial of class type"
-                 << matClassTag << endln;
-          exit(-1);
-        }
-      }
-      // Receive the material
-      materialPointers[i]->setDbTag(matDbTag);
-      res += materialPointers[i]->recvSelf(commitTag, theChannel, theBroker);
-      if (res < 0) {
-        opserr << "ShellMITC9::recvSelf() - material " << i
-               << "failed to recv itself\n";
-        return res;
-      }
-    }
-  }
-  return res;
-}
-//**************************************************************************
 
 int
 ShellMITC9::setParameter(const char **argv, int argc, Parameter &param)
