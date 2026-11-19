@@ -55,8 +55,6 @@ class LoadFactorParameter : public Parameter
   virtual int getPointerTag(void);
 
   virtual void setDomain(Domain *);
-  virtual int sendSelf(int commitTag, Channel &);  
-  virtual int recvSelf(int commitTag, Channel &, FEM_ObjectBroker &);
 
  private:
   StaticPattern *myPattern;

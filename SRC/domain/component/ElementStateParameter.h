@@ -26,8 +26,6 @@
 
 class Node;
 class MovableObject;
-class Channel;
-class FEM_ObjectBroker;
 class Domain;
 
 class ElementStateParameter : public Parameter
@@ -44,11 +42,9 @@ class ElementStateParameter : public Parameter
   ElementStateParameter();
   ~ElementStateParameter();
   
-  void Print(OPS_Stream &s, int flag =0);
+  void Print(OPS_Stream &s, int flag);
 
   void setDomain(Domain *);
-  int sendSelf(int commitTag, Channel &) override;  
-  int recvSelf(int commitTag, Channel &, FEM_ObjectBroker &) override;
 
  private:
   double currentValue;

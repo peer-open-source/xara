@@ -19,7 +19,6 @@
 ** ****************************************************************** */
 
 
-#include <classTags.h>
 #include <LoadFactorParameter.h>
 #include <StaticPattern.h>
 
@@ -114,16 +113,4 @@ void
 LoadFactorParameter::setDomain(Domain *theDomain)
 {
   return;
-}
-
-int 
-LoadFactorParameter::sendSelf(int commitTag, Channel &theChannel)
-{
-  return 0;
-}
-
-int 
-LoadFactorParameter::recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker)
-{
-  return 0;
 }
