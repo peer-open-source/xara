@@ -59,5 +59,4 @@ public:
   Response *setResponse (const char **argv, int argc, OPS_Stream &);
   int getResponse (int responseID, Information &);
 
-private:
 };
