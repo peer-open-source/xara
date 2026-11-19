@@ -19,8 +19,7 @@
 ** ****************************************************************** */
 //
 //
-#include <Bidirectional.h>           
-#include <Channel.h>
+#include <Bidirectional.h>
 #include <elementAPI.h>
 
 Vector Bidirectional::s(2);
@@ -222,7 +221,7 @@ Bidirectional::getSectionTangent(void)
 }
 
 const Matrix&
-Bidirectional::getInitialTangent(void)
+Bidirectional::getInitialTangent()
 {
   ks(0,0) = ks(1,1) = E;
   ks(0,1) = ks(1,0) = 0.0;
@@ -231,7 +230,7 @@ Bidirectional::getInitialTangent(void)
 }
 
 const Vector&
-Bidirectional::getStressResultant(void)
+Bidirectional::getStressResultant()
 {
     // Compute trial stress using elastic tangent
     s(0) = E*(e_n1[0]-eP_n[0]);
@@ -289,7 +288,7 @@ Bidirectional::getStressResultant(void)
 }
 
 const Vector&
-Bidirectional::getSectionDeformation(void)
+Bidirectional::getSectionDeformation()
 {
     // Write to static variable for return
     s(0) = e_n1[0];
@@ -299,7 +298,7 @@ Bidirectional::getSectionDeformation(void)
 }
 
 int
-Bidirectional::commitState(void)
+Bidirectional::commitState()
 {
     eP_n[0] = eP_n1[0];
     eP_n[1] = eP_n1[1];
@@ -313,7 +312,7 @@ Bidirectional::commitState(void)
 }
 
 int
-Bidirectional::revertToLastCommit(void)
+Bidirectional::revertToLastCommit()
 {
     eP_n1[0] = eP_n[0];
     eP_n1[1] = eP_n[1];
@@ -326,7 +325,7 @@ Bidirectional::revertToLastCommit(void)
 }
 
 int
-Bidirectional::revertToStart(void)
+Bidirectional::revertToStart()
 {
     for (int i = 0; i < 2; i++) {
         eP_n[i]  = 0.0;
@@ -343,7 +342,7 @@ Bidirectional::revertToStart(void)
 }
 
 SectionForceDeformation*
-Bidirectional::getCopy(void)
+Bidirectional::getCopy()
 {
     Bidirectional *theCopy =
         new Bidirectional (this->getTag(), E, sigY, Hiso, Hkin, code1, code2);
@@ -372,72 +371,11 @@ Bidirectional::getType()
 }
 
 int
-Bidirectional::getOrder(void) const
+Bidirectional::getOrder() const
 {
     return 2;
 }
 
-int 
-Bidirectional::sendSelf(int cTag, Channel &theChannel)
-{
-  int res = 0;
-  
-  static Vector data(12);
-  
-  data(0) = this->getTag();
-  data(1) = E;
-  data(2) = sigY;
-  data(3) = Hiso;
-  data(4) = Hkin;
-  data(5) = eP_n[0];
-  data(6) = eP_n[1];
-  data(7) = q_n[0];
-  data(8) = q_n[1];
-  data(9) = alpha_n;
-  data(10) = code1;
-  data(11) = code2;
-
-  res = theChannel.sendVector(this->getDbTag(), cTag, data);
-  if (res < 0) 
-    opserr << "Bidirectional::sendSelf() - failed to send data\n";
-
-  return res;
-}
-
-int 
-Bidirectional::recvSelf(int cTag, Channel &theChannel, 
-                   FEM_ObjectBroker &theBroker)
-{
-  int res = 0;
-  
-  static Vector data(12);
-  res = theChannel.recvVector(this->getDbTag(), cTag, data);
-  
-  if (res < 0) {
-      opserr << "Bidirectional::recvSelf() - failed to receive data\n";
-      E = 0; 
-      this->setTag(0);      
-  }
-  else {
-    this->setTag((int)data(0));
-    E = data(1);
-    sigY = data(2);
-    Hiso = data(3);
-    Hkin = data(4);
-    eP_n[0] = data(5);
-    eP_n[1] = data(6);
-    q_n[0]  = data(7);
-    q_n[1]  = data(8);
-    alpha_n = data(9);
-    code1 = (int)data(10);
-    code2 = (int)data(11);
-
-    // Set the trial state variables
-    revertToLastCommit();
-  }
-    
-  return res;
-}
 
 void
 Bidirectional::Print(OPS_Stream &s, int flag)
