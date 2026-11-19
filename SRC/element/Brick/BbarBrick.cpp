@@ -40,11 +40,10 @@
 #include <isoparametric.tpp>
 
 
-
 using namespace OpenSees;
 
 
-Matrix  BbarBrick::mass(24,24) ;
+Matrix  BbarBrick::mass(24,24);
 
 
 
@@ -462,15 +461,12 @@ BbarBrick::formInertiaTerms( int tangFlag )
 
   static Vector momentum(ndf);
 
-  double massJK;
-
 
   // zero mass
   mass.Zero();
 
   // gauss loop to compute and save shape functions
 
-  int i, j, k, p, q ;
   int jj, kk ;
 
   int count = 0 ;
@@ -550,7 +546,7 @@ BbarBrick::formInertiaTerms( int tangFlag )
         kk = 0 ;
         for (int k = 0; k < NEN; k++ ) {
 
-          massJK = temp * shp[massIndex][k] ;
+          double massJK = temp * shp[massIndex][k] ;
 
           for (int p = 0; p < ndf; p++ )
             mass( jj+p, kk+p ) += massJK ;
@@ -575,6 +571,7 @@ BbarBrick::update()
   formResidAndTangent(1, State::Pres);
   return 0;
 }
+
 
 void
 BbarBrick::formResidAndTangent(int tang_flag, State state_flag)
@@ -679,8 +676,8 @@ BbarBrick::formResidAndTangent(int tang_flag, State state_flag)
 
     //extract shape functions from saved array
     for (int p = 0; p < nShape; p++ ) {
-       for (int q = 0; q < numberNodes; q++ )
-        shp[p][q]  = Shape[p][q][i] ;
+      for (int q = 0; q < numberNodes; q++ )
+        shp[p][q]  = Shape[p][q][i];
     }
 
 
@@ -699,15 +696,14 @@ BbarBrick::formResidAndTangent(int tang_flag, State state_flag)
       // compute the strain
       // strain += (BJ*ul) ;
       strain_.addMatrixVector(1.0,  BJ,ul, 1.0 );
-
     }
 
 
     // send the strain to the material
-    int success = materialPointers[i]->setTrialStrain( strain ) ;
+    int success = materialPointers[i]->setTrialStrain(strain);
 
     // compute the stress
-    stress = materialPointers[i]->getStress( ) ;
+    stress = materialPointers[i]->getStress();
 
     // scale by volume element
     stress  *= dvol[i] ;
@@ -783,7 +779,6 @@ BbarBrick::formResidAndTangent(int tang_flag, State state_flag)
 void
 BbarBrick::computeBasis()
 {
-
   // nodal coordinates
   for (int i = 0; i < 8; i++ ) {
 
