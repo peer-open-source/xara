@@ -100,7 +100,7 @@ subroutine compute_principal_2d(STR, ANG)
 end subroutine
 
 !-----------------------------------------------------------------------
-! rotate_strain_to_principal: EPS → principal coords using simple angle
+! rotate_strain_to_principal: EPS -> principal coords using simple angle
 !-----------------------------------------------------------------------
 subroutine rotate_strain_to_principal(EPS, ANG, EPSL)
     real(dp), intent(in)  :: EPS(4), ANG
@@ -116,7 +116,7 @@ subroutine rotate_strain_to_principal(EPS, ANG, EPSL)
 end subroutine
 
 !-----------------------------------------------------------------------
-! rotate_strain_crack: strain → crack coords using ADINA angle encoding
+! rotate_strain_crack: strain -> crack coords using ADINA angle encoding
 !   Uses double-angle formulas matching CRAKID in all_adina.for
 !-----------------------------------------------------------------------
 subroutine rotate_strain_crack(EPS, ANGLE, EPSL)
