@@ -1562,20 +1562,20 @@ TclCommand_addFrictionModel(ClientData clientData, Tcl_Interp *interp,
     double muSlow, muFast, transRate;
     
     if (Tcl_GetInt(interp, argv[2], &tag) != TCL_OK)  {
-        opserr << "WARNING invalid VelDependent friction model tag\n";
-        return TCL_ERROR;
+      opserr << "WARNING invalid VelDependent friction model tag\n";
+      return TCL_ERROR;
     }
     if (Tcl_GetDouble(interp, argv[3], &muSlow) != TCL_OK)  {
-        opserr << "WARNING invalid muSlow\n";
-        return TCL_ERROR;
+      opserr << "WARNING invalid muSlow\n";
+      return TCL_ERROR;
     }
     if (Tcl_GetDouble(interp, argv[4], &muFast) != TCL_OK)  {
-        opserr << "WARNING invalid muFast\n";
-        return TCL_ERROR;
+      opserr << "WARNING invalid muFast\n";
+      return TCL_ERROR;
     }
     if (Tcl_GetDouble(interp, argv[5], &transRate) != TCL_OK)  {
-        opserr << "WARNING invalid transRate\n";
-        return TCL_ERROR;
+      opserr << "WARNING invalid transRate\n";
+      return TCL_ERROR;
     }
 
     // parsing was successful, allocate the friction model
@@ -1594,32 +1594,32 @@ TclCommand_addFrictionModel(ClientData clientData, Tcl_Interp *interp,
     double muSlow, muFast0, A, deltaMu, alpha, transRate;
     
     if (Tcl_GetInt(interp, argv[2], &tag) != TCL_OK)  {
-        opserr << "WARNING invalid VelPressureDep friction model tag\n";
-        return TCL_ERROR;
+      opserr << "WARNING invalid VelPressureDep friction model tag\n";
+      return TCL_ERROR;
     }
     if (Tcl_GetDouble(interp, argv[3], &muSlow) != TCL_OK)  {
-        opserr << "WARNING invalid muSlow\n";
-        return TCL_ERROR;
+      opserr << "WARNING invalid muSlow\n";
+      return TCL_ERROR;
     }
     if (Tcl_GetDouble(interp, argv[4], &muFast0) != TCL_OK)  {
-        opserr << "WARNING invalid muFast0\n";
-        return TCL_ERROR;
+      opserr << "WARNING invalid muFast0\n";
+      return TCL_ERROR;
     }
     if (Tcl_GetDouble(interp, argv[5], &A) != TCL_OK)  {
-        opserr << "WARNING invalid A\n";
-        return TCL_ERROR;
+      opserr << "WARNING invalid A\n";
+      return TCL_ERROR;
     }
     if (Tcl_GetDouble(interp, argv[6], &deltaMu) != TCL_OK)  {
-        opserr << "WARNING invalid deltaMu\n";
-        return TCL_ERROR;
+      opserr << "WARNING invalid deltaMu\n";
+      return TCL_ERROR;
     }
     if (Tcl_GetDouble(interp, argv[7], &alpha) != TCL_OK)  {
-        opserr << "WARNING invalid alpha\n";
-        return TCL_ERROR;
+      opserr << "WARNING invalid alpha\n";
+      return TCL_ERROR;
     }
     if (Tcl_GetDouble(interp, argv[8], &transRate) != TCL_OK)  {
-        opserr << "WARNING invalid transRate\n";
-        return TCL_ERROR;
+      opserr << "WARNING invalid transRate\n";
+      return TCL_ERROR;
     }
     
     // parsing was successful, allocate the friction model
@@ -1641,8 +1641,8 @@ TclCommand_addFrictionModel(ClientData clientData, Tcl_Interp *interp,
     double frnData[64];
     
     if (Tcl_GetInt(interp, argv[2], &tag) != TCL_OK)  {
-        opserr << "WARNING invalid VelDepMultiLinear friction model tag\n";
-        return TCL_ERROR;
+      opserr << "WARNING invalid VelDepMultiLinear friction model tag\n";
+      return TCL_ERROR;
     }
     
     // get velocity data points
@@ -1671,8 +1671,8 @@ TclCommand_addFrictionModel(ClientData clientData, Tcl_Interp *interp,
       numFrnPts = 0;
       while (i < argc)  {
         if (Tcl_GetDouble(interp, argv[i], (frnData+numFrnPts)) != TCL_OK)  {
-            opserr << "WARNING invalid friction value" << OpenSees::SignalMessageEnd;
-            return TCL_ERROR;
+          opserr << "WARNING invalid friction value" << OpenSees::SignalMessageEnd;
+          return TCL_ERROR;
         }
         numFrnPts++;
         i++;
@@ -1704,40 +1704,40 @@ TclCommand_addFrictionModel(ClientData clientData, Tcl_Interp *interp,
     double alpha0, alpha1, alpha2, maxMuFact;
     
     if (Tcl_GetInt(interp, argv[2], &tag) != TCL_OK)  {
-        opserr << "WARNING invalid VelNormalFrcDep friction model tag\n";
-        return TCL_ERROR;
+      opserr << "WARNING invalid VelNormalFrcDep friction model tag\n";
+      return TCL_ERROR;
     }
     if (Tcl_GetDouble(interp, argv[3], &aSlow) != TCL_OK)  {
-        opserr << "WARNING invalid aSlow\n";
-        return TCL_ERROR;
+      opserr << "WARNING invalid aSlow\n";
+      return TCL_ERROR;
     }
     if (Tcl_GetDouble(interp, argv[4], &nSlow) != TCL_OK)  {
-        opserr << "WARNING invalid nSlow\n";
-        return TCL_ERROR;
+      opserr << "WARNING invalid nSlow\n";
+      return TCL_ERROR;
     }
     if (Tcl_GetDouble(interp, argv[5], &aFast) != TCL_OK)  {
-        opserr << "WARNING invalid aFast\n";
-        return TCL_ERROR;
+      opserr << "WARNING invalid aFast\n";
+      return TCL_ERROR;
     }
     if (Tcl_GetDouble(interp, argv[6], &nFast) != TCL_OK)  {
-        opserr << "WARNING invalid nFast\n";
-        return TCL_ERROR;
+      opserr << "WARNING invalid nFast\n";
+      return TCL_ERROR;
     }
     if (Tcl_GetDouble(interp, argv[7], &alpha0) != TCL_OK)  {
-        opserr << "WARNING invalid alpha0\n";
-        return TCL_ERROR;
+      opserr << "WARNING invalid alpha0\n";
+      return TCL_ERROR;
     }
     if (Tcl_GetDouble(interp, argv[8], &alpha1) != TCL_OK)  {
-        opserr << "WARNING invalid alpha1\n";
-        return TCL_ERROR;
+      opserr << "WARNING invalid alpha1\n";
+      return TCL_ERROR;
     }
     if (Tcl_GetDouble(interp, argv[9], &alpha2) != TCL_OK)  {
-        opserr << "WARNING invalid alpha2\n";
-        return TCL_ERROR;
+      opserr << "WARNING invalid alpha2\n";
+      return TCL_ERROR;
     }
     if (Tcl_GetDouble(interp, argv[10], &maxMuFact) != TCL_OK)  {
-        opserr << "WARNING invalid maxMuFact\n";
-        return TCL_ERROR;
+      opserr << "WARNING invalid maxMuFact\n";
+      return TCL_ERROR;
     }
     
     // parsing was successful, allocate the friction model
