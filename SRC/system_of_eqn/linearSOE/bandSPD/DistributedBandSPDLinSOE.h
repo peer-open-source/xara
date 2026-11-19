@@ -17,13 +17,11 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
+//
 // $Revision: 1.2 $
 // $Date: 2010-02-25 23:21:31 $
 // $Source: /usr/local/cvs/OpenSees/SRC/system_of_eqn/linearSOE/bandSPD/DistributedBandSPDLinSOE.h,v $
-                                                                        
-#ifndef DistributedBandSPDLinSOE_h
-#define DistributedBandSPDLinSOE_h
+//
 
 // Written: fmk 
 // Description: This file contains the class definition for DistributedBandSPDLinSOE
@@ -31,9 +29,8 @@
 // scheme to store the components of the A matrix, which is a banded 
 // unsymmetric matrix.
 //
-// What: "@(#) DistributedBandSPDLinSOE.h, revA"
-
-
+#ifndef DistributedBandSPDLinSOE_h
+#define DistributedBandSPDLinSOE_h
 #include <BandSPDLinSOE.h>
 #include <Vector.h>
 
