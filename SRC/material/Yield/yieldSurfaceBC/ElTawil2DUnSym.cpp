@@ -116,7 +116,8 @@ void ElTawil2DUnSym::setExtent()
 }
 
 
-void ElTawil2DUnSym::getGradient(double &gx, double &gy, double x, double y)
+void
+ElTawil2DUnSym::getGradient(double &gx, double &gy, double x, double y)
 {
 	// check if the point is on the surface
     double drift =  getDrift(x, y);
@@ -124,7 +125,7 @@ void ElTawil2DUnSym::getGradient(double &gx, double &gy, double x, double y)
     double capx = capXdim;
     double capy = capYdim;
 
-    if(loc != 0)
+    if (loc != 0)
     {
      	opserr << "ERROR - ElTawil2D::getGradient(double &gx, double &gy, double x, double y)\n";
         opserr << "Force point not on yield surface, drift = " << drift << " loc = " << loc <<"\n";

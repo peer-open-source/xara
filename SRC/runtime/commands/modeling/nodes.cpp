@@ -22,7 +22,6 @@
 #include <string>
 #include <assert.h>
 #include <string.h>
-#include <tcl.h>
 #include <Logging.h>
 #include <Parsing.h>
 #include <Node.h>

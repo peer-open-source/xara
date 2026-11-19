@@ -17,14 +17,7 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-
-// $Revision$
-// $Date$
-// $URL$
-
-#ifndef CollocationHSFixedNumIter_h
-#define CollocationHSFixedNumIter_h
-
+//
 // Written: Andreas Schellenberg (andreas.schellenberg@gmail.com)
 // Created: 10/05
 // Revision: A
@@ -37,7 +30,7 @@
 // are utilized to update the elements. The reduced command displacements are
 // determined by means of Lagrange interpolation using the trial displacements of the
 // current iteration step and the last n committed displacements.
-
+#pragma once
 #include <TransientIntegrator.h>
 
 class DOF_Group;
@@ -86,4 +79,3 @@ private:
     Vector *scaledDeltaU;           // scaled displacement increment
 };
 
-#endif

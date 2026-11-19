@@ -44,7 +44,7 @@ SProfileSPDLinSOE::SProfileSPDLinSOE(SProfileSPDLinSolver &the_Solver)
  vectX(0), vectB(0), iDiagLoc(0), Asize(0), Bsize(0), isAfactored(false), 
  isAcondensed(false), numInt(0) 
 {
-    the_Solver.setLinearSOE(*this);
+  the_Solver.setLinearSOE(*this);
 }
 
 
@@ -80,27 +80,27 @@ SProfileSPDLinSOE::SProfileSPDLinSOE(int N, int *iLoc,
     
     A = new (nothrow) float[iLoc[N-1]];
 
-        // zero the matrix
-        Asize = iLoc[N-1];
-        for (int k=0; k<Asize; k++)
-            A[k] = 0;
-    
-        B = new (nothrow) float[size];
-        X = new (nothrow) float[size];
-        doubleB = new (nothrow) double[size];
-        doubleX = new (nothrow) double[size];
-        iDiagLoc = new (nothrow) int[size];
-    
-        Bsize = size;
+    // zero the matrix
+    Asize = iLoc[N-1];
+    for (int k=0; k<Asize; k++)
+        A[k] = 0;
 
-        // zero the vectors
-        for (int i=0; i<size; i++) {
-            B[i] = 0;
-            X[i] = 0;
-            doubleB[i] = 0;
-            doubleX[i] = 0;
-            iDiagLoc[i] = iLoc[i];
-        }
+    B = new (nothrow) float[size];
+    X = new (nothrow) float[size];
+    doubleB = new (nothrow) double[size];
+    doubleX = new (nothrow) double[size];
+    iDiagLoc = new (nothrow) int[size];
+
+    Bsize = size;
+
+    // zero the vectors
+    for (int i=0; i<size; i++) {
+        B[i] = 0;
+        X[i] = 0;
+        doubleB[i] = 0;
+        doubleX[i] = 0;
+        iDiagLoc[i] = iLoc[i];
+    }
 
     vectX = new Vector(doubleX,size);
     vectB = new Vector(doubleB,size);
@@ -109,8 +109,8 @@ SProfileSPDLinSOE::SProfileSPDLinSOE(int N, int *iLoc,
     
     int solverOK = the_Solver.setSize();
     if (solverOK < 0) {
-                opserr << "WARNING SProfileSPDLinSOE::SProfileSPDLinSOE :";
-                opserr << " solver failed setSize() in constructor\n";
+        opserr << "WARNING SProfileSPDLinSOE::SProfileSPDLinSOE :";
+        opserr << " solver failed setSize() in constructor\n";
     }
 }
 

@@ -4,7 +4,6 @@
 //#include <UmfpackGenLinSolver.h>
 //#define UmfpackSolver02 UmfpackGenLinSolver
 
-#include <Channel.h>
 #include <Graph.h>
 #include <ID.h>
 #include <Matrix.h>
@@ -146,7 +145,8 @@ SparseGenCSC::addA(const Matrix &m, const ID &id, double fact)
     const auto storedScatter = cache.scatterCache.emplace(idHash, std::move(scatter));
     cache.scatterCacheBytes += storedScatter->second.storageSize() + cache.ScatterCacheEntryOverhead;
     this->assembleCached(m, storedScatter->second, fact);
-  } else {
+  }
+  else {
     this->assembleUncached(m, id, fact);
   }
 
@@ -156,72 +156,74 @@ SparseGenCSC::addA(const Matrix &m, const ID &id, double fact)
 int
 SparseGenCSC::addB(const Vector &v, const ID &id, double fact)
 {
-    if (fact == 0.0) {
-        return 0;
-    }
-
-    const int idSize = id.Size();
-    if (idSize != v.Size()) {
-        opserr << "SparseGenCSC::addB() - Vector and ID have incompatible sizes\n";
-        return -1;
-    }
-
-    const int size = B.Size();
-    if (fact == 1.0) {
-        for (int i = 0; i < idSize; ++i) {
-            const int row = id(i);
-            if (row >= 0 && row < size) {
-                B(row) += v(i);
-            }
-        }
-    } else if (fact == -1.0) {
-        for (int i = 0; i < idSize; ++i) {
-            const int row = id(i);
-            if (row >= 0 && row < size) {
-                B(row) -= v(i);
-            }
-        }
-    } else {
-        for (int i = 0; i < idSize; ++i) {
-            const int row = id(i);
-            if (row >= 0 && row < size) {
-                B(row) += fact * v(i);
-            }
-        }
-    }
-
+  if (fact == 0.0) {
     return 0;
+  }
+
+  const int idSize = id.Size();
+  if (idSize != v.Size()) {
+    opserr << "SparseGenCSC::addB() - Vector and ID have incompatible sizes\n";
+    return -1;
+  }
+
+  const int size = B.Size();
+  if (fact == 1.0) {
+    for (int i = 0; i < idSize; ++i) {
+      const int row = id(i);
+      if (row >= 0 && row < size) {
+        B(row) += v(i);
+      }
+    }
+  }
+  else if (fact == -1.0) {
+    for (int i = 0; i < idSize; ++i) {
+      const int row = id(i);
+      if (row >= 0 && row < size) {
+        B(row) -= v(i);
+      }
+    }
+  }
+  else {
+    for (int i = 0; i < idSize; ++i) {
+      const int row = id(i);
+      if (row >= 0 && row < size) {
+        B(row) += fact * v(i);
+      }
+    }
+  }
+
+  return 0;
 }
 
 int
 SparseGenCSC::setB(const Vector &v, double fact)
 {
-    if (fact == 0.0) {
-        B.Zero();
-        return 0;
-    }
-
-    if (v.Size() != B.Size()) {
-        opserr << "SparseGenCSC::setB() - incompatible vector sizes\n";
-        return -1;
-    }
-
-    const int size = B.Size();
-    if (fact == 1.0) {
-        for (int i = 0; i < size; ++i) {
-            B(i) = v(i);
-        }
-    } else if (fact == -1.0) {
-        for (int i = 0; i < size; ++i) {
-            B(i) = -v(i);
-        }
-    } else {
-        for (int i = 0; i < size; ++i) {
-            B(i) = fact * v(i);
-        }
-    }
-
+  if (fact == 0.0) {
+    B.Zero();
     return 0;
+  }
+
+  if (v.Size() != B.Size()) {
+    opserr << "SparseGenCSC::setB() - incompatible vector sizes\n";
+    return -1;
+  }
+
+  const int size = B.Size();
+  if (fact == 1.0) {
+    for (int i = 0; i < size; ++i) {
+      B(i) = v(i);
+    }
+  } else if (fact == -1.0) {
+    for (int i = 0; i < size; ++i) {
+      B(i) = -v(i);
+    }
+  } else {
+    for (int i = 0; i < size; ++i) {
+      B(i) = fact * v(i);
+    }
+  }
+
+  return 0;
 }
 
 void
@@ -288,7 +290,7 @@ SparseGenCSC::CellCache::Scatter::matches(const ID &id) const
 std::size_t
 SparseGenCSC::CellCache::Scatter::storageSize() const
 {
-    return sizeof(Scatter)
+  return sizeof(Scatter)
          + data.capacity() * sizeof(int);
 }
 
@@ -356,41 +358,43 @@ SparseGenCSC::CellCache::buildScatter(const ID &id, Scatter &scatter, int size, 
 void
 SparseGenCSC::assembleCached(const Matrix &m, const CellCache::Scatter &scatter, double fact)
 {
-    const int idSize = scatter.size;
-    const int *offset = scatter.data.data() + idSize;
-    double *values = Ax.data();
+  const int idSize = scatter.size;
+  const int *offset = scatter.data.data() + idSize;
+  double *values = Ax.data();
 
-    if (fact == 1.0) {
+  if (fact == 1.0) {
+    for (int j = 0; j < idSize; ++j) {
+      const double *matrixColumn = &m(0, j);
+      for (int i = 0; i < idSize; ++i) {
+        const int slot = *offset++;
+        if (slot >= 0) {
+          values[slot] += matrixColumn[i];
+        }
+      }
+    }
+  }
+  else if (fact == -1.0) {
       for (int j = 0; j < idSize; ++j) {
         const double *matrixColumn = &m(0, j);
         for (int i = 0; i < idSize; ++i) {
           const int slot = *offset++;
           if (slot >= 0) {
-              values[slot] += matrixColumn[i];
+            values[slot] -= matrixColumn[i];
           }
         }
       }
-    } else if (fact == -1.0) {
-        for (int j = 0; j < idSize; ++j) {
-            const double *matrixColumn = &m(0, j);
-            for (int i = 0; i < idSize; ++i) {
-                const int slot = *offset++;
-                if (slot >= 0) {
-                    values[slot] -= matrixColumn[i];
-                }
-            }
+  }
+  else {
+    for (int j = 0; j < idSize; ++j) {
+      const double *matrixColumn = &m(0, j);
+      for (int i = 0; i < idSize; ++i) {
+        const int slot = *offset++;
+        if (slot >= 0) {
+          values[slot] += fact * matrixColumn[i];
         }
-    } else {
-        for (int j = 0; j < idSize; ++j) {
-            const double *matrixColumn = &m(0, j);
-            for (int i = 0; i < idSize; ++i) {
-                const int slot = *offset++;
-                if (slot >= 0) {
-                    values[slot] += fact * matrixColumn[i];
-                }
-            }
-        }
+      }
     }
+  }
 }
 
 void
@@ -402,70 +406,72 @@ SparseGenCSC::assembleUncached(const Matrix &m, const ID &id, double fact)
   double *values = Ax.data();
 
   if (fact == 1.0) {
-      for (int j = 0; j < idSize; ++j) {
-          const int col = id(j);
-          if (col < 0 || col >= size) {
-              continue;
-          }
-
-          const int *first = rows + Ap[static_cast<std::size_t>(col)];
-          const int *last = rows + Ap[static_cast<std::size_t>(col) + 1];
-          const double *matrixColumn = &m(0, j);
-          for (int i = 0; i < idSize; ++i) {
-              const int row = id(i);
-              if (row < 0 || row >= size) {
-                  continue;
-              }
-
-              const int *entry = std::lower_bound(first, last, row);
-              if (entry != last && *entry == row) {
-                  values[entry - rows] += matrixColumn[i];
-              }
-          }
+    for (int j = 0; j < idSize; ++j) {
+      const int col = id(j);
+      if (col < 0 || col >= size) {
+        continue;
       }
-  } else if (fact == -1.0) {
-      for (int j = 0; j < idSize; ++j) {
-          const int col = id(j);
-          if (col < 0 || col >= size) {
-              continue;
-          }
 
-          const int *first = rows + Ap[static_cast<std::size_t>(col)];
-          const int *last = rows + Ap[static_cast<std::size_t>(col) + 1];
-          const double *matrixColumn = &m(0, j);
-          for (int i = 0; i < idSize; ++i) {
-              const int row = id(i);
-              if (row < 0 || row >= size) {
-                  continue;
-              }
+      const int *first = rows + Ap[static_cast<std::size_t>(col)];
+      const int *last = rows + Ap[static_cast<std::size_t>(col) + 1];
+      const double *matrixColumn = &m(0, j);
+      for (int i = 0; i < idSize; ++i) {
+        const int row = id(i);
+        if (row < 0 || row >= size) {
+          continue;
+        }
 
-              const int *entry = std::lower_bound(first, last, row);
-              if (entry != last && *entry == row) {
-                  values[entry - rows] -= matrixColumn[i];
-              }
-          }
+        const int *entry = std::lower_bound(first, last, row);
+        if (entry != last && *entry == row) {
+          values[entry - rows] += matrixColumn[i];
+        }
       }
-  } else {
-      for (int j = 0; j < idSize; ++j) {
-          const int col = id(j);
-          if (col < 0 || col >= size) {
-              continue;
-          }
-
-          const int *first = rows + Ap[static_cast<std::size_t>(col)];
-          const int *last = rows + Ap[static_cast<std::size_t>(col) + 1];
-          const double *matrixColumn = &m(0, j);
-          for (int i = 0; i < idSize; ++i) {
-              const int row = id(i);
-              if (row < 0 || row >= size) {
-                  continue;
-              }
-
-              const int *entry = std::lower_bound(first, last, row);
-              if (entry != last && *entry == row) {
-                  values[entry - rows] += fact * matrixColumn[i];
-              }
-          }
+    }
+  }
+  else if (fact == -1.0) {
+    for (int j = 0; j < idSize; ++j) {
+      const int col = id(j);
+      if (col < 0 || col >= size) {
+        continue;
       }
+
+      const int *first = rows + Ap[static_cast<std::size_t>(col)];
+      const int *last = rows + Ap[static_cast<std::size_t>(col) + 1];
+      const double *matrixColumn = &m(0, j);
+      for (int i = 0; i < idSize; ++i) {
+        const int row = id(i);
+        if (row < 0 || row >= size) {
+          continue;
+        }
+
+        const int *entry = std::lower_bound(first, last, row);
+        if (entry != last && *entry == row) {
+          values[entry - rows] -= matrixColumn[i];
+        }
+      }
+    }
+  }
+  else {
+    for (int j = 0; j < idSize; ++j) {
+      const int col = id(j);
+      if (col < 0 || col >= size) {
+          continue;
+      }
+
+      const int *first = rows + Ap[static_cast<std::size_t>(col)];
+      const int *last = rows + Ap[static_cast<std::size_t>(col) + 1];
+      const double *matrixColumn = &m(0, j);
+      for (int i = 0; i < idSize; ++i) {
+        const int row = id(i);
+        if (row < 0 || row >= size) {
+          continue;
+        }
+
+        const int *entry = std::lower_bound(first, last, row);
+        if (entry != last && *entry == row) {
+          values[entry - rows] += fact * matrixColumn[i];
+        }
+      }
+    }
   }
 }
