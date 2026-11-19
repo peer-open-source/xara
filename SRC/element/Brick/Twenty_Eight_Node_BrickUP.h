@@ -26,10 +26,6 @@
 #ifndef _TwentyEightNodeBrickUP_H
 #define _TwentyEightNodeBrickUP_H
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <math.h>
-
 #include <ID.h>
 #include <Vector.h>
 #include <Matrix.h>
@@ -118,10 +114,6 @@ public :
     //get residual with inertia terms
     const Vector &getResistingForceIncInertia( ) ;
 
-    // public methods for element output
-    int sendSelf (int commitTag, Channel &theChannel);
-    int recvSelf (int commitTag, Channel &theChannel, FEM_ObjectBroker
-		&theBroker);
 
     Response *setResponse(const char **argv, int argc, OPS_Stream &s);
     int getResponse(int responseID, Information &eleInformation);
@@ -133,7 +125,7 @@ public :
     // RWB; PyLiq1 & TzLiq1 need to see the excess pore pressure and initial stresses.
     friend class PyLiq1;
     friend class TzLiq1;
-    friend class QzLiq1; // Sumeet
+    friend class QzLiq1;
 
 private :
     //static data
