@@ -25,7 +25,6 @@
 #include <QzLiq1.h>
 #include <NDMaterial.h>
 #include <Vector.h>
-#include <Channel.h>
 #include <math.h>
 #include <Parameter.h>
 #include <stdlib.h>
@@ -33,7 +32,6 @@
 #include <InitialStateAnalysisWrapper.h>
 #include <community/UWelements/SSPquadUP.h>
 #include <community/UWelements/SSPquad.h>
-#include <elementAPI.h>
 #include <Plane/FourNodeQuad.h>
 #include <Plane/FourNodeQuadUP.h>
 using namespace OpenSees;
@@ -44,6 +42,7 @@ int QzLiq1::loadStage = 0;
 Vector QzLiq1::stressV3(3);
 int QzConstructorType = 0;
 
+#include <elementAPI.h>
 void * OPS_ADD_RUNTIME_VPV(OPS_QzLiq1)
 {
     UniaxialMaterial* theMat = 0;
@@ -105,8 +104,6 @@ void * OPS_ADD_RUNTIME_VPV(OPS_QzLiq1)
     return theMat;
 }
 
-/////////////////////////////////////////////////////////////////////
-//	Constructor with data
 
 QzLiq1::QzLiq1(int tag, int qz_type, double q_ult, double z_50, double suction,
 		double dash_pot, double alpha, int solid_elem1, int solid_elem2, Domain *the_Domain)
@@ -132,15 +129,14 @@ theDomain(the_Domain), theSeries(the_Series)
 	QzConstructorType = 2;
 }
 
-/////////////////////////////////////////////////////////////////////
-//	Default constructor
 
 QzLiq1::QzLiq1()
 :QzSimple1(), solidElem1(0), solidElem2(0), theDomain(0)
 {
+
 }
-/////////////////////////////////////////////////////////////////////
-//	Default destructor
+
+
 QzLiq1::~QzLiq1()
 {
   // Call QzSimple1 destructor even though it does nothing.
@@ -148,7 +144,7 @@ QzLiq1::~QzLiq1()
   // QzSimple1::~QzSimple1();
 }
 
-/////////////////////////////////////////////////////////////////////
+
 int 
 QzLiq1::setTrialStrain (double newz, double zRate)
 {
@@ -252,9 +248,10 @@ QzLiq1::setTrialStrain (double newz, double zRate)
 
 	return 0;
 }
-/////////////////////////////////////////////////////////////////////
+
+
 double 
-QzLiq1::getStress(void)
+QzLiq1::getStress()
 {
   const double QZtolerance = 1.0e-12;
 
@@ -268,22 +265,24 @@ QzLiq1::getStress(void)
 	else return Tt + dashForce;
 
 }
-/////////////////////////////////////////////////////////////////////
+
+
 double 
-QzLiq1::getTangent(void)
+QzLiq1::getTangent()
 {
 	return this->Tangent;
-
 }
-/////////////////////////////////////////////////////////////////////
+
+
 double 
-QzLiq1::getInitialTangent(void)
+QzLiq1::getInitialTangent()
 {
     return this->initialTangent;
 }
-/////////////////////////////////////////////////////////////////////
+
+
 double 
-QzLiq1::getDampTangent(void)
+QzLiq1::getDampTangent()
 {
 	// Call the base class QzSimple1 to get basic q-z response,
 	//    and then scale by (1-ru).
@@ -291,23 +290,26 @@ QzLiq1::getDampTangent(void)
 	double dampTangent = QzSimple1::getDampTangent();
 	return dampTangent*pow(1.0-Hru,alpha);
 }
-/////////////////////////////////////////////////////////////////////
+
+
 double 
-QzLiq1::getStrain(void)
+QzLiq1::getStrain()
 {
 	double strain = QzSimple1::getStrain();
     return strain;
 }
-/////////////////////////////////////////////////////////////////////
+
+
 double 
-QzLiq1::getStrainRate(void)
+QzLiq1::getStrainRate()
 {
     double strainrate = QzSimple1::getStrainRate();
 	return strainrate;
 }
-/////////////////////////////////////////////////////////////////////
+
+
 int 
-QzLiq1::commitState(void)
+QzLiq1::commitState()
 {
 	// Call the QzSimple1 base function to take care of details.
 	//
@@ -319,9 +321,9 @@ QzLiq1::commitState(void)
     return 0;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 int 
-QzLiq1::revertToLastCommit(void)
+QzLiq1::revertToLastCommit()
 {
 	// reset to committed values
     //
@@ -598,7 +600,8 @@ QzLiq1::getEffectiveStress(void)
 	return meanStress;
 }
 
-int QzLiq1::setParameter(const char **argv, int argc, Parameter &param)
+int 
+QzLiq1::setParameter(const char **argv, int argc, Parameter &param)
 {
   if (argc >= 2)
     if (strcmp(argv[0],"updateMaterialStage") == 0 && atoi(argv[1]) == this->getTag()) {
@@ -608,9 +611,9 @@ int QzLiq1::setParameter(const char **argv, int argc, Parameter &param)
   return -1;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 int 
-QzLiq1::updateParameter(int snum,Information &eleInformation)
+QzLiq1::updateParameter(int snum, Information &info)
 {
     // TclUpdateMaterialStageCommand will call this routine with the
     // command:
@@ -632,9 +635,9 @@ QzLiq1::updateParameter(int snum,Information &eleInformation)
   return 0;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 UniaxialMaterial *
-QzLiq1::getCopy(void)
+QzLiq1::getCopy()
 {
 	// Make a new instance of this class and then assign it "this" to make a copy.
 	//
@@ -645,102 +648,7 @@ QzLiq1::getCopy(void)
 	return clone;
 }
 
-/////////////////////////////////////////////////////////////////////
-int 
-QzLiq1::sendSelf(int cTag, Channel &theChannel)
-{
-	// I'm following an example by Frank here.
-	//
-	int res =0;
 
-	static Vector data(17);
-
-	QzSimple1::sendSelf(cTag, theChannel);
-
-	data(0)  = this->getTag();
-	data(1)  = Tz;
-	data(2)  = Cz;
-	data(3)  = Tt;
-	data(4)  = Ct;
-	data(5)  = Tangent;
-	data(6)  = maxTangent;
-	data(7)  = Tru;
-	data(8)  = Cru;
-	data(9)  = Hru;
-	data(10)  = alpha;
-	if(QzConstructorType==2)
-	{
-		data(11) = theSeriesTag;
-		data(12) = 0.0;
-	}
-	if(QzConstructorType==1)
-	{
-		data(11) = solidElem1;
-		data(12) = solidElem2;
-	}
-	data(13) = meanConsolStress;
-	data(14) = loadStage;
-	data(15) = lastLoadStage;
-	data(16) = initialTangent;
-	
-  res = theChannel.sendVector(this->getDbTag(), cTag, data);
-  if (res < 0) 
-    opserr << "QzLiq1::sendSelf() - failed to send data\n";
-
-  return res;
-}
-
-/////////////////////////////////////////////////////////////////////
-int 
-QzLiq1::recvSelf(int cTag, Channel &theChannel, 
-			       FEM_ObjectBroker &theBroker)
-{
-  int res = 0;
-
-  static Vector data(17);
-  res = theChannel.recvVector(this->getDbTag(), cTag, data);
-  
-  if (res < 0) {
-      opserr << "QzLiq1::recvSelf() - failed to receive data\n";
-      this->setTag(0);      
-  }
-  else {
-    this->setTag((int)data(0));
-
-	QzSimple1::recvSelf(cTag, theChannel, theBroker);
-
-	Tz    = data(1);
-	Cz    = data(2);
-	Tt    = data(3);
-	Ct    = data(4);
-	Tangent    = data(5);
-	maxTangent =data(6);
-	Tru        = data(7);
-	Cru        = data(8);
-	Hru        = data(9);
-	alpha      = data(10);
-	if(QzConstructorType==1)
-	{
-		solidElem1        = (int)data(11);
-		solidElem2        = (int)data(12);
-	}
-	if(QzConstructorType==2)
-	{
-		theSeriesTag = (int)data(11);
-	}
-	meanConsolStress  = data(13);
-	loadStage         = (int)data(14);
-	lastLoadStage     = (int)data(15);
-	initialTangent    = data(16);
-
-	// set the trial quantities
-	this->revertToLastCommit();
-  }
- 
-  return res;
-}
-
-/////////////////////////////////////////////////////////////////////
 void 
 QzLiq1::Print(OPS_Stream &s, int flag)
 {

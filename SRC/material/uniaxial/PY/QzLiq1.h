@@ -25,11 +25,9 @@
 
 #include <UniaxialMaterial.h>
 #include <Domain.h>
-// #include <FourNodeQuad.h>
 #include <FluidSolidPorousMaterial.h>
 #include <QzSimple1.h>
 #include <iostream>
-// #include <FourNodeQuadUP.h>
 #include <Plane/Nine_Four_Node_QuadUP.h>
 #include <TimeSeries.h>
 
@@ -47,31 +45,27 @@ class QzLiq1 : public QzSimple1
     QzLiq1();
     ~QzLiq1();
 
-    const char *getClassType(void) const {return "QzLiq1";}
+    const char *getClassType() const {return "QzLiq1";}
 
     int setTrialStrain(double y, double yRate); 
-    double getStrain(void);          
-    double getStress(void);
-    double getTangent(void);
-    double getStrainRate(void);
-    double getDampTangent(void);
-    double getInitialTangent(void);
+    double getStrain();          
+    double getStress();
+    double getTangent();
+    double getStrainRate();
+    double getDampTangent();
+    double getInitialTangent();
 
-    int commitState(void);
-    int revertToLastCommit(void);    
-    int revertToStart(void);        
+    int commitState();
+    int revertToLastCommit();    
+    int revertToStart();
 
-    UniaxialMaterial *getCopy(void);
-    
-    int sendSelf(int commitTag, Channel &theChannel);  
-    int recvSelf(int commitTag, Channel &theChannel, 
-		 FEM_ObjectBroker &theBroker);
+    UniaxialMaterial *getCopy();
 
     //  Command for initiating vertConsolStress from TclUpdateMaterialStageCommand
-     int setParameter(const char **argv, int argc, Parameter &param);
-     int updateParameter(int snum, Information &eleInformation);
-    
-    void Print(OPS_Stream &s, int flag =0);
+	int setParameter(const char **argv, int argc, Parameter &param);
+	int updateParameter(int snum, Information &eleInformation);
+
+    void Print(OPS_Stream &s, int flag);
 
    
   private:
