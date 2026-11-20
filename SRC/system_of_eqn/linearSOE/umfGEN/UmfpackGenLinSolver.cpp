@@ -30,8 +30,6 @@
 #include <math.h>
 #include <assert.h>
 #include <Constants.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 
 
 UmfpackGenLinSolver::UmfpackGenLinSolver(bool doDet_)

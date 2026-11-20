@@ -53,6 +53,13 @@
 # define _CRT_SECURE_NO_WARNINGS
 #endif
 
+#if defined(_MSC_VER) && !defined(strcasecmp)
+#  include <string.h>
+#  define strcasecmp _stricmp
+#else
+#  include <strings.h>
+#endif
+
 #include <threads/thread_pool.hpp>
 
 using namespace Xara;

@@ -84,285 +84,285 @@ FullGenEigenSolver::~FullGenEigenSolver()
 int
 FullGenEigenSolver::solve(int nEigen, bool generalized, bool findSmallest)
 {
-    if (generalized == false) {
-        return this->solveI(nEigen, findSmallest);
-        opserr << "FullGenEigenSolver::solve() - only solves generalized problem\n";
-        return -1;
-    }
-    
-    if (theSOE == 0) {
-        opserr << "FullGenEigenSolver::solve()- "
-        << " No EigenSOE object has been set yet\n";
-        return -1;
-    }
+  if (generalized == false) {
+    return this->solveI(nEigen, findSmallest);
+    opserr << "FullGenEigenSolver::solve() - only solves generalized problem\n";
+    return -1;
+  }
+  
+  if (theSOE == 0) {
+    opserr << "FullGenEigenSolver::solve()- "
+    << " No EigenSOE object has been set yet\n";
+    return -1;
+  }
 
-    // check for quick return
-    if (nEigen < 1) {
-        numEigen = 0;
-        return 0;
-    }
+  // check for quick return
+  if (nEigen < 1) {
+    numEigen = 0;
+    return 0;
+  }
 
-    // get the number of equations
-    int n = theSOE->size;
+  // get the number of equations
+  int n = theSOE->size;
 
-    // set the number of eigenvalues
-    numEigen = nEigen;
-    if (numEigen > n)
-        numEigen = n;
+  // set the number of eigenvalues
+  numEigen = nEigen;
+  if (numEigen > n)
+    numEigen = n;
 
-    // do not compute left eigenvalues and eigenvectors
-    const char *jobvl = "N";
+  // do not compute left eigenvalues and eigenvectors
+  const char *jobvl = "N";
 
-    // compute right eigenvalues and eigenvectors
-    const char *jobvr = "V";
+  // compute right eigenvalues and eigenvectors
+  const char *jobvr = "V";
 
-    // stiffness matrix data
-    double *Kptr = theSOE->A;
+  // stiffness matrix data
+  double *Kptr = theSOE->A;
 
-    // leading dimension of K
-    int ldK = n;
+  // leading dimension of K
+  int ldK = n;
 
-    // mass matrix data
-    double *Mptr = theSOE->M;
+  // mass matrix data
+  double *Mptr = theSOE->M;
 
-    // leading dimension of M
-    int ldM = n;
+  // leading dimension of M
+  int ldM = n;
 
-    // allocate memory for eigenvalues
-    double *alphaR = new double [n];
-    double *alphaI = new double [n];
-    double *beta   = new double [n];
+  // allocate memory for eigenvalues
+  double *alphaR = new double [n];
+  double *alphaI = new double [n];
+  double *beta   = new double [n];
 
-    if (eigenvalue != nullptr)
-      delete [] eigenvalue;
+  if (eigenvalue != nullptr)
+    delete [] eigenvalue;
 
-    eigenvalue = new double [n];
+  eigenvalue = new double [n];
 
-    // allocate memory for sorting index array
-    if (sortingID != 0)
-      delete [] sortingID;
-    sortingID = new int [n];
+  // allocate memory for sorting index array
+  if (sortingID != 0)
+    delete [] sortingID;
+  sortingID = new int [n];
 
-    // dummy left eigenvectors
-    double vl[1];
+  // dummy left eigenvectors
+  double vl[1];
 
-    // leading dimension of dummy left eigenvectors
-    int ldvl = 1;
+  // leading dimension of dummy left eigenvectors
+  int ldvl = 1;
 
-    // allocate memory for right eigenvectors
-    if (eigenvector != 0)
-        delete [] eigenvector;
-    eigenvector = new double [n*n];
+  // allocate memory for right eigenvectors
+  if (eigenvector != 0)
+      delete [] eigenvector;
+  eigenvector = new double [n*n];
 
-    // leading dimension of right eigenvectors
-    int ldvr = n;
+  // leading dimension of right eigenvectors
+  int ldvr = n;
 
-    // dimension of the workspace array
-    int lwork = n*(8+64);
+  // dimension of the workspace array
+  int lwork = n*(8+64);
 
-    // allocate memory for workspace array
-    double *work = new double [lwork];
+  // allocate memory for workspace array
+  double *work = new double [lwork];
 
-    // output information
-    int info = 0;
+  // output information
+  int info = 0;
 
-    // call the LAPACK eigenvalue subroutine
+  // call the LAPACK eigenvalue subroutine
 #ifdef _WIN32
-    DGGEV((char*)jobvl, (char*)jobvr, &n, Kptr, &ldK, Mptr, &ldM, alphaR, alphaI, beta,
-          vl, &ldvl, eigenvector, &ldvr, work, &lwork, &info);
+  DGGEV((char*)jobvl, (char*)jobvr, &n, Kptr, &ldK, Mptr, &ldM, alphaR, alphaI, beta,
+        vl, &ldvl, eigenvector, &ldvr, work, &lwork, &info);
 #else
-    dggev_((char*)jobvl, (char*)jobvr, &n, Kptr, &ldK, Mptr, &ldM, alphaR, alphaI, beta,
-           vl, &ldvl, eigenvector, &ldvr, work, &lwork, &info);
+  dggev_((char*)jobvl, (char*)jobvr, &n, Kptr, &ldK, Mptr, &ldM, alphaR, alphaI, beta,
+          vl, &ldvl, eigenvector, &ldvr, work, &lwork, &info);
 #endif
 
-    if (info < 0) {
-      opserr << "FullGenEigenSolver::solve() - invalid argument number "
-          << -info << " passed to LAPACK dggev routine\n";
-      return info;
-    }
+  if (info < 0) {
+    opserr << "FullGenEigenSolver::solve() - invalid argument number "
+        << -info << " passed to LAPACK dggev routine\n";
+    return info;
+  }
 
-    if (info > 0) {
-      opserr << "The LAPACK dggev routine "
-             << "returned error code " << info << "\n";
-      return -info;
-    }
+  if (info > 0) {
+    opserr << "The LAPACK dggev routine "
+            << "returned error code " << info << "\n";
+    return -info;
+  }
 
-    theSOE->factored = true;
+  theSOE->factored = true;
 
-    for (int i=0; i<n; i++) {
-        double mag = std::sqrt(alphaR[i]*alphaR[i]+alphaI[i]*alphaI[i]);
-        if (mag*DBL_EPSILON < std::fabs(beta[i])) {
-          if (alphaI[i] == 0.0) {
-              eigenvalue[i] = alphaR[i]/beta[i];
-          }
-          else {
-            eigenvalue[i] = -mag/beta[i];
-            opserr << "FullGenEigenSolver::solve() - the eigenvalue "
-                << i+1 << " is complex with magnitude "
-                << -eigenvalue[i] << "\n";
-          }
+  for (int i=0; i<n; i++) {
+      double mag = std::sqrt(alphaR[i]*alphaR[i]+alphaI[i]*alphaI[i]);
+      if (mag*DBL_EPSILON < std::fabs(beta[i])) {
+        if (alphaI[i] == 0.0) {
+            eigenvalue[i] = alphaR[i]/beta[i];
         }
         else {
-          eigenvalue[i] = DBL_MAX;
+          eigenvalue[i] = -mag/beta[i];
+          opserr << "FullGenEigenSolver::solve() - the eigenvalue "
+              << i+1 << " is complex with magnitude "
+              << -eigenvalue[i] << "\n";
         }
-        sortingID[i] = i;
-    }
-
-    // sort eigenvalues in ascending order and return sorting ID 
-    this->sort(n, eigenvalue, sortingID);
-
-    for (int i=0; i<numEigen; i++) {
-      if (eigenvalue[i] == DBL_MAX) {
-        opserr << "FullGenEigenSolver::solve() - the eigenvalue "
-                << i+1 << " is numerically undetermined or infinite\n";
       }
+      else {
+        eigenvalue[i] = DBL_MAX;
+      }
+      sortingID[i] = i;
+  }
+
+  // sort eigenvalues in ascending order and return sorting ID 
+  this->sort(n, eigenvalue, sortingID);
+
+  for (int i=0; i<numEigen; i++) {
+    if (eigenvalue[i] == DBL_MAX) {
+      opserr << "FullGenEigenSolver::solve() - the eigenvalue "
+              << i+1 << " is numerically undetermined or infinite\n";
     }
+  }
 
-    int lworkOpt = (int) work[0];
-    if (lwork < lworkOpt) {
-        opserr << "FullGenEigenSolver::solve() - optimal workspace size "
-               << lworkOpt << " is larger than provided workspace size "
-               << lwork << " consider increasing workspace\n";
-    }
+  int lworkOpt = (int) work[0];
+  if (lwork < lworkOpt) {
+      opserr << "FullGenEigenSolver::solve() - optimal workspace size "
+              << lworkOpt << " is larger than provided workspace size "
+              << lwork << " consider increasing workspace\n";
+  }
 
-    // clean up the memory
-    delete [] alphaR;
-    delete [] alphaI;
-    delete [] beta;
-    delete [] work;
+  // clean up the memory
+  delete [] alphaR;
+  delete [] alphaI;
+  delete [] beta;
+  delete [] work;
 
-    return 0;
+  return 0;
 }
 
 int
 FullGenEigenSolver::solveI(int nEigen, bool findSmallest)
 {
-    // quick checks
-    if (theSOE == 0) {
-        opserr << "FullGenEigenSolver::solveI()- No EigenSOE object has been set yet\n";
-        return -1;
-    }
-    if (nEigen < 1) {
-        numEigen = 0;
-        return 0;
-    }
+  // quick checks
+  if (theSOE == 0) {
+    opserr << "FullGenEigenSolver::solveI()- No EigenSOE object has been set yet\n";
+    return -1;
+  }
+  if (nEigen < 1) {
+    numEigen = 0;
+    return 0;
+  }
 
-    // problem size
-    int n = theSOE->size;
-    numEigen = nEigen > n ? n : nEigen;
+  // problem size
+  int n = theSOE->size;
+  numEigen = nEigen > n ? n : nEigen;
 
-    // K matrix (standard problem: K v = lambda v)
-    double *Kptr = theSOE->A;
-    int ldK = n;
+  // K matrix (standard problem: K v = lambda v)
+  double *Kptr = theSOE->A;
+  int ldK = n;
 
-    // allocate eigenvalue storage
-    if (eigenvalue != nullptr) delete [] eigenvalue;
-    eigenvalue = new double[n]; // will hold real parts only
+  // allocate eigenvalue storage
+  if (eigenvalue != nullptr) delete [] eigenvalue;
+  eigenvalue = new double[n]; // will hold real parts only
 
-    // scratch for LAPACK eigenvalues (real & imag parts)
-    double *wr = new double[n];
-    double *wi = new double[n];
+  // scratch for LAPACK eigenvalues (real & imag parts)
+  double *wr = new double[n];
+  double *wi = new double[n];
 
-    // (re)allocate right eigenvectors buffer (column-major, n x n)
-    if (eigenvector != nullptr) delete [] eigenvector;
-    eigenvector = new double[n * n];
-    int ldvr = n;
+  // (re)allocate right eigenvectors buffer (column-major, n x n)
+  if (eigenvector != nullptr) delete [] eigenvector;
+  eigenvector = new double[n * n];
+  int ldvr = n;
 
-    // dummy left eigenvectors
-    double vl_dummy; // not referenced since jobvl = 'N'
-    int ldvl = 1;
+  // dummy left eigenvectors
+  double vl_dummy; // not referenced since jobvl = 'N'
+  int ldvl = 1;
 
-    // sorting index
-    if (sortingID != nullptr) delete [] sortingID;
-    sortingID = new int[n];
+  // sorting index
+  if (sortingID != nullptr) delete [] sortingID;
+  sortingID = new int[n];
 
-    // workspace query
-    int info = 0;
-    int lwork = -1;
-    double wkopt;
+  // workspace query
+  int info = 0;
+  int lwork = -1;
+  double wkopt;
 
 #ifdef _WIN32
-    DGEEV((char*)"N", (char*)"V", &n, Kptr, &ldK, wr, wi,
-          &vl_dummy, &ldvl, eigenvector, &ldvr, &wkopt, &lwork, &info);
+  DGEEV((char*)"N", (char*)"V", &n, Kptr, &ldK, wr, wi,
+        &vl_dummy, &ldvl, eigenvector, &ldvr, &wkopt, &lwork, &info);
 #else
-    dgeev_((char*)"N", (char*)"V", &n, Kptr, &ldK, wr, wi,
-           &vl_dummy, &ldvl, eigenvector, &ldvr, &wkopt, &lwork, &info);
+  dgeev_((char*)"N", (char*)"V", &n, Kptr, &ldK, wr, wi,
+          &vl_dummy, &ldvl, eigenvector, &ldvr, &wkopt, &lwork, &info);
 #endif
-    if (info != 0) {
-        opserr << "FullGenEigenSolver::solveI() - DGEEV workspace query failed, info=" << info << endln;
-        delete [] wr; delete [] wi;
-        return info < 0 ? info : -info;
+  if (info != 0) {
+    opserr << "FullGenEigenSolver::solveI() - DGEEV workspace query failed, info=" << info << endln;
+    delete [] wr; delete [] wi;
+    return info < 0 ? info : -info;
+  }
+
+  lwork = (int)wkopt;
+  double *work = new double[lwork];
+
+  // DGEEV call (overwrites Kptr with Schur-like data)
+  DGEEV((char*)"N", (char*)"V", &n, Kptr, &ldK, wr, wi,
+        &vl_dummy, &ldvl, eigenvector, &ldvr, work, &lwork, &info);
+
+  if (info < 0) {
+    opserr << "FullGenEigenSolver::solveI() - invalid argument number "
+            << -info << " passed to LAPACK dgeev routine\n";
+    delete [] wr; delete [] wi; delete [] work;
+    return info;
+  }
+  if (info > 0) {
+    opserr << "FullGenEigenSolver::solveI() - the LAPACK dgeev routine "
+            << "failed to converge, info=" << info << endln;
+    delete [] wr; delete [] wi; delete [] work;
+    return -info;
+  }
+
+  // mark factored (not strictly meaningful for standard eigensolve, but kept for consistency)
+  theSOE->factored = true;
+
+  // Transfer eigenvalues, flag complex ones
+  for (int i = 0; i < n; ++i) {
+      if (wi[i] == 0.0) {
+          eigenvalue[i] = wr[i];
+      } else {
+          // Complex pair (columns i and i+1 contain conjugate pair in LAPACK’s real storage)
+          eigenvalue[i] = DBL_MAX;
+          opserr << "FullGenEigenSolver::solveI() - eigenvalue " << (i+1)
+                  << " is complex with magnitude " << std::hypot(wr[i], wi[i]) << endln;
+          // Optionally also mark pair partner if this is the first of the pair
+          if (i+1 < n && wi[i+1] == -wi[i]) {
+              eigenvalue[i+1] = DBL_MAX;
+              ++i; // skip partner column since we've handled it
+          }
+      }
+  }
+
+  for (int i = 0; i < n; ++i)
+    sortingID[i] = i;
+
+  // Sort ascending by default
+  this->sort(n, eigenvalue, sortingID);
+
+  // Flip to descending if largest requested
+  if (!findSmallest) {
+    // reverse eigenvalue[] and sortingID[] in-place
+    for (int i = 0, j = n-1; i < j; ++i, --j) {
+      std::swap(eigenvalue[i], eigenvalue[j]);
+      std::swap(sortingID[i], sortingID[j]);
     }
+  }
 
-    lwork = (int)wkopt;
-    double *work = new double[lwork];
-
-    // DGEEV call (overwrites Kptr with Schur-like data)
-    DGEEV((char*)"N", (char*)"V", &n, Kptr, &ldK, wr, wi,
-          &vl_dummy, &ldvl, eigenvector, &ldvr, work, &lwork, &info);
-
-    if (info < 0) {
-        opserr << "FullGenEigenSolver::solveI() - invalid argument number "
-               << -info << " passed to LAPACK dgeev routine\n";
-        delete [] wr; delete [] wi; delete [] work;
-        return info;
+  // Warn about undetermined (complex) among the requested numEigen
+  for (int i = 0; i < numEigen; ++i) {
+    if (eigenvalue[i] == DBL_MAX) {
+        opserr << "FullGenEigenSolver::solveI() - eigenvalue "
+                << (i+1) << " is complex/undetermined for standard (real) solve\n";
     }
-    if (info > 0) {
-        opserr << "FullGenEigenSolver::solveI() - the LAPACK dgeev routine "
-               << "failed to converge, info=" << info << endln;
-        delete [] wr; delete [] wi; delete [] work;
-        return -info;
-    }
+  }
 
-    // mark factored (not strictly meaningful for standard eigensolve, but kept for consistency)
-    theSOE->factored = true;
+  // Clean up
+  delete [] wr;
+  delete [] wi;
+  delete [] work;
 
-    // Transfer eigenvalues, flag complex ones
-    for (int i = 0; i < n; ++i) {
-        if (wi[i] == 0.0) {
-            eigenvalue[i] = wr[i];
-        } else {
-            // Complex pair (columns i and i+1 contain conjugate pair in LAPACK’s real storage)
-            eigenvalue[i] = DBL_MAX;
-            opserr << "FullGenEigenSolver::solveI() - eigenvalue " << (i+1)
-                   << " is complex with magnitude " << std::hypot(wr[i], wi[i]) << endln;
-            // Optionally also mark pair partner if this is the first of the pair
-            if (i+1 < n && wi[i+1] == -wi[i]) {
-                eigenvalue[i+1] = DBL_MAX;
-                ++i; // skip partner column since we've handled it
-            }
-        }
-    }
-
-    for (int i = 0; i < n; ++i)
-      sortingID[i] = i;
-
-    // Sort ascending by default
-    this->sort(n, eigenvalue, sortingID);
-
-    // Flip to descending if largest requested
-    if (!findSmallest) {
-        // reverse eigenvalue[] and sortingID[] in-place
-        for (int i = 0, j = n-1; i < j; ++i, --j) {
-            std::swap(eigenvalue[i], eigenvalue[j]);
-            std::swap(sortingID[i], sortingID[j]);
-        }
-    }
-
-    // Warn about undetermined (complex) among the requested numEigen
-    for (int i = 0; i < numEigen; ++i) {
-        if (eigenvalue[i] == DBL_MAX) {
-            opserr << "FullGenEigenSolver::solveI() - eigenvalue "
-                   << (i+1) << " is complex/undetermined for standard (real) solve\n";
-        }
-    }
-
-    // Clean up
-    delete [] wr;
-    delete [] wi;
-    delete [] work;
-
-    return 0;
+  return 0;
 }
 
 int

@@ -142,7 +142,6 @@
 //
 #pragma once
 #include <NDMaterial.h>
-#include <Voigt.hpp>
 #include <MatrixND.h>
 #include <VectorND.h>
 #include <array>

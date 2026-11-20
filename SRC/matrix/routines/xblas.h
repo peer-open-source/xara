@@ -6,10 +6,9 @@
 //                              https://xara.so
 //===----------------------------------------------------------------------===//
 //
-#ifndef blasdecl_H
-#define blasdecl_H
+#pragma once
 
-#ifndef _WIN32
+#if !defined(_MSC_VER)
 # define  DAXPY  daxpy_
 # define  DSCAL  dscal_
 # define  DGEMV  dgemv_
@@ -91,5 +90,3 @@ int  DPBTRS(char *UPLO,
            double *A, int *LDA, double *B, int *LDB, 
            int *INFO);
 }
-
-#endif // blasdecl_H

@@ -31,8 +31,6 @@
 #include <FullGenLinLapackSolver.h>
 #include <FullGenLinSOE.h>
 #include <Matrix.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 
 
 FullGenLinLapackSolver::FullGenLinLapackSolver()

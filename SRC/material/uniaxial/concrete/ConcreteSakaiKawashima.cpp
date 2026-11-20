@@ -1,4 +1,24 @@
 #include "ConcreteSakaiKawashima.h"
+
+
+// Functions in SRC/material/uniaxial/concrete/c14-SK-M.f
+#if defined(_MSC_VER)
+#define compr14_ COMPR14
+#define tensi14_ TENSI14
+#endif
+
+extern "C" int compr14_(double *EPS1, double *Sig1, double *YMtan, int *Jcon, double *EPS0,
+			double *Sig0, double *YMc, double *EPScc, double *Sigcc, double *r,
+			double *EPSule, double *Sigule, double *EPSpl, double *Suln, double *YMrl,
+			double *EPSul, double *Sigul, double *EPSrl, double *Sigrl, double *EPSpl0,
+			double *Suln0, double *GamRL, int *Ncyc, int *Jcon0, int *Ncyc0);
+
+extern "C" int tensi14_(double *EPS1, double *Sig1, double *YMtan, int *Jcon, double *EPS0,
+			double *Sig0, double *EPSule, double *Sigule, double *EPSpl, double *Suln,
+			double *EPSul, double *Sigul, double *EPSrl, double *Sigrl, double *EPSpl0,
+			double *Suln0, double *GamRL, int *Ncyc, int *Jcon0, int *Ncyc0);
+
+
 #include <elementAPI.h>
 #include <OPS_Globals.h>
 
@@ -73,23 +93,6 @@ ConcreteSakaiKawashima::~ConcreteSakaiKawashima()
 
 }
 
-
-// Functions in SRC/material/uniaxial/concrete/c14-SK-M.f
-#ifdef _WIN32
-#define compr14_ COMPR14
-#define tensi14_ TENSI14
-#endif
-
-extern "C" int compr14_(double *EPS1, double *Sig1, double *YMtan, int *Jcon, double *EPS0,
-			double *Sig0, double *YMc, double *EPScc, double *Sigcc, double *r,
-			double *EPSule, double *Sigule, double *EPSpl, double *Suln, double *YMrl,
-			double *EPSul, double *Sigul, double *EPSrl, double *Sigrl, double *EPSpl0,
-			double *Suln0, double *GamRL, int *Ncyc, int *Jcon0, int *Ncyc0);
-
-extern "C" int tensi14_(double *EPS1, double *Sig1, double *YMtan, int *Jcon, double *EPS0,
-			double *Sig0, double *EPSule, double *Sigule, double *EPSpl, double *Suln,
-			double *EPSul, double *Sigul, double *EPSrl, double *Sigrl, double *EPSpl0,
-			double *Suln0, double *GamRL, int *Ncyc, int *Jcon0, int *Ncyc0);
 
 
 int 

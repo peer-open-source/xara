@@ -39,7 +39,8 @@ class Channel;
 class FrameSection;
 
 
-class TrussSection : public Element {
+class TrussSection : public Element 
+{
 public:
   TrussSection(int tag, 
                int dimension, 
