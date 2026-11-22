@@ -56,9 +56,6 @@ TclDispatch_SSPbrickUP(ClientData clientData, Tcl_Interp* interp, ArgSize argc, 
               "P.Mackenzie-Helnwein, U.Washington\n";
   }
 
-  // Pointer to an element that will be returned
-  Element *theElement = 0;
-
   if (argc < 17) {
     opserr << "Invalid #args, want: element SSPbrickUP eleTag? iNode? jNode? "
               "kNode? lNode? mNode? nNode? pNode? qNode? matTag? fBulk? fDen? "
@@ -102,6 +99,7 @@ TclDispatch_SSPbrickUP(ClientData clientData, Tcl_Interp* interp, ArgSize argc, 
   }
 
   // parsing was successful, allocate the element
+  Element *theElement = 0;
   theElement = new SSPbrickUP(
       iData[0], iData[1], iData[2], iData[3], iData[4], iData[5], iData[6],
       iData[7], iData[8], *theMaterial, dData[0], dData[1], dData[2], dData[3],

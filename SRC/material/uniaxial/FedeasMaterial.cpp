@@ -37,261 +37,10 @@
 #include <FedeasMaterial.h>
 #include <Vector.h>
 #include <ID.h>
-#include <Channel.h>
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>
 #include <float.h>
-
-FedeasMaterial::FedeasMaterial(int tag, int classTag, int nhv, int ndata)
-  :UniaxialMaterial(tag,classTag),
-   data(0), hstv(0), numData(ndata), numHstv(nhv),
-   epsilonP(0.0), sigmaP(0.0), tangentP(0),
-   epsilon(0.0), sigma(0.0), tangent(0)
-{
-  if (numHstv < 0)
-    numHstv = 0;
-  
-  if (numHstv > 0) {
-    // Allocate history array
-    hstv = new double[2*numHstv];
-
-    // Initialize to zero
-    for (int i = 0; i < 2*numHstv; i++)
-      hstv[i] = 0.0;
-  }
-  
-  if (numData < 0)
-    numData = 0;
-  
-  if (numData > 0) {
-    // Allocate material parameter array
-    data = new double[numData];
-
-    // Initialize to zero
-    for (int i = 0; i < numData; i++)
-      data[i] = 0.0;
-  }
-}
-
-FedeasMaterial::~FedeasMaterial()
-{
-  if (hstv != 0)
-    delete [] hstv;
-  
-  if (data != 0)
-    delete [] data;
-}
-
-int
-FedeasMaterial::setTrialStrain(double strain, double strainRate)
-{
-
-  if (fabs(strain-epsilon) > DBL_EPSILON) {
-    // Store the strain
-    epsilon = strain;
-    
-    // Tells subroutine to do normal operations for stress and tangent
-    int ist = 1;
-    
-    // Call the subroutine
-    return this->invokeSubroutine(ist);
-  }
-  return 0;
-}
-
-int
-FedeasMaterial::setTrial(double strain, double &stress, double &stiff, double strainRate)
-{
-  int res = 0;
-  if (fabs(strain-epsilon) > DBL_EPSILON) {
-
-    // Store the strain
-    epsilon = strain;
-    
-    // Tells subroutine to do normal operations for stress and tangent
-    int ist = 1;
-    
-    // Call the subroutine
-    res = this->invokeSubroutine(ist);
-  }
-    
-  stress = sigma;
-  stiff = tangent;
-  
-  return res;
-}
-
-double
-FedeasMaterial::getStrain(void)
-{
-  return epsilon;
-}
-
-double
-FedeasMaterial::getStress(void)
-{
-  return sigma;
-}
-
-double
-FedeasMaterial::getTangent(void)
-{
-  return tangent;
-}
-
-int
-FedeasMaterial::commitState(void)
-{
-  // Set committed values equal to corresponding trial values
-  for (int i = 0; i < numHstv; i++)
-    hstv[i] = hstv[i+numHstv];
-  
-  epsilonP = epsilon;
-  sigmaP = sigma;
-  tangentP = tangent;
-
-  return 0;
-}
-
-int
-FedeasMaterial::revertToLastCommit(void)
-{
-  // Set trial values equal to corresponding committed values
-  for (int i = 0; i < numHstv; i++)
-    hstv[i+numHstv] = hstv[i];
-  
-  epsilon = epsilonP;
-  sigma = sigmaP;
-  tangent = tangentP;
-
-  return 0;
-}
-
-int
-FedeasMaterial::revertToStart(void)
-{
-  // Set all trial and committed values to zero
-  for (int i = 0; i < 2*numHstv; i++)
-    hstv[i] = 0.0;
-  
-  epsilonP = 0.0;
-  sigmaP = 0.0;
-  tangentP = this->getInitialTangent();
-
-  epsilon = 0.0;
-  sigma = 0.0;
-  tangent = tangentP;
-
-  return 0;
-}
-
-int 
-FedeasMaterial::sendSelf(int commitTag, Channel &theChannel)
-{
-  int res = 0;
-  
-  Vector vecData(numHstv+numData+4);
-  
-  int i, j;
-  // Copy only the committed history variables into vector
-  for (i = 0; i < numHstv; i++)
-    vecData(i) = hstv[i];
-  
-  // Copy material properties into vector
-  for (i = 0, j = numHstv; i < numData; i++, j++)
-    vecData(j) = data[i];
-  
-  vecData(j++) = epsilonP;
-  vecData(j++) = sigmaP;
-  vecData(j++) = tangentP;
-  vecData(j++) = this->getTag();
-  
-  res += theChannel.sendVector(this->getDbTag(), commitTag, vecData);
-  if (res < 0) 
-    opserr << "FedeasMaterial::sendSelf() - failed to send Vector data\n";
-  
-  return res;
-}
-
-int
-FedeasMaterial::recvSelf(int commitTag, Channel &theChannel,
-			 FEM_ObjectBroker &theBroker)
-{
-  int res = 0;
-  
-  Vector vecData(numHstv+numData+4);
-  
-  res += theChannel.recvVector(this->getDbTag(), commitTag, vecData);
-  if (res < 0) {
-    opserr << "FedeasMaterial::recvSelf() - failed to receive Vector data\n";
-    return res;
-  }
-  
-  int i, j;
-  // Copy committed history variables from vector
-  for (i = 0; i < numHstv; i++)
-    hstv[i] = vecData(i);
-  
-  // Copy material properties from vector
-  for (i = 0, j = numHstv; i < numData; i++, j++)
-    data[i] = vecData(j);
-  
-  epsilonP = vecData(j++);
-  sigmaP   = vecData(j++);
-  tangentP = vecData(j++);
-  this->setTag((int)vecData(j++));
-
-  tangent = tangentP;
-  sigma = sigmaP;
-  epsilon = epsilonP;
-
-  return res;
-}
-
-void
-FedeasMaterial::Print(OPS_Stream &s, int flag)
-{
-  s << "FedeasMaterial, type: ";
-	
-  switch (this->getClassTag()) {
-  case MAT_TAG_FedeasHardening:
-    s << "Hardening" << endln;
-    break;
-  case MAT_TAG_FedeasBond1:
-    s << "Bond1" << endln;
-    break;
-  case MAT_TAG_FedeasBond2:
-    s << "Bond2" << endln;
-    break;
-  case MAT_TAG_FedeasConcrete1:
-    s << "Concrete1" << endln;
-    break;
-  case MAT_TAG_FedeasConcrete2:
-    s << "Concrete2" << endln;
-    break;
-  case MAT_TAG_FedeasConcrete3:
-    s << "Concrete3" << endln;
-    break;
-  case MAT_TAG_FedeasHysteretic1:
-    s << "Hysteretic1" << endln;
-    break;
-  case MAT_TAG_FedeasHysteretic2:
-    s << "Hysteretic2" << endln;
-    break;
-  case MAT_TAG_FedeasSteel1:
-    s << "Steel1" << endln;
-    break;
-  case MAT_TAG_FedeasSteel2:
-    s << "Steel2" << endln;
-    break;
-    // Add more cases as needed
-    
-  default:
-    s << "Material identifier = " << this->getClassTag() << endln;
-    break;
-  }
-}
 
 
 #ifdef _pgCC
@@ -400,6 +149,196 @@ extern "C" int steel_2_(double *matpar, double *hstvP, double *hstv,
 // Add more declarations as needed
 
 #endif
+
+
+FedeasMaterial::FedeasMaterial(int tag, int classTag, int nhv, int ndata)
+  :UniaxialMaterial(tag,classTag),
+   data(0), hstv(0), numData(ndata), numHstv(nhv),
+   epsilonP(0.0), sigmaP(0.0), tangentP(0),
+   epsilon(0.0), sigma(0.0), tangent(0)
+{
+  if (numHstv < 0)
+    numHstv = 0;
+  
+  if (numHstv > 0) {
+    // Allocate history array
+    hstv = new double[2*numHstv];
+
+    // Initialize to zero
+    for (int i = 0; i < 2*numHstv; i++)
+      hstv[i] = 0.0;
+  }
+  
+  if (numData < 0)
+    numData = 0;
+  
+  if (numData > 0) {
+    // Allocate material parameter array
+    data = new double[numData];
+
+    // Initialize to zero
+    for (int i = 0; i < numData; i++)
+      data[i] = 0.0;
+  }
+}
+
+FedeasMaterial::~FedeasMaterial()
+{
+  if (hstv != 0)
+    delete [] hstv;
+  
+  if (data != 0)
+    delete [] data;
+}
+
+int
+FedeasMaterial::setTrialStrain(double strain, double strainRate)
+{
+
+  if (fabs(strain-epsilon) > DBL_EPSILON) {
+    // Store the strain
+    epsilon = strain;
+    
+    // Tells subroutine to do normal operations for stress and tangent
+    int ist = 1;
+    
+    // Call the subroutine
+    return this->invokeSubroutine(ist);
+  }
+  return 0;
+}
+
+int
+FedeasMaterial::setTrial(double strain, double &stress, double &stiff, double strainRate)
+{
+  int res = 0;
+  if (fabs(strain-epsilon) > DBL_EPSILON) {
+
+    // Store the strain
+    epsilon = strain;
+    
+    // Tells subroutine to do normal operations for stress and tangent
+    int ist = 1;
+    
+    // Call the subroutine
+    res = this->invokeSubroutine(ist);
+  }
+    
+  stress = sigma;
+  stiff = tangent;
+  
+  return res;
+}
+
+double
+FedeasMaterial::getStrain()
+{
+  return epsilon;
+}
+
+double
+FedeasMaterial::getStress()
+{
+  return sigma;
+}
+
+double
+FedeasMaterial::getTangent()
+{
+  return tangent;
+}
+
+int
+FedeasMaterial::commitState()
+{
+  // Set committed values equal to corresponding trial values
+  for (int i = 0; i < numHstv; i++)
+    hstv[i] = hstv[i+numHstv];
+  
+  epsilonP = epsilon;
+  sigmaP = sigma;
+  tangentP = tangent;
+
+  return 0;
+}
+
+int
+FedeasMaterial::revertToLastCommit()
+{
+  // Set trial values equal to corresponding committed values
+  for (int i = 0; i < numHstv; i++)
+    hstv[i+numHstv] = hstv[i];
+  
+  epsilon = epsilonP;
+  sigma = sigmaP;
+  tangent = tangentP;
+
+  return 0;
+}
+
+int
+FedeasMaterial::revertToStart()
+{
+  // Set all trial and committed values to zero
+  for (int i = 0; i < 2*numHstv; i++)
+    hstv[i] = 0.0;
+  
+  epsilonP = 0.0;
+  sigmaP = 0.0;
+  tangentP = this->getInitialTangent();
+
+  epsilon = 0.0;
+  sigma = 0.0;
+  tangent = tangentP;
+
+  return 0;
+}
+
+
+void
+FedeasMaterial::Print(OPS_Stream &s, int flag)
+{
+  s << "FedeasMaterial, type: ";
+	
+  switch (this->getClassTag()) {
+  case MAT_TAG_FedeasHardening:
+    s << "Hardening" << endln;
+    break;
+  case MAT_TAG_FedeasBond1:
+    s << "Bond1" << endln;
+    break;
+  case MAT_TAG_FedeasBond2:
+    s << "Bond2" << endln;
+    break;
+  case MAT_TAG_FedeasConcrete1:
+    s << "Concrete1" << endln;
+    break;
+  case MAT_TAG_FedeasConcrete2:
+    s << "Concrete2" << endln;
+    break;
+  case MAT_TAG_FedeasConcrete3:
+    s << "Concrete3" << endln;
+    break;
+  case MAT_TAG_FedeasHysteretic1:
+    s << "Hysteretic1" << endln;
+    break;
+  case MAT_TAG_FedeasHysteretic2:
+    s << "Hysteretic2" << endln;
+    break;
+  case MAT_TAG_FedeasSteel1:
+    s << "Steel1" << endln;
+    break;
+  case MAT_TAG_FedeasSteel2:
+    s << "Steel2" << endln;
+    break;
+    // Add more cases as needed
+    
+  default:
+    s << "Material identifier = " << this->getClassTag() << endln;
+    break;
+  }
+}
+
 
 
 int

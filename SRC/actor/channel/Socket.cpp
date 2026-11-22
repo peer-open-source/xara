@@ -17,11 +17,11 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-
+//
 // $Revision: 1.3 $
 // $Date: 2007-11-29 19:00:51 $
 // $Source: /usr/local/cvs/OpenSees/SRC/actor/channel/Socket.cpp,v $
-
+//
 // Written: fmk
 // Created: 11/06
 // Revision: A
@@ -63,7 +63,7 @@ typedef socklen_t socklen_type;
 
 
 int
-startup_sockets(void)
+startup_sockets()
 {
 #ifdef _WIN32
     WSADATA wsaData;
@@ -81,7 +81,7 @@ startup_sockets(void)
 
 
 void
-cleanup_sockets(void)
+cleanup_sockets()
 {
 #ifdef _WIN32
     numSockets--;

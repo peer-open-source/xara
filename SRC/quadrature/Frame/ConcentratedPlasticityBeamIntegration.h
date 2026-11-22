@@ -55,12 +55,11 @@ class ConcentratedPlasticityBeamIntegration : public BeamIntegration
   int updateParameter(int parameterID, Information &info);
   int activateParameter(int parameterID);
 
-  void Print(OPS_Stream &s, int flag = 0);  
+  void Print(OPS_Stream &s, int flag);  
 
   void getLocationsDeriv(int nIP, double L, double dLdh, double *dptsdh);
   void getWeightsDeriv(int nIP, double L, double dLdh, double *dwtsdh);
 
- private:
 
 };
 

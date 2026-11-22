@@ -34,10 +34,6 @@
 //
 #pragma once
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <math.h>
-
 #include <Vector.h>
 #include <Matrix.h>
 #include <ID.h>

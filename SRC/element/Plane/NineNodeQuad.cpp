@@ -692,8 +692,7 @@ NineNodeQuad::Print(OPS_Stream &s, int flag)
 
 
 Response*
-NineNodeQuad::setResponse(const char **argv, int argc,
-              OPS_Stream &output)
+NineNodeQuad::setResponse(const char **argv, int argc, OPS_Stream &output)
 {
   Response *theResponse =0;
 
