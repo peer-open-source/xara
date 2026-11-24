@@ -259,11 +259,56 @@ TclBasicBuilder_addFourNodeQuad(ClientData clientData,
     nen = it->second;
 
   int argi = 3;
+#if 0
+  // read up to the highes number of nodes any quad might have: 9
+  std::array<int,9> multi_nodes{};
+  {
+    int nrn = nen;
+    if (ReadNodeList<9>(interp,argc,argv, multi_nodes,nrn,argi) != TCL_OK)
+      return TCL_ERROR;
+    // Nodes given in {} and we dont yet know nen
+    if (argi == 4 &&
+        ((element_type == PlaneElementType::Qn) ||
+        (element_type == PlaneElementType::Tn))) {
+      // the number of element nodes is nrn
+      nen = nrn;
+      switch (nen) {
+        case 3:
+          element_type = PlaneElementType::T3;
+          break;
+        case 4:
+          element_type = PlaneElementType::Q4;
+          break;
+        case 6:
+          element_type = PlaneElementType::T6;
+          break;
+        case 8:
+          element_type = PlaneElementType::Q8;
+          break;
+        case 9:
+          element_type = PlaneElementType::Q9;
+          break;
+        default:
+          opserr << OpenSees::PromptValueError
+                  << "invalid node array for element type "
+                  << element_name
+                  << OpenSees::SignalMessageEnd;
+          return TCL_ERROR;
+      }
+    }
+    // check < instead of != because it could read non-node integers in
+    if (nrn != nen) {
+      opserr << "Missing nodes, expected " << nen << OpenSees::SignalMessageEnd;
+      return TCL_ERROR;
+    }
+  }
+#else
   std::vector<Xara::Tag> multi_nodes;
   {
     int list_argc;
     TCL_Char **list_argv;
-    if (Tcl_SplitList(interp, argv[argi], &list_argc, &list_argv) == TCL_OK && list_argc >= 2) {
+    bool is_node_list = Tcl_SplitList(interp, argv[argi], &list_argc, &list_argv) == TCL_OK;
+    if (is_node_list && list_argc >= 2) {
       for (int i = 0; i < list_argc; ++i) {
         int node;
         if (Tcl_GetInt(interp, list_argv[i], &node) != TCL_OK) {
@@ -305,6 +350,9 @@ TclBasicBuilder_addFourNodeQuad(ClientData clientData,
       }
     }
     else {
+      if (is_node_list)
+        Tcl_Free((char *)list_argv);
+
       if (nen == -1) {
         opserr << OpenSees::PromptValueError 
                << "Nodes must be supplied in a list for element type " << argv[1] 
@@ -329,7 +377,7 @@ TclBasicBuilder_addFourNodeQuad(ClientData clientData,
       }
     }
   }
-
+#endif
 
 
   Xara::Tag mat_tag;
