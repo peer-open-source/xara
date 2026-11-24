@@ -784,11 +784,11 @@ EnhancedQuad::computeBasis()
 
 //
 // shape function routine for four node quads
-void
+int
 EnhancedQuad::shape2d(double ss, double tt, 
                       const double x[2][4], 
                       double shp[3][4], 
-                      double &xsj)
+                      double &xsj) noexcept
 {
   static constexpr double s[] = { -0.5,  0.5, 0.5, -0.5 } ;
   static constexpr double t[] = { -0.5, -0.5, 0.5,  0.5 } ;
@@ -830,7 +830,7 @@ EnhancedQuad::shape2d(double ss, double tt,
     shp[0][i] = temp ;
   }
 
-  return;
+  return 0;
 }
 
 

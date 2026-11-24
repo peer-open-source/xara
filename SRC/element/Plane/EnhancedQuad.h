@@ -79,7 +79,6 @@ class EnhancedQuad : public Element,
     static constexpr int nShape = 3 ;
     static constexpr int massIndex = nShape - 1 ;
 
-    //static data
     static Matrix stiff ;
     static Vector resid ;
     static Matrix mass ;
@@ -105,17 +104,15 @@ class EnhancedQuad : public Element,
         
     //
     int formResidAndTangent(int tang_flag );
-
     void formInertiaTerms(int tangFlag );
-
     void computeB(int node, const double shp[3][4], 
                           OpenSees::MatrixND<3,2,double> &B);
 
-    //shape function routine for four node quads
-    void shape2d( double ss, double tt, 
+    static int
+    shape2d( double ss, double tt, 
                   const double x[2][4], 
                   double shp[3][4], 
-                  double &xsj ) ;
+                  double &xsj ) noexcept;
 
     Vector *load;
     Matrix *Ki;
