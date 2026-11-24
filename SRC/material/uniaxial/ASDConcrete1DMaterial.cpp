@@ -781,7 +781,7 @@ ASDConcrete1DMaterial::Print(OPS_Stream& s, int flag)
 		s << "\"type\": \"ASDConcrete1DMaterial\", ";
 		s << "\"E\": " << E << ", ";
 		s << "\"eta\": " << eta << ", ";
-		s << "\"implex\": " << implex << ", ";
+		s << "\"implex\": " << (implex ? "true" : "false") << ", ";
 		s << "\"implex_control\": " << implex_control << ", ";
 		s << "\"implex_error_tolerance\": " << implex_error_tolerance << ", ";
 		s << "\"implex_time_redution_limit\": " << implex_time_redution_limit << ", ";
