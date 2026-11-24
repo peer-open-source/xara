@@ -237,8 +237,8 @@ TclCommand_newMisesBounding(ClientData clientData,
   //
   ModelRegistry *builder = static_cast<ModelRegistry*>(clientData);
 
-  NDMaterial* theMaterial;
-  if (strcmp(argv[1], "J2CyclicBoundingSurface3D") == 0)
+  NDMaterial* theMaterial = nullptr;
+  if (strcasecmp(argv[1], "J2CyclicBoundingSurface3D") == 0) {
     theMaterial = new J2CyclicBoundingSurface3D(tag,
                                                 consts.G,
                                                 consts.K, 
@@ -249,6 +249,11 @@ TclCommand_newMisesBounding(ClientData clientData,
                                                 MatData.h0,
                                                 MatData.chi,
                                                 MatData.beta);
+  }
+  else {
+    // TODO
+    return TCL_ERROR;
+  }
 
   if (builder->addTaggedObject<NDMaterial>(*theMaterial) != TCL_OK ) {
     // Failed to add; likely due to user passing a tag that already exists. 
