@@ -15,7 +15,7 @@
 //
 // Provides:
 // - ArgSize, StrList, ObjList
-// - Helpers: GetDoubleParam, GetNodeTags
+// - Helpers: GetDoubleParam, ReadNodeList
 //
 #pragma once
 #include <array>
@@ -162,10 +162,10 @@ ReadNodeList(Tcl_Interp* interp,
       return TCL_ERROR;
     }
 
-    if (target > 0 && target != list_argc) {
-      opserr << "Unexpected number of nodes" << OpenSees::SignalMessageEnd;
-      return TCL_ERROR;
-    }
+    // if (target > 0 && target != list_argc) {
+    //   opserr << "Unexpected number of nodes" << OpenSees::SignalMessageEnd;
+    //   return TCL_ERROR;
+    // }
 
     n_parsed = 0;
     for (int i = 0; i < list_argc; ++i) {
