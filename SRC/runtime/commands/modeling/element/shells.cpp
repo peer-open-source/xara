@@ -75,13 +75,13 @@ class CaseInsensitive
   public:
     size_t operator( ) ( const std::string & s ) const
     {  
-        static std::hash<std::string> hf;
-        return hf( toLower( s ) );
+      static std::hash<std::string> hf;
+      return hf( toLower( s ) );
     }
     
     bool operator( ) ( const std::string & lhs, const std::string & rhs ) const
     {
-        return equalsIgnoreCase( lhs, rhs );
+      return equalsIgnoreCase( lhs, rhs );
     }
 };
 
@@ -261,8 +261,8 @@ TclBasicBuilder_addShell(ClientData clientData, Tcl_Interp *interp, ArgSize argc
 
     else if (strcmp(argv[i], "-drillingStab") == 0) {
       if (drill_mode != ASDShellQ4::DrillingDOF_Elastic) {
-          opserr << "Error: element ASDShellQ4: -drillingStab and -drillingNL options are mutually exclusive\n";
-          return 0;
+        opserr << "Error: element ASDShellQ4: -drillingStab and -drillingNL options are mutually exclusive\n";
+        return TCL_ERROR;
       }
       if (argc < i + 2) {
           opserr << "Error: drilling stabilization parameter not provided with -drillingStab option\n";
@@ -279,29 +279,30 @@ TclBasicBuilder_addShell(ClientData clientData, Tcl_Interp *interp, ArgSize argc
     }
     else if (strcmp(argv[i], "-drillingNL") == 0) {
       if (use_drill_stab) {
-          opserr << "Error: -drillingStab and -drillingNL options are mutually exclusive\n";
-          return 0;
+        opserr << "Error: -drillingStab and -drillingNL options are mutually exclusive\n";
+        return TCL_ERROR;
       }
       drill_mode = ASDShellQ4::DrillingDOF_NonLinear;
       drilling_stab = 1.0;
     }
-    // else if (strcmp(argv[i], "-local") == 0) {
-    //     if (OPS_GetNumRemainingInputArgs() < 3) {
-    //         opserr << "Error: element ASDShellQ4: not enough arguments for -local options (3 components are required)\n";
-    //         return 0;
-    //     }
-    //     for (int i = 0; i < 3; ++i) {
-    //         double local_x_com;
-    //         if (OPS_GetDoubleInput(&numData, &local_x_com) == 0) {
-    //             local_x(i) = local_x_com;
-    //         }
-    //         else {
-    //             opserr << "Error: element ASDShellQ4: cannot get the component " << i + 1 << " for the local X axis\n";
-    //             return 0;
-    //         }
-    //     }
-    // }
+    else if (strcmp(argv[i], "-local") == 0) {
+      if (argc - i - 1 < 3) {
+        opserr << "Error: element ASDShellQ4: not enough arguments for -local options (3 components are required)\n";
+        return TCL_ERROR;
+      }
 
+      for (int j = 0; j < 3; ++j) {
+        double xj;
+        if (ReadFloat(interp, argv[++i], &xj) != TCL_OK) {
+          opserr << OpenSees::PromptValueError
+                 << "Failed to read local_x[" << j << "] for the local X axis: "
+                 << argv[i+j]
+                 << OpenSees::SignalMessageEnd;
+          return TCL_ERROR;
+        }
+        local_x(j) = xj;
+      }
+    }
     else
       positional.insert(i);
   }
@@ -440,7 +441,12 @@ TclBasicBuilder_addShell(ClientData clientData, Tcl_Interp *interp, ArgSize argc
 
       theElement = new ASDShellQ4(tag, 
                                   nodes[0], nodes[1], nodes[2], nodes[3],
-                                  section, local_x, corotational, use_eas, drill_mode, drilling_stab);
+                                  section, 
+                                  local_x, 
+                                  corotational,
+                                  use_eas,
+                                  drill_mode,
+                                  drilling_stab);
 
     } else if (strcasecmp(argv[1], "ShellNLDKGQThermal") == 0) {
       theElement = new ShellNLDKGQThermal(tag, nodes[0], nodes[1], nodes[2], nodes[3], *section);
