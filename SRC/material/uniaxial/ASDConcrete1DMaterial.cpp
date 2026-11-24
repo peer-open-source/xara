@@ -785,8 +785,8 @@ ASDConcrete1DMaterial::Print(OPS_Stream& s, int flag)
 		s << "\"implex_error_tolerance\": " << implex_error_tolerance << ", ";
 		s << "\"implex_time_redution_limit\": " << implex_time_redution_limit << ", ";
 		s << "\"implex_alpha\": " << implex_alpha << ", ";
-		s << "\"tangent\": " << tangent << ", ";
-		s << "\"auto_regularize\": " << auto_regularize << ", ";
+		s << "\"tangent\": " << (tangent ? "true" : "false") << ", ";
+		s << "\"auto_regularize\": " << (auto_regularize ? "true" : "false") << ", ";
 		s << "\"lch_ref\": " << lch_ref << "}";	 
 		// s << "\"hardening_law\": {\n";
 		// s << OPS_PRINT_JSON_MATE_INDENT << "  ";
