@@ -438,7 +438,9 @@ TclBasicBuilder_addJoint2D(ClientData clientData, Tcl_Interp *interp, ArgSize ar
     if ((argc - argStart) == 8) {
       int PanelMatId;
       if (Tcl_GetInt(interp, argv[6 + argStart], &PanelMatId) != TCL_OK) {
-        opserr << "WARNING invalid matID" << OpenSees::SignalMessageEnd;
+        opserr << OpenSees::PromptValueError
+               << "invalid material tag" 
+               << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
 
@@ -452,7 +454,6 @@ TclBasicBuilder_addJoint2D(ClientData clientData, Tcl_Interp *interp, ArgSize ar
         return TCL_ERROR;
 
     }
-
     else // if ( (argc-argStart) == 12  )
     {
       int MatIid;
