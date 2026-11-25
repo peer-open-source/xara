@@ -71,9 +71,8 @@ TclBasicBuilder_addPyTzQzMaterial(ClientData clientData, Tcl_Interp *interp,
 
   UniaxialMaterial *theMaterial = nullptr;
 
-  //  INSERTING THE EXTRA LINES FOR PySimple1 //////////////////////////
 
-  //////////////////////////////////////////////////////////////////////////////////////////////////
+
   if ((strcasecmp(argv[1], "PySimple1") == 0) ||
       (strcasecmp(argv[1], "PySimple2") == 0)) {
     if (argc < 7) {
@@ -132,9 +131,8 @@ TclBasicBuilder_addPyTzQzMaterial(ClientData clientData, Tcl_Interp *interp,
 
   }
 
-  //  INSERTING THE EXTRA LINES FOR PyLiq1 //////////////////////////
 
-  //////////////////////////////////////////////////////////////////////////////////////////////////
+
   else if (strcasecmp(argv[1], "PyLiq1") == 0) {
     if (argc < 11) {
       opserr << "WARNING insufficient arguments\n";
@@ -215,7 +213,6 @@ TclBasicBuilder_addPyTzQzMaterial(ClientData clientData, Tcl_Interp *interp,
     }
   }
 
-  //  INSERTING THE EXTRA LINES FOR QzSimple1   //
 
   else if ((strcasecmp(argv[1], "QzSimple1") == 0) ||
            (strcasecmp(argv[1], "QzSimple2") == 0)) {
@@ -274,9 +271,8 @@ TclBasicBuilder_addPyTzQzMaterial(ClientData clientData, Tcl_Interp *interp,
       theMaterial = new QzSimple2(tag, QzType, Qult, z50, suction, dashpot);
   }
 
-  //  INSERTING THE EXTRA LINES FOR QzLiq1 //////////////////////////
 
-  //////////////////////////////////////////////////////////////////////////////////////////////////
+
   else if (strcasecmp(argv[1], "QzLiq1") == 0) {
     if (argc < 11) {
       opserr << "WARNING insufficient arguments\n";
@@ -357,9 +353,6 @@ TclBasicBuilder_addPyTzQzMaterial(ClientData clientData, Tcl_Interp *interp,
     }
   }
 
-  //  INSERTING THE EXTRA LINES FOR TzSimple1 //////////////////////////
-
-  //////////////////////////////////////////////////////////////////////////////////////////////////
   else if ((strcasecmp(argv[1], "TzSimple1") == 0) ||
            (strcasecmp(argv[1], "TzSimple2") == 0)) {
     if (argc < 6) {
@@ -411,9 +404,7 @@ TclBasicBuilder_addPyTzQzMaterial(ClientData clientData, Tcl_Interp *interp,
           new TzSimple2(tag, MAT_TAG_TzSimple1, tzType, tult, z50, dashpot);
   }
 
-  //  INSERTING THE EXTRA LINES FOR TzLiq1 //////////////////////////
 
-  //////////////////////////////////////////////////////////////////////////////////////////////////
   else if (strcasecmp(argv[1], "TzLiq1") == 0) {
     if (argc < 9) {
       opserr << "WARNING insufficient arguments\n";

@@ -34,9 +34,6 @@ class TimeSeries;
 namespace OpenSees {
 class FourNodeQuad;
 
-//#include <SSPquadUP.h>
-//#include <SSPquad.h>
-
 class TzLiq1 : public TzSimple1 {
   public:
     TzLiq1(int tag, int classtag, int tzType, double tult, double z50,
@@ -49,12 +46,12 @@ class TzLiq1 : public TzSimple1 {
     const char *getClassType() const {return "TzLiq1";}
 
     int setTrialStrain(double y, double yRate); 
-    double getStrain(void);          
-    double getStress(void);
+    double getStrain();          
+    double getStress();
     double getTangent(void);
-    double getStrainRate(void);
-    double getDampTangent(void);
-    double getInitialTangent(void);
+    double getStrainRate();
+    double getDampTangent();
+    double getInitialTangent();
 
     int commitState();
     int revertToLastCommit();    
@@ -103,7 +100,7 @@ class TzLiq1 : public TzSimple1 {
 	double initialTangent;
 	
 	// Function for obtaining effective stresses from adjoining solid soil elements
-	double getEffectiveStress(void);
+	double getEffectiveStress();
 	double getEffectiveStress(TimeSeries *theSeries);
 	static Vector stressV3;
 	
