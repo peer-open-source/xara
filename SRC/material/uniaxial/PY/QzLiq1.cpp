@@ -273,7 +273,7 @@ QzLiq1::revertToLastCommit()
 	return 0;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 int 
 QzLiq1::revertToStart(void)
 {
@@ -300,7 +300,7 @@ QzLiq1::revertToStart(void)
     return 0;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 double
 QzLiq1::getEffectiveStress(TimeSeries *theSeries)
 {

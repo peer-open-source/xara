@@ -104,7 +104,7 @@ pRes(p_res), theDomain(the_Domain), theSeries(the_Series)
 }
 
 
-/////////////////////////////////////////////////////////////////////
+
 //	Default constructor
 
 PyLiq1::PyLiq1()
@@ -112,7 +112,7 @@ PyLiq1::PyLiq1()
 {
 }
 
-/////////////////////////////////////////////////////////////////////
+
 //	Default destructor
 PyLiq1::~PyLiq1()
 {
@@ -121,7 +121,7 @@ PyLiq1::~PyLiq1()
   // PySimple1::~PySimple1();
 }
 
-/////////////////////////////////////////////////////////////////////
+
 int 
 PyLiq1::setTrialStrain (double newy, double yRate)
 {
@@ -221,7 +221,7 @@ PyLiq1::setTrialStrain (double newy, double yRate)
 
 	return 0;
 }
-/////////////////////////////////////////////////////////////////////
+
 double 
 PyLiq1::getStress(void)
 {
@@ -237,19 +237,19 @@ PyLiq1::getStress(void)
 	else return Tp + dashForce;
 
 }
-/////////////////////////////////////////////////////////////////////
+
 double 
 PyLiq1::getTangent(void)
 {
 	return this->Tangent;
 }
-/////////////////////////////////////////////////////////////////////
+
 double 
 PyLiq1::getInitialTangent(void)
 {
     return this->initialTangent;
 }
-/////////////////////////////////////////////////////////////////////
+
 double 
 PyLiq1::getDampTangent()
 {
@@ -267,14 +267,14 @@ PyLiq1::getStrain()
 	double strain = PySimple1::getStrain();
     return strain;
 }
-/////////////////////////////////////////////////////////////////////
+
 double 
 PyLiq1::getStrainRate(void)
 {
     double strainrate = PySimple1::getStrainRate();
 	return strainrate;
 }
-/////////////////////////////////////////////////////////////////////
+
 int 
 PyLiq1::commitState(void)
 {
@@ -288,7 +288,7 @@ PyLiq1::commitState(void)
     return 0;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 int 
 PyLiq1::revertToLastCommit(void)
 {
@@ -302,7 +302,7 @@ PyLiq1::revertToLastCommit(void)
 	return 0;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 int 
 PyLiq1::revertToStart(void)
 {
@@ -331,7 +331,7 @@ PyLiq1::revertToStart(void)
     return 0;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 double
 PyLiq1::getEffectiveStress(TimeSeries *theSeries)
 {
@@ -573,7 +573,7 @@ PyLiq1::getEffectiveStress()
 
 
 
-/////////////////////////////////////////////////////////////////////
+
 
 int PyLiq1::setParameter(const char **argv, int argc, Parameter &param)
 {	
@@ -585,7 +585,7 @@ int PyLiq1::setParameter(const char **argv, int argc, Parameter &param)
   return -1;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 int 
 PyLiq1::updateParameter(int snum,Information &eleInformation)
 {
@@ -609,7 +609,7 @@ PyLiq1::updateParameter(int snum,Information &eleInformation)
 	return 0;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 UniaxialMaterial *
 PyLiq1::getCopy(void)
 {
@@ -669,7 +669,7 @@ PyLiq1::Print(OPS_Stream &s, int flag)
 	}
 }
 
-/////////////////////////////////////////////////////////////////////
+
 
 
 
