@@ -48,7 +48,7 @@ class TzLiq1 : public TzSimple1 {
     int setTrialStrain(double y, double yRate); 
     double getStrain();          
     double getStress();
-    double getTangent(void);
+    double getTangent();
     double getStrainRate();
     double getDampTangent();
     double getInitialTangent();
@@ -60,13 +60,13 @@ class TzLiq1 : public TzSimple1 {
     UniaxialMaterial *getCopy();
 
     //  Command for initiating vertConsolStress from TclUpdateMaterialStageCommand
-     int setParameter(const char **argv, int argc, Parameter &param);
-     int updateParameter(int snum, Information &eleInformation);
-    
+    int setParameter(const char **argv, int argc, Parameter &param);
+    int updateParameter(int snum, Information &eleInformation);
+
     void Print(OPS_Stream &s, int flag);
 
-   
-  private:
+
+private:
 
 	// Committed and trial values for t, z, and ru
 	double Tz;
