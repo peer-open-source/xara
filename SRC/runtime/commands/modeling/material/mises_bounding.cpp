@@ -185,6 +185,12 @@ TclCommand_newMisesBounding(ClientData clientData,
           return TCL_ERROR;
         }
         break;
+
+      default:
+        opserr << OpenSees::PromptValueError
+                << "Unknown argument " << argv[i]
+                << OpenSees::SignalMessageEnd;
+        return TCL_ERROR;
     }
   }
 

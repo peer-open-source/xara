@@ -16,6 +16,12 @@
 #include <BarSlipMaterial.h>
 #include <ShearPanelMaterial.h>      // NM
 
+#if defined(_MSC_VER) && !defined(strcasecmp)
+#  include <string.h>
+#  define strcasecmp _stricmp
+#else
+#  include <strings.h>
+#endif
 
 int
 TclDispatch_LegacyUniaxials(ClientData clientData, Tcl_Interp* interp, ArgSize argc, TCL_Char**const argv)
@@ -24,10 +30,11 @@ TclDispatch_LegacyUniaxials(ClientData clientData, Tcl_Interp* interp, ArgSize a
   ModelRegistry *builder = static_cast<ModelRegistry*>(clientData);
   UniaxialMaterial  *theMaterial = nullptr;
 
-  if (strcmp(argv[1], "Elastic2") == 0) {
+  if (strcasecmp(argv[1], "Elastic2") == 0) {
+    // uniaxialMaterial Elastic2 tag? E? <eta?>
     if (argc < 4 || argc > 5) {
       opserr << OpenSees::PromptValueError << "invalid number of arguments\n";
-      opserr << "Want: uniaxialMaterial Elastic tag? E? <eta?>" << "\n";
+      opserr << "Want: uniaxialMaterial Elastic2 tag? E? <eta?>" << "\n";
       return TCL_ERROR;
     }
 
@@ -36,7 +43,7 @@ TclDispatch_LegacyUniaxials(ClientData clientData, Tcl_Interp* interp, ArgSize a
     double eta = 0.0;
 
     if (Tcl_GetInt(interp, argv[2], &tag) != TCL_OK) {
-      opserr << OpenSees::PromptValueError << "invalid uniaxialMaterial Elastic tag" << "\n";
+      opserr << OpenSees::PromptValueError << "invalid material tag" << "\n";
       return TCL_ERROR;
     }
 
@@ -56,7 +63,7 @@ TclDispatch_LegacyUniaxials(ClientData clientData, Tcl_Interp* interp, ArgSize a
     // Parsing was successful, allocate the material
     theMaterial = new Elastic2Material(tag, E, eta);
   }
-  else if (strcmp(argv[1], "ENT") == 0) {
+  else if (strcasecmp(argv[1], "ENT") == 0) {
     // uniaxialMaterial ENT tag? E?
     if (argc < 4) {
       opserr << OpenSees::PromptValueError << "invalid number of arguments\n";
@@ -186,7 +193,8 @@ TclDispatch_LegacyUniaxials(ClientData clientData, Tcl_Interp* interp, ArgSize a
           (strcmp(argv[y], "Column") == 0)) {
         typ = 2;
       }
-    } else {
+    }
+    else {
       opserr << OpenSees::PromptValueError << "invalid location of bar specified\n";
       return TCL_ERROR;
     }
@@ -273,7 +281,7 @@ TclDispatch_LegacyUniaxials(ClientData clientData, Tcl_Interp* interp, ArgSize a
 
   }
 
-  else if (strcmp(argv[1], "ShearPanel") == 0) {
+  else if (strcasecmp(argv[1], "ShearPanel") == 0) {
     if (argc != 42 && argc != 31) {
       opserr << OpenSees::PromptValueError << "insufficient arguments\n";
       opserr << "Want: uniaxialMaterial ShearPanel tag? stress1p? strain1p? "
@@ -348,25 +356,21 @@ TclDispatch_LegacyUniaxials(ClientData clientData, Tcl_Interp* interp, ArgSize a
     if (argc == 42) {
       if (ReadFloat(interp, argv[i++], &stress1n) != TCL_OK) {
         opserr << OpenSees::PromptValueError << "invalid stress1n\n";
-        opserr << "ShearPanel material: " << tag << "\n";
         return TCL_ERROR;
       }
 
       if (ReadFloat(interp, argv[i++], &strain1n) != TCL_OK) {
         opserr << OpenSees::PromptValueError << "invalid strain1n\n";
-        opserr << "ShearPanel material: " << tag << "\n";
         return TCL_ERROR;
       }
 
       if (ReadFloat(interp, argv[i++], &stress2n) != TCL_OK) {
         opserr << OpenSees::PromptValueError << "invalid stress2n\n";
-        opserr << "ShearPanel material: " << tag << "\n";
         return TCL_ERROR;
       }
 
       if (ReadFloat(interp, argv[i++], &strain2n) != TCL_OK) {
         opserr << OpenSees::PromptValueError << "invalid strain2n\n";
-        opserr << "ShearPanel material: " << tag << "\n";
         return TCL_ERROR;
       }
 
@@ -415,19 +419,16 @@ TclDispatch_LegacyUniaxials(ClientData clientData, Tcl_Interp* interp, ArgSize a
     if (argc == 42) {
       if (ReadFloat(interp, argv[i++], &rDispN) != TCL_OK) {
         opserr << OpenSees::PromptValueError << "invalid rDispN\n";
-        opserr << "ShearPanel material: " << tag << "\n";
         return TCL_ERROR;
       }
 
       if (ReadFloat(interp, argv[i++], &rForceN) != TCL_OK) {
         opserr << OpenSees::PromptValueError << "invalid rForceN\n";
-        opserr << "ShearPanel material: " << tag << "\n";
         return TCL_ERROR;
       }
 
       if (ReadFloat(interp, argv[i++], &uForceN) != TCL_OK) {
         opserr << OpenSees::PromptValueError << "invalid uForceN\n";
-        opserr << "ShearPanel material: " << tag << "\n";
         return TCL_ERROR;
       }
     }
@@ -564,7 +565,6 @@ TclDispatch_LegacyUniaxials(ClientData clientData, Tcl_Interp* interp, ArgSize a
     }
 
     if (argc == 7)
-      // Parsing was successful, allocate the material
       theMaterial = new Concrete01WithSITC(tag, fpc, epsc0, fpcu, epscu);
     else {
       double endStrainSITC;

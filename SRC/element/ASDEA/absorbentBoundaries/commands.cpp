@@ -51,7 +51,7 @@ XaraElemCmd_addASDAbsorbingBoundary(ClientData clientData, Tcl_Interp *interp,
     return TCL_ERROR;
   }
 
-  const int numNodes = is2d ? 4 : 8;
+  const int numNodes = is2d ?  4 :  8;
   const int required = is2d ? 12 : 15;
   if (argc < required) {
     opserr << OpenSees::PromptValueError
@@ -145,11 +145,11 @@ XaraElemCmd_addASDAbsorbingBoundary(ClientData clientData, Tcl_Interp *interp,
   while (arg < argc) {
     const char *option = argv[arg++];
     int axis = -1;
-    if (std::strcmp(option, "-fx") == 0)
+    if (ArgMatch(option, "-fx"))
       axis = 0;
-    else if (std::strcmp(option, "-fy") == 0)
+    else if (ArgMatch(option, "-fy"))
       axis = 1;
-    else if (is3d && std::strcmp(option, "-fz") == 0)
+    else if (is3d && ArgMatch(option, "-fz"))
       axis = 2;
 
     if (axis < 0 || !(flags & Bottom)) {
