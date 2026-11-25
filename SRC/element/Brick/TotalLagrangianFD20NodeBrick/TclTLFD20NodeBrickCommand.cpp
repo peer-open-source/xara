@@ -49,16 +49,14 @@ TclModelBuilder_addTLFD20nBrick(ClientData clientData,
                                 TclModelBuilder *theTclBuilder,
                                 int eleArgStart)
 {
-  if (theTclBuilder == 0)
-  {
-    opserr << "command: element TotalLagrangianFD20nbrick - no modelbuilder \n";
+  if (theTclBuilder == 0) {
+    opserr << "no modelbuilder \n";
     return TCL_ERROR;
   }
 
   // check the number of arguments is correct
-  if ((argc-eleArgStart) < 26)
-  {
-    opserr << "command: element TotalLagrangianFD20nbrick - insufficient args - want " <<
+  if ((argc-eleArgStart) < 26) {
+    opserr << "insufficient args - want " <<
       "element TotalLagrangianFD20nbrick eleTag? node1? node2? .. node20? matTag? bforce1? bforce2? bforce3? \n";
     return TCL_ERROR;
   }
@@ -69,9 +67,8 @@ TclModelBuilder_addTLFD20nBrick(ClientData clientData,
   double bodyforces[3];
 
   // read the eleTag
-  if (Tcl_GetInt(interp, argv[1+eleArgStart], &eleID) != TCL_OK)
-  {
-    opserr << "command: element TotalLagrangianFD20nbrick - invalid integer tag " << argv[1+eleArgStart] << "\n";
+  if (Tcl_GetInt(interp, argv[1+eleArgStart], &eleID) != TCL_OK) {
+    opserr << "invalid integer tag " << argv[1+eleArgStart] << "\n";
     return TCL_ERROR;
   }
 
@@ -80,7 +77,7 @@ TclModelBuilder_addTLFD20nBrick(ClientData clientData,
   {
       if (Tcl_GetInt(interp, argv[2+i+eleArgStart], &nodes[i]) != TCL_OK)
       {
-        opserr << "command: element TotalLagrangianFD20nbrick " << eleID << " - invalid integer tag " <<
+        opserr << "invalid integer tag " <<
           argv[2+i+eleArgStart] << "\n";
         return TCL_ERROR;
       }
@@ -89,29 +86,27 @@ TclModelBuilder_addTLFD20nBrick(ClientData clientData,
   // read in material tag & check the material exists in the model builder
   if (Tcl_GetInt(interp, argv[22+eleArgStart], &matID) != TCL_OK)
   {
-    opserr << "command: element TotalLagrangianFD20nbrick " << eleID << " - invalid matID tag " <<
+    opserr << "invalid material tag " <<
       argv[22+eleArgStart] << "\n";
     return TCL_ERROR;
   }
 
   NDMaterial *theMaterial = theTclBuilder->getNDMaterial(matID);
 
-  if (theMaterial == 0)
+  if (theMaterial == nullptr)
   {
-    opserr << "command: element TotalLagrangianFD20nbrick " << eleID <<
-      " - no NDMaterial with tag " << argv[22+eleArgStart] << "exists \n";
+    opserr << "no NDMaterial with tag " << argv[22+eleArgStart] << "exists \n";
     return TCL_ERROR;
   }
 
   // read the 3 bodyforce accel's
   for (int j=0; j<3; j++)
   {
-      if (Tcl_GetDouble(interp, argv[23+j+eleArgStart], &bodyforces[j]) != TCL_OK)
-      {
-  opserr << "command: element TotalLagrangianFD20nbrick " << eleID << " - invalid bodyforces tag " <<
-    argv[23+j+eleArgStart] << "\n";
-  return TCL_ERROR;
-      }
+    if (Tcl_GetDouble(interp, argv[23+j+eleArgStart], &bodyforces[j]) != TCL_OK) {
+      opserr << "invalid bodyforces tag " <<
+        argv[23+j+eleArgStart] << "\n";
+      return TCL_ERROR;
+    }
   }
 
   // now create the TwentyNodeBrick and add it to the Domain
@@ -145,7 +140,7 @@ TclModelBuilder_addTLFD20nBrick(ClientData clientData,
 
   if (theTclDomain->addElement(theEle) == false)
   {
-    opserr << "command: element TotalLagrangianFD20nbrick  - could not add ele: " << eleID << " to domain \n";
+    opserr << "could not add ele: " << eleID << " to domain \n";
     delete theEle;
     return TCL_ERROR;
   }
@@ -166,14 +161,14 @@ TclModelBuilder_addTLFD8nBrick(ClientData clientData,
 {
   if (theTclBuilder == 0)
   {
-    opserr << "command: element TotalLagrangianFD8nbrick - no modelbuilder \n";
+    opserr << "no modelbuilder \n";
     return TCL_ERROR;
   }
 
   // check the number of arguments is correct
   if ((argc-eleArgStart) < 14)
   {
-    opserr << "command: element TotalLagrangianFD8nbrick - insufficient args - want " <<
+    opserr << "insufficient args - want " <<
       "element TotalLagrangianFD8nbrick eleTag? node1? node2? .. node8? matTag? bforce1? bforce2? bforce3? \n";
     return TCL_ERROR;
   }
@@ -186,47 +181,42 @@ TclModelBuilder_addTLFD8nBrick(ClientData clientData,
   // read the eleTag
   if (Tcl_GetInt(interp, argv[1+eleArgStart], &eleID) != TCL_OK)
   {
-    opserr << "command: element TotalLagrangianFD8nbrick - invalid integer tag " << argv[1+eleArgStart] << "\n";
+    opserr << "invalid integer tag " << argv[1+eleArgStart] << "\n";
     return TCL_ERROR;
   }
 
   // read the 8 node tags
   for (int i=0; i<8; i++)
   {
-      if (Tcl_GetInt(interp, argv[2+i+eleArgStart], &nodes[i]) != TCL_OK)
-      {
-  opserr << "command: element TotalLagrangianFD8nbrick " << eleID << " - invalid integer tag " <<
-    argv[2+i+eleArgStart] << "\n";
-  return TCL_ERROR;
-      }
+    if (Tcl_GetInt(interp, argv[2+i+eleArgStart], &nodes[i]) != TCL_OK)
+    {
+      opserr << "invalid integer tag " << argv[2+i+eleArgStart] << "\n";
+      return TCL_ERROR;
+    }
   }
 
   // read in material tag & check the material exists in the model builder
   if (Tcl_GetInt(interp, argv[10+eleArgStart], &matID) != TCL_OK)
   {
-    opserr << "command: element TotalLagrangianFD8nbrick " << eleID << " - invalid matID tag " <<
-      argv[10+eleArgStart] << "\n";
+    opserr << "invalid matID tag " << argv[10+eleArgStart] << "\n";
     return TCL_ERROR;
   }
 
   NDMaterial *theMaterial = theTclBuilder->getNDMaterial(matID);
-
-  if (theMaterial == 0)
+  if (theMaterial == nullptr)
   {
-    opserr << "command: element TotalLagrangianFD8nbrick " << eleID <<
-      " - no NDMaterial with tag " << argv[10+eleArgStart] << "exists \n";
+    opserr << "no NDMaterial with tag " << argv[10+eleArgStart] << "exists \n";
     return TCL_ERROR;
   }
 
   // read the 3 bodyforce accel's
   for (int j=0; j<3; j++)
   {
-      if (Tcl_GetDouble(interp, argv[11+j+eleArgStart], &bodyforces[j]) != TCL_OK)
-      {
-  opserr << "command: element TotalLagrangianFD8nbrick " << eleID << " - invalid bodyforces tag " <<
-    argv[11+j+eleArgStart] << "\n";
-  return TCL_ERROR;
-      }
+    if (Tcl_GetDouble(interp, argv[11+j+eleArgStart], &bodyforces[j]) != TCL_OK)
+    {
+      opserr << "invalid bodyforces tag " << argv[11+j+eleArgStart] << "\n";
+      return TCL_ERROR;
+    }
   }
 
   // now create the TwentyNodeBrick and add it to the Domain
