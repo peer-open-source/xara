@@ -193,14 +193,6 @@ Parse_ElasticBeam(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
       }
     }
   }
-  // if (Tcl_GetInt(interp, argv[3], &iNode) != TCL_OK) {
-  //   opserr << OpenSees::PromptValueError << "invalid iNode " << argv[3] << "\n";
-  //   return TCL_ERROR;
-  // }
-  // if (Tcl_GetInt(interp, argv[4], &jNode) != TCL_OK) {
-  //   opserr << OpenSees::PromptValueError << "invalid jNode " << argv[4] << "\n";
-  //   return TCL_ERROR;
-  // }
 
   //
   // Parse keyword arguments
