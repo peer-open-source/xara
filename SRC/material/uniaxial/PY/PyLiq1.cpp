@@ -62,7 +62,6 @@
 #include <InitialStateAnalysisWrapper.h>
 #include <community/UWelements/SSPquadUP.h>
 #include <community/UWelements/SSPquad.h>
-#include <elementAPI.h>
 #include <TimeSeries.h>
 
 #include <Plane/FourNodeQuad.h>
@@ -76,6 +75,8 @@ int PyLiq1::loadStage = 0;
 int PyConstructorType = 1;
 Vector PyLiq1::stressV3(3);
 
+#if 0
+#include <elementAPI.h>
 void * OPS_ADD_RUNTIME_VPV(OPS_PyLiq1)
 {
     UniaxialMaterial* theMat = 0;
@@ -136,8 +137,9 @@ void * OPS_ADD_RUNTIME_VPV(OPS_PyLiq1)
 
     return theMat;
 }
+#endif
 
-/////////////////////////////////////////////////////////////////////
+
 //	Constructor with data
 
 PyLiq1::PyLiq1(int tag, int classtag, int soil, double p_ult, double y_50,
@@ -314,7 +316,7 @@ PyLiq1::getInitialTangent(void)
 }
 /////////////////////////////////////////////////////////////////////
 double 
-PyLiq1::getDampTangent(void)
+PyLiq1::getDampTangent()
 {
 	// Call the base class PySimple1 to get basic p-y response,
 	//    and then scale by (1-ru).
@@ -322,9 +324,10 @@ PyLiq1::getDampTangent(void)
 	double dampTangent = PySimple1::getDampTangent();
 	return dampTangent*(1.0-Hru);
 }
-/////////////////////////////////////////////////////////////////////
+
+
 double 
-PyLiq1::getStrain(void)
+PyLiq1::getStrain()
 {
 	double strain = PySimple1::getStrain();
     return strain;
@@ -780,7 +783,7 @@ PyLiq1::recvSelf(int cTag, Channel &theChannel,
 void 
 PyLiq1::Print(OPS_Stream &s, int flag)
 {
-  // TODO: impolement JSON
+  // TODO: implement JSON
   if (flag == OPS_PRINT_PRINTMODEL_JSON) {
 	s << OPS_PRINT_JSON_MATE_INDENT;
     s << "{";
