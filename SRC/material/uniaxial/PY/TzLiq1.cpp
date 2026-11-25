@@ -24,7 +24,6 @@
 #include <TzLiq1.h>
 #include <NDMaterial.h>
 #include <Vector.h>
-#include <Channel.h>
 #include <math.h>
 #include <Parameter.h>
 #include <stdlib.h>
@@ -32,7 +31,6 @@
 #include <InitialStateAnalysisWrapper.h>
 #include <community/UWelements/SSPquadUP.h>
 #include <community/UWelements/SSPquad.h>
-#include <elementAPI.h>
 #include <FluidSolidPorousMaterial.h>
 #include <TzSimple1.h>
 #include <iostream>
@@ -46,6 +44,8 @@ int TzLiq1::loadStage = 0;
 Vector TzLiq1::stressV3(3);
 int TzConstructorType = 0;
 
+#if 0
+#include <elementAPI.h>
 void * OPS_ADD_RUNTIME_VPV(OPS_TzLiq1)
 {
     UniaxialMaterial* theMat = 0;
@@ -106,6 +106,7 @@ void * OPS_ADD_RUNTIME_VPV(OPS_TzLiq1)
 
     return theMat;
 }
+#endif
 
 /////////////////////////////////////////////////////////////////////
 //	Constructor with data
@@ -630,7 +631,7 @@ TzLiq1::updateParameter(int snum,Information &eleInformation)
 
 /////////////////////////////////////////////////////////////////////
 UniaxialMaterial *
-TzLiq1::getCopy(void)
+TzLiq1::getCopy()
 {
 	// Make a new instance of this class and then assign it "this" to make a copy.
 	//
@@ -641,100 +642,7 @@ TzLiq1::getCopy(void)
 	return clone;
 }
 
-/////////////////////////////////////////////////////////////////////
-int 
-TzLiq1::sendSelf(int cTag, Channel &theChannel)
-{
-	// I'm following an example by Frank here.
-	//
-	int res =0;
 
-	static Vector data(16);
-
-	TzSimple1::sendSelf(cTag, theChannel);
-
-	data(0)  = this->getTag();
-	data(1)  = Tz;
-	data(2)  = Cz;
-	data(3)  = Tt;
-	data(4)  = Ct;
-	data(5)  = Tangent;
-	data(6)  = maxTangent;
-	data(7)  = Tru;
-	data(8)  = Cru;
-	data(9)  = Hru;
-	if(TzConstructorType==2)
-	{
-		data(10) = theSeriesTag;
-		data(11) = 0.0;
-	}
-	if(TzConstructorType==1)
-	{
-		data(10) = solidElem1;
-		data(11) = solidElem2;
-	}
-	data(12) = meanConsolStress;
-	data(13) = loadStage;
-	data(14) = lastLoadStage;
-	data(15) = initialTangent;
-	
-  res = theChannel.sendVector(this->getDbTag(), cTag, data);
-  if (res < 0) 
-    opserr << "TzLiq1::sendSelf() - failed to send data\n";
-
-  return res;
-}
-
-/////////////////////////////////////////////////////////////////////
-int 
-TzLiq1::recvSelf(int cTag, Channel &theChannel, 
-			       FEM_ObjectBroker &theBroker)
-{
-  int res = 0;
-
-  static Vector data(16);
-  res = theChannel.recvVector(this->getDbTag(), cTag, data);
-  
-  if (res < 0) {
-      opserr << "TzLiq1::recvSelf() - failed to receive data\n";
-      this->setTag(0);      
-  }
-  else {
-    this->setTag((int)data(0));
-
-	TzSimple1::recvSelf(cTag, theChannel, theBroker);
-
-	Tz    = data(1);
-	Cz    = data(2);
-	Tt    = data(3);
-	Ct    = data(4);
-	Tangent    = data(5);
-	maxTangent =data(6);
-	Tru        = data(7);
-	Cru        = data(8);
-	Hru        = data(9);
-	if(TzConstructorType==1)
-	{
-		solidElem1        = (int)data(10);
-		solidElem2        = (int)data(11);
-	}
-	if(TzConstructorType==2)
-	{
-		theSeriesTag = (int)data(10);
-	}
-	meanConsolStress  = data(12);
-	loadStage         = (int)data(13);
-	lastLoadStage     = (int)data(14);
-	initialTangent    = data(15);
-
-	// set the trial quantities
-	this->revertToLastCommit();
-  }
- 
-  return res;
-}
-
-/////////////////////////////////////////////////////////////////////
 void 
 TzLiq1::Print(OPS_Stream &s, int flag)
 {

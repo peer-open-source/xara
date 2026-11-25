@@ -42,6 +42,7 @@ int QzLiq1::loadStage = 0;
 Vector QzLiq1::stressV3(3);
 int QzConstructorType = 0;
 
+#if 0
 #include <elementAPI.h>
 void * OPS_ADD_RUNTIME_VPV(OPS_QzLiq1)
 {
@@ -103,6 +104,7 @@ void * OPS_ADD_RUNTIME_VPV(OPS_QzLiq1)
 
     return theMat;
 }
+#endif
 
 
 QzLiq1::QzLiq1(int tag, int qz_type, double q_ult, double z_50, double suction,
@@ -652,22 +654,24 @@ QzLiq1::getCopy()
 void 
 QzLiq1::Print(OPS_Stream &s, int flag)
 {
-    s << "QzLiq1, tag: " << this->getTag() << endln;
-    s << "  QzType: " << QzType << endln;
-    s << "  Qult: " << Qult << endln;
-    s << "  z50: " << z50 << endln;
-	s << "  dashpot: " << dashpot << endln;
-	s << "  alpha: " << alpha << endln;
-	if(QzConstructorType==1)
-	{
-		s << "  solidElem1: " << solidElem1 << endln;
-		s << "  solidElem2: " << solidElem2 << endln;
+	if (flag == OPS_PRINT_PRINTMODEL_JSON) {
+		this->UniaxialMaterial::Print(s, flag);
 	}
-	if(QzConstructorType==2)
-	{
-		s << "  Time Series Tag: " << theSeries->getTag() << endln;
+	else {
+		s << "QzLiq1, tag: " << this->getTag() << endln;
+		s << "  QzType: " << QzType << endln;
+		s << "  Qult: " << Qult << endln;
+		s << "  z50: " << z50 << endln;
+		s << "  dashpot: " << dashpot << endln;
+		s << "  alpha: " << alpha << endln;
+		if (QzConstructorType==1) {
+			s << "  solidElem1: " << solidElem1 << endln;
+			s << "  solidElem2: " << solidElem2 << endln;
+		}
+		if (QzConstructorType==2) {
+			s << "  Time Series Tag: " << theSeries->getTag() << endln;
+		}
 	}
-
 }
 
 

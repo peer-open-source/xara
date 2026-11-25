@@ -75,7 +75,7 @@ class PyLiq1 : public PySimple1
   PyLiq1();
   ~PyLiq1();
 
-  const char *getClassType(void) const {return "PyLiq1";};
+  const char *getClassType() const {return "PyLiq1";}
   
   int setTrialStrain(double y, double yRate); 
   double getStrain(void);          
@@ -89,18 +89,14 @@ class PyLiq1 : public PySimple1
   int revertToLastCommit(void);    
   int revertToStart(void);        
   
-  UniaxialMaterial *getCopy(void);
-  
-  int sendSelf(int commitTag, Channel &theChannel);  
-  int recvSelf(int commitTag, Channel &theChannel, 
-	       FEM_ObjectBroker &theBroker);
+  UniaxialMaterial *getCopy();
   
   //  Command for initiating vertConsolStress from TclUpdateMaterialStageCommand
   int updateParameter(int snum, Information &eleInformation);
   int setParameter(const char **argv, int argc, Parameter &param);
   
   
-  void Print(OPS_Stream &s, int flag =0);
+  void Print(OPS_Stream &s, int flag);
   
   private:
   // Residual p (other parameters in PySimple1 base class)

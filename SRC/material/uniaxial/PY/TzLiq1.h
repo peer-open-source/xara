@@ -46,7 +46,7 @@ class TzLiq1 : public TzSimple1 {
     TzLiq1();
     ~TzLiq1();
 
-    const char *getClassType(void) const {return "TzLiq1";};
+    const char *getClassType() const {return "TzLiq1";}
 
     int setTrialStrain(double y, double yRate); 
     double getStrain(void);          
@@ -56,21 +56,17 @@ class TzLiq1 : public TzSimple1 {
     double getDampTangent(void);
     double getInitialTangent(void);
 
-    int commitState(void);
-    int revertToLastCommit(void);    
-    int revertToStart(void);        
+    int commitState();
+    int revertToLastCommit();    
+    int revertToStart();        
 
-    UniaxialMaterial *getCopy(void);
-    
-    int sendSelf(int commitTag, Channel &theChannel);  
-    int recvSelf(int commitTag, Channel &theChannel, 
-		 FEM_ObjectBroker &theBroker);
+    UniaxialMaterial *getCopy();
 
     //  Command for initiating vertConsolStress from TclUpdateMaterialStageCommand
      int setParameter(const char **argv, int argc, Parameter &param);
      int updateParameter(int snum, Information &eleInformation);
     
-    void Print(OPS_Stream &s, int flag =0);
+    void Print(OPS_Stream &s, int flag);
 
    
   private:

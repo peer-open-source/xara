@@ -54,7 +54,6 @@
 #include <PyLiq1.h>
 #include <NDMaterial.h>
 #include <Vector.h>
-#include <Channel.h>
 #include <math.h>
 #include <Parameter.h>
 #include <stdlib.h>
@@ -687,99 +686,8 @@ PyLiq1::getCopy(void)
 	return clone;
 }
 
-/////////////////////////////////////////////////////////////////////
-int 
-PyLiq1::sendSelf(int cTag, Channel &theChannel)
-{
-	// I'm following an example by Frank here.
-	//
-	int res =0;
 
-	static Vector data(16);
 
-	PySimple1::sendSelf(cTag, theChannel);
-
-	data(0)  = this->getTag();
-	data(1)  = Ty;
-	data(2)  = Cy;
-	data(3)  = Tp;
-	data(4)  = Cp;
-	data(5)  = Tangent;
-	data(6)  = maxTangent;
-	data(7)  = Tru;
-	data(8)  = Cru;
-	data(9)  = Hru;
-	if(PyConstructorType==1)
-	{
-		data(10) = (int)solidElem1;
-		data(11) = (int)solidElem2;
-	}
-	if(PyConstructorType==2)
-	{
-		data(10) = (int)theSeriesTag;
-	}
-	data(12) = meanConsolStress;
-	data(13) = (int)loadStage;
-	data(14) = (int)lastLoadStage;
-	data(15) = initialTangent;
-	
-  res = theChannel.sendVector(this->getDbTag(), cTag, data);
-  if (res < 0) 
-    opserr << "PyLiq1::sendSelf() - failed to send data\n";
-
-  return res;
-}
-
-/////////////////////////////////////////////////////////////////////
-int 
-PyLiq1::recvSelf(int cTag, Channel &theChannel, 
-			       FEM_ObjectBroker &theBroker)
-{
-  int res = 0;
-
-  static Vector data(16);
-  res = theChannel.recvVector(this->getDbTag(), cTag, data);
-  
-  if (res < 0) {
-      opserr << "PyLiq1::recvSelf() - failed to receive data\n";
-      this->setTag(0);      
-  }
-  else {
-    this->setTag((int)data(0));
-
-	PySimple1::recvSelf(cTag, theChannel, theBroker);
-
-	Ty    = data(1);
-	Cy    = data(2);
-	Tp    = data(3);
-	Cp    = data(4);
-	Tangent    = data(5);
-	maxTangent =data(6);
-	Tru        = data(7);
-	Cru        = data(8);
-	Hru        = data(9);
-	if(PyConstructorType==1)
-	{
-		solidElem1        = (int)data(10);
-		solidElem2        = (int)data(11);
-	}
-	if(PyConstructorType==2)
-	{
-		theSeriesTag = (int)data(10);
-	}
-	meanConsolStress  = data(12);
-	loadStage         = (int)data(13);
-	lastLoadStage     = (int)data(14);
-	initialTangent    = data(15);
-
-	// set the trial quantities
-	this->revertToLastCommit();
-  }
-
-  return res;
-}
-
-/////////////////////////////////////////////////////////////////////
 void 
 PyLiq1::Print(OPS_Stream &s, int flag)
 {
