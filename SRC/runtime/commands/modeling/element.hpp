@@ -13,7 +13,7 @@
 //
 //===----------------------------------------------------------------------===//
 //
-#include <CommandLibrary.h>
+#include <CaseInsensitive.h>
 #include <string>
 #include <unordered_map>
 #include <algorithm>
@@ -85,38 +85,6 @@ extern OPS_Routine OPS_LehighJoint2d;
 extern OPS_Routine OPS_MasonPan12;
 extern OPS_Routine OPS_MasonPan3D;
 
-
-namespace {
-static
-std::string toLower( const std::string & s )
-{
-  std::string copy = s;
-  transform( copy.begin( ), copy.end( ), copy.begin( ), 
-      [](unsigned char c) { return std::tolower(c); });
-  return copy;
-}
-
-static bool 
-equalsIgnoreCase( const std::string & lhs, const std::string & rhs )
-{
-  return toLower( lhs ) == toLower( rhs );
-}
-
-class CaseInsensitive
-{
-public:
-  size_t operator( ) ( const std::string & s ) const
-  {  
-      static std::hash<std::string> hf;
-      return hf( toLower( s ) );
-  }
-  
-  bool operator( ) ( const std::string & lhs, const std::string & rhs ) const
-  {
-    return equalsIgnoreCase( lhs, rhs );
-  }
-};
-}
 
 // Zero-length
 Tcl_CmdProc TclCommand_addZeroLength;
@@ -209,8 +177,9 @@ namespace OpenSees {
 namespace Library {
 
 const static
-CommandLibrary 
-// std::unordered_map<std::string, Tcl_CmdProc *, CaseInsensitive, CaseInsensitive> 
+std::unordered_map<std::string, Tcl_CmdProc *, 
+                   Xara::Parse::CaseInsensitive, 
+                   Xara::Parse::CaseInsensitive> 
 ElementLibrary = {
 // Link
   {"twoNodeLink",               TclCommand_addTwoNodeLink},
@@ -403,7 +372,9 @@ ElementLibrary = {
 
 
 static
-std::unordered_map<std::string, OPS_Routine *, CaseInsensitive, CaseInsensitive> 
+std::unordered_map<std::string, OPS_Routine *, 
+                   Xara::Parse::CaseInsensitive, 
+                   Xara::Parse::CaseInsensitive> 
 element_dispatch = {
 // Truss
   {"N4BiaxialTruss",               OPS_N4BiaxialTruss},
