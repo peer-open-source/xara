@@ -49,7 +49,7 @@ class UserDefinedBeamIntegration : public BeamIntegration
   int setParameter(const char **argv, int argc, Parameter &param);
   int updateParameter(int parameterID, Information &info);
 
-  void Print(OPS_Stream &s, int flag = 0);  
+  void Print(OPS_Stream &s, int flag);
 
  private:
   Vector pts;
