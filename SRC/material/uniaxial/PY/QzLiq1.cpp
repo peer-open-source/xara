@@ -42,70 +42,6 @@ int QzLiq1::loadStage = 0;
 Vector QzLiq1::stressV3(3);
 int QzConstructorType = 0;
 
-#if 0
-#include <elementAPI.h>
-void * OPS_ADD_RUNTIME_VPV(OPS_QzLiq1)
-{
-    UniaxialMaterial* theMat = 0;
-    
-    int numdata = OPS_GetNumRemainingInputArgs();
-    if (numdata < 8) {
-	opserr << "WARNING insufficient arguments\n";
-	opserr << "Want: uniaxialMaterial QzLiq1 tag? qzType? qult? z50? suction? dashpot? alpha? solidElem1? solidElem2?\n";
-	opserr << "or: uniaxialMaterial QzLiq1 tag? qzType? qult? z50? suction? dashpot? alpha? -timeSeries seriesTag?\n";
-	return 0;
-    }
-
-    int idata[2];
-    numdata = 2;
-    if (OPS_GetIntInput(&numdata, idata) < 0) {
-	opserr << "WARNING invalid int inputs\n";
-	return 0;
-    }
-
-    double ddata[5];
-    numdata = 5;
-    if (OPS_GetDoubleInput(&numdata, ddata) < 0) {
-	opserr << "WARNING invalid double inputs\n";
-	return 0;
-    }
-
-    const char* arg = OPS_GetString();
-    Domain* theDomain = OPS_GetDomain();
-    if (theDomain == 0) return 0;
-    
-    if (strcmp(arg, "-timeSeries") == 0) {
-	int tsTag;
-	numdata = 1;
-	if (OPS_GetIntInput(&numdata, &tsTag) < 0) {
-	    opserr << "WARNING invalid time series tag\n";
-	    return 0;
-	}
-	TimeSeries* theSeries = OPS_getTimeSeries(tsTag);
-	theMat = new QzLiq1(idata[0], idata[1], ddata[0], ddata[1], ddata[2], ddata[3], ddata[4],
-			    theDomain,theSeries);
-	
-				 
-    } else {
-
-	// back one arg
-	OPS_ResetCurrentInputArg(-1);
-	
-	int eleTags[2];
-	numdata = 2;
-	if (OPS_GetIntInput(&numdata, eleTags) < 0) {
-	    opserr << "WARNING invalid element tags\n";
-	    return 0;
-	}
-
-	theMat = new QzLiq1(idata[0], idata[1], ddata[0], ddata[1], ddata[2], ddata[3], ddata[4],
-			    eleTags[0],eleTags[1],theDomain);
-    }
-
-    return theMat;
-}
-#endif
-
 
 QzLiq1::QzLiq1(int tag, int qz_type, double q_ult, double z_50, double suction,
 		double dash_pot, double alpha, int solid_elem1, int solid_elem2, Domain *the_Domain)
@@ -488,7 +424,7 @@ QzLiq1::getEffectiveStress(void)
 		}
 
 		// get mean stress from element1 if it is a 9_4_QuadUP object
-		if(theElement1->getClassTag()==ELE_TAG_Nine_Four_Node_QuadUP) {
+		if (theElement1->getClassTag()==ELE_TAG_Nine_Four_Node_QuadUP) {
 			// It's safe to cast *theElement1 onto the 9_4_QuadUP class because we already checked the class tags.
 			NineFourNodeQuadUP *theElement1 = (NineFourNodeQuadUP *)(theDomain->getElement(solidElem1));
 			meanStress=0.0;
@@ -583,7 +519,7 @@ QzLiq1::getEffectiveStress(void)
 			meanStress += 1.0/2.0*(2.0/3.0*(NDM->getStress())[0] + 1.0/3.0*(NDM->getStress())[1] - theFSPM->trialExcessPressure);
 		}
 		// get mean stress from element2 if it is a SSPquad object
-		if(theElement2->getClassTag()==ELE_TAG_SSPquad) {
+		if (theElement2->getClassTag()==ELE_TAG_SSPquad) {
 			// It's safe to cast *theElement2 onto the SSPquad class because we already checked the class tags.
 			SSPquad *theElement2 = (SSPquad *)(theDomain->getElement(solidElem2));
 			
