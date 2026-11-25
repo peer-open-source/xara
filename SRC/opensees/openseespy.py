@@ -629,7 +629,9 @@ class OpenSeesPy:
         return self._invoke_proc("fiber", *args, **kwds)
 
     def __del__(self):
-        if self._echo is not None and hasattr(self._echo, 'close'):
+        # Wont have _echo attribute if the interpreter construction fails, since that
+        # happens before self._echo is set in self.__init__
+        if hasattr(self, "_echo") and self._echo is not None and hasattr(self._echo, 'close'):
             self._echo.close()
 
 
