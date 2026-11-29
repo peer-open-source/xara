@@ -29,19 +29,44 @@ bool equalsIgnoreCase(const std::string & lhs, const std::string & rhs );
 
 } // namespace Internal
 
-class CaseInsensitive
-{
-public:
-  inline size_t operator() (const std::string & s) const
-  {  
-    static std::hash<std::string> hf;
-    return hf(Internal::toLower(s));
-  }
-  
-  inline bool operator() (const std::string & lhs, const std::string & rhs ) const
+} // namespace Xara::Parse
+
+#include <cstddef>
+#include <cstdint>
+#include <string_view>
+
+namespace Xara::Parse {
+
+struct CaseInsensitive {
+  using is_transparent = void;
+
+  static constexpr unsigned char fold(unsigned char c) noexcept
   {
-    return Internal::equalsIgnoreCase( lhs, rhs );
+    return c >= 'A' && c <= 'Z' ? c + ('a' - 'A') : c;
+  }
+
+  std::size_t operator()(std::string_view s) const noexcept
+  {
+    // FNV-1a hash, see https://w.wiki/36pci
+    std::uint64_t hash = 14695981039346656037ULL;
+    for (unsigned char c : s) {
+      hash ^= fold(c);
+      hash *= 1099511628211ULL;
+    }
+    return static_cast<std::size_t>(hash);
+  }
+
+  bool operator()(std::string_view a, std::string_view b) const noexcept
+  {
+    if (a.size() != b.size())
+      return false;
+
+    for (std::size_t i = 0; i < a.size(); ++i) {
+      if (fold(static_cast<unsigned char>(a[i])) != fold(static_cast<unsigned char>(b[i])))
+        return false;
+    }
+    return true;
   }
 };
 
-} // namespace Xara::Parse
+}

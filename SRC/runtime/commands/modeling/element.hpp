@@ -66,9 +66,7 @@ extern OPS_Routine OPS_MEFI;
 extern OPS_Routine OPS_InertiaTrussElement; // Added by Xiaodong Ji, Yuhao Cheng, Yue Yu
 extern OPS_Routine OPS_CatenaryCableElement;
 extern OPS_Routine OPS_LysmerTriangle;
-extern OPS_Routine OPS_ASDEmbeddedNodeElement;     // Massimo Petracca (ASDEA)
-extern OPS_Routine OPS_ASDAbsorbingBoundary2D;     // Massimo Petracca (ASDEA)
-extern OPS_Routine OPS_ASDAbsorbingBoundary3D;     // Massimo Petracca (ASDEA)
+extern OPS_Routine OPS_ASDEmbeddedNodeElement;
 // Fluid
 extern OPS_Routine OPS_FSIInterfaceElement2D;      // Massimo Petracca (ASDEA)
 extern OPS_Routine OPS_FSIFluidBoundaryElement2D;  // Massimo Petracca (ASDEA)
@@ -171,13 +169,14 @@ Tcl_CmdProc TclBasicBuilder_addKikuchiBearing;
 Tcl_CmdProc TclBasicBuilder_addGenericCopy;
 Tcl_CmdProc TclBasicBuilder_addGenericClient;
 Tcl_CmdProc XaraElem_Rosenbrock;
+Tcl_CmdProc XaraElemCmd_addASDAbsorbingBoundary;
 
 namespace OpenSees {
 
 namespace Library {
 
 const static
-std::unordered_map<std::string, Tcl_CmdProc *, 
+std::unordered_map<std::string_view, Tcl_CmdProc *, 
                    Xara::Parse::CaseInsensitive, 
                    Xara::Parse::CaseInsensitive> 
 ElementLibrary = {
@@ -362,6 +361,10 @@ ElementLibrary = {
   {"SFPBearing",                TclCommand_addSingleFPBearing},
   {"SPFBearing",                TclCommand_addSingleFPBearing},
 
+// 
+  {"ASDAbsorbingBoundary2D",       XaraElemCmd_addASDAbsorbingBoundary},
+  {"ASDAbsorbingBoundary3D",       XaraElemCmd_addASDAbsorbingBoundary},
+
 // Other
   {"WheelRail",                  TclBasicBuilder_addWheelRail},
   {"Rosenbrock",                 XaraElem_Rosenbrock},
@@ -372,10 +375,10 @@ ElementLibrary = {
 
 
 static
-std::unordered_map<std::string, OPS_Routine *, 
+std::unordered_map<std::string_view, OPS_Routine *, 
                    Xara::Parse::CaseInsensitive, 
                    Xara::Parse::CaseInsensitive> 
-element_dispatch = {
+ElementLibraryLegacy = {
 // Truss
   {"N4BiaxialTruss",               OPS_N4BiaxialTruss},
   {"Truss2",                       OPS_Truss2},
@@ -450,8 +453,6 @@ element_dispatch = {
   {"CatenaryCable",                OPS_CatenaryCableElement},
   {"ASDEmbeddedNodeElement",       OPS_ASDEmbeddedNodeElement},
   {"LysmerTriangle",               OPS_LysmerTriangle},
-  {"ASDAbsorbingBoundary2D",       OPS_ASDAbsorbingBoundary2D},
-  {"ASDAbsorbingBoundary3D",       OPS_ASDAbsorbingBoundary3D},
 
 
   {"LinearElasticSpring",          OPS_LinearElasticSpring},

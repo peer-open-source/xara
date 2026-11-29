@@ -59,7 +59,6 @@ XaraCmd_element(ClientData clientData, Tcl_Interp *interp, ArgSize argc, TCL_Cha
 {
   using OpenSees::Library::ElementLibrary;
 
-  G3_Runtime *rt = G3_getRuntime(interp);
 
   assert(clientData != nullptr);
   ModelRegistry *builder = static_cast<ModelRegistry*>(clientData);
@@ -76,16 +75,20 @@ XaraCmd_element(ClientData clientData, Tcl_Interp *interp, ArgSize argc, TCL_Cha
 
   int ndm = builder->getNDM();
 
-  // Try Tcl element library
-  auto tcl_cmd = ElementLibrary.find(std::string(argv[1]));
-  if (tcl_cmd != ElementLibrary.end())
-    return (*tcl_cmd->second)(clientData, interp, argc, &argv[0]);
+  const std::string_view name{argv[1]};
 
+  // Try Tcl element library
+  {
+    auto xcmd = ElementLibrary.find(name);
+    if (xcmd != ElementLibrary.end())
+      return (*xcmd->second)(clientData, interp, argc, &argv[0]);
+  }
 
   // Try OPS element library
   void* theEle = nullptr;
-  auto cmd = element_dispatch.find(std::string(argv[1]));
-  if (cmd != element_dispatch.end()) {
+  G3_Runtime *rt = G3_getRuntime(interp);
+  auto cmd = ElementLibraryLegacy.find(name);
+  if (cmd != ElementLibraryLegacy.end()) {
     theEle = (*cmd->second)(rt, argc, &argv[0]);
   }
 
@@ -185,25 +188,23 @@ XaraCmd_element(ClientData clientData, Tcl_Interp *interp, ArgSize argc, TCL_Cha
     }
     return TCL_OK;
   }
-
   //
   // Other
   //
   else if (strcasecmp(argv[1], "genericClient") == 0) {
     return TclBasicBuilder_addGenericClient(clientData, interp, argc, argv);
   }
-
   else if (strcasecmp(argv[1], "genericCopy") == 0) {
     return TclBasicBuilder_addGenericCopy(clientData, interp, argc, argv);
-
-  } else if ((strcasecmp(argv[1], "inelastic2dYS01") == 0) ||
-             (strcasecmp(argv[1], "inelastic2dYS02") == 0) ||
-             (strcasecmp(argv[1], "inelastic2dYS03") == 0) ||
-             (strcasecmp(argv[1], "inelastic2dYS04") == 0) ||
-             (strcasecmp(argv[1], "inelastic2dYS05") == 0)) {
+  }
+  else if ((strcasecmp(argv[1], "inelastic2dYS01") == 0) ||
+            (strcasecmp(argv[1], "inelastic2dYS02") == 0) ||
+            (strcasecmp(argv[1], "inelastic2dYS03") == 0) ||
+            (strcasecmp(argv[1], "inelastic2dYS04") == 0) ||
+            (strcasecmp(argv[1], "inelastic2dYS05") == 0)) {
     return TclBasicBuilder_addElement2dYS(clientData, interp, argc, argv);
-
-  } else if ((strcasecmp(argv[1], "element2dGNL") == 0) ||
+  }
+  else if ((strcasecmp(argv[1], "element2dGNL") == 0) ||
              (strcasecmp(argv[1], "elastic2dGNL") == 0)) {
     return TclBasicBuilder_addElastic2dGNL(clientData, interp, argc, argv);
   }
