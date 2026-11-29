@@ -160,7 +160,7 @@ Parse_ElasticBeam(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
   }
 
   {
-    int list_argc;
+    ArgSize list_argc;
     TCL_Char **list_argv;
     if (Tcl_SplitList(interp, argv[3], &list_argc, &list_argv) == TCL_OK && list_argc >= 2) {
       argi -= 1;
