@@ -198,7 +198,10 @@ CreateSolidElement(ClientData clientData,
         return TCL_ERROR;
       }
       if (Tcl_GetInt(interp, argv[i+1], &matID) != TCL_OK) {
-        opserr << OpenSees::PromptValueError << "invalid material tag " << argv[i+1] << "\n";
+        opserr << OpenSees::PromptValueError 
+               << "invalid material tag " 
+               << argv[i+1] 
+               << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
       i += 1;
@@ -475,7 +478,10 @@ XaraElemCmd_H8UP(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
     }
 
   if (Tcl_GetInt(interp, argv[9 + argStart], &matID) != TCL_OK) {
-    opserr << "WARNING invalid matID\n";
+    opserr << OpenSees::PromptValueError
+           << "invalid material tag "
+           << argv[9+argStart]
+           << OpenSees::SignalMessageEnd;
     return TCL_ERROR;
   }
 
@@ -588,7 +594,10 @@ TclBasicBuilder_addTwentyEightNodeBrickUP(ClientData clientData, Tcl_Interp *int
     }
 
   if (Tcl_GetInt(interp, argv[21 + argStart], &matID) != TCL_OK) {
-    opserr << "WARNING invalid matID\n";
+    opserr << OpenSees::PromptValueError
+           << "invalid material tag "
+           << argv[21 + argStart]
+           << OpenSees::SignalMessageEnd;
     return TCL_ERROR;
   }
 
@@ -714,7 +723,7 @@ TclBasicBuilder_addBBarBrickUP(ClientData clientData, Tcl_Interp *interp, ArgSiz
     }
 
   if (Tcl_GetInt(interp, argv[9 + argStart], &matID) != TCL_OK) {
-    opserr << "WARNING invalid matID\n";
+    opserr << "WARNING invalid material tag\n";
     return TCL_ERROR;
   }
 
