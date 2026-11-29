@@ -1,6 +1,15 @@
 //===----------------------------------------------------------------------===//
 //
-//        OpenSees - Open System for Earthquake Engineering Simulation    
+//                                   xara
+//                              https://xara.so
+//
+//===----------------------------------------------------------------------===//
+//
+// Copyright (c) 2025, OpenSees/Xara Developers
+// All rights reserved.  No warranty, explicit or implicit, is provided.
+//
+// This source code is licensed under the BSD 2-Clause License.
+// See LICENSE file or https://opensource.org/licenses/BSD-2-Clause
 //
 //===----------------------------------------------------------------------===//
 //
@@ -30,6 +39,7 @@
 #include <XCP.h>
 #include <Domain.h>
 #include <ArgumentTracker.h>
+#include <CaseInsensitive.h>
 #include <section/PlaneSection.h>
 #include <FourNodeQuad.h>
 #include <FourNodeQuad3d.h>
@@ -74,82 +84,26 @@ struct PlaneElementProperties {
   Element::MassSource mass_sources;
 };
 
-static
-std::string toLower( const std::string & s )
-{
-  std::string copy = s;
-  transform( copy.begin( ), copy.end( ), copy.begin( ), 
-      [](unsigned char c) { return std::tolower(c); });
-  return copy;
-}
-
-static bool 
-equalsIgnoreCase(const std::string & lhs, const std::string & rhs )
-{
-  return toLower(lhs) == toLower( rhs );
-}
-
-
-class CaseInsensitive
-{
-public:
-  size_t operator( ) ( const std::string & s ) const
-  {  
-    static std::hash<std::string> hf;
-    return hf( toLower( s ) );
-  }
-  
-  bool operator( ) ( const std::string & lhs, const std::string & rhs ) const
-  {
-    return equalsIgnoreCase( lhs, rhs );
-  }
-};
 } // namespace
 
 using namespace OpenSees;
 
-
-
-static std::unordered_map<std::string, int, CaseInsensitive, CaseInsensitive> 
-NodeCounts = {
-  {"Q4",                          4},
-  {"Quad",                        4},
-  {"FourNodeQuad",                4},
-
-  {"FourNodeQuad3d",              4},
-  {"FourNodeQuadWithSensitivity", 4},
-
-  // {"Q1/P0",                       4},
-  // {"ConstantPressureVolumeQuad",  4},
-
-  {"Q/E4",                        4},
-  {"Q1/E4",                       4},
-  {"EnhancedQuad",                4},
-
-// Q8
-  {"Q8",                          8},
-  {"quad8n",                      8},
-  {"EightNodeQuad",               8},
-
-// Q9
-  {"Q9",                          9},
-  {"NineNodeQuad",                9},
-  {"quad9n",                      9},
-
-  {"SSPquad",                     4},
-  {"NineNodeMixedQuad",           9},
-  {"LagrangeQuad",                4},
-
-// T3
-  {"T3",                          3},
-  {"Tri31",                       3},
-  {"CST",                         3},
-
-// T6
-  {"T6",                          6},
-  {"SixNodeTri",                  6}
+static const
+std::unordered_map<PlaneElementType, int> 
+PlaneNodeCounts = {
+  {PlaneElementType::Qn,     4}, //
+  {PlaneElementType::Q4,     4},
+  {PlaneElementType::Q4_E5,  4},
+  {PlaneElementType::Q4_MV,  4},
+  {PlaneElementType::Q4_SSP, 4},
+  {PlaneElementType::Q4_LAG, 4},
+  {PlaneElementType::Q8,     8},
+  {PlaneElementType::Q9,     9},
+  //
+  {PlaneElementType::Tn,     3}, //
+  {PlaneElementType::T3,     3},
+  {PlaneElementType::T6,     6},
 };
-
 
 //
 // - 
@@ -191,7 +145,8 @@ TclBasicBuilder_addFourNodeQuad(ClientData clientData,
     element_type = PlaneElementType::Qn;
   }
   else if ((strcasecmp(element_name, "Q4") == 0) || 
-           (strcasecmp(element_name, "Quad") == 0) || 
+           (strcasecmp(element_name, "Quad") == 0) ||
+           (strcasecmp(element_name, "stdQuad") == 0) || 
            (strcasecmp(element_name, "FourNodeQuad") == 0)) {
     element_type = PlaneElementType::Q4;
   }
@@ -205,6 +160,7 @@ TclBasicBuilder_addFourNodeQuad(ClientData clientData,
     element_type = PlaneElementType::T3;
   }
   else if ((strcasecmp(element_name, "sixnodeTri") == 0) ||
+           (strcasecmp(element_name, "tri6n") == 0) ||
            (strcasecmp(element_name, "T6") == 0)) {
     element_type = PlaneElementType::T6;
   }
@@ -221,8 +177,7 @@ TclBasicBuilder_addFourNodeQuad(ClientData clientData,
     element_type = PlaneElementType::Q4_SSP;
   }
   else if ((strcasecmp(element_name, "Q8") == 0) || 
-           (strcasecmp(element_name, "quad8n") == 0) || 
-          //  (strcasecmp(element_name, "quad") == 0) ||
+           (strcasecmp(element_name, "quad8n") == 0) ||
            (strcasecmp(element_name, "EightNodeQuad") == 0)) {
     element_type = PlaneElementType::Q8;
   }
@@ -244,7 +199,8 @@ TclBasicBuilder_addFourNodeQuad(ClientData clientData,
   Xara::Tag tag;
   if (Tcl_GetInt(interp, argv[2], &tag) != TCL_OK) {
     opserr << OpenSees::PromptValueError 
-           << "invalid element tag " << argv[2] 
+           << "invalid element tag " 
+           << argv[2] 
            << OpenSees::SignalMessageEnd;
     return TCL_ERROR;
   }
@@ -254,12 +210,17 @@ TclBasicBuilder_addFourNodeQuad(ClientData clientData,
   //
   int nen = -1;
 
-  auto it = NodeCounts.find(argv[1]);
-  if (it != NodeCounts.end())
-    nen = it->second;
+  // auto it = NodeCounts.find(argv[1]);
+  // if (it != NodeCounts.end())
+  //   nen = it->second;
+  {
+    auto it = PlaneNodeCounts.find(element_type);
+    if (it != PlaneNodeCounts.end())
+      nen = it->second;
+  }
 
   int argi = 3;
-#if 0
+#if 1
   // read up to the highes number of nodes any quad might have: 9
   std::array<int,9> multi_nodes{};
   {
@@ -314,7 +275,7 @@ TclBasicBuilder_addFourNodeQuad(ClientData clientData,
         if (Tcl_GetInt(interp, list_argv[i], &node) != TCL_OK) {
           opserr << OpenSees::PromptValueError 
                  << "invalid node " << list_argv[i]
-                 << "\n";
+                 << OpenSees::SignalMessageEnd;
           return TCL_ERROR;
         }
         multi_nodes.push_back(node); 
@@ -438,10 +399,10 @@ TclBasicBuilder_addFourNodeQuad(ClientData clientData,
                  << OpenSees::SignalMessageEnd;
           return TCL_ERROR;
         }
-        if (Tcl_GetDouble(interp, argv[i], &rho) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &rho) != TCL_OK) {
           opserr << OpenSees::PromptValueError 
                  << "invalid density " << argv[i] 
-                 << "\n";
+                 << OpenSees::SignalMessageEnd;
           return TCL_ERROR;
         }
         tracker.consume(Position::Density);
@@ -455,7 +416,7 @@ TclBasicBuilder_addFourNodeQuad(ClientData clientData,
                  << OpenSees::SignalMessageEnd;
           return TCL_ERROR;
         }
-        if (Tcl_GetDouble(interp, argv[i], &p) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &p) != TCL_OK) {
           opserr << OpenSees::PromptValueError 
                  << "invalid pressure " << argv[i] 
                  << "\n";
@@ -467,6 +428,7 @@ TclBasicBuilder_addFourNodeQuad(ClientData clientData,
         i++;
         TCL_Char **b_argv = nullptr;
         ArgSize b_argc;
+        bool free_split = false;
         if (i == argc) {
           opserr << OpenSees::PromptValueError 
                  << "-b requires arguments"
@@ -474,21 +436,23 @@ TclBasicBuilder_addFourNodeQuad(ClientData clientData,
           return TCL_ERROR;
         }
         if ((i < argc+1) && 
-            (Tcl_GetDouble(interp, argv[i], &b1) == TCL_OK) && 
-            (Tcl_GetDouble(interp, argv[i+1], &b2) == TCL_OK)
+            (ReadFloat(interp, argv[i], &b1) == TCL_OK) && 
+            (i + 1 < argc) &&
+            (ReadFloat(interp, argv[i+1], &b2) == TCL_OK)
           ) {
           tracker.consume(Position::B1);
           tracker.consume(Position::B2);
+          i++;
         }
-        else if (Tcl_SplitList(interp, argv[i], &b_argc, &b_argv) == TCL_OK && b_argc == 2) {
-          if (Tcl_GetDouble(interp, b_argv[0], &b1) != TCL_OK) {
+        else if ((free_split = (Tcl_SplitList(interp,argv[i],&b_argc,&b_argv) == TCL_OK)) && b_argc == 2) {
+          if (ReadFloat(interp, b_argv[0], &b1) != TCL_OK) {
             opserr << OpenSees::PromptValueError 
                    << "invalid b1 " << b_argv[0] 
                    << "\n";
             Tcl_Free((char *)b_argv);
             return TCL_ERROR;
           }
-          if (Tcl_GetDouble(interp, b_argv[1], &b2) != TCL_OK) {
+          if (ReadFloat(interp, b_argv[1], &b2) != TCL_OK) {
             opserr << OpenSees::PromptValueError 
                    << "invalid b2 " << b_argv[1] 
                    << "\n";
@@ -500,6 +464,8 @@ TclBasicBuilder_addFourNodeQuad(ClientData clientData,
           Tcl_Free((char *)b_argv);
         }
         else {
+          if (free_split)
+            Tcl_Free((char *)b_argv);
           opserr << OpenSees::PromptValueError 
                  << "invalid b " << argv[i] 
                  << "\n";
@@ -522,7 +488,7 @@ TclBasicBuilder_addFourNodeQuad(ClientData clientData,
         if (position == Position::Material) {
           position = Position::Thickness;
         }
-        else if (position == Position::Thickness) {
+        else if (position == Position::Thickness && (i+1 < argc)) {
           position = Position::Material;
           type = argv[i+1];
         }
@@ -549,7 +515,7 @@ TclBasicBuilder_addFourNodeQuad(ClientData clientData,
           break;
     
         case Position::Thickness:
-          if (Tcl_GetDouble(interp, argv[i], &thickness) != TCL_OK) {
+          if (ReadFloat(interp, argv[i], &thickness) != TCL_OK) {
             opserr << OpenSees::PromptValueError << "invalid thickness\n";
             return TCL_ERROR;
           }
@@ -572,7 +538,7 @@ TclBasicBuilder_addFourNodeQuad(ClientData clientData,
           break;
         
         case Position::Pressure:
-          if (Tcl_GetDouble(interp, argv[i], &p) != TCL_OK) {
+          if (ReadFloat(interp, argv[i], &p) != TCL_OK) {
             opserr << OpenSees::PromptValueError << "invalid pressure\n";
             return TCL_ERROR;
           }
@@ -580,7 +546,7 @@ TclBasicBuilder_addFourNodeQuad(ClientData clientData,
           break;
 
         case Position::Density:
-          if (Tcl_GetDouble(interp, argv[i], &rho) != TCL_OK) {
+          if (ReadFloat(interp, argv[i], &rho) != TCL_OK) {
             opserr << OpenSees::PromptValueError << "invalid density\n";
             return TCL_ERROR;
           }
@@ -589,7 +555,7 @@ TclBasicBuilder_addFourNodeQuad(ClientData clientData,
           break;
 
         case Position::B1:
-          if (Tcl_GetDouble(interp, argv[i], &b1) != TCL_OK) {
+          if (ReadFloat(interp, argv[i], &b1) != TCL_OK) {
             opserr << OpenSees::PromptValueError << "invalid b1\n";
             return TCL_ERROR;
           }
@@ -597,7 +563,7 @@ TclBasicBuilder_addFourNodeQuad(ClientData clientData,
           break;
 
         case Position::B2:
-          if (Tcl_GetDouble(interp, argv[i], &b2) != TCL_OK) {
+          if (ReadFloat(interp, argv[i], &b2) != TCL_OK) {
             opserr << OpenSees::PromptValueError << "invalid b2\n";
             return TCL_ERROR;
           }
@@ -607,7 +573,9 @@ TclBasicBuilder_addFourNodeQuad(ClientData clientData,
         case Position::End:
         default:
           opserr << OpenSees::PromptParseError
-                 << "unexpected argument " << argv[i] << "\n";
+                 << "unexpected argument " 
+                 << argv[i] 
+                 << OpenSees::SignalMessageEnd;
           return TCL_ERROR;
       }
     }
@@ -644,6 +612,12 @@ TclBasicBuilder_addFourNodeQuad(ClientData clientData,
     }
   }
 
+  // {
+  //   if (nd_mat == nullptr) {
+  //     opserr << OpenSees::PromptValueError << "invalid material\n";
+  //     return TCL_ERROR;
+  //   }
+  // }
 
 
   //
@@ -651,10 +625,6 @@ TclBasicBuilder_addFourNodeQuad(ClientData clientData,
   //
   Element* theElement = nullptr;
   if (nen == 3) {
-    if (nd_mat == nullptr) {
-      opserr << OpenSees::PromptValueError << "invalid material\n";
-      return TCL_ERROR;
-    }
 
     std::array<int, 3> nodes;
     for (int i=0; i<3; i++)
@@ -679,7 +649,8 @@ TclBasicBuilder_addFourNodeQuad(ClientData clientData,
           new LagrangeQuad<4,4>(tag, nodes, *mat_2d,
                                 thickness, p, rho, b1, b2);
 
-    } else {
+    }
+    else {
       if (nd_mat == nullptr) {
         opserr << OpenSees::PromptValueError 
                << "invalid material" 
@@ -772,7 +743,8 @@ TclBasicBuilder_addFourNodeQuad(ClientData clientData,
   //
   //
   if (builder->getDomain()->addElement(theElement) == false) {
-    opserr << OpenSees::PromptValueError << "could not add element to the domain\n";
+    opserr << OpenSees::PromptValueError 
+           << "could not add element to the domain\n";
     delete theElement;
     return TCL_ERROR;
   }
@@ -815,36 +787,38 @@ TclBasicBuilder_addConstantPressureVolumeQuad(ClientData clientData,
   double thickness = 1.0;
 
   if (Tcl_GetInt(interp, argv[argStart], &tag) != TCL_OK) {
-    opserr << OpenSees::PromptValueError << "invalid eleTag" << "\n";
+    opserr << OpenSees::PromptValueError 
+           << "invalid element tag " 
+           << argv[argStart]
+           << "\n";
     return TCL_ERROR;
   }
+
   if (Tcl_GetInt(interp, argv[1 + argStart], &nodes[0]) != TCL_OK) {
-    opserr << OpenSees::PromptValueError << "invalid iNode\n";
+    opserr << OpenSees::PromptValueError << "invalid node\n";
     return TCL_ERROR;
   }
-
   if (Tcl_GetInt(interp, argv[2 + argStart], &nodes[1]) != TCL_OK) {
-    opserr << OpenSees::PromptValueError << "invalid jNode\n";
+    opserr << OpenSees::PromptValueError << "invalid node\n";
     return TCL_ERROR;
   }
-
   if (Tcl_GetInt(interp, argv[3 + argStart], &nodes[2]) != TCL_OK) {
-    opserr << OpenSees::PromptValueError << "invalid kNode\n";
+    opserr << OpenSees::PromptValueError << "invalid node\n";
     return TCL_ERROR;
   }
-
   if (Tcl_GetInt(interp, argv[4 + argStart], &nodes[3]) != TCL_OK) {
-    opserr << OpenSees::PromptValueError << "invalid lNode\n";
+    opserr << OpenSees::PromptValueError << "invalid node\n";
     return TCL_ERROR;
   }
 
-  if (Tcl_GetDouble(interp, argv[5 + argStart], &thickness) != TCL_OK) {
+  //
+  if (ReadFloat(interp, argv[5 + argStart], &thickness) != TCL_OK) {
     opserr << OpenSees::PromptValueError << "invalid thickness\n";
     return TCL_ERROR;
   }
 
   if (Tcl_GetInt(interp, argv[6 + argStart], &matID) != TCL_OK) {
-    opserr << OpenSees::PromptValueError << "invalid matID\n";
+    opserr << OpenSees::PromptValueError << "invalid material tag\n";
     return TCL_ERROR;
   }
 
@@ -870,12 +844,11 @@ TclBasicBuilder_addConstantPressureVolumeQuad(ClientData clientData,
 #endif
 
 
-/*  *****************************************************************************
-
-    N I N E   N O D E   M I X E D  Q U A D
-
-    *****************************************************************************
- */
+// *****************************************************************************
+//
+//  N I N E   N O D E   M I X E D  Q U A D
+//
+// *****************************************************************************
 
 int
 TclBasicBuilder_addNineNodeMixedQuad(ClientData clientData, Tcl_Interp *interp,
@@ -906,7 +879,7 @@ TclBasicBuilder_addNineNodeMixedQuad(ClientData clientData, Tcl_Interp *interp,
   int matID;
 
   if (Tcl_GetInt(interp, argv[argStart], &tag) != TCL_OK) {
-    opserr << OpenSees::PromptValueError << "invalid NineNodeMixedQuad eleTag" << "\n";
+    opserr << OpenSees::PromptValueError << "invalid eleTag" << "\n";
     return TCL_ERROR;
   }
 
@@ -956,7 +929,7 @@ TclBasicBuilder_addNineNodeMixedQuad(ClientData clientData, Tcl_Interp *interp,
   }
 
   if (Tcl_GetInt(interp, argv[10 + argStart], &matID) != TCL_OK) {
-    opserr << OpenSees::PromptValueError << "invalid matID\n";
+    opserr << OpenSees::PromptValueError << "invalid material tag\n";
     return TCL_ERROR;
   }
 
@@ -1019,26 +992,29 @@ TclBasicBuilder_addFourNodeQuadWithSensitivity(ClientData clientData,
     return TCL_ERROR;
   }
   if (Tcl_GetInt(interp, argv[1 + argStart], &iNode) != TCL_OK) {
-    opserr << OpenSees::PromptValueError << "invalid iNode\n";
+    opserr << OpenSees::PromptValueError 
+           << "invalid node "
+           << argv[1 + argStart]
+           << OpenSees::SignalMessageEnd;
     return TCL_ERROR;
   }
 
   if (Tcl_GetInt(interp, argv[2 + argStart], &jNode) != TCL_OK) {
-    opserr << OpenSees::PromptValueError << "invalid jNode\n";
+    opserr << OpenSees::PromptValueError << "invalid node\n";
     return TCL_ERROR;
   }
 
   if (Tcl_GetInt(interp, argv[3 + argStart], &kNode) != TCL_OK) {
-    opserr << OpenSees::PromptValueError << "invalid kNode\n";
+    opserr << OpenSees::PromptValueError << "invalid node\n";
     return TCL_ERROR;
   }
 
   if (Tcl_GetInt(interp, argv[4 + argStart], &lNode) != TCL_OK) {
-    opserr << OpenSees::PromptValueError << "invalid lNode\n";
+    opserr << OpenSees::PromptValueError << "invalid node\n";
     return TCL_ERROR;
   }
 
-  if (Tcl_GetDouble(interp, argv[5 + argStart], &thickness) != TCL_OK) {
+  if (ReadFloat(interp, argv[5 + argStart], &thickness) != TCL_OK) {
     opserr << OpenSees::PromptValueError << "invalid thickness\n";
     return TCL_ERROR;
   }
@@ -1046,24 +1022,24 @@ TclBasicBuilder_addFourNodeQuadWithSensitivity(ClientData clientData,
   TCL_Char *type = argv[6 + argStart];
 
   if (Tcl_GetInt(interp, argv[7 + argStart], &matID) != TCL_OK) {
-    opserr << OpenSees::PromptValueError << "invalid matID\n";
+    opserr << OpenSees::PromptValueError << "invalid material tag\n";
     return TCL_ERROR;
   }
 
   if ((argc - argStart) > 11) {
-    if (Tcl_GetDouble(interp, argv[8 + argStart], &p) != TCL_OK) {
+    if (ReadFloat(interp, argv[8 + argStart], &p) != TCL_OK) {
       opserr << OpenSees::PromptValueError << "invalid pressure\n";
       return TCL_ERROR;
     }
-    if (Tcl_GetDouble(interp, argv[9 + argStart], &r) != TCL_OK) {
+    if (ReadFloat(interp, argv[9 + argStart], &r) != TCL_OK) {
       opserr << OpenSees::PromptValueError << "invalid rho\n";
       return TCL_ERROR;
     }
-    if (Tcl_GetDouble(interp, argv[10 + argStart], &b1) != TCL_OK) {
+    if (ReadFloat(interp, argv[10 + argStart], &b1) != TCL_OK) {
       opserr << OpenSees::PromptValueError << "invalid b1\n";
       return TCL_ERROR;
     }
-    if (Tcl_GetDouble(interp, argv[11 + argStart], &b2) != TCL_OK) {
+    if (ReadFloat(interp, argv[11 + argStart], &b2) != TCL_OK) {
       opserr << OpenSees::PromptValueError << "invalid b2\n";
       return TCL_ERROR;
     }
@@ -1077,11 +1053,13 @@ TclBasicBuilder_addFourNodeQuadWithSensitivity(ClientData clientData,
   // now create the FourNodeQuad and add it to the Domain
   FourNodeQuadWithSensitivity *theFourNodeQuadWithSensitivity =
       new FourNodeQuadWithSensitivity(tag, iNode, jNode, kNode,
-                                      lNode, *theMaterial, type, thickness, p,
+                                      lNode, *theMaterial, type, 
+                                      thickness, p,
                                       r, b1, b2);
 
   if (builder->getDomain()->addElement(theFourNodeQuadWithSensitivity) == false) {
-    opserr << OpenSees::PromptValueError << "could not add element to the domain\n";
+    opserr << OpenSees::PromptValueError 
+           << "Failed to add element to the domain\n";
     delete theFourNodeQuadWithSensitivity;
     return TCL_ERROR;
   }
@@ -1163,27 +1141,27 @@ TclBasicBuilder_addFourNodeQuadUP(ClientData clientData, Tcl_Interp *interp,
     return TCL_ERROR;
   }
 
-  if (Tcl_GetDouble(interp, argv[5 + argStart], &thickness) != TCL_OK) {
+  if (ReadFloat(interp, argv[5 + argStart], &thickness) != TCL_OK) {
     opserr << OpenSees::PromptValueError << "invalid thickness\n";
     return TCL_ERROR;
   }
 
   if (Tcl_GetInt(interp, argv[6 + argStart], &matID) != TCL_OK) {
-    opserr << OpenSees::PromptValueError << "invalid matID\n";
+    opserr << OpenSees::PromptValueError << "invalid material tag\n";
     return TCL_ERROR;
   }
 
-  if (Tcl_GetDouble(interp, argv[7 + argStart], &bk) != TCL_OK) {
+  if (ReadFloat(interp, argv[7 + argStart], &bk) != TCL_OK) {
     opserr << OpenSees::PromptValueError << "invalid fluid bulk modulus\n";
     return TCL_ERROR;
   }
 
-  if (Tcl_GetDouble(interp, argv[8 + argStart], &r) != TCL_OK) {
+  if (ReadFloat(interp, argv[8 + argStart], &r) != TCL_OK) {
     opserr << OpenSees::PromptValueError << "invalid fluid mass density\n";
     return TCL_ERROR;
   }
 
-  if (Tcl_GetDouble(interp, argv[9 + argStart], &perm1) != TCL_OK) {
+  if (ReadFloat(interp, argv[9 + argStart], &perm1) != TCL_OK) {
     opserr << OpenSees::PromptValueError << "invalid lateral permeability\n";
     return TCL_ERROR;
   }
@@ -1217,7 +1195,7 @@ TclBasicBuilder_addFourNodeQuadUP(ClientData clientData, Tcl_Interp *interp,
     return TCL_ERROR;
 
 
-  // now create the FourNodeQuadUP and add it to the Domain
+  // now create the element and add it to the Domain
   FourNodeQuadUP *theFourNodeQuadUP = new FourNodeQuadUP(
       tag, nodes, *theMaterial, "PlaneStrain",
       thickness, bk, r, perm1, perm2, b1, b2, p);
@@ -1232,11 +1210,11 @@ TclBasicBuilder_addFourNodeQuadUP(ClientData clientData, Tcl_Interp *interp,
 }
 
 
-//  *****************************************************************************
+// *****************************************************************************
 //
-//  9-4-N O D E  Q U A D  U_P
+//  9-4-NODE  QUAD  U_P
 //
-//  *****************************************************************************
+// *****************************************************************************
 
 int
 TclBasicBuilder_addNineFourNodeQuadUP(ClientData clientData, Tcl_Interp *interp,
@@ -1285,7 +1263,7 @@ TclBasicBuilder_addNineFourNodeQuadUP(ClientData clientData, Tcl_Interp *interp,
   }
 
   if (Tcl_GetInt(interp, argv[11 + argStart], &matID) != TCL_OK) {
-    opserr << OpenSees::PromptValueError << "invalid matID\n";
+    opserr << OpenSees::PromptValueError << "invalid material tag\n";
     return TCL_ERROR;
   }
 
@@ -1332,11 +1310,6 @@ TclBasicBuilder_addNineFourNodeQuadUP(ClientData clientData, Tcl_Interp *interp,
       Ninetag, Node[0], Node[1], Node[2], Node[3], Node[4],
       Node[5], Node[6], Node[7], Node[8], *theMaterial, "PlaneStrain",
       thickness, bk, r, perm1, perm2, b1, b2);
-
-  if (theNineFourNodeQuadUP == 0) {
-    opserr << OpenSees::PromptValueError << "ran out of memory creating element\n";
-    return TCL_ERROR;
-  }
 
   if (builder->getDomain()->addElement(theNineFourNodeQuadUP) == false) {
     opserr << OpenSees::PromptValueError << "could not add element to the domain\n";
@@ -1393,7 +1366,7 @@ TclBasicBuilder_addBBarFourNodeQuadUP(ClientData clientData, Tcl_Interp *interp,
     return TCL_ERROR;
   }
   if (Tcl_GetInt(interp, argv[1 + argStart], &nodes[0]) != TCL_OK) {
-    opserr << OpenSees::PromptValueError << "invalid iNode\n";
+    opserr << OpenSees::PromptValueError << "invalid node\n";
     return TCL_ERROR;
   }
 
@@ -1412,13 +1385,13 @@ TclBasicBuilder_addBBarFourNodeQuadUP(ClientData clientData, Tcl_Interp *interp,
     return TCL_ERROR;
   }
 
-  if (Tcl_GetDouble(interp, argv[5 + argStart], &thickness) != TCL_OK) {
+  if (ReadFloat(interp, argv[5 + argStart], &thickness) != TCL_OK) {
     opserr << OpenSees::PromptValueError << "invalid thickness\n";
     return TCL_ERROR;
   }
 
   if (Tcl_GetInt(interp, argv[6 + argStart], &matID) != TCL_OK) {
-    opserr << OpenSees::PromptValueError << "invalid matID\n";
+    opserr << OpenSees::PromptValueError << "invalid material tag\n";
     return TCL_ERROR;
   }
 
