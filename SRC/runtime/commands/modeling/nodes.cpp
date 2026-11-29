@@ -49,15 +49,15 @@ TclCommand_wipeNodes(ClientData context, Tcl_Interp *interp,
 
 int
 XaraCmd_node(ClientData context, 
-                   Tcl_Interp *interp,
-                   ArgSize argc,
-                   TCL_Char ** const argv)
+              Tcl_Interp *interp,
+              ArgSize argc,
+              TCL_Char ** const argv)
 {
   assert(context != nullptr);
 
   ModelRegistry *builder = static_cast<ModelRegistry*>(context);
 
-  Domain *theTclDomain = builder->getDomain();
+  Domain *domain = builder->getDomain();
 
   int ndm = builder->getNDM();
   int ndf = builder->getNDF();
@@ -89,7 +89,7 @@ XaraCmd_node(ClientData context,
   double xLoc=0, yLoc=0, zLoc=0;
   if (ndm >= 1 && argc >= 3) {
     // create a node in 1d space
-    if (GetDoubleParam(interp, *theTclDomain, argv[2], &xLoc, coord_params[0]) != TCL_OK) {
+    if (GetDoubleParam(interp, *domain, argv[2], &xLoc, coord_params[0]) != TCL_OK) {
       opserr << OpenSees::PromptValueError 
              << "invalid coordinate " << argv[2] 
              << OpenSees::SignalMessageEnd;
@@ -98,8 +98,8 @@ XaraCmd_node(ClientData context,
   }
 
   if (ndm >= 2 && argc >= 4) {
-    if (GetDoubleParam(interp, *theTclDomain, argv[3], &yLoc, coord_params[1]) != TCL_OK) {
-    // if (Tcl_GetDouble(interp, argv[3], &yLoc) != TCL_OK) {
+    if (GetDoubleParam(interp, *domain, argv[3], &yLoc, coord_params[1]) != TCL_OK) {
+    // if (ReadFloat(interp, argv[3], &yLoc) != TCL_OK) {
       opserr << OpenSees::PromptValueError 
              << "invalid 2nd coordinate " << argv[3]
              << OpenSees::SignalMessageEnd;
@@ -108,7 +108,7 @@ XaraCmd_node(ClientData context,
   }
 
   if (ndm >= 3 && argc >= 5) {
-    if (GetDoubleParam(interp, *theTclDomain, argv[4], &zLoc, coord_params[2]) != TCL_OK) {
+    if (GetDoubleParam(interp, *domain, argv[4], &zLoc, coord_params[2]) != TCL_OK) {
       opserr << OpenSees::PromptValueError 
              << "invalid 3rd coordinate " << argv[4]
              << OpenSees::SignalMessageEnd;
@@ -118,7 +118,7 @@ XaraCmd_node(ClientData context,
 
   // check for -ndf override option
   int currentArg = 2 + ndm;
-  if (currentArg < argc && strcmp(argv[currentArg], "-ndf") == 0) {
+  if (currentArg < argc && ArgMatch(argv[currentArg], "-ndf")) {
     if (Tcl_GetInt(interp, argv[currentArg + 1], &ndf) != TCL_OK) {
       opserr << OpenSees::PromptValueError 
              << "invalid nodal ndf given for node " << tag 
@@ -139,27 +139,15 @@ XaraCmd_node(ClientData context,
     theNode = new Node(tag, ndf, xLoc, yLoc);
     break;
   case 3:
-#if 0
-    if (getenv("NODE")) {
-      switch (ndf) {
-        case 3:
-          theNode = new NodeND<3, 3>(tag, xLoc, yLoc, zLoc);
-          break;
-        case 6:
-          theNode = new NodeND<3, 6>(tag, xLoc, yLoc, zLoc);
-          break;
-        default:
-          theNode = new HeapNode(tag, ndf, xLoc, yLoc, zLoc);
-          break;
-      }
-    } else
-#endif
-      theNode = new Node(tag, ndf, xLoc, yLoc, zLoc, builder->getRotationType());
+    theNode = new Node(tag, ndf, xLoc, yLoc, zLoc, builder->getRotationType());
     break;
   }
 
+  //
+  //
+  //
   while (currentArg < argc) {
-    if (strcmp(argv[currentArg], "-mass") == 0) {
+    if (ArgMatch(argv[currentArg], "-mass")) {
       currentArg++;
       if (argc < currentArg + ndf) {
         opserr << OpenSees::PromptValueError 
@@ -173,22 +161,23 @@ XaraCmd_node(ClientData context,
       Matrix mass(ndf, ndf);
       for (int i = 0; i < ndf; ++i) {
         if (Tcl_GetDouble(interp, argv[currentArg++], &theMass) != TCL_OK) {
-          opserr << OpenSees::PromptValueError << "invalid nodal mass term";
-          opserr << " at dof " << i + 1 << "\n";
+          opserr << OpenSees::PromptValueError 
+                 << "invalid nodal mass term at dof " << i + 1 
+                 << "\n";
           return TCL_ERROR;
         }
         mass(i, i) = theMass;
       }
       theNode->setMass(mass);
-    } 
-    else if (strcmp(argv[currentArg], "-dispLoc") == 0) {
+    }
+    else if (ArgMatch(argv[currentArg], "-dispLoc")) {
       
       opswrn << G3_WARN_PROMPT
              << "-dispLoc option is no longer supported\n"
              << OpenSees::SignalMessageEnd;
       currentArg += 1+ndm;
     } 
-    else if (strcmp(argv[currentArg], "-disp") == 0) {
+    else if (ArgMatch(argv[currentArg], "-disp")) {
       currentArg++;
       if (argc < currentArg + ndf) {
         opserr << OpenSees::PromptValueError << "incorrect number of nodal disp terms\n";
@@ -209,8 +198,8 @@ XaraCmd_node(ClientData context,
       }
       theNode->setTrialDisp(disp);
       theNode->commitState();
-    } 
-    else if (strcmp(argv[currentArg], "-vel") == 0) {
+    }
+    else if (ArgMatch(argv[currentArg], "-vel")) {
       currentArg++;
       if (argc < currentArg + ndf) {
         opserr << OpenSees::PromptValueError 
@@ -256,7 +245,7 @@ XaraCmd_node(ClientData context,
   //
   // add the node to the domain
   //
-  if (theTclDomain->addNode(theNode) == false) {
+  if (domain->addNode(theNode) == false) {
     opserr << OpenSees::PromptValueError << "failed to add node to the domain\n";
     delete theNode;
     return TCL_ERROR;
@@ -391,8 +380,8 @@ XaraCmd_getNDM(ClientData context, Tcl_Interp *interp, ArgSize argc, TCL_Char **
     }
     const Vector &coords = theNode->getCrds();
     ndm = coords.Size();
-
-  } else {
+  }
+  else {
     ndm = builder->getNDM();
   }
 
@@ -421,8 +410,8 @@ XaraCmd_getNDF(ClientData context, Tcl_Interp *interp, ArgSize argc, TCL_Char **
       return TCL_ERROR;
     }
     ndf = theNode->getNumberDOF();
-
-  } else {
+  }
+  else {
     ndf = builder->getNDF();
   }
 
