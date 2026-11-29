@@ -33,9 +33,9 @@
 #include <CorotTruss.h>
 #include <CorotTrussSection.h>
 #include <FrameFiberSection3d.h>
-#include <FrameSolidSection3d.h>
 
-#ifdef _MSC_VER
+
+#if defined(_MSC_VER) && !defined(strcasecmp)
 #  include <string.h>
 #  define strcasecmp _stricmp
 #else
@@ -109,15 +109,15 @@ CreateTruss(ClientData clientData,
   // 2. Keywords 
   //
   for (int i=node_end; i<argc; i++) {
-    if (strcmp(argv[i], "-rho") == 0) {
-      if (argc == ++i || Tcl_GetDouble(interp, argv[i], &rho) != TCL_OK) {
+    if (ArgMatch(argv[i], "-rho")) {
+      if (argc == ++i || ReadFloat(interp, argv[i], &rho) != TCL_OK) {
         opserr << OpenSees::PromptValueError
                << "failed to read density\n";
         return TCL_ERROR;
       }
       tracker.consume(Positions::Density);
     }
-    else if (strcmp(argv[i], "-strain") == 0) {
+    else if (ArgMatch(argv[i], "-strain")) {
       if (i+1 >= argc) {
         opserr << OpenSees::PromptValueError
                << "Missing required argument for strain"
@@ -133,7 +133,7 @@ CreateTruss(ClientData clientData,
       }
     }
 
-    else if (strcmp(argv[i], "-section") == 0) {
+    else if (ArgMatch(argv[i], "-section")) {
       int sec;
       if (argc == ++i || Tcl_GetInt(interp, argv[i], &sec) != TCL_OK) {
         opserr << OpenSees::PromptValueError
@@ -149,7 +149,7 @@ CreateTruss(ClientData clientData,
       tracker.consume(Positions::Material);
     }
 
-    else if (strcmp(argv[i], "-material") == 0) {
+    else if (ArgMatch(argv[i], "-material")) {
       int mat;
       if (argc == ++i || Tcl_GetInt(interp, argv[i], &mat) != TCL_OK) {
         opserr << OpenSees::PromptValueError
@@ -164,7 +164,7 @@ CreateTruss(ClientData clientData,
     }
     else if ((strcasecmp(argv[i], "-A") == 0) ||
              (strcasecmp(argv[i], "-area") == 0)) {
-      if (argc == ++i || Tcl_GetDouble(interp, argv[i], &area) != TCL_OK) {
+      if (argc == ++i || ReadFloat(interp, argv[i], &area) != TCL_OK) {
         opserr << OpenSees::PromptValueError
                << "failed to read area\n";
         return TCL_ERROR;
@@ -251,7 +251,7 @@ CreateTruss(ClientData clientData,
       }
 
       case Positions::Density:
-        if (Tcl_GetDouble(interp, argv[i], &rho) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &rho) != TCL_OK) {
           opserr << OpenSees::PromptValueError
                  << "failed to read density\n";
           return TCL_ERROR;
@@ -285,7 +285,7 @@ CreateTruss(ClientData clientData,
         break;
       
       case Positions::Area:
-        if (Tcl_GetDouble(interp, argv[i], &area) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &area) != TCL_OK) {
           opserr << OpenSees::PromptValueError
                  << "failed to read area\n";
           return TCL_ERROR;
@@ -336,6 +336,7 @@ CreateTruss(ClientData clientData,
       }
       tracker.increment();
     }
+    opserr << OpenSees::SignalMessageEnd;
     return TCL_ERROR;
   }
 
@@ -381,7 +382,6 @@ CreateTruss(ClientData clientData,
     }
   }
   else if (strstr(argv[1], "Corot") != nullptr && strstr(argv[1], "2") == nullptr) {
-
 
     if (builder->getDomain()->addElement(new CorotTrussSection(tag, ndm, nodes[0], nodes[1], *section, rho, cMass, doRayleigh))) {
       status = TCL_OK;
