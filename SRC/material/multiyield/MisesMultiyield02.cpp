@@ -76,8 +76,8 @@ MisesMultiyield02::MisesMultiyield02 (
 )
 /* : NDMaterial(tag,ND_TAG_MisesMultiyield02), currentStress(),
    trialStress(), currentStrain(), strainRate(),consistentTangent(6,6)*/
-   : NDMaterial(tag,ND_TAG_MisesMultiyield02), m_data{},
-     consistentTangent(6,6)
+  : NDMaterial(tag,ND_TAG_MisesMultiyield02), m_data{},
+    consistentTangent(6,6)
 {
 
   //
@@ -282,10 +282,11 @@ MisesMultiyield02::getTangent()
         if (i<3 && j<3) theTangent(i,j) += (refBulkModulus - 2.*refShearModulus/3.);
       } //for  
     }
-  } //  if (loadStage == 1 && e2p == 0) {
+  } //  if (loadStage == 1 && e2p == 0)
 
 
-  if (loadStage != 1) {  // linear elastic
+  if (loadStage != 1) {
+    // linear elastic
     {
       opserr << "FATAL:MisesMultiyield02::can not deal with linear elastic" 
           << endln; 
@@ -294,7 +295,7 @@ MisesMultiyield02::getTangent()
   }
   else {
 		theTangent.addMatrix(0.0,consistentTangent,1.0);
-  } // else
+  }
 
   return theTangent;
 }
@@ -366,13 +367,13 @@ MisesMultiyield02::getStress()
     }
 
     //
-    //--------- add consistent tangent part code -------------------
+    //--------- add consistent tangent code -------------------
     //
     // unitTensor = I*I 
     static Matrix unitTensor(6,6);
     unitTensor.Zero();
-    for(int i=0;i<3;i++){
-      for(int j=0;j<3;j++){
+    for(int i=0;i<3;i++) {
+      for(int j=0;j<3;j++) {
         unitTensor(i,j)=1.0;
       }
     }
@@ -384,11 +385,10 @@ MisesMultiyield02::getStress()
     tempTangent /= -3.0;
     dTrialStressdStrain.addMatrix(1.0, tempTangent,1.0);
 
-  //	opserr << "step6. getStress, change into total strain trialStress is," << trialStress.deviator()<< endln;
+    //	opserr << "step6. getStress, change into total strain trialStress is," << trialStress.deviator()<< endln;
 
 
     //--------------------------------------------------------------------
-
 
     // volume stress change
     double volum = refBulkModulus*(strainRate.volume()*3.);
@@ -404,8 +404,8 @@ MisesMultiyield02::getStress()
 
     dTrialStressdStrain.addMatrix(1.0,unitTensor,refBulkModulus);
 
-  //	opserr << "step7. getStress, deal with volume, trialStress is," << trialStress.t2Vector()<< endln;
-  //	opserr << "step7. getStress, deal with volume, dTrialStressdStrain is," << dTrialStressdStrain<< endln;
+    //	opserr << "step7. getStress, deal with volume, trialStress is," << trialStress.t2Vector()<< endln;
+    //	opserr << "step7. getStress, deal with volume, dTrialStressdStrain is," << dTrialStressdStrain<< endln;
 
 
     // save consistent tangent into consistangent
@@ -471,26 +471,28 @@ MisesMultiyield02::revertToStart()
   strainRate.Zero();
   subStrainRate.Zero();
 	devia.Zero();
-	for (int i = 0; i<=m_data.numOfSurfaces; i++){
+	for (int i = 0; i<=m_data.numOfSurfaces; i++) {
 		theSurfaces[i].setCenter(devia);
 		committedSurfaces[i].setCenter(devia);
 	}
 
-// AddingSensitivity:BEGIN /////////////////////////////////
+  //
+  // AddingSensitivity
+  //
 	if (SHVs != 0) 
 		SHVs->Zero();
 	// .... more .....
 	parameterID = 0;        
-/*
+  /*
 	dCommittedMultiSurfaceSize=0;
 	dCommittedMultiSurfacePlastModul=0;
 	dMultiSurfaceCenter=0;
 	dCommittedMultiSurfaceCenter=0;
 	dVolume=0.0;
-*/	
+  */
 	int numOfSurfaces = m_data.numOfSurfaces;
-	for (int i=0; i<numOfSurfaces+1; i++){
-		for(int j=0;j<myNumGrads;j++){
+	for (int i=0; i<numOfSurfaces+1; i++) {
+		for(int j=0;j<myNumGrads;j++) {
 			if (dMultiSurfaceCenter !=0)
 				for(int k=0;k<6;k++) dMultiSurfaceCenter[k+i*6+j*6*(numOfSurfaces+1)]=0.0;
 			if (dCommittedMultiSurfaceSize !=0)
@@ -501,14 +503,14 @@ MisesMultiyield02::revertToStart()
 				if (dCommittedMultiSurfaceCenter !=0)
 					dCommittedMultiSurfaceCenter[k+i*6+j*6*(numOfSurfaces+1)]=0.0;
 		}
-	} //for
+	}
 
 	if (surfacesSensitivityMark !=0)
 		for (int i=0; i<myNumGrads; i++)
 			surfacesSensitivityMark[i]=0;
 
 
-// AddingSensitivity:END //////////////////////////////////
+  // AddingSensitivity:END //////////////////////////////////
 
 	return 0;
 }
@@ -724,7 +726,7 @@ MisesMultiyield02::getCommittedStrain() const
 // NOTE: surfaces[0] is not used 
 void 
 MisesMultiyield02::setUpSurfaces(double * gredu)
-{ 
+{
   double residualPress = m_data.residualPress;
   double refPressure = m_data.refPressure;
   double pressDependCoeff =m_data.pressDependCoeff;
@@ -733,13 +735,14 @@ MisesMultiyield02::setUpSurfaces(double * gredu)
   double cohesion = m_data.cohesion;
   double peakShearStrain = m_data.peakShearStrain;
 
-	double  stress1, stress2, strain1, strain2, size, elasto_plast_modul, plast_modul;
 	double pi = 3.14159265358979;
 	double refStrain=0;
 	double peakShear=0;
 	double coneHeight=0;
 
-	if (gredu == 0) {  //automatic generation of surfaces
+	double  stress1, stress2, strain1, strain2, size, elasto_plast_modul, plast_modul;
+	if (gredu == 0) {
+    // automatic generation of surfaces
 	  if (frictionAngle > 0) {
 	    double sinPhi = std::sin(frictionAngle * pi/180.);
 	    double Mnys = 6.*sinPhi/(3.-sinPhi);
@@ -749,8 +752,8 @@ MisesMultiyield02::setUpSurfaces(double * gredu)
 		  refStrain = (peakShearStrain * peakShear) 
 			            / (refShearModulus * peakShearStrain - peakShear);
 		}
-
-	  else if (frictionAngle == 0.) { // cohesion = peakShearStrength
+	  else if (frictionAngle == 0.) {
+      // cohesion = peakShearStrength
 		  peakShear = cohesion;
 		  refStrain = (peakShearStrain * peakShear) 
 			            / (refShearModulus * peakShearStrain - peakShear);
@@ -759,7 +762,7 @@ MisesMultiyield02::setUpSurfaces(double * gredu)
 	
 	  double stressInc = peakShear / numOfSurfaces;
 
-	  for (int ii=1; ii<=numOfSurfaces; ii++){
+	  for (int ii=1; ii<=numOfSurfaces; ii++) {
       stress1 = ii * stressInc; 
       stress2 = stress1 + stressInc;
       strain1 = stress1 * refStrain / (refShearModulus * refStrain - stress1);
@@ -788,20 +791,24 @@ MisesMultiyield02::setUpSurfaces(double * gredu)
       }
 		}  // ii
 	} 
-  else {  //user defined surfaces
-    if (frictionAngle > 0) {   // ignore user defined frictionAngle 
+  else {
+    //user defined surfaces
+    if (frictionAngle > 0) {
+      // ignore user defined frictionAngle 
       int ii = 2*(numOfSurfaces-1);
       double tmax = refShearModulus*gredu[ii]*gredu[ii+1];
       double Mnys = -(std::sqrt(3.) * tmax - 2. * cohesion) / refPressure;
-      if (Mnys <= 0) {   // also ignore user defined cohesion
+      if (Mnys <= 0) {
+        // also ignore user defined cohesion
         cohesion = std::sqrt(3.)/2 * tmax;
         frictionAngle = 0.;  
         coneHeight = 1.;
         residualPress = 0.;
-      } else {
+      }
+      else {
         double sinPhi = 3*Mnys /(6+Mnys);
         if (sinPhi<0. || sinPhi>1.) {
-          opserr <<"\nNDMaterial " <<this->getTag()<<": Invalid friction angle, please modify ref. pressure or G/Gmax curve."<<endln;
+          opserr <<"\nNDMaterial " << this->getTag() <<": Invalid friction angle, please modify ref. pressure or G/Gmax curve."<<endln;
           exit(-1);
         }
         residualPress = 2. * cohesion / Mnys;
@@ -811,7 +818,8 @@ MisesMultiyield02::setUpSurfaces(double * gredu)
         frictionAngle = std::asin(sinPhi)*180/pi;
       }
     } 
-    else if (frictionAngle == 0.) {   // ignore user defined cohesion
+    else if (frictionAngle == 0.) {
+      // ignore user defined cohesion
       int ii = 2*(numOfSurfaces-1);
       double tmax = refShearModulus*gredu[ii]*gredu[ii+1];
       cohesion = std::sqrt(3.)/2 * tmax;
@@ -819,8 +827,8 @@ MisesMultiyield02::setUpSurfaces(double * gredu)
       residualPress = 0.;
     }
 
-    opserr << "\nNDMaterial " <<this->getTag()<<": Friction angle = "<<frictionAngle
-                            <<", Cohesion = "<<cohesion<<"\n"<<endln;
+    opserr << "\nNDMaterial " << this->getTag() << ": Friction angle = "<<frictionAngle
+            << ", Cohesion = "<<cohesion<<"\n"<<endln;
 
     if (frictionAngle == 0.)
       pressDependCoeff = 0.; // ignore user defined pressDependCoeff
@@ -840,7 +848,7 @@ MisesMultiyield02::setUpSurfaces(double * gredu)
         plast_modul = (2.*refShearModulus * elasto_plast_modul)/
                       (2.*refShearModulus - elasto_plast_modul);
       if (plast_modul <= 0) {
-        opserr << "\nNDMaterial " <<this->getTag()<<": Surface " << i 
+        opserr << "\nNDMaterial " << this->getTag() <<": Surface " << i 
               << " has plastic modulus < 0.\n Please modify G/Gmax curve.\n"<<endln;
         exit(-1);
       }
@@ -909,7 +917,7 @@ MisesMultiyield02::deviatorScaling(T2Vector & stress, const MultiYieldSurface * 
 		deviatorScaling(stress, surfaces, surfaceNum, count);  // recursive call
 	}
 
-	if (surfaceNum==numOfSurfaces && std::fabs(diff) > LOW_LIMIT) {
+	if (surfaceNum==numOfSurfaces && std::fabs(diff) > T2_LOW_LIMIT) {
 		opserr <<"deviatorScaling called,bigger than bound" << endln;
 		double sz = surfaces[surfaceNum].size();
 		static Vector newDevia(6);
@@ -985,22 +993,23 @@ MisesMultiyield02::setTrialStress(T2Vector & stress)
   //-------- dTrialStressdStrain=2*G*I  (4th order tensor)----------------
 
 
- /* int i,j,k,l,m,n;
-  for( i=0;i<3;i++){
-	  for( j=i;j<3;j++){
+  /* 
+  int i,j,k,l,m,n;
+  for( i=0;i<3;i++) {
+	  for( j=i;j<3;j++) {
 		   m=(-i*i-5*i+7*j-j*j+2*i*j)/2;
-		   for(k=0;k<3;k++){
-			   for(l=k;l<3;l++){
+		   for(k=0;k<3;k++) {
+			   for(l=k;l<3;l++) {
 				   n=(-k*k-5*k+7*l-l*l+2*k*l)/2;
                    dTrialStressdStrain(m,n)=2*refShearModulus*(delta(i,k)*delta(j,l)+delta(i,l)*delta(j,k))/2.0;
 			   }
 		   }
 	  }
   }
-*/
+  */
   // above is only to check. to avoid this stupid computation, we use:
   dTrialStressdStrain.Zero();
-  for(int i=0;i<3;i++){ 
+  for(int i=0;i<3;i++) {
 	  dTrialStressdStrain(i,i) = 2*refShearModulus;
 	  dTrialStressdStrain(i+3,i+3) = refShearModulus;
   }
@@ -1016,10 +1025,9 @@ int MisesMultiyield02::setSubStrainRate() const
 	//if (strainRate==T2Vector()) return 0;
 
 
-// march 4 friday night 2005 for bugs possible cause not convergence 
-//	if (strainRate.isZero()) return 0;
-// end
-
+  // march 4 friday night 2005 for bugs possible cause not convergence 
+  //	if (strainRate.isZero()) return 0;
+  // end
 
 
   double elast_plast_modulus;
@@ -1092,7 +1100,7 @@ MisesMultiyield02::getContactStress(T2Vector &contactStress) const
 
 int MisesMultiyield02::isLoadReversal() const
 {
-  if(activeSurfaceNum == 0) return 0;
+  if (activeSurfaceNum == 0) return 0;
 
   static Vector surfaceNormal(6);
   getSurfaceNormal(currentStress, surfaceNormal);
@@ -1102,7 +1110,8 @@ int MisesMultiyield02::isLoadReversal() const
   static Vector a(6);
   a = trialStress.deviator();
   a-= currentStress.deviator();
-  if((a && surfaceNormal) < 0) 
+
+  if ((a && surfaceNormal) < 0) 
     return 1;
 
   return 0;   
@@ -1137,12 +1146,9 @@ MisesMultiyield02::getSurfaceNormal(const T2Vector &stress, Vector &surfaceNorma
   dSurfaceNormaldStrain *= -1.0*k*k*k;
   dSurfaceNormaldStrain.addMatrix(1.0,dContactStressdStrain,k);
 
+  //	opserr << "step3 getSurfaceNormal, surfaceNormal is" << surfaceNormal << endln;
+  //	opserr << "step3 getSurfaceNormal, dSurfaceNormaldStrain is" << dSurfaceNormaldStrain<< endln;
 
-  	// output for debug
-//	opserr << "step3 getSurfaceNormal, surfaceNormal is" << surfaceNormal << endln;
-//	opserr << "step3 getSurfaceNormal, dSurfaceNormaldStrain is" << dSurfaceNormaldStrain<< endln;
-
-  
 }
 
 
@@ -1256,7 +1262,7 @@ MisesMultiyield02::updateActiveSurface()
 	double B = 2. * (t1 && t2);
 	double C = (t2 && t2) - 2./3.* outsize * outsize;
 	double X = secondOrderEqn(A,B,C,0);
-	if ( std::fabs(X-1.) < LOW_LIMIT )
+	if ( std::fabs(X-1.) < T2_LOW_LIMIT )
     X = 1.;
 	if (X < 1.) {
 	  opserr << "FATAL:MisesMultiyield02::updateActiveSurface(): error in Direction of surface motion." 
@@ -1276,14 +1282,14 @@ MisesMultiyield02::updateActiveSurface()
 
 	direction.setData(temp);
 
-	if (direction.deviatorLength() < LOW_LIMIT) return;
+	if (direction.deviatorLength() < T2_LOW_LIMIT) return;
 
 	temp = direction.deviator();  
 	A = temp && temp;
 	B = - 2 * (t1 && temp);
-	if (std::fabs(B) < LOW_LIMIT) B = 0.; 
+	if (std::fabs(B) < T2_LOW_LIMIT) B = 0.; 
 	C = (t1 && t1) - 2./3.* size * size;
-	if ( std::fabs(C) < LOW_LIMIT || std::fabs(C)/(t1 && t1) < LOW_LIMIT ) return;
+	if ( std::fabs(C) < T2_LOW_LIMIT || std::fabs(C)/(t1 && t1) < T2_LOW_LIMIT ) return;
 
 // guquan 2005 Apr. 21
 	if (std::fabs(C)<1.0e-12)   C=0;
@@ -1330,9 +1336,11 @@ int
 MisesMultiyield02::isCrossingNextSurface() const
 {
   int numOfSurfaces = m_data.numOfSurfaces;
-  if (activeSurfaceNum == numOfSurfaces) return 0;  
+  if (activeSurfaceNum == numOfSurfaces)
+    return 0;  
 
-  if(yieldFunc(trialStress, theSurfaces, activeSurfaceNum+1) > 0) return 1;
+  if (yieldFunc(trialStress, theSurfaces, activeSurfaceNum+1) > 0)
+    return 1;
   
   return 0;
 }
@@ -1342,7 +1350,8 @@ MisesMultiyield02::isCrossingNextSurface() const
 ///////////////////////// add sensitivity ///////////////////////////////////
 int  
 MisesMultiyield02::setParameter(const char **argv, int argc, Parameter &param)
-{	if (argc < 1)
+{
+  if (argc < 1)
 		return -1;
 
 	if (strcmp(argv[0],"G") == 0) {
@@ -1386,11 +1395,10 @@ MisesMultiyield02::updateParameter(int passedParameterID, Information &info)
 	default:
 		return -1;
 	}
-    
 
-	this->setUpSurfaces(0);
-	return 0;
-	}
+  this->setUpSurfaces(0);
+  return 0;
+}
 
 int
 MisesMultiyield02::activateParameter(int passedParameterID)
@@ -1404,15 +1412,14 @@ MisesMultiyield02::activateParameter(int passedParameterID)
 
 void
 MisesMultiyield02::setUpSurfacesSensitivity(int passedGradNumber)
-{ 
+{
+  // --- to be consistent with MHS new framework ---- 2009
+  // ==== Not change here but when call it. 
+  //	passedGradNumber +=1;
 
-// --- to be consistent with MHS new framework ---- 2009
-// ==== Not change here but when call it. 
-//	passedGradNumber +=1;
-
-//  opserr <<"for checking  setupSurfaceSensi version 1.27"<<endln;
-// do some checking job	
-  if( surfacesSensitivityMark==0) {
+  //  opserr << "for checking  setupSurfaceSensi version 1.27"<<endln;
+  // do some checking job	
+  if (surfacesSensitivityMark == 0) {
     opserr << "surfacesSensitivityMark not exist !!!" << endln;
     exit (-1);
   }
@@ -1431,7 +1438,6 @@ MisesMultiyield02::setUpSurfacesSensitivity(int passedGradNumber)
   double peakShearStrain = m_data.peakShearStrain;
 
   double  stress1, stress2, strain1, strain2, size, elasto_plast_modul, plast_modul;
-  double pi = 3.14159265358979;
   double refStrain, peakShear;
 
 
@@ -1448,179 +1454,176 @@ MisesMultiyield02::setUpSurfacesSensitivity(int passedGradNumber)
   double dElasto_plast_modul;
   double dPlast_modul;
 
-
-
-
 	if (frictionAngle != 0) {
-	    opserr << "Fatal: can not deal with frictionAngle != 0 case now" << endln;
-		exit(-1);
-	  }
+    opserr << "Fatal: can not deal with frictionAngle != 0 case now" << endln;
+    exit(-1);
+  }
       
-// sensitivity variables: sita=G: in [ii,0]    peakShear = cohesion : in [ii,1]
+  // sensitivity variables: sita=G: in [ii,0]    peakShear = cohesion : in [ii,1]
 
-//for(int grad_Number=0; grad_Number<myNumGrads;grad_Number++)	  
+  //for(int grad_Number=0; grad_Number<myNumGrads;grad_Number++)	  
 
-int grad_Number=passedGradNumber-1;
+  int grad_Number=passedGradNumber-1;
 
-//{	  
- dPeakShear=0.0;
- dRefShearModulus=0.0;
+//{
+  dPeakShear=0.0;
+  dRefShearModulus=0.0;
 
 
 
 
  // -----------switch 7 here --------------------------
  // place 4 for add if grad_Number ! =0 
-	if (parameterID !=0) {   // doing nothing
-		if(parameterID==1) dRefShearModulus=1.0;
-		if(parameterID==2) dPeakShear=1.0;
-//		if(parameterID==3) ; //for Bulkmodulus, doing nothing
+	if (parameterID !=0) {
+    // doing nothing
+		if (parameterID==1) dRefShearModulus=1.0;
+		if (parameterID==2) dPeakShear=1.0;
+    // if (parameterID==3) ; //for Bulkmodulus, doing nothing
 	}
 
-     if (frictionAngle == 0.) { // cohesion = peakShearStrength
-		  peakShear = cohesion;
-		  refStrain = (peakShearStrain * peakShear) 
-			            / (refShearModulus * peakShearStrain - peakShear);
+  if (frictionAngle == 0.) {
+    // cohesion = peakShearStrength
+    peakShear = cohesion;
+    refStrain = (peakShearStrain * peakShear) 
+                / (refShearModulus * peakShearStrain - peakShear);
 
-		  dRefStrain=1.0/std::pow(refShearModulus*peakShearStrain-peakShear,2)*
-			  ((dPeakShear*peakShearStrain)*(refShearModulus * peakShearStrain - peakShear)
-			  -peakShearStrain * peakShear*(dRefShearModulus*peakShearStrain-dPeakShear));
+    dRefStrain = 1.0/std::pow(refShearModulus*peakShearStrain-peakShear,2)*
+      ((dPeakShear*peakShearStrain)*(refShearModulus * peakShearStrain - peakShear)
+      -peakShearStrain * peakShear*(dRefShearModulus*peakShearStrain-dPeakShear));
+  }
 
-		}
-	
-	  stressInc = peakShear / numOfSurfaces;
-	  dStressInc = dPeakShear / numOfSurfaces;
+  stressInc = peakShear / numOfSurfaces;
+  dStressInc = dPeakShear / numOfSurfaces;
 
-	  for (int ii=1; ii<=numOfSurfaces; ii++){   // Note: surface 0 is never used!!
-        stress1 = ii * stressInc;
-		dStress1=ii*dStressInc;
+  for (int ii=1; ii<=numOfSurfaces; ii++) {
+    // Note: surface 0 is never used!!
+    stress1  = ii * stressInc;
+    dStress1 = ii*dStressInc;
 
-		stress2 = stress1 + stressInc;
-		dStress2=dStress1+dStressInc;
+    stress2 = stress1 + stressInc;
+    dStress2=dStress1+dStressInc;
         
-		strain1 = stress1 * refStrain / (refShearModulus * refStrain - stress1);
-		dStrain1=1.0/std::pow((refShearModulus * refStrain - stress1),2)*(
-			(dStress1 * refStrain+stress1*dRefStrain)*(refShearModulus * refStrain - stress1)
-			-(stress1 * refStrain)*(dRefShearModulus * refStrain+refShearModulus * dRefStrain - dStress1));
+    strain1  = stress1 * refStrain / (refShearModulus * refStrain - stress1);
+    dStrain1 = 1.0/std::pow((refShearModulus * refStrain - stress1),2)*(
+      (dStress1 * refStrain+stress1*dRefStrain)*(refShearModulus * refStrain - stress1)
+      -(stress1 * refStrain)*(dRefShearModulus * refStrain+refShearModulus * dRefStrain - dStress1));
         
-		strain2 = stress2 * refStrain / (refShearModulus * refStrain - stress2);
-		dStrain2=1.0/std::pow((refShearModulus * refStrain - stress2),2)*(
-			(dStress2 * refStrain+stress2*dRefStrain)*(refShearModulus * refStrain - stress2)
-			-(stress2 * refStrain)*(dRefShearModulus * refStrain+refShearModulus * dRefStrain - dStress2));
+    strain2  = stress2 * refStrain / (refShearModulus * refStrain - stress2);
+    dStrain2 = 1.0/std::pow((refShearModulus * refStrain - stress2),2)*(
+      (dStress2 * refStrain+stress2*dRefStrain)*(refShearModulus * refStrain - stress2)
+      -(stress2 * refStrain)*(dRefShearModulus * refStrain+refShearModulus * dRefStrain - dStress2));
         
 
-		if (frictionAngle > 0.) {
-				opserr << "Fatal: can not deal with frictionAngle != 0 case now" << endln;
-				exit(-1);}
-        else if (frictionAngle == 0.) {
-				size = 3. * stress1 / std::sqrt(2.);
-				dSize=3.*dStress1/std::sqrt(2.);}
- 
-        elasto_plast_modul = 2.*(stress2 - stress1)/(strain2 - strain1);
-		dElasto_plast_modul=2./std::pow((strain2 - strain1),2)*((dStress2 - dStress1)*(strain2 - strain1)
-			-(stress2 - stress1)*(dStrain2 - dStrain1));
+    if (frictionAngle > 0.) {
+      opserr << "Fatal: can not deal with frictionAngle != 0 case now" << endln;
+      exit(-1);
+    }
+    else if (frictionAngle == 0.) {
+      size = 3. * stress1 / std::sqrt(2.);
+      dSize=3.*dStress1/std::sqrt(2.);
+    }
 
-			if ( (2.*refShearModulus - elasto_plast_modul) <= 0)  {
-			 opserr << "Fatal: can not deal with plast_model< 0 case now" << endln;
-		     exit(-1);
-			}
-			else {
-			plast_modul = (2.*refShearModulus * elasto_plast_modul)/
+    elasto_plast_modul = 2.*(stress2 - stress1)/(strain2 - strain1);
+    dElasto_plast_modul=2./std::pow((strain2 - strain1),2)*((dStress2 - dStress1)*(strain2 - strain1)
+      -(stress2 - stress1)*(dStrain2 - dStrain1));
+
+    if ((2.*refShearModulus - elasto_plast_modul) <= 0)  {
+      opserr << "Fatal: can not deal with plast_model< 0 case now" << endln;
+      exit(-1);
+    }
+    else {
+      plast_modul = (2.*refShearModulus * elasto_plast_modul)/
                         (2.*refShearModulus - elasto_plast_modul);
-			dPlast_modul = 2./std::pow((2.*refShearModulus - elasto_plast_modul),2)*(
-				(dRefShearModulus * elasto_plast_modul+refShearModulus * dElasto_plast_modul)*
-				(2.*refShearModulus - elasto_plast_modul)-(refShearModulus * elasto_plast_modul)*
-				(2.*dRefShearModulus - dElasto_plast_modul));
-			}
+      dPlast_modul = 2./std::pow((2.*refShearModulus - elasto_plast_modul),2)*(
+        (dRefShearModulus * elasto_plast_modul+refShearModulus * dElasto_plast_modul)*
+        (2.*refShearModulus - elasto_plast_modul)-(refShearModulus * elasto_plast_modul)*
+        (2.*dRefShearModulus - dElasto_plast_modul));
+    }
 
-        if ((plast_modul < 0)&&(ii !=numOfSurfaces)) {
-			 opserr << "Fatal: can not deal with plast_model<0 case now" << endln;
-		     exit(-1);
-		}
-        if (plast_modul > UP_LIMIT){ 
-			opserr << "Fatal: can not deal with plast_modul > UP_LIMIT" << endln;
-			exit(-1);
-		}
-        if (ii==numOfSurfaces) {
-			plast_modul = 0;
-			dPlast_modul = 0;
-		}
+    if ((plast_modul < 0)&&(ii !=numOfSurfaces)) {
+      opserr << "Fatal: can not deal with plast_model<0 case now" << endln;
+      exit(-1);
+    }
+    if (plast_modul > UP_LIMIT) {
+      opserr << "Fatal: can not deal with plast_modul > UP_LIMIT" << endln;
+      exit(-1);
+    }
+    if (ii==numOfSurfaces) {
+      plast_modul = 0;
+      dPlast_modul = 0;
+    }
 
-		if (dCommittedMultiSurfaceSize == 0){ //create and initialize array. 
-		dMultiSurfaceCenter = new double [6*(numOfSurfaces+1)*myNumGrads];
-		dCommittedMultiSurfaceSize=new double [(numOfSurfaces+1)*myNumGrads];
-		dCommittedMultiSurfacePlastModul=new double [(numOfSurfaces+1)*myNumGrads];
-		dCommittedMultiSurfaceCenter = new double [6*(numOfSurfaces+1)*myNumGrads];
-		
-			for (int i=0; i<numOfSurfaces+1; i++){
-				for(int j=0;j<myNumGrads;j++){
-					for(int k=0;k<6;k++) dMultiSurfaceCenter[k+i*6+j*6*(numOfSurfaces+1)]=0.0;
-					dCommittedMultiSurfaceSize[i+j*(numOfSurfaces+1)]=0.0;
-					dCommittedMultiSurfacePlastModul[i+j*(numOfSurfaces+1)]=0.0;
-					for(int k=0;k<6;k++) dCommittedMultiSurfaceCenter[k+i*6+j*6*(numOfSurfaces+1)]=0.0;
-				}
-			} //for
-		} //if
+    if (dCommittedMultiSurfaceSize == 0) {
+      // create and initialize array. 
+      dMultiSurfaceCenter = new double [6*(numOfSurfaces+1)*myNumGrads];
+      dCommittedMultiSurfaceSize=new double [(numOfSurfaces+1)*myNumGrads];
+      dCommittedMultiSurfacePlastModul=new double [(numOfSurfaces+1)*myNumGrads];
+      dCommittedMultiSurfaceCenter = new double [6*(numOfSurfaces+1)*myNumGrads];
+      
+      for (int i=0; i<numOfSurfaces+1; i++) {
+        for(int j=0; j<myNumGrads; j++) {
+          for(int k=0;k<6;k++)
+            dMultiSurfaceCenter[k+i*6+j*6*(numOfSurfaces+1)]=0.0;
+          dCommittedMultiSurfaceSize[i+j*(numOfSurfaces+1)]=0.0;
+          dCommittedMultiSurfacePlastModul[i+j*(numOfSurfaces+1)]=0.0;
+          for(int k=0;k<6;k++)
+            dCommittedMultiSurfaceCenter[k+i*6+j*6*(numOfSurfaces+1)]=0.0;
+        }
+      }
+    }
 
 
+    // Note: surface 0 is never used !!
+    dCommittedMultiSurfaceSize[ii+grad_Number*(numOfSurfaces+1)]=dSize;
+    dCommittedMultiSurfacePlastModul[ii+grad_Number*(numOfSurfaces+1)]=dPlast_modul;
+    
+    if ((ii==1) && (grad_Number==0)) {
+      opserr.setPrecision(16);
+      // opserr << "step1. setUpSurfaceSensitivity, size is:"<<size<< endln;
+      // opserr << "step1. setUpSurfaceSensitivity, dsize is:"<<dSize<< endln;
+      // opserr << "step1. setUpSurfaceSensitivity, plastModul  is:"<<plast_modul<< endln;
+      // opserr << "step1. setUpSurfaceSensitivity, dPlastModul is:"<<dPlast_modul<< endln;
+    }
 
-
-	// Note: surface 0 is never used !!
-		dCommittedMultiSurfaceSize[ii+grad_Number*(numOfSurfaces+1)]=dSize;
-		dCommittedMultiSurfacePlastModul[ii+grad_Number*(numOfSurfaces+1)]=dPlast_modul;
-			if ((ii==1) &&(grad_Number==0))
-			{
-				  opserr.setPrecision(16);
-
-//				  opserr << "step1. setUpSurfaceSensitivity, size is:"<<size<< endln;
-//				  opserr << "step1. setUpSurfaceSensitivity, dsize is:"<<dSize<< endln;
-//				  opserr << "step1. setUpSurfaceSensitivity, plastModul  is:"<<plast_modul<< endln;
-//				  opserr << "step1. setUpSurfaceSensitivity, dPlastModul is:"<<dPlast_modul<< endln;
-
-			}
-
- 		}  // ii
+  }  // ii
 	
 //}//grad_Number
 //*/
-	  this-> setSurfacesSensitivitySetUpMark(passedGradNumber);
 
-//		opserr<<"*/*/*/*/" <<endln;
+  this->setSurfacesSensitivitySetUpMark(passedGradNumber);
 } 
 
 
 void MisesMultiyield02::setTrialStressSensitivity(T2Vector & stress,T2Vector & dStress)
 {
-  static 
-	Vector /* devia(6),*/  dTempStress(6);
+  static Vector /* devia(6),*/  dTempStress(6);
   //devia = stress.deviator() + subStrainRate.deviator()*2.*refShearModulus;
   devia = stress.deviator();
   devia.addVector(1.0, subStrainRate.deviator(), 2.*refShearModulus);
   trialStress.setData(devia, 0.0);
-//  opserr << "step3. setTrialStressSensitivity, trialStress is:"<< endln;
-//  opserr << trialStress.deviator()<< endln;
+  //  opserr << "step3. setTrialStressSensitivity, trialStress is:"<< endln;
+  //  opserr << trialStress.deviator()<< endln;
 
-// ---------sensitivity part -------------------------------------------
-// double dPeakShear=0.0;
- double dRefShearModulus=0.0;
+  // ---------sensitivity part -------------------------------------------
+  // double dPeakShear=0.0;
+  double dRefShearModulus=0.0;
 
- //-----------------------switch 1 here ------------------------
- // place 1 need to add if parameterID !=0  bug here
- if (parameterID !=0) {  //doing nothing
-  if(parameterID==1) dRefShearModulus=1.0;
-//  if(parameterID==2) dPeakShear=1.0;  doing nothing
-//  if(parameterID==3) ; //for Bulkmodulus, doing nothing
- 
- }   // end change
+  //-----------------------switch 1 here ------------------------
+  // place 1 need to add if parameterID !=0  bug here
+  if (parameterID !=0) {  //doing nothing
+    if (parameterID==1) dRefShearModulus=1.0;
+    //  if (parameterID==2) dPeakShear=1.0;  doing nothing
+    //  if (parameterID==3) ; //for Bulkmodulus, doing nothing
+  }
+  // end change
 
-//	dTrialStress=dStress+2*dRefShearModulus*subStrainRate.deviator()+2*G*dStrain.deviator();
-   dTempStress=dStress.deviator();
-   dTempStress.addVector(1.0, subStrainRate.deviator(), 2.*dRefShearModulus);
-   dTempStress.addVector(1.0, dSubStrainRate.deviator(), 2.*refShearModulus);		
-   dTrialStress.setData(dTempStress,0.0);	   
-//  opserr << "step3. setTrialStressSensitivity, dTrialStress is:"<< endln;
-//  opserr << dTrialStress.deviator()<< endln;
-
+  //	dTrialStress=dStress+2*dRefShearModulus*subStrainRate.deviator()+2*G*dStrain.deviator();
+  dTempStress=dStress.deviator();
+  dTempStress.addVector(1.0, subStrainRate.deviator(), 2.*dRefShearModulus);
+  dTempStress.addVector(1.0, dSubStrainRate.deviator(), 2.*refShearModulus);		
+  dTrialStress.setData(dTempStress,0.0);
+  //  opserr << "step3. setTrialStressSensitivity, dTrialStress is:"<< endln;
+  //  opserr << dTrialStress.deviator()<< endln;
 }
 
 
@@ -1633,18 +1636,14 @@ void MisesMultiyield02::updateInnerSurfaceSensitivity()
 	
 //	static 		Vector devia(6);
 	devia = currentStress.deviator();
-	static 
-	     Vector center(6);
+	static  Vector center(6);
 	center = theSurfaces[activeSurfaceNum].center();
 	double size = theSurfaces[activeSurfaceNum].size();
-	static 
-		Vector newcenter(6);
+	static Vector newcenter(6);
 
 
-	static	
-		T2Vector dStress;   
-	static	
-		Vector dTempStress(6),dCenter(6),tempStress(6);
+	static T2Vector dStress;   
+	static Vector dTempStress(6),dCenter(6),tempStress(6);
 	double dSize;
 	
 	for (int ii=1; ii<activeSurfaceNum; ii++) {
@@ -1694,11 +1693,9 @@ void MisesMultiyield02::updateInnerSurfaceSensitivity()
 int
 MisesMultiyield02::setSubStrainRateSensitivity() const
 {
-    int numOfSurfaces = m_data.numOfSurfaces;
+  int numOfSurfaces = m_data.numOfSurfaces;
 
 	if (activeSurfaceNum==numOfSurfaces) return 1;
-
-
 
 	double elast_plast_modulus;
 	if (activeSurfaceNum==0) 
@@ -1813,11 +1810,12 @@ MisesMultiyield02::getSurfaceNormalSensitivity(const T2Vector & stress,
 
 	surfaceNormal /= tempNormal;
 // 	opserr << "step42. getSurfaceNormalSensitivity, surfaceNormal is:"<< endln;
-//    opserr <<  surfaceNormal<< endln;
+
 
 
 //------------------------------ sensitivity part ------------------------------
-	for (int N=0;N<6;N++) dCenter(N)=dMultiSurfaceCenter[N+activeSurfaceNum*6+(gradNumber-1)*6*(numOfSurfaces+1)];
+	for (int N=0;N<6;N++)
+    dCenter(N)=dMultiSurfaceCenter[N+activeSurfaceNum*6+(gradNumber-1)*6*(numOfSurfaces+1)];
 	
 	dSurfaceNormal=dStress1.deviator();
 	
@@ -1832,11 +1830,6 @@ MisesMultiyield02::getSurfaceNormalSensitivity(const T2Vector & stress,
 //    opserr <<  dSurfaceNormal<< endln;
 
 }
-
-
-
-
-
 
 
 
@@ -1863,18 +1856,19 @@ double MisesMultiyield02::getLoadingFuncSensitivity(const T2Vector & contactStre
 
 //------------ sensitivity part --------------------------------
 
- double dPlastModulus,dRefShearModulus;
- int numOfSurfaces = m_data.numOfSurfaces;
- 
- dPlastModulus = dCommittedMultiSurfacePlastModul[activeSurfaceNum+(gradNumber-1)*(numOfSurfaces+1)];
- dRefShearModulus = 0.0;
- 
- // -------switch 2 here --------------------
- //place 2 need add if (parameterID 1=0)
- if (parameterID !=0){
-	if (parameterID==1) dRefShearModulus=1.0;  
-//	if (parameterID==2); //  dPeakShear=1.0;  doing nothing, dPeakShear never used
-  } // end change
+  double dPlastModulus,dRefShearModulus;
+  int numOfSurfaces = m_data.numOfSurfaces;
+  
+  dPlastModulus = dCommittedMultiSurfacePlastModul[activeSurfaceNum+(gradNumber-1)*(numOfSurfaces+1)];
+  dRefShearModulus = 0.0;
+  
+  // -------switch 2 here --------------------
+  //place 2 need add if (parameterID 1=0)
+  if (parameterID !=0) {
+    if (parameterID==1) dRefShearModulus=1.0;  
+    // if (parameterID==2); //  dPeakShear=1.0;  doing nothing, dPeakShear never used
+  }
+  // end change
 
   double temp4 = (dSurfaceNormal && temp);
   static Vector dTempStress(6);
@@ -1886,7 +1880,7 @@ double MisesMultiyield02::getLoadingFuncSensitivity(const T2Vector & contactStre
   double temp5 = (surfaceNormal && temp)*(dPlastModulus+2.*dRefShearModulus);
   dLoadingFunc = (temp4*temp_1-temp5)/std::pow(temp_1,2);
 
-  if(crossedSurface) {
+  if (crossedSurface) {
     double temp3 = theSurfaces[activeSurfaceNum-1].modulus();
     double dTemp3=dCommittedMultiSurfacePlastModul[(activeSurfaceNum-1)+(gradNumber-1)*(numOfSurfaces+1)];
     dLoadingFunc *=(temp3-temp2)/temp3;
@@ -1913,13 +1907,12 @@ MisesMultiyield02::updateActiveSurfaceSensitivity()
 	static Vector center(6);
 	center = theSurfaces[activeSurfaceNum].center();
 	double size = theSurfaces[activeSurfaceNum].size();
-	static
-		Vector outcenter(6);
+	static Vector outcenter(6);
 	outcenter= theSurfaces[activeSurfaceNum+1].center();
 	double outsize = theSurfaces[activeSurfaceNum+1].size();
 
-	int mark=0.;
-    //----------------- step1.-----------------------------
+  int mark=0.;
+  //----------------- step1.-----------------------------
 	
 	//t1 = trialStress.deviator() - center;
 	//t2 = center - outcenter;
@@ -1933,17 +1926,17 @@ MisesMultiyield02::updateActiveSurfaceSensitivity()
 	B = 2. * (t1 && t2);
 	C = (t2 && t2) - 2./3.* outsize * outsize;
 	X = secondOrderEqn(A,B,C,0);
-	if ( std::fabs(X-1.) < LOW_LIMIT ) {
+	if ( std::fabs(X-1.) < T2_LOW_LIMIT ) {
     X = 1.; 
     mark=1;
   }
-	if (X < 1.){
+	if (X < 1.) {
 	  opserr << "FATAL:MisesMultiyield02::updateActiveSurface(): error in Direction of surface motion." 
-	       << endln; 
+           << endln; 
 	  exit(-1);
 	}
 
-   // ------- sensitivity for step 1 .------------------------
+  // ------- sensitivity for step 1 .------------------------
 
 	static Vector dTempStress(6),dCenter(6),tempStress(6),dOutCenter(6);
 
@@ -1951,13 +1944,12 @@ MisesMultiyield02::updateActiveSurfaceSensitivity()
 	double dX,dSize,dOutSize;
 	dSize   = dCommittedMultiSurfaceSize[activeSurfaceNum+(gradNumber-1)*(numOfSurfaces+1)];
 	dOutSize= dCommittedMultiSurfaceSize[activeSurfaceNum+1+(gradNumber-1)*(numOfSurfaces+1)];
-	static
-		T2Vector dDirection;
+	static T2Vector dDirection;
 
 	for (int N=0;N<6;N++) dCenter(N)=dMultiSurfaceCenter[N+activeSurfaceNum*6+(gradNumber-1)*6*(numOfSurfaces+1)];
 	for (int N=0;N<6;N++) dOutCenter(N)=dMultiSurfaceCenter[N+(activeSurfaceNum+1)*6+(gradNumber-1)*6*(numOfSurfaces+1)];
 	
-	dTempStress=dTrialStress.deviator();
+	dTempStress = dTrialStress.deviator();
 	dTempStress.addVector(1.0,dCenter,-1.0);
 
 	dOutCenter.addVector(-1.0,dCenter,1.0);
@@ -1967,7 +1959,7 @@ MisesMultiyield02::updateActiveSurfaceSensitivity()
   double dC = 2.*(dOutCenter && t2)-4./3.*outsize*dOutSize;
 	
 	dX = (-dA*X*X-dB*X-dC)/(2.*A*X+B);
-//	if ( fabs(X-1.) < LOW_LIMIT ) dX = 0.; 
+  //	if ( fabs(X-1.) < T2_LOW_LIMIT ) dX = 0.; 
 	if (mark==1) {
     dX=0.;
     mark=0;
@@ -1979,8 +1971,8 @@ MisesMultiyield02::updateActiveSurfaceSensitivity()
 	//temp = (t1 * X + center) * (1. - size / outsize) - (center - outcenter * size / outsize);
 	temp = center;
 	temp.addVector(1.0, t1, X);
-    
-//	opserr << "step51. updateActiveSurface. TaoStar is:"<< endln;
+
+  //	opserr << "step51. updateActiveSurface. TaoStar is:"<< endln;
 
 	tempStress=temp;  // save for sensitivity purpose 
 
@@ -1993,7 +1985,7 @@ MisesMultiyield02::updateActiveSurfaceSensitivity()
 	// added by guquan and maybe cause problem.
 	temp=direction.deviator();
 
-	if (direction.deviatorLength() < LOW_LIMIT) return;
+	if (direction.deviatorLength() < T2_LOW_LIMIT) return;
 
 
 	//-------------- sensitivity part----------------------------
@@ -2026,25 +2018,29 @@ MisesMultiyield02::updateActiveSurfaceSensitivity()
 	temp = direction.deviator();  
 	A = temp && temp;
 	B = - 2 * (t1 && temp);
-	if (std::fabs(B) < LOW_LIMIT) { B = 0.; mark=1;}; 
+	if (std::fabs(B) < T2_LOW_LIMIT) {
+    B = 0.;
+    mark=1;
+  }; 
 	C = (t1 && t1) - 2./3.* size * size; 
-	if ( std::fabs(C) < LOW_LIMIT || std::fabs(C)/(t1 && t1) < LOW_LIMIT ) return;
+	if ( std::fabs(C) < T2_LOW_LIMIT || std::fabs(C)/(t1 && t1) < T2_LOW_LIMIT ) return;
 
 	if (B > 0. || C < 0.) {
 	  opserr << "FATAL:MisesMultiyield02::updateActiveSurface(): error in surface motion.\n" 
-	       << "A= " <<A <<" B= " <<B <<" C= "<<C <<" (t1&&t1)= "<<(t1&&t1) <<endln; 
+           << "A= " <<A <<" B= " <<B <<" C= "<<C <<" (t1&&t1)= "<<(t1&&t1) <<endln; 
 	  exit(-1);
 	}
+
 	X = secondOrderEqn(A,B,C,1);  
 
 
 	//---- sensitivity part --------------------------------
 
-	dA=2.*(dMu && temp);
-	dB= -2.* (dMu && t1)-2.*(temp && dTempStress);
+	dA =  2.*(dMu && temp);
+	dB = -2.* (dMu && t1)-2.*(temp && dTempStress);
 	if (mark==1) {dB=0.; mark=0;}
 	dC=2.* (dTempStress && t1)-4./3.*size*dSize;
-	dX=(-dA*X*X-dB*X-dC)/(2*A*X+B);
+	dX = (-dA*X*X-dB*X-dC)/(2*A*X+B);
 	
 	
 	//center += temp * X;
@@ -2093,14 +2089,13 @@ MisesMultiyield02::stressCorrectionSensitivity(int crossedSurface)
 // ------------ switch 3 ----------------------------
 	//place 3 need to add if parameterID !=0
 	if (parameterID !=0) {  //do nothing
-		if(parameterID==1)  dRefShearModulus=1.0;  
-//		if(parameterID==2)  dPeakShear=1.0;  
-//		if(parameterID==3) ; //for Bulkmodulus, doing nothing
-
-	} //end change
-	static
-		Vector dTempStress(6);
-	dTempStress=surfaceNormal;
+		if (parameterID==1)  dRefShearModulus=1.0;  
+    // if (parameterID==2)  dPeakShear=1.0;  
+    // if (parameterID==3) ; // for Bulkmodulus, doing nothing
+	}
+  // end change
+	static Vector dTempStress(6);
+	dTempStress  = surfaceNormal;
 	dTempStress *= (dLoadingFunc*2.*refShearModulus+loadingFunc*2.*dRefShearModulus);
 	dTempStress.addVector(1.0,dSurfaceNormal,loadingFunc*2.*refShearModulus);
 	dTempStress.addVector(-1.0,dTrialStress.deviator(),1.0);
@@ -2109,10 +2104,8 @@ MisesMultiyield02::stressCorrectionSensitivity(int crossedSurface)
 	//----------------------------------------------------------
 	trialStress.setData(devia, 0.0);
 /*
- 	opserr << "step44. trialStress is:"<< endln;
-    opserr <<  trialStress.deviator()<< endln;
- 	opserr << "step44. dTrialStress is:"<< endln;
-    opserr <<  dTrialStress.deviator()<< endln;
+ 	opserr << "step44.  trialStress is:" << endln; opserr <<  trialStress.deviator()<< endln;
+ 	opserr << "step44. dTrialStress is:" << endln; opserr <<  dTrialStress.deviator()<< endln;
 */	
 	deviatorScaling(trialStress, theSurfaces, activeSurfaceNum);
 
@@ -2124,101 +2117,103 @@ MisesMultiyield02::stressCorrectionSensitivity(int crossedSurface)
 
 
 const Vector & 
-MisesMultiyield02::getStressSensitivity(int passedGradNumber, 
-												 bool conditional){ 
+MisesMultiyield02::getStressSensitivity(int passedGradNumber, bool conditional)
+{
 
+  // gradNumber=passedGradNumber;
 
-// gradNumber=passedGradNumber;
-
-// --- to be consistent with MHS new framework ---- 2009
+  // --- to be consistent with MHS new framework ---- 2009
   passedGradNumber = passedGradNumber+1; 
-  gradNumber=passedGradNumber;
+  gradNumber = passedGradNumber;
 
 
-
-// --------- sensitivity part ------------------------------------
- static T2Vector dLastStrain;   
- static Vector dTempStress(6),dTempStrain(6);
- double dLastStrainVolume;
- 
+  // --------- sensitivity part ------------------------------------
+  static T2Vector dLastStrain;   
+  static Vector dTempStress(6),dTempStrain(6);
+  double dLastStrainVolume;
+  
 
  //  static Vector dStrainRate(6);
 
 
-//-----gu2004.10.-- plan to change 2. Using isSurfacesSensitivitySetUp(gradNumber) to check whether this
-// GradNumber's surfaceSensitivity is set up  -----
+  //-----gu2004.10.-- plan to change 2. Using isSurfacesSensitivitySetUp(gradNumber) to check whether this
+  // GradNumber's surfaceSensitivity is set up  -----
 
- if (this->isSurfacesSensitivitySetUp(passedGradNumber)!=1) {  // 0 means not set yet.
-	 if (this->isSurfacesSensitivitySetUp(passedGradNumber)==0)   
-// something wrong with setUpSurfacesSensitivity????  no
-		 this->setUpSurfacesSensitivity(passedGradNumber); // 
-	else {
-		opserr << "isSurfacesSensitivitySetUp(gradNumber) Not Exist!" << endln;
-		exit (-1);
-	} //else
+  if (this->isSurfacesSensitivitySetUp(passedGradNumber)!=1) {
+    // 0 means not set yet.
+    if (this->isSurfacesSensitivitySetUp(passedGradNumber)==0)
+      // something wrong with setUpSurfacesSensitivity????  no
+      this->setUpSurfacesSensitivity(passedGradNumber);
+    else {
+      opserr << "isSurfacesSensitivitySetUp(gradNumber) Not Exist!" << "\n";
+      exit (-1);
+    }
   }
   
   if (SHVs==0) {
 	  dTempStrain.Zero();
 	  dTempStress.Zero(); 
   }
-
-  else if (SHVs !=0){
+  else if (SHVs !=0) {
 		for (int i=0;i<6;i++)	{
 			dTempStrain(i)=(*SHVs)(i,gradNumber-1);
 			dTempStress(i)=(*SHVs)(i+6,gradNumber-1);
     }
 	}
-  
 
- // ===========================
+
+  // ===========================
   // get volume part stress and strian firstly
   double dLastStressVolume=(dTempStress(0)+dTempStress(1)+dTempStress(2))/3.;
          dLastStrainVolume=(dTempStrain(0)+dTempStrain(1)+dTempStrain(2))/3.;
   
   // get deviator part only
 
-   dCurrentStress.setData(dTempStress,0.0);    
-   dLastStrain.setData(dTempStrain,0.0);  
+  dCurrentStress.setData(dTempStress,0.0);
+  dLastStrain.setData(dTempStrain,0.0);
 
 
-//	
-//------------------ Program ------------------------------
+  //
+  //------------------ Program ------------------------------
   int loadStage = m_data.loadStage;
   int numOfSurfaces = m_data.numOfSurfaces;
 
   int i;
   if (loadStage == 1 && e2p == 0) //elast2PlastSensitivity();
-  {  
+  {
     opserr << "Fatal: can not deal with elast2plast right now" << endln;
- //    exit(-1);
+    //    exit(-1);
   }
-  if (loadStage!=1) {  //linear elastic
-     opserr << "Fatal: can not deal with linear elastic material right now" << endln;
-     exit(-1);
+  if (loadStage!=1) {
+    // linear elastic
+    opserr << "Fatal: can not deal with linear elastic material right now" << endln;
+    exit(-1);
   }
  
   else {
-	  for (i=1; i<=numOfSurfaces; i++)  theSurfaces[i] = committedSurfaces[i];
+	  for (int i=1; i<=numOfSurfaces; i++)
+      theSurfaces[i] = committedSurfaces[i];
 
-	  for (i=1; i<=numOfSurfaces; i++){
-			for(int j=0;j<myNumGrads;j++){
+	  for (int i=1; i<=numOfSurfaces; i++) {
+			for (int j=0;j<myNumGrads;j++) {
 
-				for(int k=0;k<6;k++)
+				for (int k=0;k<6;k++)
           dMultiSurfaceCenter[k+i*6+j*6*(numOfSurfaces+1)] = dCommittedMultiSurfaceCenter[k+i*6+j*6*(numOfSurfaces+1)];
 
-/*				if (debugMarks ==1){
+        /*
+        if (debugMarks ==1) {
 					 opserr.setPrecision(20);
 					 for(int k=0;k<6;k++) opserr<< dMultiSurfaceCenter[k+i*6+j*6*(numOfSurfaces+1)]<<"  ";
 						 opserr<<endln;
-				} //if debug     wrong, corrected!!!!*/
+				} //if debug     wrong, corrected!!!!
+        */
 			}
-		} //for
+		}
 
     activeSurfaceNum = committedActiveSurf;
     subStrainRate = strainRate;
 
-//   dSubStrainRate.deviator=dCurrentStrain.deviator()-dStrain.deviator();
+    //   dSubStrainRate.deviator=dCurrentStrain.deviator()-dStrain.deviator();
 
     dCurrentStrain.Zero();
     dTempStrain=dCurrentStrain.deviator();
@@ -2226,12 +2221,13 @@ MisesMultiyield02::getStressSensitivity(int passedGradNumber,
     dStrainRate.setData(dTempStrain,0.0);
     dSubStrainRate.setData(dTempStrain,0.0);
 
-  // ----------------------------------------------------------------	
-  /*  === already wrong in 1e-14 scale.
-      if (debugMarks ==1){
-        opserr.setPrecision(20);
-        opserr<<"getStressSens step1, dTrialStress is "<<dTrialStress.t2Vector()<<endln;
-      }  */
+    // ----------------------------------------------------------------	
+    /*  === already wrong in 1e-14 scale.
+    if (debugMarks ==1) {
+      opserr.setPrecision(20);
+      opserr<<"getStressSens step1, dTrialStress is "<<dTrialStress.t2Vector()<<endln;
+    }
+    */
 
     setTrialStress(currentStress);
     if (isLoadReversal()) {
@@ -2263,10 +2259,11 @@ MisesMultiyield02::getStressSensitivity(int passedGradNumber,
 
     double dRefBulkModulus =0.0;
 
-  //---- switch 4 ----------------	
-    if (parameterID !=0) { 
-      if(parameterID==3) dRefBulkModulus=1.0 ;
-    } //end change
+    //---- switch 4 ----------------	
+    if (parameterID !=0) {
+      if (parameterID==3) dRefBulkModulus=1.0 ;
+    }
+    // end change
 
 
     //   
@@ -2278,12 +2275,12 @@ MisesMultiyield02::getStressSensitivity(int passedGradNumber,
     dTrialStress.setData(dTemp6,dCurrentStressVolume);	
   }
 
-//  opserr << "---------------------------------"<< endln;
-//  opserr << "| End getStressSensitivity    |"<< endln;
-//  opserr << "---------------------------------"<< endln;
+  //  opserr << "---------------------------------"<< endln;
+  //  opserr << "| End getStressSensitivity    |"<< endln;
+  //  opserr << "---------------------------------"<< endln;
 
 
-//	static Vector temp6(6);
+  //	static Vector temp6(6);
 
 	temp6.addVector(0.0,dTrialStress.t2Vector(),1.0);
 
@@ -2293,23 +2290,22 @@ MisesMultiyield02::getStressSensitivity(int passedGradNumber,
 
 
 int
-MisesMultiyield02::commitSensitivity (const Vector & strainSens, int passedGradNumber, int numGrads) {
+MisesMultiyield02::commitSensitivity (const Vector & strainSens, int passedGradNumber, int numGrads)
+{
   if (strainSens.Size() != 6) {
     opserr << "MisesMultiyield02::commitSensitivity requires a strain vector of size 6" << endln;
     return -1;
   }
 
-//	gradNumber=passedGradNumber;  
+  //	gradNumber=passedGradNumber;  
 
-// ---- to be consistent with MHS framework ----
-		
-    passedGradNumber=passedGradNumber+1;
-	gradNumber = passedGradNumber;
+  // ---- to be consistent with MHS framework ----
+
+  passedGradNumber=passedGradNumber+1;
+  gradNumber = passedGradNumber;
 
   static Vector strainSensitivity(6);
   strainSensitivity = strainSens;
-
-
 
 	if (SHVs == 0) {
 		SHVs = new Matrix(12,numGrads);
@@ -2358,7 +2354,7 @@ MisesMultiyield02::commitSensitivity (const Vector & strainSens, int passedGradN
 
       delete [] dTemp;
 
-    //--------------------------------------------------------------------------------
+      //--------------------------------------------------------------------------------
       dTemp=new double [(numOfSurfaces+1)*myNumGrads];
       for( i=0;i<(numOfSurfaces+1)*myNumGrads;i++) dTemp[i]=dCommittedMultiSurfaceSize[i];
       delete [] dCommittedMultiSurfaceSize;
@@ -2366,7 +2362,7 @@ MisesMultiyield02::commitSensitivity (const Vector & strainSens, int passedGradN
       for( i=0;i<(numOfSurfaces+1)*myNumGrads;i++) dCommittedMultiSurfaceSize[i]=dTemp[i];
       for( i=(numOfSurfaces+1)*myNumGrads;i<(numOfSurfaces+1)*numGrads;i++) dCommittedMultiSurfaceSize[i]=0;
 
-    //--------------------------------------------------------------------------------
+      //--------------------------------------------------------------------------------
 
       for (int i=0;i<(numOfSurfaces+1)*myNumGrads;i++) dTemp[i]=dCommittedMultiSurfacePlastModul[i];
       delete [] dCommittedMultiSurfacePlastModul;
@@ -2394,7 +2390,7 @@ MisesMultiyield02::commitSensitivity (const Vector & strainSens, int passedGradN
 
 
 
-// --------- sensitivity part ------------------------------------
+  // --------- sensitivity part ------------------------------------
   static T2Vector dLastStrain;   
   static Vector dTempStress(6),dTempStrain(6);
   double dLastStrainVolume;
@@ -2405,22 +2401,22 @@ MisesMultiyield02::commitSensitivity (const Vector & strainSens, int passedGradN
     dTempStress(i)=(*SHVs)(i+6,gradNumber-1);
   }
 
- // get volume part stress and strian firstly
+  // get volume part stress and strian firstly
   double dLastStressVolume=(dTempStress(0)+dTempStress(1)+dTempStress(2))/3.;
   dLastStrainVolume=(dTempStrain(0)+dTempStrain(1)+dTempStrain(2))/3.;
   dCurrentStrainVolume=(strainSensitivity(0)+strainSensitivity(1)+strainSensitivity(2))/3.;
 
 
-//    opserr << "-------------------------------------------"<< endln;
-//    opserr << "| step AAA the currentStrainSensitivity(total)|"<< endln;
-//    opserr << "-------------------------------------------"<< endln;
+  //    opserr << "-------------------------------------------"<< endln;
+  //    opserr << "| step AAA the currentStrainSensitivity(total)|"<< endln;
+  //    opserr << "-------------------------------------------"<< endln;
 
 	static Vector tempaa(6);
 	tempaa = currentStrain.t2Vector();
 	tempaa += strainRate.t2Vector();
-  
-//    opserr << "| step AAA the currentStrain(total)  is   |"<< endln;
-//    opserr << "-------------------------------------------"<< endln;
+
+  //    opserr << "| step AAA the currentStrain(total)  is   |"<< endln;
+  //    opserr << "-------------------------------------------"<< endln;
  
   // get deviator part only
   dCurrentStress.setData(dTempStress,0.0);
@@ -2428,44 +2424,44 @@ MisesMultiyield02::commitSensitivity (const Vector & strainSens, int passedGradN
 
 
 
-//	
-//------------------ Program ------------------------------
+  //
+  //------------------ Program ------------------------------
   int loadStage = m_data.loadStage;
   int numOfSurfaces = m_data.numOfSurfaces;
 
   if (loadStage == 1 && e2p == 0) //elast2PlastSensitivity();
-  {  
-    opserr << "Fatal: can not deal with elast2plast right now" << endln;
+  {
+    opserr << "Fatal: can not deal with elast2plast right now" << OpenSees::SignalMessageEnd;
     exit(-1);
   }
-  if (loadStage!=1) {  //linear elastic
-    opserr << "Fatal: can not deal with linear elastic material right now" << endln;
+  if (loadStage!=1) {
+    // linear elastic
+    opserr << "Fatal: can not deal with linear elastic material right now" << OpenSees::SignalMessageEnd;
     exit(-1);
   }
   else {
-    int i;
-	  for (int i=1; i<=numOfSurfaces; i++)  theSurfaces[i] = committedSurfaces[i];
+	  for (int i=1; i<=numOfSurfaces; i++)
+      theSurfaces[i] = committedSurfaces[i];
 
-	  for (int i=1; i<=numOfSurfaces; i++){
-			for(int j=0;j<myNumGrads;j++){
-				for(int k=0;k<6;k++)
-          dMultiSurfaceCenter[k+i*6+j*6*(numOfSurfaces+1)]=dCommittedMultiSurfaceCenter[k+i*6+j*6*(numOfSurfaces+1)];
+	  for (int i=1; i<=numOfSurfaces; i++) {
+			for (int j=0;j<myNumGrads;j++) {
+				for (int k=0;k<6;k++)
+          dMultiSurfaceCenter[k+i*6+j*6*(numOfSurfaces+1)] = dCommittedMultiSurfaceCenter[k+i*6+j*6*(numOfSurfaces+1)];
 			}
-		} // for
+		}
 
     activeSurfaceNum = committedActiveSurf;
     subStrainRate = strainRate;
 
+    //   dSubStrainRate.deviator=dCurrentStrain.deviator()-dStrain.deviator();
+    //    dCurrentStrain.setData(strainGradient);  anyproblem?
 
-//   dSubStrainRate.deviator=dCurrentStrain.deviator()-dStrain.deviator();
-//    dCurrentStrain.setData(strainGradient);  anyproblem?
-
-	dCurrentStrain.setData(strainSensitivity,1);
-  dTempStrain=dCurrentStrain.deviator();
-	dTempStrain.addVector(1.0,dLastStrain.deviator(),-1.0);
-  dStrainRate.setData(dTempStrain,0.0);
-	dSubStrainRate.setData(dTempStrain,0.0);
-// ----------------------------------------------------------------	
+    dCurrentStrain.setData(strainSensitivity,1);
+    dTempStrain=dCurrentStrain.deviator();
+    dTempStrain.addVector(1.0,dLastStrain.deviator(),-1.0);
+    dStrainRate.setData(dTempStrain,0.0);
+    dSubStrainRate.setData(dTempStrain,0.0);
+    // ----------------------------------------------------------------	
 
     setTrialStress(currentStress);
     if (isLoadReversal()) {
@@ -2474,7 +2470,7 @@ MisesMultiyield02::commitSensitivity (const Vector & strainSens, int passedGradN
     }
     int numSubIncre = setSubStrainRateSensitivity();
 
-    for (i=0; i<numSubIncre; i++) {
+    for (int i=0; i<numSubIncre; i++) {
       if (i==0)
         setTrialStressSensitivity(currentStress,dCurrentStress);
       else
@@ -2485,47 +2481,45 @@ MisesMultiyield02::commitSensitivity (const Vector & strainSens, int passedGradN
       stressCorrectionSensitivity(0);
       updateActiveSurfaceSensitivity();
     }
-    
-	//----------volume stress change and its sensitivity-----
-  double volum = refBulkModulus*(strainRate.volume()*3.);
+
+    //----------volume stress change and its sensitivity-----
+    double volum = refBulkModulus*(strainRate.volume()*3.);
 
 
-  volum += currentStress.volume();
+    volum += currentStress.volume();
 
-  static Vector temp(6);
-  temp.addVector(0.0,trialStress.deviator(),1.0);
-  trialStress.setData(temp,volum);
+    static Vector temp(6);
+    temp.addVector(0.0,trialStress.deviator(),1.0);
+    trialStress.setData(temp,volum);
 
-	double dRefBulkModulus =0.0;
-	if (parameterID !=0) {
-    // ----------- switch 5 here ---------------------
-      if(parameterID==3)  dRefBulkModulus =1.0;
+    double dRefBulkModulus =0.0;
+    if (parameterID !=0) {
+      // ----------- switch 5 here ---------------------
+      if (parameterID==3)  dRefBulkModulus =1.0;
+    }
+
+    //	double dCurrentStressVolume=dLastStressVolume-3.0*refBulkModulus*dLastStrainVolume+3*dRefBulkModulus*subStrainRate.volume();
+      
+    //-------------------------------------------------------
+    double dCurrentStressVolume=dLastStressVolume+3.0*refBulkModulus*(dCurrentStrainVolume-dLastStrainVolume)+3*dRefBulkModulus*subStrainRate.volume();
+
+    //	Vector temp6(6);
+    temp6.addVector(0.0,dTrialStress.deviator(),1.0);
+    dTrialStress.setData(temp6,dCurrentStressVolume);
   }
 
-//   
-//	double dCurrentStressVolume=dLastStressVolume-3.0*refBulkModulus*dLastStrainVolume+3*dRefBulkModulus*subStrainRate.volume();
-	
 
-	
-	//-------------------------------------------------------
-	double dCurrentStressVolume=dLastStressVolume+3.0*refBulkModulus*(dCurrentStrainVolume-dLastStrainVolume)+3*dRefBulkModulus*subStrainRate.volume();
+  // -----------------------add committed part------------------
+  //    opserr << "---------------------------------"<< endln;
+  //    opserr << "| End commitStressSensitivity    |"<< endln;
+  //    opserr << "---------------------------------"<< endln;
 
-//	Vector temp6(6);
-	temp6.addVector(0.0,dTrialStress.deviator(),1.0);
-	dTrialStress.setData(temp6,dCurrentStressVolume);
-
-
+  for (int i=1; i<=numOfSurfaces; i++) {
+    for (int j=0;j<myNumGrads;j++) {
+      for (int k=0;k<6;k++)
+        dCommittedMultiSurfaceCenter[k+i*6+j*6*(numOfSurfaces+1)]=dMultiSurfaceCenter[k+i*6+j*6*(numOfSurfaces+1)];
+    }
   }
-// -----------------------add committed part------------------
-//    opserr << "---------------------------------"<< endln;
-//    opserr << "| End commitStressSensitivity    |"<< endln;
-//    opserr << "---------------------------------"<< endln;
-
-  	  for (int i=1; i<=numOfSurfaces; i++){
-			for(int j=0;j<myNumGrads;j++){
-				for(int k=0;k<6;k++) dCommittedMultiSurfaceCenter[k+i*6+j*6*(numOfSurfaces+1)]=dMultiSurfaceCenter[k+i*6+j*6*(numOfSurfaces+1)];
-			}
-		} //for
 
   dCurrentStress=dTrialStress;
 
@@ -2533,35 +2527,31 @@ MisesMultiyield02::commitSensitivity (const Vector & strainSens, int passedGradN
   dTempStress=dCurrentStress.t2Vector(0);
 
 
-  for (int i=0;i<6;i++){
+  for (int i=0;i<6;i++) {
     (*SHVs)(i,gradNumber-1)=dTempStrain(i);
     (*SHVs)(i+6,gradNumber-1)=dTempStress(i);
   }
 
   return 0;
-//*/    //guquan
 }
-
-
 
 
 int 
 MisesMultiyield02::isSurfacesSensitivitySetUp(int passedGradNumber) 
 {
 
-// 0: Not set yet
-// 1: done
+  // 0: Not set yet
+  // 1: done
 
-// ---- to be consistent with MHS new framework ---- 2009
-// === Not added by one here. But when call this function.
-//    passedGradNumber +=1;
+  // ---- to be consistent with MHS new framework ---- 2009
+  // === Not added by one here. But when call this function.
+  //    passedGradNumber +=1;
 
-	if (surfacesSensitivityMark==0) {  // create surfacesSensitivityMark array
+	if (surfacesSensitivityMark==0) {
+    // create surfacesSensitivityMark array
 		surfacesSensitivityMark = new int [myNumGrads];
 		for (int i=0;i<myNumGrads;i++)		surfacesSensitivityMark[i]=0;
 	}
-
-
 
 	if (surfacesSensitivityMark[passedGradNumber-1] ==0) return 0;
 	else if (surfacesSensitivityMark[passedGradNumber-1] ==1) return 1;
@@ -2569,29 +2559,27 @@ MisesMultiyield02::isSurfacesSensitivitySetUp(int passedGradNumber)
 		opserr << "MisesMultiyield02::isSurfacesSensitivitySetup, surfacesSensitivityMark(passsedGradNumber) NOT EXIST!"<< endln;	
 		exit (-1);
 	}
-	
 }
 
 
-void MisesMultiyield02::setSurfacesSensitivitySetUpMark(int passedGradNumber){
+void MisesMultiyield02::setSurfacesSensitivitySetUpMark(int passedGradNumber)
+{
 	if (surfacesSensitivityMark[passedGradNumber-1] !=0) {
-	opserr <<"Error! this surface sensitivity already set" << endln;
-	exit(-1);
+    opserr <<"Error! this surface sensitivity already set" << endln;
+    exit(-1);
 	}
 	surfacesSensitivityMark[passedGradNumber-1]=1;
-
 }
 
 //Feb .1 05  need to change
-const Vector &MisesMultiyield02::getCommittedStressSensitivity(int GradientNumber) const{
-
-
-//	static Vector temp6(6);
+const Vector &
+MisesMultiyield02::getCommittedStressSensitivity(int GradientNumber) const
+{
+  //	static Vector temp6(6);
 	temp6.Zero();
-	int i;
 
-	if (SHVs !=0){
-		for(i=0;i<6;i++)  temp6(i)=(*SHVs)(i+6,GradientNumber-1);	 
+	if (SHVs !=0) {
+		for(int i=0;i<6;i++)  temp6(i)=(*SHVs)(i+6,GradientNumber-1);	 
 	}
 	return temp6;
 }
@@ -2601,28 +2589,13 @@ const Vector &MisesMultiyield02::getCommittedStressSensitivity(int GradientNumbe
 
 
 const Vector &
-MisesMultiyield02::getCommittedStrainSensitivity(int GradientNumber) const{
-
-//	static Vector temp6(6);
+MisesMultiyield02::getCommittedStrainSensitivity(int GradientNumber) const
+{
+  //	static Vector temp6(6);
 	temp6.Zero();
-	int i;
 	// obtain data from SHVs into temp need attation that T2Vector(0) or T2Vector(1)
-	if (SHVs !=0){
-		for(i=0;i<6;i++) 	temp6(i)=(*SHVs)(i,GradientNumber-1);	
+	if (SHVs !=0) {
+		for(int i=0;i<6;i++) 	temp6(i)=(*SHVs)(i,GradientNumber-1);	
 	}
 	return temp6;
 }
-
-
-
-
-///////////////////////// end sensitivity /////////////////////////////////////
-
-
-/*  plan to change into classwide
-static Vector     temp6(6);
-static Vector     temp(6);
-static Vector     devia(6);
-
-  */
-

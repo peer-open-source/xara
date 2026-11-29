@@ -1111,7 +1111,7 @@ MultiYieldSurfaceClay::deviatorScaling(T2Vector & stress, const MultiYieldSurfac
 		deviatorScaling(stress, surfaces, surfaceNum, count);  // recursive call
 	}
 
-	if (surfaceNum==numOfSurfaces && fabs(diff) > LOW_LIMIT) {
+	if (surfaceNum==numOfSurfaces && fabs(diff) > T2_LOW_LIMIT) {
 		opserr <<"deviatorScaling called,bigger than bound" << endln;
 		double sz = surfaces[surfaceNum].size();
 		static Vector newDevia(6);
@@ -1458,7 +1458,7 @@ MultiYieldSurfaceClay::updateActiveSurface()
 	double B = 2. * (t1 && t2);
 	double C = (t2 && t2) - 2./3.* outsize * outsize;
 	double X = secondOrderEqn(A,B,C,0);
-	if ( fabs(X-1.) < LOW_LIMIT )
+	if ( fabs(X-1.) < T2_LOW_LIMIT )
     X = 1.;
 	if (X < 1.) {
 	  opserr << "FATAL:MultiYieldSurfaceClay::updateActiveSurface(): error in Direction of surface motion." 
@@ -1478,14 +1478,14 @@ MultiYieldSurfaceClay::updateActiveSurface()
 
 	direction.setData(temp);
 
-	if (direction.deviatorLength() < LOW_LIMIT) return;
+	if (direction.deviatorLength() < T2_LOW_LIMIT) return;
 
 	temp = direction.deviator();  
 	A = temp && temp;
 	B = - 2 * (t1 && temp);
-	if (fabs(B) < LOW_LIMIT) B = 0.; 
+	if (fabs(B) < T2_LOW_LIMIT) B = 0.; 
 	C = (t1 && t1) - 2./3.* size * size;
-	if ( fabs(C) < LOW_LIMIT || fabs(C)/(t1 && t1) < LOW_LIMIT ) return;
+	if ( fabs(C) < T2_LOW_LIMIT || fabs(C)/(t1 && t1) < T2_LOW_LIMIT ) return;
 
 // guquan 2005 Apr. 21
 	if (fabs(C)<1.0e-12)   C=0;
@@ -2109,7 +2109,6 @@ MultiYieldSurfaceClay::updateActiveSurfaceSensitivity()
 
   if (activeSurfaceNum == numOfSurfaces) return;
 
-	double A, B, C, X;
 	static T2Vector direction;
 	static Vector t1(6);
 	static Vector t2(6);
@@ -2132,17 +2131,18 @@ MultiYieldSurfaceClay::updateActiveSurfaceSensitivity()
 	t2 = center;
 	t2 -= outcenter;
 
+	double A, B, C, X;
 	A = t1 && t1;
 	B = 2. * (t1 && t2);
 	C = (t2 && t2) - 2./3.* outsize * outsize;
 	X = secondOrderEqn(A,B,C,0);
-	if ( fabs(X-1.) < LOW_LIMIT ) {
+	if ( fabs(X-1.) < T2_LOW_LIMIT ) {
     X = 1.; 
     mark=1;
   }
 	if (X < 1.){
 	  opserr << "FATAL:MultiYieldSurfaceClay::updateActiveSurface(): error in Direction of surface motion." 
-	       << endln; 
+           << endln; 
 	  exit(-1);
 	}
 
@@ -2170,7 +2170,7 @@ MultiYieldSurfaceClay::updateActiveSurfaceSensitivity()
   double dC = 2.*(dOutCenter && t2)-4./3.*outsize*dOutSize;
 	
 	dX = (-dA*X*X-dB*X-dC)/(2.*A*X+B);
-//	if ( fabs(X-1.) < LOW_LIMIT ) dX = 0.; 
+//	if ( fabs(X-1.) < T2_LOW_LIMIT ) dX = 0.; 
 	if (mark==1) {
     dX=0.;
     mark=0;
@@ -2196,7 +2196,7 @@ MultiYieldSurfaceClay::updateActiveSurfaceSensitivity()
 	// added by guquan and maybe cause problem.
 	temp=direction.deviator();
 
-	if (direction.deviatorLength() < LOW_LIMIT) return;
+	if (direction.deviatorLength() < T2_LOW_LIMIT) return;
 
 
 	//-------------- sensitivity part----------------------------
@@ -2229,9 +2229,9 @@ MultiYieldSurfaceClay::updateActiveSurfaceSensitivity()
 	temp = direction.deviator();  
 	A = temp && temp;
 	B = - 2 * (t1 && temp);
-	if (fabs(B) < LOW_LIMIT) { B = 0.; mark=1;}; 
+	if (fabs(B) < T2_LOW_LIMIT) { B = 0.; mark=1;}; 
 	C = (t1 && t1) - 2./3.* size * size; 
-	if ( fabs(C) < LOW_LIMIT || fabs(C)/(t1 && t1) < LOW_LIMIT ) return;
+	if ( fabs(C) < T2_LOW_LIMIT || fabs(C)/(t1 && t1) < T2_LOW_LIMIT ) return;
 
 	if (B > 0. || C < 0.) {
 	  opserr << "FATAL:MultiYieldSurfaceClay::updateActiveSurface(): error in surface motion.\n" 

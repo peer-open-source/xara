@@ -1,8 +1,7 @@
-
+//
 // Written: ZHY
 // Created: May 2004
-
-
+//
 // Description: This file contains the class prototype for PrevostMultiYield02.
 //
 // What: "@(#) PrevostMultiYield02.h, revA"
@@ -55,7 +54,7 @@ public:
     PrevostMultiYield02 (const PrevostMultiYield02 &);
 
     // Destructor: clean up memory storage space.
-    virtual ~PrevostMultiYield02 ();
+    virtual ~PrevostMultiYield02();
 
     const char *getClassType() const final {return "PrevostMultiYield02";}
 

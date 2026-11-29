@@ -1,5 +1,6 @@
-//<<<<<<< T2Vector.h
-//<<<<<<< T2Vector.h
+//===----------------------------------------------------------------------===//
+// T2Vector.h
+//===----------------------------------------------------------------------===//
 // $Revision: 1.8 $
 // $Date: 2009-07-23 23:57:27 $
 //=======
@@ -10,33 +11,30 @@
 // $Revision: 1.8 $
 // $Date: 2009-07-23 23:57:27 $
 //>>>>>>> 1.6
-// $Source: /usr/local/cvs/OpenSees/SRC/material/nD/soil/T2Vector.h,v $
-                                                                        
+//                                                 
 // Written: ZHY
 // Created: August 2000
-
 //
-// T2Vector.h
-// --------
+//===----------------------------------------------------------------------===//
 //
 
 #pragma once
 #include <Vector.h>
-#include <Channel.h>
 #include <float.h>
 #include <VectorND.h>
 
 #define UP_LIMIT    1.0e+30
-#define LOW_LIMIT   20.*DBL_EPSILON
+#define T2_LOW_LIMIT   20.*DBL_EPSILON
+
 #define DYNAMIC_T2VECTOR
 // global function: scalar product of two second order tensor vectors
 
 namespace OpenSees {
 
 double operator && (const Vector &, const Vector &);
-void doubledotProduct (Vector & c, const Vector & a, const Matrix & b);
+void doubledotProduct(Vector & c, const Vector & a, const Matrix & b);
 void tensorProduct(Matrix & c, const Vector & a, const Vector & b);
-void doubledotMatrixProduct (Matrix & c, const Matrix & a, const Matrix & b);
+void doubledotMatrixProduct(Matrix & c, const Matrix &a, const Matrix &b);
 
 // define second order tensor vector class
 class T2Vector 

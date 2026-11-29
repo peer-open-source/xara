@@ -1026,7 +1026,7 @@ PressureIndependMultiYield::deviatorScaling(T2Vector & stress, const MultiYieldS
 		deviatorScaling(stress, surfaces, surfaceNum, count);  // recursive call
 	}
 
-	if (surfaceNum==numOfSurfaces && fabs(diff) > LOW_LIMIT) {
+	if (surfaceNum==numOfSurfaces && fabs(diff) > T2_LOW_LIMIT) {
 		double sz = surfaces[surfaceNum].size();
 		static Vector newDevia(6);
 		newDevia.addVector(0.0, stress.deviator(), sz/sqrt(diff+sz*sz));
@@ -1264,7 +1264,7 @@ PressureIndependMultiYield::updateActiveSurface()
 	double B = 2. * (t1 && t2);
 	double C = (t2 && t2) - 2./3.* outsize * outsize;
 	double X = secondOrderEqn(A,B,C,0);
-	if ( fabs(X-1.) < LOW_LIMIT )
+	if ( fabs(X-1.) < T2_LOW_LIMIT )
     X = 1.;
 	if (X < 1.){
 	  opserr << "FATAL:PressureIndependMultiYield::updateActiveSurface(): error in Direction of surface motion." 
@@ -1282,14 +1282,14 @@ PressureIndependMultiYield::updateActiveSurface()
 
 	direction.setData(temp);
 
-	if (direction.deviatorLength() < LOW_LIMIT) return;
+	if (direction.deviatorLength() < T2_LOW_LIMIT) return;
 
 	temp = direction.deviator();
 	A = temp && temp;
 	B = - 2 * (t1 && temp);
-	if (fabs(B) < LOW_LIMIT) B = 0.;
+	if (fabs(B) < T2_LOW_LIMIT) B = 0.;
 	C = (t1 && t1) - 2./3.* size * size;
-	if ( fabs(C) < LOW_LIMIT || fabs(C)/(t1 && t1) < LOW_LIMIT ) return;
+	if ( fabs(C) < T2_LOW_LIMIT || fabs(C)/(t1 && t1) < T2_LOW_LIMIT ) return;
 
 	// Added by Alborz Ghofrani UW to avoid solving quadratic equations with very small coefficients B and C
 	if ( (fabs(B) < 1.0e-10) && (fabs(C) < 1.0e-10) ){

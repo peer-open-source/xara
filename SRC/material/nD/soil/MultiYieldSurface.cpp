@@ -123,21 +123,21 @@ secondOrderEqn(double A, double B, double C, int i)
   val2 = C / (A * val1);
 
   if (val1 < 0 && val2 < 0) {
-		if (fabs(val1) < LOW_LIMIT)
+		if (fabs(val1) < T2_LOW_LIMIT)
       val1 = 0.;
-		else if (fabs(val2) < LOW_LIMIT)
+		else if (fabs(val2) < T2_LOW_LIMIT)
       val2 = 0.;
   }
 
   if (val1 < 0 && val2 < 0){
     opserr << "FATAL:second_order_eqn: Negative roots.\n";
     if (i==0) 
-      opserr << " when finding reference point on outer surface." <<endln;
+      opserr << " when finding reference point on outer surface." << "\n";
     else 
-      opserr << " when moving active surface." <<endln;
+      opserr << " when moving active surface." << "\n";
 
     opserr << "A=" << A << " B=" << B << " C=" << C << " det=" << determ << 
-            " x1=" << val1 << " x2=" << val2 << endln;  
+            " x1=" << val1 << " x2=" << val2 << "\n";  
     exit(-1);   
   }
   

@@ -372,7 +372,8 @@ PrevostMultiYield02::getTangent()
       bulkModulus = (bulkModulus*m_data.Hv*std::pow(tp,m_data.Pv))/(bulkModulus+m_data.Hv*std::pow(tp,m_data.Pv));
     }
 
-    /*if (loadStage!=0 && committedActiveSurf > 0) {
+    /*
+    if (loadStage!=0 && committedActiveSurf > 0) {
       getSurfaceNormal(updatedTrialStress, workT2V);
       workV6 = workT2V.deviator();
       double volume = workT2V.volume();
@@ -391,9 +392,9 @@ PrevostMultiYield02::getTangent()
       coeff2 = 4.*shearModulus*shearModulus/(Ho+plastModul);
             coeff3 = 6.*shearModulus*pp/(Ho+plastModul);
             coeff4 = 6.*shearModulus*qq/(Ho+plastModul);
-    }*/
+    }
+    */
     if (loadStage!=0 && activeSurfaceNum > 0) {
-    //     opserr << "PDMY02::getTang() - 5\n";
       factor = getModulusFactor(trialStress);
       shearModulus = factor*refShearModulus;
       bulkModulus = factor*refBulkModulus;
@@ -404,14 +405,13 @@ PrevostMultiYield02::getTangent()
       double plastModul = factor*theSurfaces[activeSurfaceNum].modulus();
       coeff1 = 9.*bulkModulus*bulkModulus*volume*volume/(Ho+plastModul);
       coeff2 = 4.*shearModulus*shearModulus/(Ho+plastModul);
-      // opserr << "PDMY02::getTang() - 6\n";
     }
 
     else {
-        // opserr << "PDMY02::getTang() - 7\n";
+      // opserr << "PDMY02::getTang() - 7\n";
       coeff1 = coeff2 = coeff3 = coeff4 = 0.;
       workV6.Zero();
-       //opserr << "PDMY02::getTang() - 8\n";
+      //opserr << "PDMY02::getTang() - 8\n";
     }
 
     for (int i=0;i<6;i++)
@@ -419,19 +419,20 @@ PrevostMultiYield02::getTangent()
           theTangent(i,j) = - coeff2*workV6[i]*workV6[j];
         if (i==j) theTangent(i,j) += shearModulus;
         if (i<3 && j<3 && i==j) theTangent(i,j) += shearModulus;
-          if (i<3 && j<3) theTangent(i,j) += (bulkModulus - 2.*shearModulus/3. - coeff1);
-/* non-symmetric stiffness
-                if (i<3) theTangent(i,j) -= coeff3 * workV6[j];
-                if (j<3) theTangent(i,j) -= coeff4 * workV6[i];*/
+        if (i<3 && j<3) theTangent(i,j) += (bulkModulus - 2.*shearModulus/3. - coeff1);
+        /* non-symmetric stiffness
+        if (i<3) theTangent(i,j) -= coeff3 * workV6[j];
+        if (j<3) theTangent(i,j) -= coeff4 * workV6[i];
+        */
       }
   }
- //  opserr << "PDMY02::getTang() - 9\n";
+
   return theTangent;
-   //opserr << "PDMY02::getTang() - DONE\n";
 }
 
 
-const Matrix & PrevostMultiYield02::getInitialTangent (void)
+const Matrix & 
+PrevostMultiYield02::getInitialTangent()
 {
   int loadStage = m_data.loadStage;
   double refShearModulus = m_data.refShearModulus;
@@ -441,22 +442,24 @@ const Matrix & PrevostMultiYield02::getInitialTangent (void)
   double residualPress = m_data.residualPress;
 
   if (loadStage == 1 && e2p == 0) {
-      initPress = currentStress.volume();
-      elast2Plast();
+    initPress = currentStress.volume();
+    elast2Plast();
   }
+
   if (loadStage==2 && initPress==refPressure)
-      initPress = currentStress.volume();
+    initPress = currentStress.volume();
+
   double factor;
   if (loadStage==0)
-      factor = 1.;
+    factor = 1.;
   else if (loadStage==2) {
-        factor = (initPress-residualPress)/(refPressure-residualPress);
-        if (factor <= 1.e-10) factor = 1.e-10;
-        else factor = std::pow(factor, pressDependCoeff);
-        factor = (1.e-10>factor) ? 1.e-10 : factor;
+    factor = (initPress-residualPress)/(refPressure-residualPress);
+    if (factor <= 1.e-10) factor = 1.e-10;
+    else factor = std::pow(factor, pressDependCoeff);
+    factor = (1.e-10>factor) ? 1.e-10 : factor;
   }
   else if (loadStage==1)
-      factor = getModulusFactor(currentStress);
+    factor = getModulusFactor(currentStress);
 
   for (int i=0;i<6;i++)
     for (int j=0;j<6;j++) {
@@ -470,19 +473,19 @@ const Matrix & PrevostMultiYield02::getInitialTangent (void)
 }
 
 
-const Vector & PrevostMultiYield02::getStress (void)
+const Vector & 
+PrevostMultiYield02::getStress()
 {
-//    opserr << "PDMY02-getStress() -1\n";
   int loadStage = m_data.loadStage;
   int numOfSurfaces = m_data.numOfSurfaces;
 
   int i, is;
   if (loadStage == 1 && e2p == 0) {
-      initPress = currentStress.volume();
-      elast2Plast();
+    initPress = currentStress.volume();
+    elast2Plast();
   }
 
-  if (loadStage!=1) {  //linear elastic
+  if (loadStage != 1) {  //linear elastic
     //trialStrain.setData(currentStrain.t2Vector() + strainRate.t2Vector());
     getTangent();
     workV6 = currentStress.t2Vector();
@@ -512,9 +515,9 @@ const Vector & PrevostMultiYield02::getStress (void)
     }
 
     if (activeSurfaceNum==0 && !isCrossingNextSurface()) {
-         workV6 = currentStrain.t2Vector();
-        workV6.addVector(1.0, strainRate.t2Vector(), 1.0);
-        trialStrain.setData(workV6);
+      workV6 = currentStrain.t2Vector();
+      workV6.addVector(1.0, strainRate.t2Vector(), 1.0);
+      trialStrain.setData(workV6);
     }
     else {
       int numSubIncre = setSubStrainRate();
@@ -527,22 +530,23 @@ const Vector & PrevostMultiYield02::getStress (void)
           trialStrain.setData(workV6);
 
         if (i==0)  {
-              updatedTrialStress = currentStress;
-              setTrialStress(currentStress);
-              is = isLoadReversal(currentStress);
+          updatedTrialStress = currentStress;
+          setTrialStress(currentStress);
+          is = isLoadReversal(currentStress);
         }
         else {
-            updatedTrialStress = trialStress;
-            workT2V.setData(trialStress.t2Vector());
-            setTrialStress(trialStress);
-            is = isLoadReversal(workT2V);
+          updatedTrialStress = trialStress;
+          workT2V.setData(trialStress.t2Vector());
+          setTrialStress(trialStress);
+          is = isLoadReversal(workT2V);
         }
 
         if (activeSurfaceNum>0 && is) {
           updateInnerSurface();
           activeSurfaceNum = 0;
         }
-        if (activeSurfaceNum==0 && !isCrossingNextSurface()) continue;
+        if (activeSurfaceNum==0 && !isCrossingNextSurface())
+          continue;
         if (activeSurfaceNum==0) activeSurfaceNum++;
         stressCorrection(0);
         updateActiveSurface();
@@ -557,22 +561,23 @@ const Vector & PrevostMultiYield02::getStress (void)
         pressureD += 3.*subStrainRate.volume()
                      - (trialStress.volume()-updatedTrialStress.volume())/B;
         if (pressureD < 0.) pressureD = 0.;
-        //opserr<<i<<" "<<activeSurfaceNum<<" "<<is<<" "<<subStrainRate.t2Vector()[3]<<endln;
       }
     }
   }
- //  opserr << "PDMY02::getStress() - DONE\n";
+
   return trialStress.t2Vector();
 }
 
 
-const Vector & PrevostMultiYield02::getStrain (void)
+const Vector & 
+PrevostMultiYield02::getStrain()
 {
   return getCommittedStrain();
 }
 
 
-int PrevostMultiYield02::commitState (void)
+int
+PrevostMultiYield02::commitState()
 {
   int loadStage = m_data.loadStage;
   int numOfSurfaces = m_data.numOfSurfaces;
@@ -607,13 +612,15 @@ int PrevostMultiYield02::commitState (void)
 }
 
 
-int PrevostMultiYield02::revertToLastCommit()
+int
+PrevostMultiYield02::revertToLastCommit()
 {
   return 0;
 }
 
 
-NDMaterial * PrevostMultiYield02::getCopy()
+NDMaterial * 
+PrevostMultiYield02::getCopy()
 {
   PrevostMultiYield02 * copy = new PrevostMultiYield02(*this);
   return copy;
@@ -693,11 +700,11 @@ int PrevostMultiYield02::setParameter(const char **argv, int argc, Parameter &pa
   return -1;
 }
 
-int PrevostMultiYield02::updateParameter(int responseID, Information &info)
+int
+PrevostMultiYield02::updateParameter(int responseID, Information &info)
 {
- 
   if (responseID == 1) {
-      m_data.loadStage = info.theInt;
+    m_data.loadStage = info.theInt;
   } else if (responseID==10) {
     m_data.refShearModulus = info.theDouble;
   } else if (responseID==11) {
@@ -719,7 +726,7 @@ int PrevostMultiYield02::updateParameter(int responseID, Information &info)
 
 
 Response*
-PrevostMultiYield02::setResponse (const char **argv, int argc, OPS_Stream &s)
+PrevostMultiYield02::setResponse(const char **argv, int argc, OPS_Stream &s)
 {
   if (strcmp(argv[0],"stress") == 0 || strcmp(argv[0],"stresses") == 0) {
     if (argc > 1) {
@@ -732,20 +739,20 @@ PrevostMultiYield02::setResponse (const char **argv, int argc, OPS_Stream &s)
   }
 
   else if (strcmp(argv[0],"strain") == 0 || strcmp(argv[0],"strains") == 0)
-        return new MaterialResponse(this, 2, this->getCommittedStrain());
+    return new MaterialResponse(this, 2, this->getCommittedStrain());
 
-    else if (strcmp(argv[0],"tangent") == 0)
-        return new MaterialResponse(this, 3, this->getTangent());
+  else if (strcmp(argv[0],"tangent") == 0)
+    return new MaterialResponse(this, 3, this->getTangent());
 
-    else if (strcmp(argv[0],"backbone") == 0) {
-        int numOfSurfaces = m_data.numOfSurfaces;
-        Matrix curv(numOfSurfaces+1,(argc-1)*2);
-        for (int i=1; i<argc; i++)
-            curv(0,(i-1)*2) = atoi(argv[i]);
-        return new MaterialResponse(this, 4, curv);
+  else if (strcmp(argv[0],"backbone") == 0) {
+    int numOfSurfaces = m_data.numOfSurfaces;
+    Matrix curv(numOfSurfaces+1,(argc-1)*2);
+    for (int i=1; i<argc; i++)
+        curv(0,(i-1)*2) = atoi(argv[i]);
+    return new MaterialResponse(this, 4, curv);
   }
-    else
-        return 0;
+  else
+    return 0;
 }
 
 
@@ -758,38 +765,37 @@ PrevostMultiYield02::getBackbone(Matrix & bb) const
   double refShearModulus = m_data.refShearModulus;
   int numOfSurfaces = m_data.numOfSurfaces;
 
-  double vol, conHeig, scale, factor, shearModulus, stress1,
+  double conHeig, scale, factor, shearModulus, stress1,
              stress2, strain1, strain2, plastModulus, elast_plast, gre;
 
-    for (int k=0; k<bb.noCols()/2; k++) {
-        vol = bb(0,k*2);
-        if (vol<=0.) {
-            opserr <<k<< "\nNDMaterial " <<this->getTag()
-              <<": invalid confinement for backbone recorder, " << vol << endln;
-            continue;
-        }
-        conHeig = vol + residualPress;
-        scale = -conHeig / (refPressure-residualPress);
-        factor = std::pow(scale, pressDependCoeff);
-        shearModulus = factor*refShearModulus;
-
-        for (int i=1; i<=numOfSurfaces; i++) {
-            if (i==1) {
-                stress2 = committedSurfaces[i].size()*conHeig/std::sqrt(3.0);
-                strain2 = stress2/shearModulus;
-                bb(1,k*2) = strain2; bb(1,k*2+1) = shearModulus;
-            } else {
-                stress1 = stress2; strain1 = strain2;
-                plastModulus = factor*committedSurfaces[i-1].modulus();
-                elast_plast = 2*shearModulus*plastModulus/(2*shearModulus+plastModulus);
-                stress2 = committedSurfaces[i].size()*conHeig/std::sqrt(3.0);
-                strain2 = 2*(stress2-stress1)/elast_plast + strain1;
-                gre = stress2/strain2;
-                bb(i,k*2) = strain2; bb(i,k*2+1) = gre;
-            }
-        }
+  for (int k=0; k<bb.noCols()/2; k++) {
+    double vol = bb(0,k*2);
+    if (vol<=0.) {
+      opserr << k << "\nNDMaterial " <<this->getTag()
+        << ": invalid confinement for backbone recorder, " << vol << "\n";
+      continue;
     }
+    conHeig = vol + residualPress;
+    scale = -conHeig / (refPressure-residualPress);
+    factor = std::pow(scale, pressDependCoeff);
+    shearModulus = factor*refShearModulus;
 
+    for (int i=1; i<=numOfSurfaces; i++) {
+      if (i==1) {
+        stress2 = committedSurfaces[i].size()*conHeig/std::sqrt(3.0);
+        strain2 = stress2/shearModulus;
+        bb(1,k*2) = strain2; bb(1,k*2+1) = shearModulus;
+      } else {
+        stress1 = stress2; strain1 = strain2;
+        plastModulus = factor*committedSurfaces[i-1].modulus();
+        elast_plast = 2*shearModulus*plastModulus/(2*shearModulus+plastModulus);
+        stress2 = committedSurfaces[i].size()*conHeig/std::sqrt(3.0);
+        strain2 = 2*(stress2-stress1)/elast_plast + strain1;
+        gre = stress2/strain2;
+        bb(i,k*2) = strain2; bb(i,k*2+1) = gre;
+      }
+    }
+  }
 }
 
 
@@ -829,84 +835,87 @@ PrevostMultiYield02::getResponse(int responseID, Information &matInfo)
 const Vector & 
 PrevostMultiYield02::getCommittedStress() const
 {
-    int numOfSurfaces = m_data.numOfSurfaces;
-    double residualPress = m_data.residualPress;
+  int numOfSurfaces = m_data.numOfSurfaces;
+  double residualPress = m_data.residualPress;
 
-    double scale = currentStress.deviatorRatio(residualPress)/committedSurfaces[numOfSurfaces].size();
-    if (m_data.loadStage != 1) scale = 0.;
-        static Vector temp7(7);
-        workV6 = currentStress.t2Vector();
-    temp7[0] = workV6[0];
-    temp7[1] = workV6[1];
-    temp7[2] = workV6[2];
-    temp7[3] = workV6[3];
-    temp7[4] = workV6[4];
-    temp7[5] = workV6[5];
-    temp7[6] = scale;
-    /*temp7[7] = committedActiveSurf;
-    temp7[8] = m_data.stressRatioPT;
-    temp7[9] = currentStress.deviatorRatio(m_data.residualPress);
-    temp7[10] = pressureDCommitted;
-    temp7[11] = cumuDilateStrainOctaCommitted;
-    temp7[12] = maxCumuDilateStrainOctaCommitted;
-    temp7[13] = cumuTranslateStrainOctaCommitted;
-    temp7[14] = onPPZCommitted;
-    temp7[15] = PPZSizeCommitted;*/
-        return temp7;
+  double scale = currentStress.deviatorRatio(residualPress)/committedSurfaces[numOfSurfaces].size();
+  if (m_data.loadStage != 1) scale = 0.;
+
+  static Vector temp7(7);
+  workV6 = currentStress.t2Vector();
+  temp7[0] = workV6[0];
+  temp7[1] = workV6[1];
+  temp7[2] = workV6[2];
+  temp7[3] = workV6[3];
+  temp7[4] = workV6[4];
+  temp7[5] = workV6[5];
+  temp7[6] = scale;
+  /*temp7[7] = committedActiveSurf;
+  temp7[8] = m_data.stressRatioPT;
+  temp7[9] = currentStress.deviatorRatio(m_data.residualPress);
+  temp7[10] = pressureDCommitted;
+  temp7[11] = cumuDilateStrainOctaCommitted;
+  temp7[12] = maxCumuDilateStrainOctaCommitted;
+  temp7[13] = cumuTranslateStrainOctaCommitted;
+  temp7[14] = onPPZCommitted;
+  temp7[15] = PPZSizeCommitted;*/
+  return temp7;
 }
 
 // begin change by Alborz Ghofrani - UW --- get 6 components of stress
 const Vector &
 PrevostMultiYield02::getStressToRecord (int numOutput) const
 {
-    static Vector temp7(7);
-    temp7 = this->getCommittedStress();
-    if (numOutput == 6)
-    {
-        static Vector temp6(6);
-        temp6[0] = temp7[0];
-        temp6[1] = temp7[1];
-        temp6[2] = temp7[2];
-        temp6[3] = temp7[3];
-        temp6[4] = temp7[4];
-        temp6[5] = temp7[5];
-        return temp6;
-    } else if (numOutput == 7) 
-    {
-        return temp7;
-    } else {
-        opserr << "Wrong number of stress components to record!" << endln;
-        return temp7;
-    }
+  static Vector temp7(7);
+  temp7 = this->getCommittedStress();
+  if (numOutput == 6) {
+    static Vector temp6(6);
+    temp6[0] = temp7[0];
+    temp6[1] = temp7[1];
+    temp6[2] = temp7[2];
+    temp6[3] = temp7[3];
+    temp6[4] = temp7[4];
+    temp6[5] = temp7[5];
+    return temp6;
+  }
+  else if (numOutput == 7) {
+    return temp7;
+  }
+  else {
+    opserr << "Wrong number of stress components to record!" << OpenSees::SignalMessageEnd;
+    return temp7;
+  }
 }
 // end change by Alborz Ghofrani - UW 
 
-const Vector & PrevostMultiYield02::getCommittedStrain (void) const
+const Vector & 
+PrevostMultiYield02::getCommittedStrain () const
 {
   return currentStrain.t2Vector(1);
 }
 
 
 // NOTE: surfaces[0] is not used
-void PrevostMultiYield02::setUpSurfaces (double * gredu)
+void
+PrevostMultiYield02::setUpSurfaces(double * gredu)
 {
-    double residualPress = m_data.residualPress;
-    double refPressure = m_data.refPressure;
-    double pressDependCoeff =m_data.pressDependCoeff;
-    double refShearModulus = m_data.refShearModulus;
-    int numOfSurfaces = m_data.numOfSurfaces;
-    double frictionAngle = m_data.frictionAngle;
-    double cohesion = m_data.cohesion;
-    double peakShearStrain = m_data.peakShearStrain;
-    double phaseTransfAngle = m_data.phaseTransfAngle;
-    double stressRatioPT = m_data.stressRatioPT;
+  double residualPress = m_data.residualPress;
+  double refPressure = m_data.refPressure;
+  double pressDependCoeff =m_data.pressDependCoeff;
+  double refShearModulus = m_data.refShearModulus;
+  int numOfSurfaces = m_data.numOfSurfaces;
+  double frictionAngle = m_data.frictionAngle;
+  double cohesion = m_data.cohesion;
+  double peakShearStrain = m_data.peakShearStrain;
+  double phaseTransfAngle = m_data.phaseTransfAngle;
+  double stressRatioPT = m_data.stressRatioPT;
 
-    double refStrain, peakShear, coneHeight;
-    double stress1, stress2, strain1, strain2, size, elasto_plast_modul, plast_modul;
-    double ratio1, ratio2;
+  double refStrain, peakShear, coneHeight;
+  double stress1, stress2, strain1, strain2, size, elasto_plast_modul, plast_modul;
+  double ratio1, ratio2;
 
-    if (gredu==0) {
-      double sinPhi = std::sin(frictionAngle * pi/180.);
+  if (gredu==0) {
+    double sinPhi = std::sin(frictionAngle * pi/180.);
     double Mnys = 6.*sinPhi/(3.-sinPhi);
     double sinPhiPT = std::sin(phaseTransfAngle * pi/180.);
     stressRatioPT = 6.*sinPhiPT/(3.-sinPhiPT);
@@ -932,7 +941,7 @@ void PrevostMultiYield02::setUpSurfaces (double * gredu)
       if (ratio1 <= stressRatioPT && ratio2 >= stressRatioPT) {
         double ratio = (ratio2 - stressRatioPT)/(ratio2 - ratio1);
         strainPTOcta = strain2 - ratio * (strain2 - strain1);
-            }
+      }
 
       size = ratio1;
       elasto_plast_modul = 2.*(stress2 - stress1)/(strain2 - strain1);
@@ -945,72 +954,70 @@ void PrevostMultiYield02::setUpSurfaces (double * gredu)
       if (plast_modul > UP_LIMIT) plast_modul = UP_LIMIT;
       if (ii==numOfSurfaces) plast_modul = 0;
       workV6.Zero();
-      //opserr<<ii<<" "<<size<<" "<<plast_modul<<endln;
       committedSurfaces[ii] = MultiYieldSurface(workV6,size,plast_modul);
-        }  // ii
+    }  // ii
+  }
+  else {
+    // user defined surfaces
+    int ii = 2*(numOfSurfaces-1);
+    double tmax = refShearModulus*gredu[ii]*gredu[ii+1];
+    double Mnys = -(std::sqrt(3.) * tmax - 2.* cohesion) / refPressure;
+    residualPress = 2 * cohesion / Mnys;
+    if (residualPress < 0.0001*m_data.pAtm) residualPress = 0.0001*m_data.pAtm;
+    coneHeight = - (refPressure - residualPress);
+
+    double sinPhi = 3*Mnys /(6+Mnys);
+    if (sinPhi<0. || sinPhi>1.) {
+      opserr <<"\nNDMaterial " << this->getTag() <<": Invalid friction angle, please modify ref. pressure or G/Gmax curve."<<endln;
+      exit(-1);
     }
-    else {  //user defined surfaces
-        int ii = 2*(numOfSurfaces-1);
-        double tmax = refShearModulus*gredu[ii]*gredu[ii+1];
-        double Mnys = -(std::sqrt(3.) * tmax - 2.* cohesion) / refPressure;
-        residualPress = 2 * cohesion / Mnys;
-        if (residualPress < 0.0001*m_data.pAtm) residualPress = 0.0001*m_data.pAtm;
-        coneHeight = - (refPressure - residualPress);
 
-        double sinPhi = 3*Mnys /(6+Mnys);
-        if (sinPhi<0. || sinPhi>1.) {
-            opserr <<"\nNDMaterial " <<this->getTag()<<": Invalid friction angle, please modify ref. pressure or G/Gmax curve."<<endln;
-            exit(-1);
-        }
+    frictionAngle = std::asin(sinPhi)*180/pi;
+    opserr << "\nNDMaterial " << this->getTag() <<": Friction angle is "<<frictionAngle<<"\n"<<endln;
+    if (phaseTransfAngle > frictionAngle) {
+        opserr << "\nNDMaterial " << this->getTag() <<": phase Transformation Angle > friction Angle,"
+                << "will set phase Transformation Angle = friction Angle.\n" <<endln;
+        phaseTransfAngle = frictionAngle;
+    }
+    double sinPhiPT = std::sin(phaseTransfAngle * pi/180.);
+    stressRatioPT = 6.*sinPhiPT/(3.-sinPhiPT);
 
-        frictionAngle = std::asin(sinPhi)*180/pi;
-        opserr << "\nNDMaterial " <<this->getTag()<<": Friction angle is "<<frictionAngle<<"\n"<<endln;
-        if (phaseTransfAngle > frictionAngle) {
-            opserr << "\nNDMaterial " <<this->getTag()<<": phase Transformation Angle > friction Angle,"
-                   << "will set phase Transformation Angle = friction Angle.\n" <<endln;
-            phaseTransfAngle = frictionAngle;
-        }
-        double sinPhiPT = std::sin(phaseTransfAngle * pi/180.);
-        stressRatioPT = 6.*sinPhiPT/(3.-sinPhiPT);
+    for (int i=1; i<numOfSurfaces; i++) {
+      int ii = 2*(i-1);
+      strain1 = gredu[ii];
+      stress1 = refShearModulus*gredu[ii+1]*strain1;
+      strain2 = gredu[ii+2];
+      stress2 = refShearModulus*gredu[ii+3]*strain2;
 
-        for (int i=1; i<numOfSurfaces; i++) {
-            int ii = 2*(i-1);
-            strain1 = gredu[ii];
-            stress1 = refShearModulus*gredu[ii+1]*strain1;
-            strain2 = gredu[ii+2];
-            stress2 = refShearModulus*gredu[ii+3]*strain2;
+      ratio1 = std::sqrt(3.) * stress1 / coneHeight;
+      ratio2 = std::sqrt(3.) * stress2 / coneHeight;
+      if (ratio1 <= stressRatioPT && ratio2 >= stressRatioPT) {
+        double ratio = (ratio2 - stressRatioPT)/(ratio2 - ratio1);
+        // gamma_oct = sqrt(6)/3*gamma12
+        strainPTOcta = std::sqrt(6.)/3 * (strain2 - ratio * (strain2 - strain1));
+      }
 
-            ratio1 = std::sqrt(3.) * stress1 / coneHeight;
-            ratio2 = std::sqrt(3.) * stress2 / coneHeight;
-            if (ratio1 <= stressRatioPT && ratio2 >= stressRatioPT) {
-               double ratio = (ratio2 - stressRatioPT)/(ratio2 - ratio1);
-              // gamma_oct = sqrt(6)/3*gamma12
-              strainPTOcta = std::sqrt(6.)/3 * (strain2 - ratio * (strain2 - strain1));
-            }
+      size = ratio1;
+      elasto_plast_modul = 2.*(stress2 - stress1)/(strain2 - strain1);
 
-            size = ratio1;
-            elasto_plast_modul = 2.*(stress2 - stress1)/(strain2 - strain1);
-
-            if ( (2.*refShearModulus - elasto_plast_modul) <= 0)
-                    plast_modul = UP_LIMIT;
-            else
-                    plast_modul = (2.*refShearModulus * elasto_plast_modul)/
-                        (2.*refShearModulus - elasto_plast_modul);
-            if (plast_modul <= 0) {
-                opserr << "\nNDMaterial " <<this->getTag()<<": Surface " << i
-                       << " has plastic modulus < 0.\n Please modify G/Gmax curve.\n"<<endln;
-            exit(-1);
+      if ( (2.*refShearModulus - elasto_plast_modul) <= 0)
+        plast_modul = UP_LIMIT;
+      else
+        plast_modul = (2.*refShearModulus * elasto_plast_modul)/
+              (2.*refShearModulus - elasto_plast_modul);
+      if (plast_modul <= 0) {
+        opserr << "\nNDMaterial " << this->getTag() <<": Surface " << i
+                << " has plastic modulus < 0.\n Please modify G/Gmax curve.\n"<<endln;
+        exit(-1);
       }
       if (plast_modul > UP_LIMIT) plast_modul = UP_LIMIT;
 
       workV6.Zero();
-            //opserr<<size<<" "<<i<<" "<<plast_modul<<" "<<gredu[ii]<<" "<<gredu[ii+1]<<endln;
       committedSurfaces[i] = MultiYieldSurface(workV6,size,plast_modul);
 
       if (i==(numOfSurfaces-1)) {
         plast_modul = 0;
         size = ratio2;
-        //opserr<<size<<" "<<i+1<<" "<<plast_modul<<" "<<gredu[ii+2]<<" "<<gredu[ii+3]<<endln;
         committedSurfaces[i+1] = MultiYieldSurface(workV6,size,plast_modul);
       }
     }
@@ -1024,7 +1031,8 @@ void PrevostMultiYield02::setUpSurfaces (double * gredu)
 }
 
 
-double PrevostMultiYield02::yieldFunc(const T2Vector & stress,
+double
+PrevostMultiYield02::yieldFunc(const T2Vector & stress,
                        const MultiYieldSurface * surfaces,
                        int surfaceNum) const
 {
@@ -1066,7 +1074,7 @@ void PrevostMultiYield02::deviatorScaling(T2Vector & stress,
     deviatorScaling(stress, surfaces, surfaceNum);  // recursive call
   }
 
-  if (surfaceNum==numOfSurfaces && std::fabs(diff) > LOW_LIMIT) {
+  if (surfaceNum==numOfSurfaces && std::fabs(diff) > T2_LOW_LIMIT) {
     double sz = -surfaces[surfaceNum].size()*coneHeight;
     //workV6 = stress.deviator() * sz/sqrt(diff+sz*sz);
     workV6 = stress.deviator();
@@ -1076,7 +1084,7 @@ void PrevostMultiYield02::deviatorScaling(T2Vector & stress,
 }
 
 
-void PrevostMultiYield02::initSurfaceUpdate(void)
+void PrevostMultiYield02::initSurfaceUpdate()
 {
   double residualPress = m_data.residualPress;
   int numOfSurfaces = m_data.numOfSurfaces;
@@ -1109,14 +1117,15 @@ void PrevostMultiYield02::initSurfaceUpdate(void)
 }
 
 
-void PrevostMultiYield02::initStrainUpdate(void)
+void
+PrevostMultiYield02::initStrainUpdate()
 {
-    double residualPress = m_data.residualPress;
-    double refPressure = m_data.refPressure;
-    double pressDependCoeff =m_data.pressDependCoeff;
-    double refShearModulus = m_data.refShearModulus;
-    double refBulkModulus = m_data.refBulkModulus;
-    double stressRatioPT = m_data.stressRatioPT;
+  double residualPress = m_data.residualPress;
+  double refPressure = m_data.refPressure;
+  double pressDependCoeff =m_data.pressDependCoeff;
+  double refShearModulus = m_data.refShearModulus;
+  double refBulkModulus = m_data.refBulkModulus;
+  double stressRatioPT = m_data.stressRatioPT;
 
   // elastic strain state
   double stressRatio = currentStress.deviatorRatio(residualPress);
@@ -1134,11 +1143,12 @@ void PrevostMultiYield02::initStrainUpdate(void)
   currentStrain.setData(workV6, currentStress.volume()*bulkCoeff);
 
   double octalStrain = currentStrain.octahedralShear(1);
-  if (octalStrain <= LOW_LIMIT) octalStrain = LOW_LIMIT;
+  if (octalStrain <= T2_LOW_LIMIT) octalStrain = T2_LOW_LIMIT;
 
   // plastic strain state (scaled from elastic strain)
   double scale, PPZLimit;
-  if (stressRatio >= stressRatioPT) {  //above PT
+  if (stressRatio >= stressRatioPT) {
+    // above PT
     onPPZCommitted = 2;
     prePPZStrainOctaCommitted = strainPTOcta * ratio;
     PPZLimit = getPPZLimits(1,currentStress);
@@ -1158,11 +1168,12 @@ void PrevostMultiYield02::initStrainUpdate(void)
 }
 
 
-double PrevostMultiYield02::getModulusFactor(const T2Vector & stress) const
+double
+PrevostMultiYield02::getModulusFactor(const T2Vector & stress) const
 {
-    double residualPress = m_data.residualPress;
-    double refPressure = m_data.refPressure;
-    double pressDependCoeff =m_data.pressDependCoeff;
+  double residualPress = m_data.residualPress;
+  double refPressure   = m_data.refPressure;
+  double pressDependCoeff = m_data.pressDependCoeff;
 
   double conHeig = stress.volume() - residualPress;
   double scale = conHeig / (refPressure-residualPress);
@@ -1172,10 +1183,11 @@ double PrevostMultiYield02::getModulusFactor(const T2Vector & stress) const
 }
 
 
-void PrevostMultiYield02::setTrialStress(T2Vector & stress)
+void
+PrevostMultiYield02::setTrialStress(T2Vector & stress)
 {
-    double refShearModulus = m_data.refShearModulus;
-    double refBulkModulus = m_data.refBulkModulus;
+  double refShearModulus = m_data.refShearModulus;
+  double refBulkModulus = m_data.refBulkModulus;
 
   modulusFactor = getModulusFactor(stress);
   //workV6 = stress.deviator()
@@ -1187,8 +1199,8 @@ void PrevostMultiYield02::setTrialStress(T2Vector & stress)
 
   if (m_data.Hv != 0. && trialStress.volume()<=maxPress
       && subStrainRate.volume()<0. && m_data.loadStage == 1) {
-     double tp = std::fabs(trialStress.volume() - m_data.residualPress);
-     B = (B*m_data.Hv*std::pow(tp,m_data.Pv))/(B+m_data.Hv*std::pow(tp,m_data.Pv));
+    double tp = std::fabs(trialStress.volume() - m_data.residualPress);
+    B = (B*m_data.Hv*std::pow(tp,m_data.Pv))/(B+m_data.Hv*std::pow(tp,m_data.Pv));
   }
 
   double volume = stress.volume() + subStrainRate.volume()*3.*B;
@@ -1198,11 +1210,12 @@ void PrevostMultiYield02::setTrialStress(T2Vector & stress)
 }
 
 
-int PrevostMultiYield02::setSubStrainRate(void) const
+int
+PrevostMultiYield02::setSubStrainRate() const
 {
-    double residualPress = m_data.residualPress;
-    double refShearModulus = m_data.refShearModulus;
-    int numOfSurfaces = m_data.numOfSurfaces;
+  double residualPress = m_data.residualPress;
+  double refShearModulus = m_data.refShearModulus;
+  int numOfSurfaces = m_data.numOfSurfaces;
 
   //if (activeSurfaceNum==numOfSurfaces) return 1;
   if (strainRate.isZero()) return 0;
@@ -1278,7 +1291,7 @@ int PrevostMultiYield02::isLoadReversal(const T2Vector & stress) const
 void
 PrevostMultiYield02::getSurfaceNormal(const T2Vector & stress, T2Vector &normal) const
 {
-    double residualPress = m_data.residualPress;
+  double residualPress = m_data.residualPress;
 
   double conHeig = stress.volume() - residualPress;
   workV6 = stress.deviator();
@@ -1298,13 +1311,13 @@ PrevostMultiYield02::getSurfaceNormal(const T2Vector & stress, T2Vector &normal)
 double PrevostMultiYield02::getPlasticPotential(const T2Vector & contactStress,
                              const T2Vector & surfaceNormal)
 {
-    double residualPress = m_data.residualPress;
-    double stressRatioPT = m_data.stressRatioPT;
-    double contractParam1 = m_data.contractParam1;
-    double contractParam2 = m_data.contractParam2;
-    double contractParam3 = m_data.contractParam3;
-    double dilateParam1 = m_data.dilateParam1;
-    double dilateParam2 = m_data.dilateParam2;
+  double residualPress = m_data.residualPress;
+  double stressRatioPT = m_data.stressRatioPT;
+  double contractParam1 = m_data.contractParam1;
+  double contractParam2 = m_data.contractParam2;
+  double contractParam3 = m_data.contractParam3;
+  double dilateParam1 = m_data.dilateParam1;
+  double dilateParam2 = m_data.dilateParam2;
 
   double plasticPotential, contractRule, shearLoading, angle;
 
@@ -1316,51 +1329,54 @@ double PrevostMultiYield02::getPlasticPotential(const T2Vector & contactStress,
   shearLoading = updatedTrialStress.deviator() && trialStress.deviator();
   //shearLoading = currentStress.deviator() && trialStress.deviator();
 
-  if (factorPT >= 1. && trialRatio >= currentRatio && shearLoading >= 0.) {  //dilation
-      updatePPZ(contactStress);
-      if (onPPZ==1)
-          plasticPotential = 0.;
-      else if (onPPZ==2) {
-          factorPT -= 1.0;
-                double dilateParam3 = m_data.dilateParam3;
-          double ppp=std::pow((std::fabs(contactStress.volume())+std::fabs(residualPress))/m_data.pAtm, -dilateParam3);
-          plasticPotential = ppp*factorPT*(factorPT)*(dilateParam1+std::pow(cumuDilateStrainOcta,dilateParam2));
-          if (plasticPotential < 0.) plasticPotential = -plasticPotential;
-          if (plasticPotential>5.0e4) plasticPotential = 5.0e4;
-      }
-      else {
-          opserr << "FATAL: Wrong onPPZ value: " << onPPZ << endln;
-          exit(-1);
-      }
-  } else {  //contraction
-      if (currentRatio==0.) angle = 1.0;
-      else {
-         workV6 = trialStress.deviator();
-         workV6 /= (std::fabs(trialStress.volume())+std::fabs(residualPress));
-         workV6    -= updatedTrialStress.deviator()/(std::fabs(updatedTrialStress.volume())+std::fabs(residualPress));
-         //workV6    -= currentStress.deviator()/(fabs(currentStress.volume())+fabs(residualPress));
-         //workV6.Normalize();
-         //angle = updatedTrialStress.unitDeviator() && workV6;
-         workT2V = T2Vector(workV6);
-         if (workT2V.deviatorLength() == 0.) angle = 1.0;
-         //angle = (currentStress.deviator() && workV6)/workT2V.deviatorLength()/currentStress.deviatorLength();
-         else angle = (updatedTrialStress.deviator() && workV6)/workT2V.deviatorLength()/updatedTrialStress.deviatorLength();
-      }
-      factorPT = factorPT*angle - 1.0;
+  if (factorPT >= 1. && trialRatio >= currentRatio && shearLoading >= 0.) {  
+    // dilation
+    updatePPZ(contactStress);
+    if (onPPZ==1)
+      plasticPotential = 0.;
+    else if (onPPZ==2) {
+      factorPT -= 1.0;
+      double dilateParam3 = m_data.dilateParam3;
+      double ppp=std::pow((std::fabs(contactStress.volume())+std::fabs(residualPress))/m_data.pAtm, -dilateParam3);
+      plasticPotential = ppp*factorPT*(factorPT)*(dilateParam1+std::pow(cumuDilateStrainOcta,dilateParam2));
+      if (plasticPotential < 0.) plasticPotential = -plasticPotential;
+      if (plasticPotential>5.0e4) plasticPotential = 5.0e4;
+    }
+    else {
+      opserr << "FATAL: Wrong onPPZ value: " << onPPZ << "\n";
+      exit(-1);
+    }
+  }
+  else {  // contraction
+    if (currentRatio==0.)
+      angle = 1.0;
+    else {
+      workV6 = trialStress.deviator();
+      workV6 /= (std::fabs(trialStress.volume())+std::fabs(residualPress));
+      workV6    -= updatedTrialStress.deviator()/(std::fabs(updatedTrialStress.volume())+std::fabs(residualPress));
+      //workV6    -= currentStress.deviator()/(fabs(currentStress.volume())+fabs(residualPress));
+      //workV6.Normalize();
+      //angle = updatedTrialStress.unitDeviator() && workV6;
+      workT2V = T2Vector(workV6);
+      if (workT2V.deviatorLength() == 0.) angle = 1.0;
+      //angle = (currentStress.deviator() && workV6)/workT2V.deviatorLength()/currentStress.deviatorLength();
+      else angle = (updatedTrialStress.deviator() && workV6)/workT2V.deviatorLength()/updatedTrialStress.deviatorLength();
+    }
+    factorPT = factorPT*angle - 1.0;
 
-      contractRule = std::pow((std::fabs(contactStress.volume())+std::fabs(residualPress))/m_data.pAtm, contractParam3);
-      if (contractRule < 0.1) contractRule = 0.1;
+    contractRule = std::pow((std::fabs(contactStress.volume())+std::fabs(residualPress))/m_data.pAtm, contractParam3);
+    if (contractRule < 0.1) contractRule = 0.1;
 
-      //plasticPotential = factorPT*(contractParam1+pressureD*contractParam2)*contractRule;
-      //plasticPotential = factorPT*(contractParam1+cumuDilateStrainOcta*contractParam2)*contractRule;
-      //double dd = maxCumuDilateStrainOcta > cumuDilateStrainOcta ? maxCumuDilateStrainOcta : cumuDilateStrainOcta;
-      //plasticPotential = -(factorPT)*(factorPT)*(contractParam1+dd*contractParam2)*contractRule;
-      plasticPotential = -(factorPT)*(factorPT)*(contractParam1+maxCumuDilateStrainOcta*contractParam2)*contractRule;
+    //plasticPotential = factorPT*(contractParam1+pressureD*contractParam2)*contractRule;
+    //plasticPotential = factorPT*(contractParam1+cumuDilateStrainOcta*contractParam2)*contractRule;
+    //double dd = maxCumuDilateStrainOcta > cumuDilateStrainOcta ? maxCumuDilateStrainOcta : cumuDilateStrainOcta;
+    //plasticPotential = -(factorPT)*(factorPT)*(contractParam1+dd*contractParam2)*contractRule;
+    plasticPotential = -(factorPT)*(factorPT)*(contractParam1+maxCumuDilateStrainOcta*contractParam2)*contractRule;
 
-      if (plasticPotential > 0.) plasticPotential = -plasticPotential;
-      //if (contractRule<-5.0e4) contractRule = -5.0e4;
-      if (onPPZ > 0) onPPZ = 0;
-      if (onPPZ != -1) PPZTranslation(contactStress);
+    if (plasticPotential > 0.) plasticPotential = -plasticPotential;
+    //if (contractRule<-5.0e4) contractRule = -5.0e4;
+    if (onPPZ > 0) onPPZ = 0;
+    if (onPPZ != -1) PPZTranslation(contactStress);
   }
 
   if (isCriticalState(contactStress)) plasticPotential = 0;
@@ -1370,28 +1386,29 @@ double PrevostMultiYield02::getPlasticPotential(const T2Vector & contactStress,
 
 int PrevostMultiYield02::isCriticalState(const T2Vector & stress) const
 {
-    double einit = m_data.einit;
-    double volLimit1 = m_data.volLimit1;
-    double volLimit2 = m_data.volLimit2;
-    double volLimit3 = m_data.volLimit3;
+  double einit = m_data.einit;
+  double volLimit1 = m_data.volLimit1;
+  double volLimit2 = m_data.volLimit2;
+  double volLimit3 = m_data.volLimit3;
 
   double vol = trialStrain.volume()*3.0;
-    double etria = einit + vol + vol*einit;
-    vol = currentStrain.volume()*3.0;
-    double ecurr = einit + vol + vol*einit;
+  double etria = einit + vol + vol*einit;
+  vol = currentStrain.volume()*3.0;
+  double ecurr = einit + vol + vol*einit;
 
-    double ecr1, ecr2;
-    if (volLimit3 != 0.) {
-        ecr1 = volLimit1 - volLimit2*std::pow(std::fabs(-stress.volume()/m_data.pAtm), volLimit3);
-      ecr2 = volLimit1 - volLimit2*std::pow(std::fabs(-updatedTrialStress.volume()/m_data.pAtm), volLimit3);
-    } else {
-        ecr1 = volLimit1 - volLimit2*std::log(std::fabs(-stress.volume()/m_data.pAtm));
-      ecr2 = volLimit1 - volLimit2*std::log(std::fabs(-updatedTrialStress.volume()/m_data.pAtm));
-    }
+  double ecr1, ecr2;
+  if (volLimit3 != 0.) {
+    ecr1 = volLimit1 - volLimit2*std::pow(std::fabs(-stress.volume()/m_data.pAtm), volLimit3);
+    ecr2 = volLimit1 - volLimit2*std::pow(std::fabs(-updatedTrialStress.volume()/m_data.pAtm), volLimit3);
+  }
+  else {
+    ecr1 = volLimit1 - volLimit2*std::log(std::fabs(-stress.volume()/m_data.pAtm));
+    ecr2 = volLimit1 - volLimit2*std::log(std::fabs(-updatedTrialStress.volume()/m_data.pAtm));
+  }
 
-    if (ecurr < ecr2 && etria < ecr1) return 0;
-    if (ecurr > ecr2 && etria > ecr1) return 0;
-    return 1;
+  if (ecurr < ecr2 && etria < ecr1) return 0;
+  if (ecurr > ecr2 && etria > ecr1) return 0;
+  return 1;
 }
 
 
@@ -1401,7 +1418,7 @@ void PrevostMultiYield02::updatePPZ(const T2Vector & contactStress)
   double residualPress = m_data.residualPress;
   double refPressure = m_data.refPressure;
   double pressDependCoeff =m_data.pressDependCoeff;
-      double liquefyParam2 = m_data.liquefyParam2;
+  double liquefyParam2 = m_data.liquefyParam2;
 
   // onPPZ=-1 may not be needed. can start with onPPZ=0  ****
 
@@ -1444,19 +1461,18 @@ void PrevostMultiYield02::updatePPZ(const T2Vector & contactStress)
   }
 
   if (onPPZ==-1 || onPPZ==0) {
+    // moved to the opposite direction, update prePPZStrainOcta and
+    // oppoPrePPZStrainOcta (they are small values, may consider drop these
+    // parameters altogether).
 
-      // moved to the opposite direction, update prePPZStrainOcta and
-      // oppoPrePPZStrainOcta (they are small values, may consider drop these
-      // parameters altogether).
-
-      if (temp < 0.) {
-        double volume = -contactStress.volume();
-        oppoPrePPZStrainOcta = prePPZStrainOcta;
-        double ratio = (volume+residualPress)/(-refPressure+residualPress);
-        ratio = std::pow(ratio, 1.-pressDependCoeff);
-        prePPZStrainOcta = ratio * strainPTOcta;
-        if (oppoPrePPZStrainOcta == 0.) oppoPrePPZStrainOcta = prePPZStrainOcta;
-      }
+    if (temp < 0.) {
+      double volume = -contactStress.volume();
+      oppoPrePPZStrainOcta = prePPZStrainOcta;
+      double ratio = (volume+residualPress)/(-refPressure+residualPress);
+      ratio = std::pow(ratio, 1.-pressDependCoeff);
+      prePPZStrainOcta = ratio * strainPTOcta;
+      if (oppoPrePPZStrainOcta == 0.) oppoPrePPZStrainOcta = prePPZStrainOcta;
+    }
   }
 
   //double dd = maxCumuDilateStrainOcta > cumuDilateStrainOcta ? maxCumuDilateStrainOcta : cumuDilateStrainOcta;
@@ -1515,14 +1531,14 @@ void PrevostMultiYield02::updatePPZ(const T2Vector & contactStress)
 
 void PrevostMultiYield02::PPZTranslation(const T2Vector & contactStress)
 {
-    double liquefyParam1 = m_data.liquefyParam1;
-      double liquefyParam2 = m_data.liquefyParam2;
-    double residualPress = m_data.residualPress;
+  double liquefyParam1 = m_data.liquefyParam1;
+  double liquefyParam2 = m_data.liquefyParam2;
+  double residualPress = m_data.residualPress;
 
-    //cumuDilateStrainOcta -= subStrainRate.octahedralShear(1);
-    //if (cumuDilateStrainOcta < 0.) cumuDilateStrainOcta = 0.;
+  //cumuDilateStrainOcta -= subStrainRate.octahedralShear(1);
+  //if (cumuDilateStrainOcta < 0.) cumuDilateStrainOcta = 0.;
 
-    if (liquefyParam1==0.) return;
+  if (liquefyParam1==0.) return;
 
   //Amount of translation is proportional to the amount of previous unloading,
   //and is also limited by the amount of previous dilation (no translation
@@ -1538,14 +1554,14 @@ void PrevostMultiYield02::PPZTranslation(const T2Vector & contactStress)
 
   if (temp < 0.0) {  //update only when load reverses
 
-  //workT2V.setData(trialStrain.deviator()-PPZPivot.deviator());
-     workV6 = trialStrain.deviator();
-     workV6 -= PPZPivot.deviator();
-     workT2V.setData(workV6);
+    //workT2V.setData(trialStrain.deviator()-PPZPivot.deviator());
+    workV6 = trialStrain.deviator();
+    workV6 -= PPZPivot.deviator();
+    workT2V.setData(workV6);
 
-     temp = workT2V.octahedralShear(1);
-     if (cumuTranslateStrainOcta < zzz*liquefyParam2*temp)
-         cumuTranslateStrainOcta = zzz*liquefyParam2*temp;
+    temp = workT2V.octahedralShear(1);
+    if (cumuTranslateStrainOcta < zzz*liquefyParam2*temp)
+        cumuTranslateStrainOcta = zzz*liquefyParam2*temp;
   //if (maxCumuDilateStrainOcta == 0.) temp = 0.; //PPZTransLimit;
     //\\// else temp = PPZTransLimit*cumuDilateStrainOcta/maxCumuDilateStrainOcta;
   //else temp = dilateParam3*cumuDilateStrainOcta/maxCumuDilateStrainOcta;
@@ -1558,9 +1574,9 @@ void PrevostMultiYield02::PPZTranslation(const T2Vector & contactStress)
 
 double PrevostMultiYield02::getPPZLimits(int which, const T2Vector & contactStress) const
 {
-    double liquefyParam1 = m_data.liquefyParam1;
-    double liquefyParam2 = m_data.liquefyParam2;
-    double dilateParam3 = m_data.dilateParam3;
+  double liquefyParam1 = m_data.liquefyParam1;
+  double liquefyParam2 = m_data.liquefyParam2;
+  double dilateParam3 = m_data.dilateParam3;
 
   double PPZLimit, temp;
   double volume = -contactStress.volume();
@@ -1580,7 +1596,7 @@ double PrevostMultiYield02::getPPZLimits(int which, const T2Vector & contactStre
     return dilateParam3 * PPZLimit;
   else {
     opserr << "FATAL:PrevostMultiYield02::getPPZLimits: unknown argument value" << endln;
-   exit(-1);
+    exit(-1);
     return 0.0;
   }
 }
@@ -1709,7 +1725,7 @@ PrevostMultiYield02::updateActiveSurface()
   double B = 2. * (t1 && t2);
   double C = (t2 && t2) - 2./3.* outsize * outsize * conHeig * conHeig;
   double X = secondOrderEqn(A,B,C,0);
-  if ( std::fabs(X-1.) < LOW_LIMIT )
+  if ( std::fabs(X-1.) < T2_LOW_LIMIT )
     X = 1.;
 
   if (X < 1.)
@@ -1723,7 +1739,7 @@ PrevostMultiYield02::updateActiveSurface()
     double xx1 = (t2 && t2) - 2./3.* outsize * outsize * conHeig * conHeig;
     double xx2 = (t1 && t1) - 2./3.* size * size * conHeig * conHeig;
     opserr << "FATAL:PrevostMultiYield02::updateActiveSurface(): error in Direction of surface motion." << endln;
-    opserr << "X-1= " << X-1 <<" A= "<<A<<" B= "<<B<<" C= "<<C <<" M= "<<activeSurfaceNum<<" low_limit="<<LOW_LIMIT<< endln;
+    opserr << "X-1= " << X-1 <<" A= "<<A<<" B= "<<B<<" C= "<<C <<" M= "<<activeSurfaceNum<<" low_limit="<<T2_LOW_LIMIT<< endln;
     opserr << "diff1= "<<xx1 <<" diff2= "<<xx2 <<" p= "<<conHeig<<" size= "<<size<<" outs= "<<outsize<<endln;
     exit(-1);
   }
@@ -1740,14 +1756,14 @@ PrevostMultiYield02::updateActiveSurface()
   workV6 -= t2;
 
   workT2V.setData(workV6);
-  if (workT2V.deviatorLength() < LOW_LIMIT) return;
+  if (workT2V.deviatorLength() < T2_LOW_LIMIT) return;
 
   workV6 = workT2V.deviator();
   A = conHeig * conHeig * (workV6 && workV6);
   B = 2 * conHeig * (t1 && workV6);
-  if (std::fabs(B) < LOW_LIMIT) B = 0.;
+  if (std::fabs(B) < T2_LOW_LIMIT) B = 0.;
   C = (t1 && t1) - 2./3.* size * size * conHeig * conHeig;
-  if ( std::fabs(C) < LOW_LIMIT || std::fabs(C)/(t1 && t1) < LOW_LIMIT ) return;
+  if ( std::fabs(C) < T2_LOW_LIMIT || std::fabs(C)/(t1 && t1) < T2_LOW_LIMIT ) return;
   if (B > 0. || C < 0.) {
     opserr << "FATAL:PrevostMultiYield02::updateActiveSurface(): error in surface motion.\n"
      << "A= " <<A <<" B= " <<B <<" C= "<<C <<" (t1&&t1)= "<<(t1&&t1) <<endln;
@@ -1763,28 +1779,28 @@ PrevostMultiYield02::updateActiveSurface()
 void
 PrevostMultiYield02::updateInnerSurface()
 {
-    double residualPress = m_data.residualPress;
+  double residualPress = m_data.residualPress;
 
-    if (activeSurfaceNum <= 1) return;
-    static Vector devia(6);
-    static Vector center(6);
+  if (activeSurfaceNum <= 1) return;
+  static Vector devia(6);
+  static Vector center(6);
 
-    double conHeig = currentStress.volume() - residualPress;
-    devia = currentStress.deviator();
-    center = theSurfaces[activeSurfaceNum].center();
-    double size = theSurfaces[activeSurfaceNum].size();
+  double conHeig = currentStress.volume() - residualPress;
+  devia = currentStress.deviator();
+  center = theSurfaces[activeSurfaceNum].center();
+  double size = theSurfaces[activeSurfaceNum].size();
 
-    for (int i=1; i<activeSurfaceNum; i++) {
-        workV6.addVector(0.0, center, conHeig);
-        workV6 -= devia;
-        workV6 *= theSurfaces[i].size()/size;
-        workV6 += devia;
+  for (int i=1; i<activeSurfaceNum; i++) {
+    workV6.addVector(0.0, center, conHeig);
+    workV6 -= devia;
+    workV6 *= theSurfaces[i].size()/size;
+    workV6 += devia;
 
-        //workV6 = devia - (devia - center*conHeig) * theSurfaces[i].size() / size;
+    //workV6 = devia - (devia - center*conHeig) * theSurfaces[i].size() / size;
 
-        workV6 /= conHeig;
-        theSurfaces[i].setCenter(workV6);
-    }
+    workV6 /= conHeig;
+    theSurfaces[i].setCenter(workV6);
+  }
 }
 
 

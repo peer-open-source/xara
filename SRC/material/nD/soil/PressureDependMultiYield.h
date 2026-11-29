@@ -102,10 +102,8 @@ public:
      const char *getType() const ;
 
      // Return ndm.
-     int getOrder() const ;
+     int getOrder() const override;
 
-     int sendSelf(int commitTag, Channel &);  
-     int recvSelf(int commitTag, Channel &, FEM_ObjectBroker &theBroker);    
      Response *setResponse (const char **argv, int argc, OPS_Stream &s);
      int getResponse (int responseID, Information &);
      void Print(OPS_Stream &s, int flag);

@@ -1,16 +1,14 @@
+//===----------------------------------------------------------------------===//
 //
 // Written: ZHY
 // Created: August 2000
-
+//
 //
 // T2Vector.cpp
-// ------------
+//===----------------------------------------------------------------------===//
 //
-
-#include <math.h>
-#include <float.h>
-#include <assert.h>
-#include <stdlib.h>
+#include <cmath>
+#include <cassert>
 #include <T2Vector.h>
 #include <Matrix.h>
 #include <Logging.h>
@@ -18,10 +16,15 @@
 namespace OpenSees {
 
 static double constexpr
-delta(int i,int j) {
-  if (i==j) return 1.0;
-  else return 0.0;
+delta(int i, int j)
+{
+  if (i==j)
+    return 1.0;
+  else
+    return 0.0;
 }
+
+static const double SQRT13 = std::sqrt(1./3.);
 
 
 Vector T2Vector::engrgStrain(6);
@@ -39,8 +42,8 @@ operator && (const Vector & a, const Vector & b)
   return result;
 }
 
-// ---------------- add by guquan ------------------------------
-// ---------------- c=a:b, c(k,l)=a(i,j)*b(i,j,k,l)-------------
+//  add by guquan ------------------------------
+//  c=a:b, c(k,l)=a(i,j)*b(i,j,k,l)-------------
 void 
 doubledotProduct(Vector & c, const Vector & a, const Matrix & b)
 {
@@ -49,15 +52,15 @@ doubledotProduct(Vector & c, const Vector & a, const Matrix & b)
   c.Zero();
   for (int j=0;j<6;j++){
     for (int i=0; i<3; i++){
-        c[j] += a[i]*b(i,j) + 2*a[i+3]*b(i+3,j);
+      c[j] += a[i]*b(i,j) + 2*a[i+3]*b(i+3,j);
     }
   }
   return;
 }
 
 
-// ---------------- add by guquan ------------------------------
-// ---------------- c=a:b, c(i,j,k,l)=a(i,j,m,n)*b(m,n,k,l)-------------
+//  add by guquan ------------------------------
+//  c=a:b, c(i,j,k,l)=a(i,j,m,n)*b(m,n,k,l)
 void 
 doubledotMatrixProduct (Matrix & c, const Matrix & a, const Matrix & b)
 {
@@ -69,8 +72,8 @@ doubledotMatrixProduct (Matrix & c, const Matrix & a, const Matrix & b)
          b.noRows() == 6);
 
   c.Zero();
-  for(int i=0;i<6;i++){
-    for(int j=0;j<6;j++){
+  for (int i=0;i<6;i++){
+    for (int j=0;j<6;j++){
       for (int l=0; l<3; l++){
         c(i,j) += a(i,l)*b(l,j) + 2*a(i,l+3)*b(l+3,j);
       }
@@ -79,10 +82,11 @@ doubledotMatrixProduct (Matrix & c, const Matrix & a, const Matrix & b)
   return;
 }
  
-// ---------------- add by guquan ------------------------------
-// ---------------- c=a*b, c(i,j,k,l)=a(i,j)*b(k,l)-------------
+//
+//  c=a*b, c(i,j,k,l)=a(i,j)*b(k,l)
+//  add by guquan ------------------------------
 void
-tensorProduct(Matrix & c, const Vector & a, const Vector & b)
+tensorProduct(Matrix &c, const Vector & a, const Vector & b)
 {
   assert(b.Size()   ==6 &&
          a.Size()   ==6 &&
@@ -91,9 +95,9 @@ tensorProduct(Matrix & c, const Vector & a, const Vector & b)
 
   c.Zero();
   for (int j=0;j<6;j++){
-      for (int i=0; i<6; i++){
-          c(i,j) = a[i]*b[j];
-      }
+    for (int i=0; i<6; i++){
+      c(i,j) = a[i]*b[j];
+    }
   }
   return;
 }
@@ -147,7 +151,7 @@ T2Vector::T2Vector(const Vector & deviat_init, double volume_init)
 {
   assert(deviat_init.Size() == 6);
 
-  //make sure the deviator has truely volume=0 
+  // make sure the deviator has truely volume=0 
   double devolum = (deviat_init[0]+deviat_init[1]+deviat_init[2])/3.;
 
   for(int i=0; i<3; i++){
@@ -207,10 +211,10 @@ T2Vector::setData(const Vector & deviat, double volume)
   
   assert(deviat.Size() == 6);
 
-  //make sure the deviator has truely volume=0 
+  // make sure the deviator has truely volume == 0 
   double devolum = (deviat[0]+deviat[1]+deviat[2])/3.;
 
-  for(int i=0; i<3; i++){
+  for (int i=0; i<3; i++){
     theDeviator[i] = deviat[i] - devolum;
     theDeviator[i+3] = deviat[i+3];
     theT2Vector[i] = theDeviator[i] + theVolume;
@@ -249,14 +253,14 @@ T2Vector::deviator(Basis basis) const
 double 
 T2Vector::t2VectorLength() const
 {
-  return sqrt(theT2Vector && theT2Vector);
+  return std::sqrt(theT2Vector && theT2Vector);
 }
 
 
 double 
 T2Vector::deviatorLength() const
 {
-  return sqrt(theDeviator && theDeviator);
+  return std::sqrt(theDeviator && theDeviator);
 }
 
 
@@ -264,17 +268,19 @@ double
 T2Vector::octahedralShear(int isEngrgStain) const
 {
   if (isEngrgStain) 
-    return 2.* sqrt(1. / 3.) * deviatorLength();
+    return 2.* SQRT13 * deviatorLength();
   else
-    return sqrt(1. / 3.) * deviatorLength();
+    return SQRT13 * deviatorLength();
 }
 
 
 double 
 T2Vector::deviatorRatio(double residualPress) const
 {
-  assert((fabs(theVolume)+fabs(residualPress)) >  LOW_LIMIT);
-  return sqrt(3./2.* (theDeviator && theDeviator)) / (fabs(theVolume)+fabs(residualPress));
+  assert((std::fabs(theVolume) + std::fabs(residualPress)) >  T2_LOW_LIMIT);
+
+  const double D = std::fabs(theVolume) + std::fabs(residualPress);
+  return std::sqrt(3./2.* (theDeviator && theDeviator)) / D;
 }
 
 
@@ -283,10 +289,11 @@ T2Vector::unitT2Vector() const
 {
   engrgStrain = theT2Vector;	
   double length = this->t2VectorLength();
-  if (length <= LOW_LIMIT) {
-    opserr << "WARNING:T2Vector::unitT2Vector(): vector length <=" << LOW_LIMIT << endln;
-    engrgStrain /= LOW_LIMIT;
-  } else
+  if (length <= T2_LOW_LIMIT) {
+    opserr << "WARNING: T2Vector::unitT2Vector: vector length <=" << T2_LOW_LIMIT << "\n";
+    engrgStrain /= T2_LOW_LIMIT;
+  }
+  else
     engrgStrain /= length;
 
   return engrgStrain;
@@ -296,13 +303,13 @@ T2Vector::unitT2Vector() const
 const Vector &
 T2Vector::unitDeviator() const
 {
-
   engrgStrain = theDeviator;;	
   double length = this->deviatorLength();
-  if (length <= LOW_LIMIT) {
-    opserr << "WARNING:T2Vector::unitT2Vector(): vector length <=" << LOW_LIMIT << endln;
-    engrgStrain /= LOW_LIMIT;
-  } else
+  if (length <= T2_LOW_LIMIT) {
+    opserr << "WARNING:T2Vector::unitT2Vector(): vector length <=" << T2_LOW_LIMIT << "\n";
+    engrgStrain /= T2_LOW_LIMIT;
+  }
+  else
     engrgStrain /= length;
 
   return engrgStrain;
@@ -312,28 +319,28 @@ T2Vector::unitDeviator() const
 double 
 T2Vector::angleBetweenT2Vector(const T2Vector & a) const
 {
-  assert( t2VectorLength() >  LOW_LIMIT &&
-          a.t2VectorLength() >  LOW_LIMIT);
+  assert( t2VectorLength() >  T2_LOW_LIMIT &&
+          a.t2VectorLength() >  T2_LOW_LIMIT);
 
   double angle = (theT2Vector && a.theT2Vector) / (t2VectorLength() * a.t2VectorLength());
-  if(angle > 1.) angle = 1.;
-  if(angle < -1.) angle = -1.;
+  if (angle > 1.) angle = 1.;
+  if (angle < -1.) angle = -1.;
 
-  return acos(angle);
+  return std::acos(angle);
 }
 
 
 double 
 T2Vector::angleBetweenDeviator(const T2Vector & a) const
 {
-  assert(deviatorLength() >  LOW_LIMIT 
-      && a.deviatorLength() >  LOW_LIMIT);
+  assert(deviatorLength() >  T2_LOW_LIMIT 
+         && a.deviatorLength() >  T2_LOW_LIMIT);
 
   double angle = (theDeviator && a.theDeviator) / (deviatorLength() * a.deviatorLength());
-  if(angle > 1.) angle = 1.;
-  if(angle < -1.) angle = -1.;
+  if (angle > 1.) angle = 1.;
+  if (angle < -1.) angle = -1.;
 
-  return acos(angle);
+  return std::acos(angle);
 }
 
 

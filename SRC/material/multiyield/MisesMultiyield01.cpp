@@ -1,4 +1,7 @@
-
+//===----------------------------------------------------------------------===//
+//
+// MisesMultiyield01.cpp
+// -------------------
 //
 // [1] Z. Yang, “Numerical modeling of earthquake site response including dilation and liquefaction,” Ph.D., Columbia University, United States -- New York, 2000. Accessed: Jul. 03, 2026. [Online]. Available: https://www.proquest.com/docview/304601363/abstract/91319D2FBA7B4EBAPQ/1
 //
@@ -9,8 +12,7 @@
 // Created: August 2000
 // Last Modified: September 2009
 //
-// MisesMultiyield01.cpp
-// -------------------
+//===----------------------------------------------------------------------===//
 //
 #include <cmath>
 #include <stdlib.h>
@@ -120,7 +122,7 @@ MisesMultiyield01::elast2Plast()
   // Find active surface
   while (yieldFunc(currentStress, m_past.surfaces, ++m_past.active_surface) > 0) {
     if (m_past.active_surface == numOfSurfaces) {
-      //opserr <<"WARNING:MisesMultiyield01::elast2Plast(): stress out of failure surface"<<endln;
+      // opserr <<"WARNING: stress out of failure surface"<<endln;
       deviatorScaling(currentStress, m_past.surfaces, numOfSurfaces);
       initSurfaceUpdate();
       return;
@@ -740,7 +742,7 @@ MisesMultiyield01::setUpSurfaces(double * gredu, double cohesion)
         plast_modul = (2.*Gref * elasto_plast_modul)/(2.*Gref - elasto_plast_modul);
 
       if (plast_modul <= 0) {
-        opserr << "\nNDMaterial " <<this->getTag()<<": Surface " << i
+        opserr << "\nNDMaterial " << this->getTag() <<": Surface " << i
                 << " has plastic modulus < 0.\n Please modify G/Gmax curve.\n"<<endln;
         exit(-1);
       }
@@ -801,7 +803,7 @@ MisesMultiyield01::deviatorScaling(T2Vector & stress, const MultiYieldSurface * 
     deviatorScaling(stress, surfaces, surfaceNum, count);  // recursive call
   }
 
-  if (surfaceNum==numOfSurfaces && std::fabs(diff) > LOW_LIMIT) {
+  if (surfaceNum==numOfSurfaces && std::fabs(diff) > T2_LOW_LIMIT) {
     double sz = surfaces[surfaceNum].size();
     static Vector newDevia(6);
     newDevia.addVector(0.0, stress.deviator(), sz/std::sqrt(diff+sz*sz));
@@ -1052,7 +1054,7 @@ MisesMultiyield01::updateActiveSurface()
   double B = 2. * (t1 && t2);
   double C = (t2 && t2) - 2./3.* outsize * outsize;
   double X = secondOrderEqn(A,B,C,0);
-  if ( std::fabs(X-1.) < LOW_LIMIT )
+  if ( std::fabs(X-1.) < T2_LOW_LIMIT )
     X = 1.;
   if (X < 1.){
     opserr << "FATAL:MisesMultiyield01::updateActiveSurface(): error in Direction of surface motion." 
@@ -1070,14 +1072,14 @@ MisesMultiyield01::updateActiveSurface()
 
   direction.setData(temp);
 
-  if (direction.deviatorLength() < LOW_LIMIT) return;
+  if (direction.deviatorLength() < T2_LOW_LIMIT) return;
 
   temp = direction.deviator();
   A = temp && temp;
   B = - 2 * (t1 && temp);
-  if (std::fabs(B) < LOW_LIMIT) B = 0.;
+  if (std::fabs(B) < T2_LOW_LIMIT) B = 0.;
   C = (t1 && t1) - 2./3.* size * size;
-  if ( std::fabs(C) < LOW_LIMIT || std::fabs(C)/(t1 && t1) < LOW_LIMIT ) return;
+  if ( std::fabs(C) < T2_LOW_LIMIT || std::fabs(C)/(t1 && t1) < T2_LOW_LIMIT ) return;
 
   // Added by Alborz Ghofrani UW to avoid solving quadratic equations with very small coefficients B and C
   if ( (std::fabs(B) < 1.0e-10) && (std::fabs(C) < 1.0e-10) ){
