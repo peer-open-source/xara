@@ -1,6 +1,5 @@
 // $Revision: 1.22 $
 // $Date: 2007-03-30 01:52:10 $
-//>>>>>>> 1.7
 
 // $Source: /usr/local/cvs/OpenSees/SRC/material/nD/soil/PressureDependMultiYield.h,v $
 // Written: ZHY
