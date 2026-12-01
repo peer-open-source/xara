@@ -87,6 +87,8 @@ public:
     return status;
   }
 
+  void reset();
+
   constexpr static int SilentLookup = 1;
   template <class T>
   int printRegistry(OPS_Stream& stream, int flag) const {
