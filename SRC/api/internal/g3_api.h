@@ -29,8 +29,6 @@
 #  define OPS_GetUniaxialMaterial(tag) G3_getUniaxialMaterialInstance(rt, (tag))
 #  define OPS_getUniaxialMaterial(tag) G3_getUniaxialMaterialInstance(rt, (tag))
 
-// Time series
-#  define OPS_getTimeSeries(tag) G3_getTimeSeries(rt, (tag))
 
 
 // Coordinate Transforms
@@ -114,9 +112,6 @@ LinearSOE **G3_getLinearSoePtr(G3_Runtime* );
 //
 // RUNTIME
 //
-// Time Series
-TimeSeries *G3_getTimeSeries(G3_Runtime *, G3_Tag);
-// int         G3_removeTimeSeries(G3_Runtime *, G3_Tag);
 
 // Analysis
 AnalysisModel **G3_getAnalysisModelPtr(G3_Runtime *);
