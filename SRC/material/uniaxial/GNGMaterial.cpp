@@ -20,6 +20,7 @@
                                                                         
 // 'Grip n Grab' ratcheting, tension-only device material model
 // - file edited from EPPGapMaterial file
+//
 // Jarrod Cook, University of Canterbury, Christchurch, New Zealand
 
 //	^
@@ -55,9 +56,7 @@
 
 #include <GNGMaterial.h>
 #include <Vector.h>
-#include <Channel.h>
 #include <math.h>
-#include <float.h>
 #include <elementAPI.h>
 #include <OPS_Globals.h>
 
@@ -66,7 +65,6 @@
 #include <Information.h>
 #include <string.h>
 #include <ID.h>
-#include <FEM_ObjectBroker.h>
 #include <OPS_Stream.h>
 
 // External Procedure
@@ -88,9 +86,9 @@ void * OPS_ADD_RUNTIME_VPV(OPS_GNGMaterial)
 	
 	if (numGNGMaterials == 0) {
 		numGNGMaterials++;
-		opserr << "Grip 'n' Grab device installed in this structure!\n";
+		opslog << "Grip 'n' Grab device installed in this structure!\n";
   }
-	
+
     // Pointer to a uniaxial material that will be returned
     UniaxialMaterial *theMaterial = 0;
 
@@ -153,11 +151,11 @@ GNGMaterial::GNGMaterial(int tag, double e, double sigY0, double p, double eta0)
 	if (sigY*P<0) { // To Remove...
 	  opserr << "GNGMaterial::GNGMaterial -- Alternate signs on sigY and E encountered, continuing anyway\n";
 	}
-        
-        if ( (eta >= 1) || (eta <= -1) ) {
-          opserr << "GNGMaterial::GNGMaterial -- value of eta must be -1 <= eta <= 1, setting eta to 0\n";
-          eta = 0;
-        }
+
+  if ( (eta >= 1) || (eta <= -1) ) {
+    opserr << "GNGMaterial::GNGMaterial -- value of eta must be -1 <= eta <= 1, setting eta to 0\n";
+    eta = 0;
+  }
         
 }
 
@@ -253,20 +251,19 @@ GNGMaterial::setTrialStrain(double strain, double strainRate)
 //saving memory.
 
 double 
-GNGMaterial::getStrain(void)
+GNGMaterial::getStrain()
 {
     return trialStrain;
 }
 
 double 
-GNGMaterial::getStress(void)
+GNGMaterial::getStress()
 {
   return trialStress;
-
 }
 
 double 
-GNGMaterial::getTangent(void)
+GNGMaterial::getTangent()
 {
   return trialTangent;
 }
@@ -347,118 +344,50 @@ if (trialStrain > epsP) {
 
 
 int 
-GNGMaterial::revertToLastCommit(void)
+GNGMaterial::revertToLastCommit()
 {
-	
-    trialStrain = commitStrain;
+  trialStrain = commitStrain;
 
-    return 0;
+  return 0;
 }
 
 
 int 
-GNGMaterial::revertToStart(void)
+GNGMaterial::revertToStart()
 {	
-    commitStrain = 0.0;
-    trialStrain = 0.0;
-	
-	pdemand = 0.0;
-	nratchet = 0;
-	
-	epsP = 0.0;
-	sigP = 0.0;
-	epsE = 0.0;
-	
-	epsY = epsE + sigY/E;
+  commitStrain = 0.0;
+  trialStrain = 0.0;
 
-    return 0;
+  pdemand = 0.0;
+  nratchet = 0;
+  
+  epsP = 0.0;
+  sigP = 0.0;
+  epsE = 0.0;
+  
+  epsY = epsE + sigY/E;
+
+  return 0;
 }
 
 //getCopy() Method
 //This is the method called by each element or section to get unique copies of a material.
 
 UniaxialMaterial *
-GNGMaterial::getCopy(void)
+GNGMaterial::getCopy()
 {
-    GNGMaterial *theCopy = new GNGMaterial(this->getTag(),E,sigY,P,eta);
-    theCopy->trialStrain = trialStrain;
-	
-	theCopy-> epsP = epsP;
-	theCopy-> sigP = sigP;
-    theCopy-> epsE = epsE;
-	theCopy-> sigY = sigY;
-	theCopy-> epsY = epsY;
-	theCopy-> pdemand = pdemand;
-	theCopy-> nratchet = nratchet;
-	
-    return theCopy;
-}
+  GNGMaterial *theCopy = new GNGMaterial(this->getTag(),E,sigY,P,eta);
+  theCopy->trialStrain = trialStrain;
 
-//Methods Dealing With Databases/Parallel Processing
-//There are two methods provided which are required if the user wishes to use the
-//database or parallel processing features of the OpenSees applications. If neither
-//are to be used, the developer need simply return a negative value in both methods.
-//The idea is that the material must pack up it's information using Vector and ID
-//objects and send it off to a Channel object. On the flip side, the receiving blank
-//element must receive the same Vector and ID data, unpack it and set the variables.
+  theCopy-> epsP = epsP;
+  theCopy-> sigP = sigP;
+  theCopy-> epsE = epsE;
+  theCopy-> sigY = sigY;
+  theCopy-> epsY = epsY;
+  theCopy-> pdemand = pdemand;
+  theCopy-> nratchet = nratchet;
 
-int 
-GNGMaterial::sendSelf(int cTag, Channel &theChannel)
-{
-	//we place all the data needed to define the material and its state
-	//into a vector object
-  int res = 0;
-  static Vector data(12);
-  data(0) = this->getTag();
-  data(1) = commitStrain;
-  data(2) = E;
-  data(3) = sigY;
-  data(4) = P;
-  data(5) = eta;
-  data(6) = epsY;
-  data(7) = epsE;
-  data(8) = epsP;
-  data(9) = sigP;
-  data(10) = pdemand;
-  data(11) = nratchet;
-
-  //send the vector object to the channel
-  res = theChannel.sendVector(this->getDbTag(), cTag, data);
-  if (res < 0) 
-    opserr << "GNGMaterial::sendSelf() - failed to send data\n";
-
-  return res;
-}
-
-int 
-GNGMaterial::recvSelf(int cTag, Channel &theChannel, 
-				 FEM_ObjectBroker &theBroker)
-{
-	//receive the vector object from the channel which defines material
-	//parameters and state
-  int res = 0;
-  static Vector data(12);
-  res = theChannel.recvVector(this->getDbTag(), cTag, data);
-  if (res < 0)
-    opserr << "GNGMaterial::recvSelf() - failed to recv data\n";
-  else {
-    this->setTag((int)data(0));
-    commitStrain = data(1);
-    trialStrain = commitStrain;
-    E = data(2);
-    sigY = data(3);
-    P = data(4);
-    eta = data(5);
-    epsY = data(6);
-    epsE = data(7);
-	epsP = data(8);
-	sigP = data(9);
-	pdemand = data(10);
-	nratchet = (int)data(11);
-	
-  }
-
-  return res;
+  return theCopy;
 }
 
 //Methods Dealing With Output
