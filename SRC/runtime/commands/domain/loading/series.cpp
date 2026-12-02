@@ -162,7 +162,8 @@ TclDispatch_newTimeSeries(ClientData clientData, Tcl_Interp *interp, ArgSize arg
           return nullptr;
         }
         tracker.consume(Args::Shift);
-        i++; // Skip the next argument since it's the value for -shift
+        // Skip the next argument since it's the value for -shift
+        i++;
       } 
       else if (strcmp(argv[i], "-factor") == 0) {
         if (i + 1 == argc) {
@@ -178,7 +179,8 @@ TclDispatch_newTimeSeries(ClientData clientData, Tcl_Interp *interp, ArgSize arg
           return nullptr;
         }
         tracker.consume(Args::Factor);
-        i++; // Skip the next argument since it's the value for -factor
+        // Skip the next argument since it's the value for -factor
+        i++;
       }
       else if (strcmp(argv[i], "-tag") == 0) {
         if (i + 1 == argc) {
@@ -226,7 +228,8 @@ TclDispatch_newTimeSeries(ClientData clientData, Tcl_Interp *interp, ArgSize arg
           return nullptr;
         }
         tracker.consume(Args::TFinish);
-        i++; // Skip the next argument since it's the value for -tFinish
+        // Skip the next argument since it's the value for -tFinish
+        i++;
       }
       else if (strcmp(argv[i], "-period") == 0) {
         if (i + 1 == argc) {
@@ -533,7 +536,8 @@ TclDispatch_newTimeSeries(ClientData clientData, Tcl_Interp *interp, ArgSize arg
       return 0; 
     }   
     if (Tcl_GetDouble(interp, argv[1], &tStart) != TCL_OK) {
-      opserr << "WARNING invalid tStart " << argv[1] << OpenSees::SignalMessageEnd;
+      opserr << "WARNING invalid tStart " << argv[1] 
+             << OpenSees::SignalMessageEnd;
       Tcl_Free((char*)argv);
       return 0;
     }

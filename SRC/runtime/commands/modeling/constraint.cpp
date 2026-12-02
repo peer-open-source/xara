@@ -37,8 +37,10 @@
 
 
 int
-XaraCmd_fix(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
-                            TCL_Char ** const argv)
+XaraCmd_fix(ClientData clientData, 
+            Tcl_Interp *interp,
+            ArgSize argc,
+            TCL_Char ** const argv)
 {
   // fix tag <fixities>
   assert(clientData != nullptr);
@@ -79,8 +81,8 @@ XaraCmd_fix(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
 
     // add it to the domain
     if (theTclDomain->addSP_Constraint(theSP) == false) {
-      opserr << OpenSees::PromptValueError << "failed to fix node"
-                " - node may already be constrained\n";
+      opserr << OpenSees::PromptValueError 
+             << "failed to fix node; node may already be constrained\n";
       delete theSP;
       return TCL_ERROR;
     }
@@ -226,7 +228,8 @@ XaraCmd_fixY(ClientData clientData, Tcl_Interp *interp,
   ID fixity(ndf);
   for (int i=0; i<ndf; ++i) {
     if (Tcl_GetInt(interp, argv[2+i], &fixity(i)) != TCL_OK) {
-      opserr << OpenSees::PromptValueError << "invalid fixity " << i+1 << " - fixY " << yLoc;
+      opserr << OpenSees::PromptValueError 
+             << "invalid fixity " << i+1 << " - fixY " << yLoc;
       opserr << " " << ndf << " fixities\n";
       return TCL_ERROR;
     }
@@ -252,7 +255,7 @@ XaraCmd_fixY(ClientData clientData, Tcl_Interp *interp,
 
 int
 XaraCmd_fixZ(ClientData clientData, Tcl_Interp *interp,
-                              ArgSize argc, TCL_Char ** const argv)
+              ArgSize argc, TCL_Char ** const argv)
 {
 
   assert(clientData != nullptr);
@@ -290,7 +293,7 @@ XaraCmd_fixZ(ClientData clientData, Tcl_Interp *interp,
   // what the value user specified to see if node is constrained or not
   double tol = 1.0e-10;
   if (argc >= (4 + ndf)) {
-    if (strcmp(argv[2+ndf],"-tol") == 0)
+    if (strcmp(argv[2+ndf], "-tol") == 0)
       if (Tcl_GetDouble(interp, argv[3+ndf], &tol) != TCL_OK) {
         opserr << OpenSees::PromptValueError 
                << "invalid tol specified - fixZ " << zLoc 
@@ -308,7 +311,7 @@ XaraCmd_fixZ(ClientData clientData, Tcl_Interp *interp,
 
 int
 TclCommand_addSP(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
-                  TCL_Char ** const argv)
+                 TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
   ModelRegistry* builder = static_cast<ModelRegistry*>(clientData);
@@ -343,7 +346,8 @@ TclCommand_addSP(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
         return TCL_ERROR;
       }
       if (Tcl_GetInt(interp, argv[3], &dofTag) != TCL_OK) {
-        opserr << OpenSees::PromptValueError << "remove sp tag? failed to read dof tag: " << argv[3]
+        opserr << OpenSees::PromptValueError 
+               << "remove sp tag? failed to read dof tag: " << argv[3]
                << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }

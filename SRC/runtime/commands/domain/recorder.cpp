@@ -1697,7 +1697,6 @@ createNodeRecorder(Tcl_Interp *interp,
       for (int j = 0; j < numTimeSeries; j++) {
         int timeSeriesTag = theTimeSeriesID(j);
         if (timeSeriesTag != 0 && timeSeriesTag != -1) {
-          // theTimeSeries[j] = G3_getTimeSeries(rt, theTimeSeriesID(j));
           theTimeSeries[j] = builder->getTypedObject<TimeSeries>(theTimeSeriesID(j));
           if (theTimeSeries[j] == nullptr)
             return TCL_ERROR;
