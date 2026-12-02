@@ -27,13 +27,15 @@
 #include <string.h>
 #include <assert.h>
 #include <math.h>
-#ifdef _MSC_VER 
+
+#if defined(_MSC_VER) && !defined(strcasecmp)
 #  include <string.h>
 #  define strcasecmp _stricmp
 #else
 #  include <strings.h>
 #endif
 #define strcmp strcasecmp
+
 #include <utility/Unroll.h>
 
 #include "frames.hpp"
@@ -100,6 +102,7 @@
 #include <transform/FrameTransformBuilder.hpp>
 
 using namespace OpenSees;
+using namespace Xara;
 
 
 enum class FrameClass {
@@ -110,6 +113,7 @@ enum class FrameClass {
   EulerDeltaFrame3d,
   ExactFrame3d,
   CubicFrame3d,
+  // GradientFrame,
   // Legacy
   DispBeamColumn2d,
   DispBeamColumn3d,
@@ -238,45 +242,43 @@ CreateFrame(FrameClass beam_type,
 
   if constexpr (ndm == 2) {
 
-    if (strcmp(name, "elasticForceBeamColumn") == 0)
+    if (strcasecmp(name, "elasticForceBeamColumn") == 0)
       theElement = new ElasticForceBeamColumn2d(tag, iNode, jNode, nIP, secptrs, beamIntegr, *theTransf, mass);
-    else if (strcmp(name, "timoshenkoBeamColumn") == 0)
-      theElement =
-          new TimoshenkoBeamColumn2d(tag, iNode, jNode, nIP, secptrs, beamIntegr, *theTransf, mass);
-    else if (strcmp(name, "dispBeamColumn") == 0)
-      theElement =
-          new DispBeamColumn2d(tag, iNode, jNode, nIP, secptrs, beamIntegr, *theTransf, mass, options.mass_flag);
-    else if (strcmp(name, "dispBeamColumnNL") == 0)
+    else if (strcasecmp(name, "timoshenkoBeamColumn") == 0)
+      theElement = new TimoshenkoBeamColumn2d(tag, iNode, jNode, nIP, secptrs, beamIntegr, *theTransf, mass);
+    else if (strcasecmp(name, "dispBeamColumn") == 0)
+      theElement = new DispBeamColumn2d(tag, iNode, jNode, nIP, secptrs, beamIntegr, *theTransf, mass, options.mass_flag);
+    else if (strcasecmp(name, "dispBeamColumnNL") == 0)
       theElement =
           new DispBeamColumnNL2d(tag, iNode, jNode, nIP, secptrs,
                                  beamIntegr, *theTransf, mass);
 
-    else if (strcmp(name, "dispBeamColumnThermal") == 0)
+    else if (strcasecmp(name, "dispBeamColumnThermal") == 0)
       theElement = new DispBeamColumn2dThermal(tag, iNode, jNode, nIP, secptrs, beamIntegr, *theTransf, mass);
 
 
-    else if (strcmp(name, "dispBeamColumnWithSensitivity") == 0)
+    else if (strcasecmp(name, "dispBeamColumnWithSensitivity") == 0)
       theElement = new DispBeamColumn2d(tag, iNode, jNode, nIP, secptrs, beamIntegr, *theTransf, mass);
 
 
     // Force formulations
-    else if (strcmp(name, "forceBeamColumnCBDI") == 0)
+    else if (strcasecmp(name, "forceBeamColumnCBDI") == 0)
       theElement = new ForceBeamColumnCBDI2d(tag, iNode, jNode, nIP, secptrs,
                                              beamIntegr, *theTransf, mass, false);
 
-    else if (strcmp(name, "forceBeamColumnCSBDI") == 0)
+    else if (strcasecmp(name, "forceBeamColumnCSBDI") == 0)
       return  new ForceBeamColumnCBDI2d(tag, iNode, jNode, nIP, secptrs,
                                               beamIntegr, *theTransf, mass, true);
 
-    else if (strcmp(name, "forceBeamColumnWarping") == 0)
+    else if (strcasecmp(name, "forceBeamColumnWarping") == 0)
       return
           new ForceBeamColumnWarping2d(tag, iNode, jNode, nIP,
                                        secptrs, beamIntegr, *theTransf);
 
-    else if (strcmp(name, "forceBeamColumnThermal") == 0)
+    else if (strcasecmp(name, "forceBeamColumnThermal") == 0)
       return new ForceBeamColumn2dThermal(tag, iNode, jNode, nIP, secptrs, beamIntegr, *theTransf, mass);
 
-    else if (strcmp(name, "elasticForceBeamColumnWarping") == 0)
+    else if (strcasecmp(name, "elasticForceBeamColumnWarping") == 0)
       return new ElasticForceBeamColumnWarping2d(
           tag, iNode, jNode, nIP, secptrs, beamIntegr, *theTransf);
     else
@@ -681,14 +683,14 @@ TclBasicBuilder_addForceBeamColumn(ClientData clientData, Tcl_Interp *interp,
     return TCL_ERROR;
   }
 
-  int argi = 5;
+  ArgSize argi = 5;
   std::vector<int> multi_nodes;
   {
-    int list_argc;
+    ArgSize list_argc;
     TCL_Char **list_argv;
     if (Tcl_SplitList(interp, argv[3], &list_argc, &list_argv) == TCL_OK && list_argc >= 2) {
       argi -= 1;
-      
+
       for (int i = 0; i < list_argc; ++i) {
         int node;
         if (Tcl_GetInt(interp, list_argv[i], &node) != TCL_OK) {
@@ -752,7 +754,7 @@ TclBasicBuilder_addForceBeamColumn(ClientData clientData, Tcl_Interp *interp,
   {
     while (argi < argc) {
       // Shear
-      if (strcmp(argv[argi], "-shear") == 0) {
+      if (ArgMatch(argv[argi], "-shear")) {
         if (argc < argi + 2) {
           opserr << OpenSees::PromptValueError << "not enough arguments, expected -shear $flag\n";
           return TCL_ERROR;
@@ -765,7 +767,7 @@ TclBasicBuilder_addForceBeamColumn(ClientData clientData, Tcl_Interp *interp,
       }
 
       // Geometry
-      else if (strcmp(argv[argi], "-order") == 0) {
+      else if (ArgMatch(argv[argi], "-order")) {
         syntax = FrameSyntax::X;
         if (argc < argi + 2) {
           opserr << OpenSees::PromptValueError << "not enough arguments, expected -order $flag\n";
@@ -779,7 +781,7 @@ TclBasicBuilder_addForceBeamColumn(ClientData clientData, Tcl_Interp *interp,
       }
 
       // -iter $max_iter $tol 
-      else if (strcmp(argv[argi], "-iter") == 0) {
+      else if (ArgMatch(argv[argi], "-iter")) {
         if (argc < argi + 3) {
           opserr << OpenSees::PromptValueError << "not enough -iter args need -iter max_iter? tol?\n";
           return TCL_ERROR;
@@ -795,7 +797,7 @@ TclBasicBuilder_addForceBeamColumn(ClientData clientData, Tcl_Interp *interp,
         argi += 3;
       }
       // mass
-      else if (strcmp(argv[argi], "-mass") == 0) {
+      else if (ArgMatch(argv[argi], "-mass")) {
         if (argc < argi + 2) {
           opserr << OpenSees::PromptValueError << "not enough arguments, expected -mass $mass\n";
           return TCL_ERROR;
@@ -808,19 +810,19 @@ TclBasicBuilder_addForceBeamColumn(ClientData clientData, Tcl_Interp *interp,
         options.use_mass = 1;
 
       // mass type
-      } else if ((strcmp(argv[argi], "-lMass") == 0) ||
-                 (strcmp(argv[argi], "lMass") == 0)) {
+      } else if ((strcasecmp(argv[argi], "-lMass") == 0) ||
+                 (strcasecmp(argv[argi], "lMass") == 0)) {
         options.mass_flag = 0;
         argi++;
       }
-      else if ((strcmp(argv[argi], "-cMass") == 0) ||
-                 (strcmp(argv[argi], "cMass") == 0)) {
+      else if ((strcasecmp(argv[argi], "-cMass") == 0) ||
+               (strcasecmp(argv[argi], "cMass") == 0)) {
         options.mass_flag = 1;
         argi++;
       }
 
       // Transform
-      else if (strcmp(argv[argi], "-transform") == 0) {
+      else if (ArgMatch(argv[argi], "-transform")) {
         syntax = FrameSyntax::X;
         if (argc < argi + 2) {
           opserr << OpenSees::PromptValueError 
@@ -837,7 +839,7 @@ TclBasicBuilder_addForceBeamColumn(ClientData clientData, Tcl_Interp *interp,
         received.transform = true;
       }
 
-      else if (strcmp(argv[argi], "-shearCenter") == 0) {
+      else if (ArgMatch(argv[argi], "-shearCenter")) {
         if (argc < argi + 3) {
           opserr << OpenSees::PromptValueError
                  << "not enough arguments, expected -shearCenter $y $z"
@@ -857,7 +859,7 @@ TclBasicBuilder_addForceBeamColumn(ClientData clientData, Tcl_Interp *interp,
       }
 
       // Quadrature
-      else if (strcmp(argv[argi], "-integration") == 0) {
+      else if (ArgMatch(argv[argi], "-integration")) {
         // Either syntax c, d, or e.
         if (syntax == FrameSyntax::X) {
           opserr << OpenSees::PromptValueError
@@ -1676,7 +1678,7 @@ TclBasicBuilder_addBeamWithHinges(ClientData clientData, Tcl_Interp *interp,
     // TODO fix shear for beamWithHinges
     /*
     if (isShear) {
-      SectionForceDeformation *sectionL = builder->getTypedObject<SectionForceDeformation>(shearTag);
+      SectionForceDeformation *sectionL = builder->getTypedObject<FrameSection>(shearTag);
 
       if (sectionL == 0) {
         opserr << "WARNING section L does not exist\n";
