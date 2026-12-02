@@ -71,7 +71,7 @@ class PyLiq1 : public PySimple1
   PyLiq1(int tag, int classtag, int soilType, double pult, double y50, double drag,
 	 double dashpot, double pRes, int solidElem1, int solidElem2, Domain *theDomain);
   PyLiq1(int tag, int classtag, int soilType, double pult, double y50, double drag,
-	 double dashpot, double pRes, Domain *theDomain, TimeSeries *theSeries);
+	 double dashpot, double pRes, Domain &theDomain, TimeSeries &theSeries);
   PyLiq1();
   ~PyLiq1();
 

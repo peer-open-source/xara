@@ -41,7 +41,7 @@ class QzLiq1 : public QzSimple1
     QzLiq1(int tag, int qzType, double tult, double z50, double suction,
 		      double dashpot, double alpha, int solidElem1, int solidElem2, Domain *theDomain);
 	QzLiq1(int tag, int qzType, double tult, double z50, double suction, 
-			  double dashpot, double alpha, Domain *theDomain, TimeSeries *theSeries);
+			double dashpot, double alpha, Domain &theDomain, TimeSeries &theSeries);
     QzLiq1();
     ~QzLiq1();
 

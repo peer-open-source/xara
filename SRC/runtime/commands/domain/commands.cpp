@@ -159,7 +159,7 @@ static struct {
   {"sectionWeight",       &XaraCmd_sectionWeight},
 
   // Recorders
-  {"recorder",             &XaraCmd_recorder},
+  // {"recorder",             &XaraCmd_recorder},
   {"recorderValue",        &XaraCmd_recorderValue},
   {"record",               &XaraCmd_record},
 

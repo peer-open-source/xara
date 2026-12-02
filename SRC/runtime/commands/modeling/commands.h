@@ -58,6 +58,9 @@ extern Tcl_CmdProc  TclCommand_addYS_PlasticMaterial;
 extern Tcl_CmdProc  TclCommand_addYS_EvolutionModel;
 extern Tcl_CmdProc  TclCommand_addYieldSurface_BC;
 
+// domain/recorder.cpp
+Tcl_CmdProc XaraCmd_recorder;
+
 // Constraints
 extern Tcl_CmdProc TclCommand_addMP;
 extern Tcl_CmdProc TclCommand_addSP;
@@ -121,6 +124,8 @@ constexpr ModelBuilderCommands[] =  {
   {"node",                 XaraCmd_node},
   {"mass",                 XaraCmd_mass},
   {"element",              XaraCmd_element},
+
+  {"recorder",             &XaraCmd_recorder},
 
   {"print",                XaraCmd_print},
   {"classType",            TclCommand_classType},

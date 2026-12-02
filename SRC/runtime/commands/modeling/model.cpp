@@ -222,8 +222,9 @@ XaraCmd_model(ClientData clientData, Tcl_Interp *interp, ArgSize argc, TCL_Char 
       else if (ndm == 3)
         ndf = 6;
       else {
-        opserr << OpenSees::PromptValueError << "specified ndm, " << ndm << ", will not work\n";
-        opserr << "        with any elements in BasicBuilder\n";
+        opserr << OpenSees::PromptValueError 
+               << "specified ndm, " << ndm << ", will not work "
+               << "with any elements in BasicBuilder\n";
         return TCL_ERROR;
       }
     }
@@ -232,10 +233,12 @@ XaraCmd_model(ClientData clientData, Tcl_Interp *interp, ArgSize argc, TCL_Char 
     int G3_setDomain(G3_Runtime*, Domain*);
     G3_setDomain(rt, theNewDomain);
     // create the model builder
+
 #if 1
     if (!isNewModel) {
       theNewBuilder = G3_getModelBuilder(rt); //static_cast<ModelRegistry*>(clientData);
       theNewBuilder->setDimension(ndm, ndf);
+      theNewBuilder->reset();
     }
     else
 #endif

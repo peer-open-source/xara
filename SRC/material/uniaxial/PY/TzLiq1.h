@@ -39,7 +39,7 @@ class TzLiq1 : public TzSimple1 {
     TzLiq1(int tag, int classtag, int tzType, double tult, double z50,
 		      double dashpot, int solidElem1, int solidElem2, Domain *theDomain);
 	TzLiq1(int tag, int classtag, int tzType, double tult, double z50,
-			  double dashpot, Domain *theDomain, TimeSeries *theSeries);
+			  double dashpot, Domain &theDomain, TimeSeries &theSeries);
     TzLiq1();
     ~TzLiq1();
 

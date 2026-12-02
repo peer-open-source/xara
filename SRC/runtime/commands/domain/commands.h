@@ -45,7 +45,7 @@ Tcl_CmdProc XaraCmd_getNodeTags;
 Tcl_CmdProc XaraCmd_region;
 
 // domain/recorder.cpp
-Tcl_CmdProc XaraCmd_recorder;
+// Tcl_CmdProc XaraCmd_recorder;
 Tcl_CmdProc XaraCmd_record;
 Tcl_CmdProc XaraCmd_recorderValue;
 

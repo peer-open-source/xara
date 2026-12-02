@@ -187,12 +187,12 @@ TclBasicBuilder_addPyTzQzMaterial(ClientData clientData, Tcl_Interp *interp,
     if (strcmp(argv[9], "-timeSeries") != 0) {
       if (Tcl_GetInt(interp, argv[9], &solidElem1) != TCL_OK) {
         opserr << "WARNING invalid timeSeries\n";
-        return 0;
+        return nullptr;
       }
 
       if (Tcl_GetInt(interp, argv[10], &solidElem2) != TCL_OK) {
         opserr << "WARNING invalid solidElem\n";
-        return 0;
+        return nullptr;
       }
 
       // Parsing was successful, allocate the material
@@ -202,14 +202,16 @@ TclBasicBuilder_addPyTzQzMaterial(ClientData clientData, Tcl_Interp *interp,
     } else {
       if (Tcl_GetInt(interp, argv[10], &seriesTag) != TCL_OK) {
         opserr << "WARNING time Series\n";
-        return 0;
+        return nullptr;
       }
 
       theSeries = builder->getTypedObject<TimeSeries>(seriesTag);
+      if (theSeries == nullptr)
+        return nullptr;
 
       // Parsing was successful, allocate the material
       theMaterial = new PyLiq1(tag, MAT_TAG_PyLiq1, soilType, pult, y50, drag,
-                               dashpot, pRes, theDomain, theSeries);
+                               dashpot, pRes, *theDomain, *theSeries);
     }
   }
 
@@ -340,16 +342,16 @@ TclBasicBuilder_addPyTzQzMaterial(ClientData clientData, Tcl_Interp *interp,
     else {
       if (Tcl_GetInt(interp, argv[10], &seriesTag) != TCL_OK) {
         opserr << "WARNING time Series" << OpenSees::SignalMessageEnd;
-        return 0;
+        return nullptr;
       }
       theSeries = builder->getTypedObject<TimeSeries>(seriesTag);
       if (theSeries == nullptr) {
-        return 0;
+        return nullptr;
       }
 
       // Parsing was successful, allocate the material
       theMaterial = new QzLiq1(tag, qzType, qult, z50, suction, dashpot, alpha,
-                               theDomain, theSeries);
+                               *theDomain, *theSeries);
     }
   }
 
@@ -465,10 +467,12 @@ TclBasicBuilder_addPyTzQzMaterial(ClientData clientData, Tcl_Interp *interp,
         return 0;
       }
       theSeries = builder->getTypedObject<TimeSeries>(seriesTag);
+      if (theSeries ==  nullptr)
+        return nullptr;
 
       // Parsing was successful, allocate the material
       theMaterial = new TzLiq1(tag, MAT_TAG_TzLiq1, tzType, tult, z50, dashpot,
-                               theDomain, theSeries);
+                               *theDomain, *theSeries);
     }
   }
 

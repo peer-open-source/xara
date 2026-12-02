@@ -56,9 +56,9 @@ solidElem1(solid_elem1), solidElem2(solid_elem2), theDomain(the_Domain)
 }
 
 QzLiq1::QzLiq1(int tag, int qz_type, double q_ult, double z_50, double suction,
-		double dash_pot, double alpha, Domain *the_Domain, TimeSeries *the_Series)
-:QzSimple1(tag, qz_type, q_ult, z_50, suction, dash_pot),alpha(alpha),
-theDomain(the_Domain), theSeries(the_Series)
+		double dash_pot, double alpha, Domain &the_Domain, TimeSeries &the_Series)
+: QzSimple1(tag, qz_type, q_ult, z_50, suction, dash_pot),alpha(alpha),
+  theDomain(&the_Domain), theSeries(the_Series.getCopy())
 {
 	// Initialize QzSimple variables and history variables
 	//
@@ -80,6 +80,8 @@ QzLiq1::~QzLiq1()
   // Call QzSimple1 destructor even though it does nothing.
   //
   // QzSimple1::~QzSimple1();
+  if (theSeries != nullptr)
+    delete theSeries;
 }
 
 

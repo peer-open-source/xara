@@ -80,8 +80,9 @@ Vector PyLiq1::stressV3(3);
 PyLiq1::PyLiq1(int tag, int classtag, int soil, double p_ult, double y_50,
 		double dragratio, double dash_pot, double p_res, 
 		int solid_elem1, int solid_elem2, Domain *the_Domain)
-:PySimple1(tag, classtag, soil, p_ult, y_50, dragratio, dash_pot),
-pRes(p_res), solidElem1(solid_elem1), solidElem2(solid_elem2), theDomain(the_Domain)
+: PySimple1(tag, classtag, soil, p_ult, y_50, dragratio, dash_pot),
+  pRes(p_res), solidElem1(solid_elem1), solidElem2(solid_elem2), 
+  theDomain(the_Domain)
 {
 	// Initialize PySimple variables and history variables
 	//
@@ -92,9 +93,10 @@ pRes(p_res), solidElem1(solid_elem1), solidElem2(solid_elem2), theDomain(the_Dom
 
 PyLiq1::PyLiq1(int tag, int classtag, int soil, double p_ult, double y_50,
 		double dragratio, double dash_pot, double p_res, 
-		Domain *the_Domain, TimeSeries *the_Series)
-:PySimple1(tag, classtag, soil, p_ult, y_50, dragratio, dash_pot),
-pRes(p_res), theDomain(the_Domain), theSeries(the_Series)
+		Domain &the_Domain, TimeSeries &the_Series)
+: PySimple1(tag, classtag, soil, p_ult, y_50, dragratio, dash_pot),
+  pRes(p_res), theDomain(&the_Domain),
+  theSeries(the_Series.getCopy())
 {
 	// Initialize PySimple variables and history variables
 	//
@@ -108,8 +110,11 @@ pRes(p_res), theDomain(the_Domain), theSeries(the_Series)
 //	Default constructor
 
 PyLiq1::PyLiq1()
-  :PySimple1(0, MAT_TAG_PyLiq1), pRes(0.0), solidElem1(0), solidElem2(0), theDomain(0), theSeries(0)
+ : PySimple1(0, MAT_TAG_PyLiq1), 
+   pRes(0.0), solidElem1(0), solidElem2(0), theDomain(0), 
+   theSeries(nullptr)
 {
+
 }
 
 
@@ -119,6 +124,8 @@ PyLiq1::~PyLiq1()
   // Call PySimple1 destructor even though it does nothing.
   //
   // PySimple1::~PySimple1();
+  if (theSeries != nullptr)
+    delete theSeries;
 }
 
 

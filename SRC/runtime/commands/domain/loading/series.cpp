@@ -979,7 +979,7 @@ TclCommand_addTimeSeries(ClientData clientData,
       opserr << "failed to read tag \"" << argv[2] << "\"\n";
       return TCL_ERROR;
     }
-    if (builder->addTypedObject<TimeSeries>(tag, theSeries) < 0)
+    if (builder->addTypedObject<TimeSeries>(tag, theSeries) != TCL_OK)
       return TCL_ERROR;
     else
       return TCL_OK;

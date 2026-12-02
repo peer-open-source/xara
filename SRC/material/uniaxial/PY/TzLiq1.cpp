@@ -60,9 +60,10 @@ solidElem1(solid_elem1), solidElem2(solid_elem2), theDomain(the_Domain)
 }
 
 TzLiq1::TzLiq1(int tag, int classtag, int tz_type, double t_ult, double z_50,
-		double dash_pot, Domain *the_Domain, TimeSeries *the_Series)
-:TzSimple1(tag, classtag, tz_type, t_ult, z_50, dash_pot),
-theDomain(the_Domain), theSeries(the_Series)
+		double dash_pot, Domain &the_Domain, TimeSeries &the_Series)
+: TzSimple1(tag, classtag, tz_type, t_ult, z_50, dash_pot),
+  theDomain(&the_Domain), 
+  theSeries(the_Series.getCopy())
 {
 	// Initialize TzSimple variables and history variables
 	//
@@ -76,6 +77,7 @@ theDomain(the_Domain), theSeries(the_Series)
 TzLiq1::TzLiq1()
   :TzSimple1(0, MAT_TAG_TzLiq1), solidElem1(0), solidElem2(0), theDomain(0)
 {
+
 }
 
 
@@ -85,6 +87,8 @@ TzLiq1::~TzLiq1()
   // Call TzSimple1 destructor even though it does nothing.
   //
   // TzSimple1::~TzSimple1();
+  if (theSeries != nullptr)
+    delete theSeries;
 }
 
 
@@ -100,7 +104,7 @@ TzLiq1::setTrialStrain (double newz, double zRate)
 	//		Note: currently assuming y-axis is vertical, and that the
 	//		out-of-plane normal stress equals sigma-xx.
 	//
-	if(lastLoadStage ==0 && loadStage ==1){
+	if (lastLoadStage == 0 && loadStage == 1){
 
 		if(TzConstructorType==2)
 			meanConsolStress = getEffectiveStress(theSeries);
@@ -156,10 +160,10 @@ TzLiq1::setTrialStrain (double newz, double zRate)
 
 		//  If unloading, follow the old scaled t-z relation until t=0.
 		//
-		if(Cz>0.0 && Tz<Cz && baseT>0.0){
+		if (Cz>0.0 && Tz<Cz && baseT>0.0){
 			Hru = Cru;
 		}
-		if(Cz<0.0 && Tz>Cz && baseT<0.0){
+		if (Cz<0.0 && Tz>Cz && baseT<0.0){
 			Hru = Cru;
 		}
 		
@@ -178,7 +182,7 @@ TzLiq1::setTrialStrain (double newz, double zRate)
 	
 
 	Tt = baseT*(1.0-Hru);
-	if(Hru==Cru || Hru==Tru){
+	if (Hru==Cru || Hru==Tru){
 		Tangent = (1.0-Hru)*baseTangent;
 	}
 	else {
