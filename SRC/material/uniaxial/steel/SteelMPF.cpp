@@ -1126,7 +1126,8 @@ UniaxialMaterial* SteelMPF::getCopy()
 }
 
 
-void SteelMPF::Print (OPS_Stream& s, int flag)
+void
+SteelMPF::Print(OPS_Stream& s, int flag)
 {
     if (flag == OPS_PRINT_PRINTMODEL_MATERIAL) {
         s << "SteelMPF tag: " << this->getTag() << endln;
@@ -1146,7 +1147,7 @@ void SteelMPF::Print (OPS_Stream& s, int flag)
 
     if (flag == OPS_PRINT_PRINTMODEL_JSON) {
         s << OPS_PRINT_JSON_MATE_INDENT << "{";
-        s << "\"name\": \"" << this->getTag() << "\", ";
+        s << "\"name\": " << this->getTag() << ", ";
         s << "\"type\": \"SteelMPF\", ";
         s << "\"E\": " << E0 << ", ";
         s << "\"fyp\": " << sigyieldp << ", ";
