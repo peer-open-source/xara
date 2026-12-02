@@ -27,8 +27,12 @@
 #include <string.h>
 #include <assert.h>
 #include <math.h>
+<<<<<<< Updated upstream
 
 #if defined(_MSC_VER) && !defined(strcasecmp)
+=======
+#ifdef _MSC_VER
+>>>>>>> Stashed changes
 #  include <string.h>
 #  define strcasecmp _stricmp
 #else
@@ -153,14 +157,14 @@ CheckTransformation(Domain& domain, int iNode, int jNode, CrdTransf& transform)
 
   if (transform.initialize(ni, nj) != 0) {
     if (transform.getInitialLength() <= 0.0) {
-      opserr << OpenSees::PromptValueError 
+      opserr << OpenSees::PromptValueError
             << "element has zero or negative initial length "
             << transform.getInitialLength()
             << "; check for duplicate nodes"
             << OpenSees::SignalMessageEnd;
     }
     else {
-      opserr << OpenSees::PromptValueError 
+      opserr << OpenSees::PromptValueError
             << "transformation with tag " << transform.getTag()
             << " could not be initialized with nodes "
             << iNode << " and " << jNode
@@ -177,7 +181,7 @@ CheckTransformation(Domain& domain, int iNode, int jNode, CrdTransf& transform)
 template <int ndm, typename Transform, typename Section>
 static Element*
 CreateFrame(FrameClass beam_type,
-            ModelRegistry& builder, 
+            ModelRegistry& builder,
             const char* name,
             int tag,
             std::vector<int>& nodev,
@@ -186,7 +190,7 @@ CreateFrame(FrameClass beam_type,
             BeamIntegration& beamIntegr,
             double mass, int max_iter, double tol,
             const std::array<double,2>& shear_center,
-            FrameOptions& options) 
+            FrameOptions& options)
 {
   std::vector<Section*> sections;
 
@@ -213,9 +217,9 @@ CreateFrame(FrameClass beam_type,
   // Finalize the coordinate transform
   CrdTransf* theTransf = builder.getTypedObject<CrdTransf>(transfTag);
   if (theTransf == nullptr) {
-    opserr << OpenSees::PromptValueError 
-           << "transformation not found with tag " 
-           << transfTag 
+    opserr << OpenSees::PromptValueError
+           << "transformation not found with tag "
+           << transfTag
            << OpenSees::SignalMessageEnd;
     return nullptr;
   }
@@ -224,8 +228,8 @@ CreateFrame(FrameClass beam_type,
 
   //
   if (sections.size() > MAX_NIP) {
-    opserr << OpenSees::PromptValueError 
-            << "too many sections for element: " 
+    opserr << OpenSees::PromptValueError
+            << "too many sections for element: "
             << static_cast<int>(sections.size())
             << OpenSees::SignalMessageEnd;
     return nullptr;
@@ -294,7 +298,7 @@ CreateFrame(FrameClass beam_type,
 
     if (CheckTransformation(*builder.getDomain(), nodev[0], nodev[nodev.size()-1], *theTransf) != TCL_OK)
       return nullptr;
-    
+
     std::array<int, 2> nodes {nodev[0], nodev[1]};
 
     FrameTransformBuilder* tb = builder.getTypedObject<FrameTransformBuilder>(transfTag);
@@ -311,9 +315,9 @@ CreateFrame(FrameClass beam_type,
 
 
         if ((strcasecmp(name, "EulerFrame") == 0) || (strcasecmp(name, "HermiteFrame") == 0)) {
-            theElement = new EulerFrame3d(tag, nodes, nIP, 
+            theElement = new EulerFrame3d(tag, nodes, nIP,
                                           sections.data(),
-                                          beamIntegr, 
+                                          beamIntegr,
                                           *tb,
                                           mass,
                                           options.mass_flag);
@@ -321,30 +325,35 @@ CreateFrame(FrameClass beam_type,
 
         else if ((strcasecmp(name, "CubicFrame") == 0)) {
           if (options.shear_flag)
-            theElement = new CubicFrame3d<true,0>(tag, nodes, 
+            theElement = new CubicFrame3d<true,0>(tag, nodes,
                                           sections,
-                                          beamIntegr, 
+                                          beamIntegr,
                                           *theTransf, // TODO: Use FrameTransformBuilder
                                           mass);
           else
-            theElement = new CubicFrame3d<false,0>(tag, nodes, 
+            theElement = new CubicFrame3d<false,0>(tag, nodes,
                                           sections,
-                                          beamIntegr, 
+                                          beamIntegr,
                                           *theTransf, // TODO: Use FrameTransformBuilder
                                           mass);
-        } 
+        }
 
         else if (strcasecmp(name, "DisplFrame") == 0) {
           theElement =  new EulerDeltaFrame3d(tag, nodes, sections,
-                                              beamIntegr, *theTransf, 
-                                              mass, 
-                                              options.mass_flag, 
+                                              beamIntegr, *theTransf,
+                                              mass,
+                                              options.mass_flag,
                                               use_mass);
         }
+<<<<<<< Updated upstream
 #if 1
         else if ((strcasecmp(name, "ShearFrame") == 0) || (strcasecmp(name, "LagrangeFrame") == 0)) {
+=======
+#if 0
+        else if (strcmp(name, "ShearFrame") == 0) {
+>>>>>>> Stashed changes
           if (!options.shear_flag) {
-            opserr << OpenSees::PromptValueError 
+            opserr << OpenSees::PromptValueError
                   << "ShearFrame3d requires shear"
                   << OpenSees::SignalMessageEnd;
             return nullptr;
@@ -368,8 +377,8 @@ CreateFrame(FrameClass beam_type,
             }
           });
           if (theElement == nullptr) {
-            opserr << OpenSees::PromptValueError 
-                  << "invalid number of dofs for ShearFrame; got " << ndf 
+            opserr << OpenSees::PromptValueError
+                  << "invalid number of dofs for ShearFrame; got " << ndf
                   << OpenSees::SignalMessageEnd;
             return nullptr;
           }
@@ -382,9 +391,9 @@ CreateFrame(FrameClass beam_type,
               Unroll<2,MAX_NIP>([&](auto nip) constexpr {
                 if (nip.value == sections.size())
                   theElement = new ForceDeltaFrame3d<nip.value, 4>(tag, nodes, sections,
-                                                beamIntegr, *tb, 
-                                                mass, 
-                                                options.mass_flag, 
+                                                beamIntegr, *tb,
+                                                mass,
+                                                options.mass_flag,
                                                 use_mass,
                                                 max_iter, tol,
                                                 options.shear_flag
@@ -394,15 +403,15 @@ CreateFrame(FrameClass beam_type,
               Unroll<2,MAX_NIP>([&](auto nip) constexpr {
                 if (nip.value == sections.size())
                   theElement = new ForceDeltaFrame3d<nip.value, 6>(tag, nodes, sections,
-                                                beamIntegr, *tb, 
-                                                mass, 
-                                                options.mass_flag, 
+                                                beamIntegr, *tb,
+                                                mass,
+                                                options.mass_flag,
                                                 use_mass,
                                                 max_iter, tol,
                                                 options.shear_flag
                                                 );
               });
-          } 
+          }
 #if 0
           else if (getenv("ForceMixed02") != 0) {
             theElement = CreateMixedFrame(tag, ndf, nodes, sections, beamIntegr, *tb, options, mass, max_iter, tol);
@@ -414,15 +423,15 @@ CreateFrame(FrameClass beam_type,
         }
       }
 
-      else if ((strcasecmp(name, "ExactFrame") == 0) || 
+      else if ((strcasecmp(name, "ExactFrame") == 0) ||
                (strstr(name, "ExactFrame") != 0) ||
                (strstr(name, "CosseratFrame") != 0)) {
         theElement = CreateExactFrame(
           tag,
           ndf,
           name,
-          nodev, 
-          sections, 
+          nodev,
+          sections,
           beamIntegr,
           *theTransf,
           *builder.getTypedObject<FrameTransformBuilder>(transfTag),
@@ -433,12 +442,12 @@ CreateFrame(FrameClass beam_type,
     }
 
     else if (strcasecmp(name, "elasticForceBeamColumn") == 0)
-      theElement = new ElasticForceBeamColumn3d(tag, iNode, jNode, nIP, secptrs, 
+      theElement = new ElasticForceBeamColumn3d(tag, iNode, jNode, nIP, secptrs,
                                                 beamIntegr, *theTransf, mass);
 
     else if (strcasecmp(name, "dispBeamColumn") == 0)
       theElement = new DispBeamColumn3d(tag, iNode, jNode, nIP, secptrs,
-                                        beamIntegr, *theTransf, 
+                                        beamIntegr, *theTransf,
                                         mass, options.mass_flag);
 
     else if (strcasecmp(name, "dispBeamColumnWithSensitivity") == 0)
@@ -451,11 +460,11 @@ CreateFrame(FrameClass beam_type,
 
     else if (strcasecmp(name, "forceBeamColumnCBDI") == 0)
       theElement = new ForceBeamColumnCBDI3d(tag, iNode, jNode, nIP, secptrs,
-                                             beamIntegr, *theTransf, 
+                                             beamIntegr, *theTransf,
                                              mass, false, max_iter, tol);
     else if (strcasecmp(name, "dispBeamColumnAsym") == 0)
       theElement = new DispBeamColumnAsym3d(tag, iNode, jNode, nIP, secptrs,
-                                            beamIntegr, *theTransf, 
+                                            beamIntegr, *theTransf,
                                             shear_center[0], shear_center[1],
                                             mass, options.mass_flag);
     else {
@@ -480,49 +489,49 @@ CreateFrame(FrameClass beam_type,
 //  a) Gauss Inline
 //     0       1     2    3    4    5    6
 //                                  0    1
-//     element $type $tag $ndi $ndj $trn "Gauss arg1 arg2 ..." 
+//     element $type $tag $ndi $ndj $trn "Gauss arg1 arg2 ..."
 //             <-mass $mass> <-iter $iter $tol>
 //
 //  b) Gauss Predefined
 //                                  0    1
-//     element(type, tag, ndi, ndj, trn, itag, 
+//     element(type, tag, ndi, ndj, trn, itag,
 //              iter=(10, 1e-12), mass=0.0)
 //
 //  c) "Original/Obsolete": Gauss Tabulated, Prismatic
 //                                  0    1    2
-//     element $type $tag $ndi $ndj $nip $sec $trn 
+//     element $type $tag $ndi $ndj $nip $sec $trn
 //             <-mass $mass> <-iter $iter $tol> <-integration $ityp>
 //
 //  d) Gauss Tabulated, Non-Prismatic
 //                                  0    1         ... (2 + nIP)
-//     element $type $tag $ndi $ndj $nip -sections ... $trn 
+//     element $type $tag $ndi $ndj $nip -sections ... $trn
 //             <-mass $massDens> <-cMass> <-integration $ityp>
 //
 //   or
 //                                   0
-//     element $type $tag $ndi $ndj  $trn 
+//     element $type $tag $ndi $ndj  $trn
 //             -sections {...}
 //             <-mass $massDens> <-cMass> <-integration $ityp>
 //
 //
-// Integration may be specitied as either 
-//   i  ) a single name, 
-//   ii ) a pattern spec, or 
+// Integration may be specitied as either
+//   i  ) a single name,
+//   ii ) a pattern spec, or
 //   iii) a tag for a pattern
-// 
-// if a list of sections is given with -sections, or nIP is provided, then 
+//
+// if a list of sections is given with -sections, or nIP is provided, then
 // we must have an integration with the form (i)
 //
-// 1) Parse common keyword args: 
-//      "-mass" $mass, 
+// 1) Parse common keyword args:
+//      "-mass" $mass,
 //      "-cMass"/"-lMass"
 //      "-mass-form" $form
 //
-//      "-iter" $iter $tol, 
-//      
+//      "-iter" $iter $tol,
+//
 //      "-integration" $Integration
 //        - first try parsing $Integration as integer ($itag, form (iii))
-//          if successfull, populate section_tags and continue 
+//          if successfull, populate section_tags and continue
 //        - next try parsing $Integration as basic quadrature ($ityp, form (i))
 //        - finally, try parsing as full pattern spec
 //
@@ -542,7 +551,7 @@ CreateFrame(FrameClass beam_type,
 //          -sections ...   must occur after nIP is obtained
 //
 //
-//  2) 
+//  2)
 //     If pos[1] == "-sections" then command is Form (d):
 //        nIP = pos[0]
 //        trn = pos[2+nIP]
@@ -555,7 +564,7 @@ CreateFrame(FrameClass beam_type,
 //        if (section_tags.size() == 0)
 //          ERROR
 //
-//     case 2: 
+//     case 2:
 //        // Form (a) or (b)
 //        trn = pos[0]
 //        if GetInt(interp, pos[1]):
@@ -563,7 +572,7 @@ CreateFrame(FrameClass beam_type,
 //        else
 //           ParseHingeScheme(pos[1])
 //
-//      case 3: 
+//      case 3:
 //         // Form (c)
 //         nip = int(pos[0])
 //         sec = int(pos[1])
@@ -614,7 +623,7 @@ TclBasicBuilder_addForceBeamColumn(ClientData clientData, Tcl_Interp *interp,
 
     if (ok == 0) {
       opserr << OpenSees::PromptValueError << "ndm = " << ndm << " and ndf = " << ndf
-             << " not compatible with Frame element" 
+             << " not compatible with Frame element"
              << OpenSees::SignalMessageEnd;
       return TCL_ERROR;
     }
@@ -652,7 +661,7 @@ TclBasicBuilder_addForceBeamColumn(ClientData clientData, Tcl_Interp *interp,
     if (ndm == 2)
       beam_type = FrameClass::TimoshenkoBeamColumn2d;
     else {
-      opserr << OpenSees::PromptValueError 
+      opserr << OpenSees::PromptValueError
              << "timoshenkoBeamColumn not available in 3d\n"
              << OpenSees::SignalMessageEnd;
       return TCL_ERROR;
@@ -669,16 +678,16 @@ TclBasicBuilder_addForceBeamColumn(ClientData clientData, Tcl_Interp *interp,
       beam_type = FrameClass::ExactFrame3d;
   }
   // else {
-  //   opserr << OpenSees::PromptValueError 
-  //          << "unknown beam element type " << argv[1] 
+  //   opserr << OpenSees::PromptValueError
+  //          << "unknown beam element type " << argv[1]
   //          << OpenSees::SignalMessageEnd;
   //   return TCL_ERROR;
   // }
 
   int tag;
   if (Tcl_GetInt(interp, argv[2], &tag) != TCL_OK) {
-    opserr << OpenSees::PromptValueError 
-           << "invalid " << " tag " << tag 
+    opserr << OpenSees::PromptValueError
+           << "invalid " << " tag " << tag
            << OpenSees::SignalMessageEnd;
     return TCL_ERROR;
   }
@@ -697,7 +706,7 @@ TclBasicBuilder_addForceBeamColumn(ClientData clientData, Tcl_Interp *interp,
           opserr << OpenSees::PromptValueError << "invalid node\n";
           return TCL_ERROR;
         }
-        multi_nodes.push_back(node); 
+        multi_nodes.push_back(node);
       }
       Tcl_Free((char *)list_argv);
     }
@@ -707,7 +716,7 @@ TclBasicBuilder_addForceBeamColumn(ClientData clientData, Tcl_Interp *interp,
         opserr << OpenSees::PromptValueError << "invalid iNode\n";
         return TCL_ERROR;
       }
-  
+
       if (Tcl_GetInt(interp, argv[4], &jNode) != TCL_OK) {
         opserr << OpenSees::PromptValueError << "invalid jNode\n";
         return TCL_ERROR;
@@ -780,8 +789,13 @@ TclBasicBuilder_addForceBeamColumn(ClientData clientData, Tcl_Interp *interp,
         argi += 2;
       }
 
-      // -iter $max_iter $tol 
+<<<<<<< Updated upstream
+      // -iter $max_iter $tol
       else if (ArgMatch(argv[argi], "-iter")) {
+=======
+      // -iter $max_iter $tol
+      else if (strcmp(argv[argi], "-iter") == 0) {
+>>>>>>> Stashed changes
         if (argc < argi + 3) {
           opserr << OpenSees::PromptValueError << "not enough -iter args need -iter max_iter? tol?\n";
           return TCL_ERROR;
@@ -825,7 +839,7 @@ TclBasicBuilder_addForceBeamColumn(ClientData clientData, Tcl_Interp *interp,
       else if (ArgMatch(argv[argi], "-transform")) {
         syntax = FrameSyntax::X;
         if (argc < argi + 2) {
-          opserr << OpenSees::PromptValueError 
+          opserr << OpenSees::PromptValueError
                  << "not enough arguments, expected -transform $transform\n";
           return TCL_ERROR;
         }
@@ -876,14 +890,14 @@ TclBasicBuilder_addForceBeamColumn(ClientData clientData, Tcl_Interp *interp,
         argi += 2;
       }
       else if ((strcmp(argv[argi], "-gauss_points") == 0) ||
-               (strcmp(argv[argi], "-n") == 0) || 
+               (strcmp(argv[argi], "-n") == 0) ||
                (strcmp(argv[argi], "-gauss_type") == 0)) {
         syntax = FrameSyntax::X;
         argi += 2;
       }
       else if ((strcmp(argv[argi], "-gauss") == 0)) {
         if (argc < argi + 2) {
-          opserr << OpenSees::PromptValueError 
+          opserr << OpenSees::PromptValueError
                  << "not enough arguments, expected -gauss $type\n";
           return TCL_ERROR;
         }
@@ -943,8 +957,8 @@ TclBasicBuilder_addForceBeamColumn(ClientData clientData, Tcl_Interp *interp,
 
     // Geometric transformation
     if (Tcl_GetInt(interp, argv[positions[0]], &transfTag) != TCL_OK) {
-      opserr << OpenSees::PromptValueError 
-             << "invalid transform " << argv[positions[0]] 
+      opserr << OpenSees::PromptValueError
+             << "invalid transform " << argv[positions[0]]
              << OpenSees::SignalMessageEnd;
       status = TCL_ERROR;
       goto clean_up;
@@ -955,8 +969,8 @@ TclBasicBuilder_addForceBeamColumn(ClientData clientData, Tcl_Interp *interp,
     // Version b)
     if (syntax == FrameSyntax::B) {
       if (Tcl_GetInt(interp, argv[positions[1]], &itg_tag) != TCL_OK) {
-        opserr << OpenSees::PromptValueError 
-               << "invalid integration tag " << argv[positions[1]] 
+        opserr << OpenSees::PromptValueError
+               << "invalid integration tag " << argv[positions[1]]
                << OpenSees::SignalMessageEnd;
         status = TCL_ERROR;
         goto clean_up;
@@ -1026,7 +1040,7 @@ TclBasicBuilder_addForceBeamColumn(ClientData clientData, Tcl_Interp *interp,
     //
     int secTag;
     if (Tcl_GetInt(interp, argv[positions[1]], &secTag) != TCL_OK) {
-      opserr << OpenSees::PromptValueError 
+      opserr << OpenSees::PromptValueError
              << "invalid secTag\n";
       status = TCL_ERROR;
       goto clean_up;
@@ -1037,7 +1051,7 @@ TclBasicBuilder_addForceBeamColumn(ClientData clientData, Tcl_Interp *interp,
     received.sections = true;
 
     if ((beamIntegr = GetBeamIntegration("Lobatto", nIP)) == nullptr) {
-      opserr << OpenSees::PromptValueError 
+      opserr << OpenSees::PromptValueError
              << "invalid integration type or size\n";
       status = TCL_ERROR;
       goto clean_up;
@@ -1046,7 +1060,7 @@ TclBasicBuilder_addForceBeamColumn(ClientData clientData, Tcl_Interp *interp,
 
     // Transform
     if (Tcl_GetInt(interp, argv[positions[2]], &transfTag) != TCL_OK) {
-      opserr << OpenSees::PromptValueError 
+      opserr << OpenSees::PromptValueError
              << "invalid transform"
              << OpenSees::SignalMessageEnd;
       status = TCL_ERROR;
@@ -1062,15 +1076,15 @@ TclBasicBuilder_addForceBeamColumn(ClientData clientData, Tcl_Interp *interp,
     //   2: secTag1
     //   3: secTag2...
     deleteBeamIntegr = true;
-  
+
     int nIP;
     if (Tcl_GetInt(interp, argv[positions[0]], &nIP) != TCL_OK) {
-      opserr << OpenSees::PromptValueError 
+      opserr << OpenSees::PromptValueError
              << "invalid nIP\n";
       return TCL_ERROR;
     }
     if (nIP <= 0) {
-      opserr << OpenSees::PromptValueError 
+      opserr << OpenSees::PromptValueError
              << "invalid nIP, must be positive."
              << OpenSees::SignalMessageEnd;
       return TCL_ERROR;
@@ -1081,7 +1095,7 @@ TclBasicBuilder_addForceBeamColumn(ClientData clientData, Tcl_Interp *interp,
     for (int i = 0; i < nIP; i++) {
       int secTag;
       if (Tcl_GetInt(interp, argv[positions[2+i]], &secTag) != TCL_OK) {
-        opserr << OpenSees::PromptValueError 
+        opserr << OpenSees::PromptValueError
                << "invalid section"
                << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
@@ -1089,7 +1103,7 @@ TclBasicBuilder_addForceBeamColumn(ClientData clientData, Tcl_Interp *interp,
       section_tags.push_back(secTag);
     }
     if (section_tags.size() != static_cast<size_t>(nIP)) {
-      opserr << OpenSees::PromptValueError 
+      opserr << OpenSees::PromptValueError
              << "number of sections does not match nIP"
              << OpenSees::SignalMessageEnd;
       return TCL_ERROR;
@@ -1097,7 +1111,7 @@ TclBasicBuilder_addForceBeamColumn(ClientData clientData, Tcl_Interp *interp,
     received.sections = true;
 
     if (Tcl_GetInt(interp, argv[positions[2+nIP]], &transfTag) != TCL_OK) {
-      opserr << OpenSees::PromptValueError 
+      opserr << OpenSees::PromptValueError
              << "invalid transform"
              << OpenSees::SignalMessageEnd;
       return TCL_ERROR;
@@ -1107,14 +1121,14 @@ TclBasicBuilder_addForceBeamColumn(ClientData clientData, Tcl_Interp *interp,
     for (int ii=0; ii<argc; ii++) {
       if (strcmp(argv[ii], "-integration") == 0) {
         if (argc < ii + 2) {
-          opserr << OpenSees::PromptValueError 
+          opserr << OpenSees::PromptValueError
                  << "not enough arguments, expected -integration <type>"
                  << OpenSees::SignalMessageEnd;
           return TCL_ERROR;
         }
         beamIntegr = GetBeamIntegration(argv[ii+1], nIP);
         if (beamIntegr == nullptr) {
-          opserr << OpenSees::PromptValueError 
+          opserr << OpenSees::PromptValueError
                  << "invalid integration type"
                  << OpenSees::SignalMessageEnd;
           return TCL_ERROR;
@@ -1131,10 +1145,10 @@ TclBasicBuilder_addForceBeamColumn(ClientData clientData, Tcl_Interp *interp,
     const char* gauss_type = "Legendre";
 
     for (int ii=0; ii<argc; ii++) {
-      if ((strcmp(argv[ii], "-gauss") == 0) || 
+      if ((strcmp(argv[ii], "-gauss") == 0) ||
           (strcmp(argv[ii], "-gauss_type") == 0)) {
         if (argc < ii + 2) {
-          opserr << OpenSees::PromptValueError 
+          opserr << OpenSees::PromptValueError
                  << "not enough arguments, expected -gauss <type>"
                  << OpenSees::SignalMessageEnd;
           return TCL_ERROR;
@@ -1144,13 +1158,13 @@ TclBasicBuilder_addForceBeamColumn(ClientData clientData, Tcl_Interp *interp,
       else if ((strcmp(argv[ii], "-n") == 0) ||
                (strcmp(argv[ii], "-gauss_points") == 0)) {
         if (argc < ii + 2) {
-          opserr << OpenSees::PromptValueError 
+          opserr << OpenSees::PromptValueError
                  << "not enough arguments, expected -n <n>"
                  << OpenSees::SignalMessageEnd;
           return TCL_ERROR;
         }
         if (Tcl_GetInt(interp, argv[ii + 1], &n) != TCL_OK) {
-          opserr << OpenSees::PromptValueError 
+          opserr << OpenSees::PromptValueError
                  << "invalid n: " << argv[ii + 1]
                  << OpenSees::SignalMessageEnd;
           return TCL_ERROR;
@@ -1158,14 +1172,14 @@ TclBasicBuilder_addForceBeamColumn(ClientData clientData, Tcl_Interp *interp,
       }
       else if (strcmp(argv[ii], "-section") == 0) {
         if (argc < ii + 2) {
-          opserr << OpenSees::PromptValueError 
+          opserr << OpenSees::PromptValueError
                  << "not enough arguments, expected -section <section>"
                  << OpenSees::SignalMessageEnd;
           return TCL_ERROR;
         }
 
         if (Tcl_GetInt(interp, argv[ii + 1], &section_tag) != TCL_OK) {
-          opserr << OpenSees::PromptValueError 
+          opserr << OpenSees::PromptValueError
                  << "invalid section tag " << argv[ii + 1]
                  << OpenSees::SignalMessageEnd;
           return TCL_ERROR;
@@ -1173,7 +1187,7 @@ TclBasicBuilder_addForceBeamColumn(ClientData clientData, Tcl_Interp *interp,
       }
     }
     if (section_tag == -1) {
-      opserr << OpenSees::PromptValueError 
+      opserr << OpenSees::PromptValueError
              << "missing required argument: -section <section>"
              << OpenSees::SignalMessageEnd;
       return TCL_ERROR;
@@ -1194,14 +1208,14 @@ TclBasicBuilder_addForceBeamColumn(ClientData clientData, Tcl_Interp *interp,
       }
     }
     if ((beamIntegr = GetBeamIntegration(gauss_type, n)) == nullptr) {
-      opserr << OpenSees::PromptValueError 
+      opserr << OpenSees::PromptValueError
              << "invalid integration type or size\n";
       return TCL_ERROR;
     }
     received.integration = true;
   }
   else if (syntax == FrameSyntax::None) {
-    opserr << OpenSees::PromptValueError 
+    opserr << OpenSees::PromptValueError
            << "could not determine syntax for frame element\n";
     return TCL_ERROR;
   }
@@ -1210,19 +1224,19 @@ TclBasicBuilder_addForceBeamColumn(ClientData clientData, Tcl_Interp *interp,
   // Finalize options
   //
   if (!received.transform) {
-    opserr << OpenSees::PromptValueError 
+    opserr << OpenSees::PromptValueError
            << "missing required argument: transform\n";
     status = TCL_ERROR;
     goto clean_up;
   }
   if (!received.integration) {
-    opserr << OpenSees::PromptValueError 
+    opserr << OpenSees::PromptValueError
            << "missing required argument: integration\n";
     status = TCL_ERROR;
     goto clean_up;
   }
   if (!received.sections) {
-    opserr << OpenSees::PromptValueError 
+    opserr << OpenSees::PromptValueError
            << "missing required argument: sections\n";
     status = TCL_ERROR;
     goto clean_up;
@@ -1232,21 +1246,21 @@ TclBasicBuilder_addForceBeamColumn(ClientData clientData, Tcl_Interp *interp,
   //
   //
   {
-    Element *theElement = ndm == 2 
-                        ? CreateFrame<2, CrdTransf, FrameSection>(beam_type, *builder, argv[1], tag, multi_nodes, transfTag, 
-                                                                  section_tags, *beamIntegr, mass, max_iter, tol, 
+    Element *theElement = ndm == 2
+                        ? CreateFrame<2, CrdTransf, FrameSection>(beam_type, *builder, argv[1], tag, multi_nodes, transfTag,
+                                                                  section_tags, *beamIntegr, mass, max_iter, tol,
                                                                   shear_center, options)
-                        : CreateFrame<3, CrdTransf, FrameSection>(beam_type, *builder, argv[1], tag, multi_nodes, transfTag, 
-                                                                  section_tags, *beamIntegr, mass, max_iter, tol, 
+                        : CreateFrame<3, CrdTransf, FrameSection>(beam_type, *builder, argv[1], tag, multi_nodes, transfTag,
+                                                                  section_tags, *beamIntegr, mass, max_iter, tol,
                                                                   shear_center, options);
 
-                                                                        
+
     if (theElement == nullptr) {
       status = TCL_ERROR;
       goto clean_up;
     }
     if (domain->addElement(theElement) == false) {
-      opserr << OpenSees::PromptValueError 
+      opserr << OpenSees::PromptValueError
              << "could not add element to the domain"
              << OpenSees::SignalMessageEnd;
       delete theElement;
@@ -1272,8 +1286,8 @@ clean_up:
 //
 //  BeamWithHinges
 //
-//     element beamWithHinges tag? ndI? ndJ? secTagI? lenI? secTagJ? lenJ? 
-//        E? A? I? transfTag? <-shear shearLength?> <-mass massDens?> 
+//     element beamWithHinges tag? ndI? ndJ? secTagI? lenI? secTagJ? lenJ?
+//        E? A? I? transfTag? <-shear shearLength?> <-mass massDens?>
 //        <-iter maxIters tolerance>
 //
 int
@@ -1473,7 +1487,7 @@ TclBasicBuilder_addBeamWithHinges(ClientData clientData, Tcl_Interp *interp,
       sections[numSections++] = sectionL;
     }
 
-    theElement = new ForceBeamColumn2d(tag, ndI, ndJ, numSections, 
+    theElement = new ForceBeamColumn2d(tag, ndI, ndJ, numSections,
                                        sections,
                                        *theBeamIntegr, *theTransf, massDens,
                                        max_iters, tol);
