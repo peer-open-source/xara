@@ -254,7 +254,9 @@ CreateSolidElement(ClientData clientData,
         break;
       case Position::B1:
         if (ReadFloat(interp, argv[i], &body_force[0]) != TCL_OK) {
-          opserr << OpenSees::PromptValueError << "invalid body force component " << argv[i] << "\n";
+          opserr << OpenSees::PromptValueError 
+                 << "invalid body force component " << argv[i] 
+                 << "\n";
           return TCL_ERROR;
         }
         tracker.consume(Position::B1);
