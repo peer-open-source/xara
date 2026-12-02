@@ -146,9 +146,9 @@ CreateSolidElement(ClientData clientData,
 
   // Parse nodes
   std::array<int, nen> node_tags{};
-  int argi = 3;
+  ArgSize argi = 3;
   {
-    int list_argc;
+    ArgSize list_argc;
     TCL_Char **list_argv;
     if (Tcl_SplitList(interp, argv[argi], &list_argc, &list_argv) == TCL_OK && list_argc == nen) {
       for (int i = 0; i < list_argc; ++i) {
