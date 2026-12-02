@@ -24,8 +24,7 @@
 // Source: /usr/local/cvs/OpenSees/SRC/material/uniaxial/SteelMPF.cpp
 //
 // Rev: 3
-
-
+//
 #include <SteelMPF.h>
 #include <Vector.h>
 #include <Matrix.h>
@@ -80,7 +79,7 @@ SteelMPF::SteelMPF
   (int tag, double FYp, double FYn, double E, double Bp, double Bn, double Rr, double A1, double A2):
 UniaxialMaterial(tag,MAT_TAG_SteelMPF),
   sigyieldp(FYp), sigyieldn(FYn), E0(E), bp(Bp), bn(Bn), R0(Rr), aa1(A1), a2(A2),
-  a3(0.0), a4(1.0), a5(0.0), a6(1.0) // default values for strain hardening
+  a3(0.0), a4(1.0), a5(0.0), a6(1.0)
 
 {
   // Sets all history and state variables to initial values
@@ -350,7 +349,8 @@ int SteelMPF::setTrialStrain(double strain, double strainRate)
 }
 
 
-int SteelMPF::setTrial (double strain, double &stress, double &tangent, double strainRate)
+int 
+SteelMPF::setTrial(double strain, double &stress, double &tangent, double strainRate)
 {
   // Reset history variables to last converged state
   inc = incold;
@@ -494,13 +494,9 @@ void SteelMPF::determineTrialState(double def)
 
         F = sig;
         stif = Et;
-
       }
-
     }
-
   }
-
   else {
 
     // Cyclic Stress - Strain model for Steel derived from Menegotto - Pinto Equation
@@ -589,9 +585,11 @@ void SteelMPF::determineTrialState(double def)
 
         if (nloop==1) {
           em=e0n;
-        } else if (nloop==2) {
+        }
+		else if (nloop==2) {
           em=-eyieldn;
-        } else {
+        }
+		else {
           em=erp;
         }
 
@@ -637,15 +635,13 @@ void SteelMPF::determineTrialState(double def)
             e0n=e0ntwoprev;
             sig0n=sig0ntwoprev;
             Rn=Rntwoprev;
-
           }
-
         }
 
         F = sig;
         stif = Et;
-
-      } else {
+      }
+	  else {
 
         Rp=Rpold;
 
@@ -776,7 +772,6 @@ void SteelMPF::determineTrialState(double def)
         stif = Et;
 
       }
-
       else {
 
         Rn=Rnold;
@@ -804,38 +799,37 @@ void SteelMPF::determineTrialState(double def)
             e0n=e0ntwoprev;
             sig0n=sig0ntwoprev;
             Rn=Rntwoprev;
-
           }
-
         }
 
         F = sig;
         stif = Et;
 
       }
-
     }
-
   }
-
 }
 
-double SteelMPF::getStrain()
+double
+SteelMPF::getStrain()
 {
   return def;
 }
 
-double SteelMPF::getStress()
+double
+SteelMPF::getStress()
 {
   return F;
 }
 
-double SteelMPF::getTangent()
+double
+SteelMPF::getTangent()
 {
   return stif;
 }
 
-int SteelMPF::commitState()
+int
+SteelMPF::commitState()
 {
 
   // History variables
