@@ -105,7 +105,7 @@ private:
 
   void formInertiaTerms(int tangFlag);
 
-  //shape function routine for four node quads
+  // shape function routine for four node quads
   void shape2d( double ss, double tt, 
     const double x[2][4], 
     double shp[3][4], 
