@@ -82,9 +82,11 @@ OPS_ResetCurrentInputArg(int cArg)
 }
 
 
-extern "C" int
-OPS_ResetInputNoBuilder(ClientData clientData, Tcl_Interp *interp, int cArg,
-                        int mArg, TCL_Char ** const argv, Domain *domain)
+int
+OPS_ResetInputNoBuilder(Tcl_Interp *interp, 
+                        ArgSize cArg,
+                        ArgSize mArg, 
+                        TCL_Char ** const argv)
 {
   theInterp = interp;
   currentArgv = argv;
@@ -92,6 +94,17 @@ OPS_ResetInputNoBuilder(ClientData clientData, Tcl_Interp *interp, int cArg,
   maxArg = mArg;
   return 0;
 }
+
+
+extern "C" int
+OPS_ResetInputNoBuilder(ClientData clientData, Tcl_Interp *interp, int cArg,
+                        int mArg, 
+                        TCL_Char ** const argv, Domain *domain)
+{
+  return OPS_ResetInputNoBuilder(interp, cArg, mArg, argv);
+}
+
+
 
 extern "C" int
 OPS_GetIntInput(int *numData, int *data)
