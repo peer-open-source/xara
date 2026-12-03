@@ -12,6 +12,8 @@ target_sources(Xara_InterpreterCore
     InterpreterResponse.cpp
     # analysis/EigenSolve.cpp
     XaraClassBroker.cpp
+    PrintModelJson.cpp
+    ReadModelJson.cpp
 
   PUBLIC
     BasicAnalysisBuilder.h
@@ -28,8 +30,9 @@ endforeach()
 
 if (MPI_FOUND)
   target_compile_definitions(Xara_InterpreterMP PUBLIC XARA_ENABLE_MPI)
-  target_link_libraries(Xara_InterpreterMP PUBLIC 
+  target_link_libraries(Xara_InterpreterMP PUBLIC
     OPS_Parallel 
+    METIS
     MPI::MPI_CXX
   )
 endif()

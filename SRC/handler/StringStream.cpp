@@ -379,17 +379,6 @@ StringStream::operator<<(std::string const &s)
   return *this;
 }
 
-int
-StringStream::sendSelf(int commitTag, Channel &theChannel)
-{
-  return 0;
-}
-
-int
-StringStream::recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker)
-{
-  return 0;
-}
 
 void
 StringStream::indent()
