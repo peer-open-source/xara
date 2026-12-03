@@ -12,11 +12,7 @@
 ** redistribution,  and for a DISCLAIMER OF ALL WARRANTIES.           **
 **                                                                    **
 ** ****************************************************************** */
-
-#ifndef ElasticPlaneStress_h
-#define ElasticPlaneStress_h
-
-
+#pragma once
 #include <Vector.h>
 #include <Matrix.h>
 
@@ -44,8 +40,6 @@ class ElasticPlaneStress : public NDMaterial {
 
   int setTrialStrain( const Vector &strain_from_element) override;
 
-  // unsupported trial strain functions
-  int setTrialStrainIncr( const Vector &v );
 
   const Vector& getStrain() override;
   const Vector& getStress() override;
@@ -55,9 +49,6 @@ class ElasticPlaneStress : public NDMaterial {
   int commitState() override; 
   int revertToLastCommit() override;
   int revertToStart() override;
-
-  int sendSelf(int commitTag, Channel &) override;  
-  int recvSelf(int commitTag, Channel &, FEM_ObjectBroker &) override;
 
   void Print(OPS_Stream &s, int flag) override;
 
@@ -70,5 +61,3 @@ private:
 
   double E, nu, rho;
 };
-
-#endif

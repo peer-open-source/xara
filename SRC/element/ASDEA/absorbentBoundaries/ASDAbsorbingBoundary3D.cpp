@@ -29,8 +29,6 @@
 #include <Node.h>
 #include <ErrorHandler.h>
 #include <ElementResponse.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <Parameter.h>
 #include <TimeSeries.h>
 
@@ -681,7 +679,8 @@ ASDAbsorbingBoundary3D::setDomain(Domain* theDomain)
       this->Element::link(*theDomain);
 }
 
-void ASDAbsorbingBoundary3D::Print(OPS_Stream& s, int flag)
+void
+ASDAbsorbingBoundary3D::Print(OPS_Stream& s, int flag)
 {
     if (flag == -1) {
         int eleTag = this->getTag();
@@ -692,7 +691,7 @@ void ASDAbsorbingBoundary3D::Print(OPS_Stream& s, int flag)
     }
 
     if (flag == OPS_PRINT_PRINTMODEL_JSON) {
-        s << "\t\t\t{";
+        s << OPS_PRINT_JSON_ELEM_INDENT << "{";
         s << "\"name\": " << this->getTag() << ", ";
         s << "\"type\": \"ASDAbsorbingBoundary3D\", ";
         s << "\"nodes\": [";
@@ -705,17 +704,20 @@ void ASDAbsorbingBoundary3D::Print(OPS_Stream& s, int flag)
     }
 }
 
-int ASDAbsorbingBoundary3D::getNumExternalNodes() const
+int
+ASDAbsorbingBoundary3D::getNumExternalNodes() const
 {
     return m_node_ids.Size();
 }
 
-const ID& ASDAbsorbingBoundary3D::getExternalNodes()
+const ID& 
+ASDAbsorbingBoundary3D::getExternalNodes()
 {
     return m_node_ids;
 }
 
-Node** ASDAbsorbingBoundary3D::getNodePtrs()
+Node** 
+ASDAbsorbingBoundary3D::getNodePtrs()
 {
     return m_nodes.data();
 }
@@ -730,7 +732,8 @@ int ASDAbsorbingBoundary3D::revertToLastCommit()
     return 0;
 }
 
-const Matrix& ASDAbsorbingBoundary3D::getTangentStiff(void)
+const Matrix& 
+ASDAbsorbingBoundary3D::getTangentStiff()
 {
     // initialize matrix
     static Matrix K;
@@ -751,12 +754,15 @@ const Matrix& ASDAbsorbingBoundary3D::getTangentStiff(void)
     return K;
 }
 
-const Matrix& ASDAbsorbingBoundary3D::getInitialStiff(void)
+const Matrix& 
+ASDAbsorbingBoundary3D::getInitialStiff()
 {
+    // TODO
     return getTangentStiff();
 }
 
-const Matrix& ASDAbsorbingBoundary3D::getDamp(void)
+const Matrix& 
+ASDAbsorbingBoundary3D::getDamp()
 {
     // initialize matrix
     static Matrix C;
@@ -773,7 +779,8 @@ const Matrix& ASDAbsorbingBoundary3D::getDamp(void)
     return C;
 }
 
-const Matrix& ASDAbsorbingBoundary3D::getMass(void)
+const Matrix& 
+ASDAbsorbingBoundary3D::getMass()
 {
     // initialize matrix
     static Matrix M;
@@ -789,13 +796,15 @@ const Matrix& ASDAbsorbingBoundary3D::getMass(void)
     return M;
 }
 
-int ASDAbsorbingBoundary3D::addInertiaLoadToUnbalance(const Vector& accel)
+int 
+ASDAbsorbingBoundary3D::addInertiaLoadToUnbalance(const Vector& accel)
 {
     // we don't need this!
     return 0;
 }
 
-const Vector& ASDAbsorbingBoundary3D::getResistingForce()
+const Vector& 
+ASDAbsorbingBoundary3D::getResistingForce()
 {
     // initialize vector
     static Vector R;
@@ -818,7 +827,8 @@ const Vector& ASDAbsorbingBoundary3D::getResistingForce()
     return R;
 }
 
-const Vector& ASDAbsorbingBoundary3D::getResistingForceIncInertia()
+const Vector& 
+ASDAbsorbingBoundary3D::getResistingForceIncInertia()
 {
     // initialize vector
     static Vector R;
@@ -852,284 +862,6 @@ int ASDAbsorbingBoundary3D::addResistingForceToNodalReaction(int flag)
     int result = Element::addResistingForceToNodalReaction(flag);
     m_is_computing_reactions = false;
     return result;
-}
-
-int ASDAbsorbingBoundary3D::sendSelf(int commitTag, Channel& theChannel)
-{
-    int res = 0;
-
-    // note: we don't check for dataTag == 0 for Element
-    // objects as that is taken care of in a commit by the Domain
-    // object - don't want to have to do the check if sending data
-    int dataTag = this->getDbTag();
-
-    // aux
-    int pos = 0;
-
-    // INT data
-    static ID idData(55);
-
-    // tag
-    idData(pos++) = getTag();
-    // nodes
-    for(int i = 0; i < 8; ++i)
-        idData(pos++) = m_node_ids(i);
-    // stage
-    idData(pos++) = static_cast<int>(m_stage);
-    // boundary
-    idData(pos++) = m_boundary;
-    // num dofs
-    idData(pos++) = m_num_dofs;
-    // dof map
-    for (int i = 0; i < 24; ++i)
-        idData(pos++) = m_dof_map(i);
-    // node map
-    for (std::size_t i = 0; i < 8; ++i)
-        idData(pos++) = static_cast<int>(m_node_map[i]);
-    // time series data
-    if (m_tsx) {
-        idData(pos++) = 1;
-        int dbtag = m_tsx->getDbTag();
-        int classtag = m_tsx->getClassTag();
-        if (dbtag == 0) {
-            dbtag = theChannel.getDbTag();
-            m_tsx->setDbTag(dbtag);
-        }
-        idData(pos++) = classtag;
-        idData(pos++) = dbtag;
-    }
-    else {
-        idData(pos++) = 0;
-        idData(pos++) = 0;
-        idData(pos++) = 0;
-    }
-    if (m_tsy) {
-        idData(pos++) = 1;
-        int dbtag = m_tsy->getDbTag();
-        int classtag = m_tsy->getClassTag();
-        if (dbtag == 0) {
-            dbtag = theChannel.getDbTag();
-            m_tsy->setDbTag(dbtag);
-        }
-        idData(pos++) = classtag;
-        idData(pos++) = dbtag;
-    }
-    else {
-        idData(pos++) = 0;
-        idData(pos++) = 0;
-        idData(pos++) = 0;
-    }
-    if (m_tsz) {
-        idData(pos++) = 1;
-        int dbtag = m_tsz->getDbTag();
-        int classtag = m_tsz->getClassTag();
-        if (dbtag == 0) {
-            dbtag = theChannel.getDbTag();
-            m_tsz->setDbTag(dbtag);
-        }
-        idData(pos++) = classtag;
-        idData(pos++) = dbtag;
-    }
-    else {
-        idData(pos++) = 0;
-        idData(pos++) = 0;
-        idData(pos++) = 0;
-    }
-    // initialization flag
-    idData(pos++) = static_cast<int>(m_initialized);
-    // double data size (not known at compile-time)
-    int dsize = 6 + 2 * m_num_dofs;
-    idData(pos++) = dsize;
-
-    res += theChannel.sendID(dataTag, commitTag, idData);
-    if (res < 0) {
-        opserr << "WARNING ASDAbsorbingBoundary3D::sendSelf() - " << this->getTag() << " failed to send ID\n";
-        return res;
-    }
-
-    // DOUBLE data
-    static Vector vectData;
-    vectData.resize(dsize);
-
-    pos = 0;
-    vectData(pos++) = m_G;
-    vectData(pos++) = m_v;
-    vectData(pos++) = m_rho;
-    vectData(pos++) = m_lx;
-    vectData(pos++) = m_ly;
-    vectData(pos++) = m_lz;
-    for (int i = 0; i < m_num_dofs; ++i)
-        vectData(pos++) = m_U0(i);
-    for (int i = 0; i < m_num_dofs; ++i)
-        vectData(pos++) = m_R0(i);
-
-    res += theChannel.sendVector(dataTag, commitTag, vectData);
-    if (res < 0) {
-        opserr << "WARNING ASDAbsorbingBoundary3D::sendSelf() - " << this->getTag() << " failed to send Vector\n";
-        return res;
-    }
-
-    // send time-series
-    if (m_tsx) {
-        if (m_tsx->sendSelf(commitTag, theChannel) < 0) {
-            opserr << "WARNING ASDAbsorbingBoundary3D::sendSelf() - " << this->getTag() << " failed to send TimeSeries (X)\n";
-            return -1;
-        }
-    }
-    if (m_tsy) {
-        if (m_tsy->sendSelf(commitTag, theChannel) < 0) {
-            opserr << "WARNING ASDAbsorbingBoundary3D::sendSelf() - " << this->getTag() << " failed to send TimeSeries (Y)\n";
-            return -1;
-        }
-    }
-    if (m_tsz) {
-        if (m_tsz->sendSelf(commitTag, theChannel) < 0) {
-            opserr << "WARNING ASDAbsorbingBoundary3D::sendSelf() - " << this->getTag() << " failed to send TimeSeries (Z)\n";
-            return -1;
-        }
-    }
-
-    // done
-    return res;
-}
-
-int ASDAbsorbingBoundary3D::recvSelf(int commitTag, Channel& theChannel, FEM_ObjectBroker& theBroker)
-{
-    int res = 0;
-
-    int dataTag = this->getDbTag();
-
-    // aux
-    int pos = 0;
-
-    // INT data
-    static ID idData(55);
-    res += theChannel.recvID(dataTag, commitTag, idData);
-    if (res < 0) {
-        opserr << "WARNING ASDAbsorbingBoundary3D::recvSelf() - " << this->getTag() << " failed to receive ID\n";
-        return res;
-    }
-
-    // tag
-    setTag(idData(pos++));
-    // nodes
-    for (int i = 0; i < 8; ++i)
-        m_node_ids(i) = idData(pos++);
-    // stage
-    m_stage = static_cast<StageType>(idData(pos++));
-    // boundary
-    m_boundary = idData(pos++);
-    // num dofs
-    m_num_dofs = idData(pos++);
-    // dof map
-    for (int i = 0; i < 24; ++i)
-        m_dof_map(i) = idData(pos++);
-    // node map
-    for (std::size_t i = 0; i < 8; ++i)
-        m_node_map[i] = static_cast<std::size_t>(idData(pos++));
-    // time series
-    m_tsx = nullptr;
-    m_tsy = nullptr;
-    m_tsz = nullptr;
-    bool has_tsx = idData(pos++) == 1;
-    int tsx_classtag = 0;
-    int tsx_dbtag = 0;
-    if (has_tsx) {
-        tsx_classtag = idData(pos++);
-        tsx_dbtag = idData(pos++);
-    }
-    else {
-        pos += 2;
-    }
-    bool has_tsy = idData(pos++) == 1;
-    int tsy_classtag = 0;
-    int tsy_dbtag = 0;
-    if (has_tsy) {
-        tsy_classtag = idData(pos++);
-        tsy_dbtag = idData(pos++);
-    }
-    else {
-        pos += 2;
-    }
-    bool has_tsz = idData(pos++) == 1;
-    int tsz_classtag = 0;
-    int tsz_dbtag = 0;
-    if (has_tsz) {
-        tsz_classtag = idData(pos++);
-        tsz_dbtag = idData(pos++);
-    }
-    else {
-        pos += 2;
-    }
-    // initialization flag
-    m_initialized = static_cast<bool>(idData(pos++));
-    // double data size (not known at compile-time)
-    int dsize = idData(pos++);
-
-    // DOUBLE data
-    static Vector vectData;
-    vectData.resize(dsize);
-
-    res += theChannel.recvVector(dataTag, commitTag, vectData);
-    if (res < 0) {
-        opserr << "WARNING ASDAbsorbingBoundary3D::sendSelf() - " << this->getTag() << " failed to receive Vector\n";
-        return res;
-    }
-
-    pos = 0;
-    m_G = vectData(pos++);
-    m_v = vectData(pos++);
-    m_rho = vectData(pos++);
-    m_lx = vectData(pos++);
-    m_ly = vectData(pos++);
-    m_lz = vectData(pos++);
-    m_U0.resize(m_num_dofs);
-    m_R0.resize(m_num_dofs);
-    for (int i = 0; i < m_num_dofs; ++i)
-        m_U0(i) = vectData(pos++);
-    for (int i = 0; i < m_num_dofs; ++i)
-        m_R0(i) = vectData(pos++);
-
-    // receive time-series
-    if (has_tsx) {
-        m_tsx = theBroker.getNewTimeSeries(tsx_classtag);
-        if (m_tsx == nullptr) {
-            opserr << "WARNING ASDAbsorbingBoundary3D::recvSelf() - " << this->getTag() << " failed to create TimeSeries (X)\n";
-            return -1;
-        }
-        m_tsx->setDbTag(tsx_dbtag);
-        if (m_tsx->recvSelf(commitTag, theChannel, theBroker) < 0) {
-            opserr << "WARNING ASDAbsorbingBoundary3D::recvSelf() - " << this->getTag() << " failed to recv TimeSeries (X)\n";
-            return -1;
-        }
-    }
-    if (has_tsy) {
-        m_tsy = theBroker.getNewTimeSeries(tsy_classtag);
-        if (m_tsy == nullptr) {
-            opserr << "WARNING ASDAbsorbingBoundary3D::recvSelf() - " << this->getTag() << " failed to create TimeSeries (Y)\n";
-            return -1;
-        }
-        m_tsy->setDbTag(tsy_dbtag);
-        if (m_tsy->recvSelf(commitTag, theChannel, theBroker) < 0) {
-            opserr << "WARNING ASDAbsorbingBoundary3D::recvSelf() - " << this->getTag() << " failed to recv TimeSeries (Y)\n";
-            return -1;
-        }
-    }
-    if (has_tsz) {
-        m_tsz = theBroker.getNewTimeSeries(tsy_classtag);
-        if (m_tsz == nullptr) {
-            opserr << "WARNING ASDAbsorbingBoundary3D::recvSelf() - " << this->getTag() << " failed to create TimeSeries (Z)\n";
-            return -1;
-        }
-        m_tsz->setDbTag(tsy_dbtag);
-        if (m_tsz->recvSelf(commitTag, theChannel, theBroker) < 0) {
-            opserr << "WARNING ASDAbsorbingBoundary3D::recvSelf() - " << this->getTag() << " failed to recv TimeSeries (Z)\n";
-            return -1;
-        }
-    }
-
-    // done
-    return res;
 }
 
 int ASDAbsorbingBoundary3D::setParameter(const char** argv, int argc, Parameter& param)

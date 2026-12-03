@@ -264,7 +264,8 @@ ASDAbsorbingBoundary2D::setDomain(Domain* theDomain)
       this->Element::link(*theDomain);
 }
 
-void ASDAbsorbingBoundary2D::Print(OPS_Stream& s, int flag)
+void
+ASDAbsorbingBoundary2D::Print(OPS_Stream& s, int flag)
 {
     if (flag == -1) {
         int eleTag = this->getTag();

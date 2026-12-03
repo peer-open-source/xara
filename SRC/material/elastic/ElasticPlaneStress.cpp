@@ -95,13 +95,6 @@ ElasticPlaneStress::setTrialStrain( const Vector &strain_from_element )
 
 
 
-int
-ElasticPlaneStress::setTrialStrainIncr( const Vector &v ) 
-{
-  opserr << "ElasticPlaneStress :: setTrialStrainIncr( const Vector &v ) -- should not be used! \n";
-  return -1 ;
-}
-
 
 const Vector&
 ElasticPlaneStress::getStrain() 
@@ -125,7 +118,7 @@ ElasticPlaneStress::getStress()
 }
 
 const Matrix& 
-ElasticPlaneStress::getTangent( ) 
+ElasticPlaneStress::getTangent() 
 {
   // matrix to tensor mapping
   //  Matrix      Tensor
@@ -187,37 +180,26 @@ ElasticPlaneStress::revertToStart()
   return 0;
 }
 
-int
-ElasticPlaneStress::sendSelf(int commitTag, Channel &theChannel)
-{
-  return -1;
-}
 
-int
-ElasticPlaneStress::recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker)
-{
-  return -1;
-}
-
-
-void ElasticPlaneStress :: Print( OPS_Stream &s, int flag )
+void
+ElasticPlaneStress::Print(OPS_Stream &s, int flag)
 {
   if (flag == OPS_PRINT_PRINTMODEL_JSON) {
     s << OPS_PRINT_JSON_MATE_INDENT << "{";
-    s << "\"name\": \"" << this->getTag() << "\", ";
-    s << "\"type\": \"ElasticPlaneStress\", ";
+    s << "\"name\": "   << this->getTag() << ", ";
+    s << "\"type\": \"" << this->getClassType() << "\", ";
     s << "\"E\": " << E << ", ";
     s << "\"nu\": " << nu << ", ";
-    s << "\"rho\": " << rho;
+    s << "\"density\": " << this->getRho();
     s << "}";
   }
   else {
-    s << endln ;
+    s << "\n" ;
     s << "ElasticPlaneStress : " ; 
-    s << this->getType( ) << endln ;
-    s << "Elastic Modulus =   " << E        << endln ;
-    s << "Poisson's ratio =  " << nu       << endln ;
-    s << "mass density =        " << rho     << endln ;
-    s << endln ;
+    s << this->getType() << "\n" ;
+    s << "Elastic Modulus =   " << E     << "\n" ;
+    s << "Poisson's ratio =  " << nu     << "\n" ;
+    s << "mass density =        " << this->getRho()     << "\n";
+    s << "\n" ;
   }
 }

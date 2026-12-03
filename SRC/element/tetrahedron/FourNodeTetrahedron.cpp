@@ -194,7 +194,8 @@ int  FourNodeTetrahedron::revertToLastCommit( )
     
 
 //revert to start 
-int  FourNodeTetrahedron::revertToStart( ) 
+int
+FourNodeTetrahedron::revertToStart() 
 {
   int i ;
   int success = 0 ;
@@ -206,92 +207,90 @@ int  FourNodeTetrahedron::revertToStart( )
 }
 
 //print out element data
-void  FourNodeTetrahedron::Print(OPS_Stream &s, int flag)
+void
+FourNodeTetrahedron::Print(OPS_Stream &s, int flag)
 {
-    if (flag == 2) {
-        
-        s << "#FourNodeTetrahedron\n";
-        
-        int i;
-        const int numNodes = NumNodes;
-        const int nstress = NumStressComponents;
+  if (flag == 2) {
+      
+      s << "#FourNodeTetrahedron\n";
+      
+      int i;
+      const int numNodes = NumNodes;
+      const int nstress = NumStressComponents;
 
-        for (i = 0; i < numNodes; i++) {
-            const Vector &nodeCrd = nodePointers[i]->getCrds();
-            const Vector &nodeDisp = nodePointers[i]->getDisp();
-            s << "#NODE " << nodeCrd(0) << " " << nodeCrd(1) << " " << nodeCrd(2)
-                << " " << nodeDisp(0) << " " << nodeDisp(1) << " " << nodeDisp(2) << endln;
-        }
-        
-        // spit out the section location & invoke print on the scetion
-        const int numMaterials = 1;
-        
-        static Vector avgStress(nstress);
-        static Vector avgStrain(nstress);
-        avgStress.Zero();
-        avgStrain.Zero();
-        for (i = 0; i < numMaterials; i++) {
-            avgStress += materialPointers[i]->getStress();
-            avgStrain += materialPointers[i]->getStrain();
-        }
-        avgStress /= numMaterials;
-        avgStrain /= numMaterials;
-        
-        s << "#AVERAGE_STRESS ";
-        for (i = 0; i < nstress; i++)
-            s << avgStress(i) << " ";
-        s << endln;
-        
-        s << "#AVERAGE_STRAIN ";
-        for (i = 0; i < nstress; i++)
-            s << avgStrain(i) << " ";
-        s << endln;
-        
-        /*
-        for (i=0; i<numMaterials; i++) {
-          s << "#MATERIAL\n";
-          //      materialPointers[i]->Print(s, flag);
-          s << materialPointers[i]->getStress();
-        }
-        */
-    }
-    
-    if (flag == OPS_PRINT_CURRENTSTATE) {
-        
-        s << "Standard FourNodeTetrahedron \n";
-        s << "Element Number: " << this->getTag() << endln;
-        s << "Nodes: " << connectedExternalNodes;
-        
-        s << "Material Information : \n ";
-        materialPointers[0]->Print(s, flag);
-        
-        s << endln;
-        
-        // s << "DEBUGME!" << endln;
-        
-        s << "Body Forces: " << b[0] << " " << b[1] << " " << b[2] << endln;
-        
-        // s << "DEBUGME!" << endln;
+      for (i = 0; i < numNodes; i++) {
+          const Vector &nodeCrd = nodePointers[i]->getCrds();
+          const Vector &nodeDisp = nodePointers[i]->getDisp();
+          s << "#NODE " << nodeCrd(0) << " " << nodeCrd(1) << " " << nodeCrd(2)
+              << " " << nodeDisp(0) << " " << nodeDisp(1) << " " << nodeDisp(2) << endln;
+      }
+      
+      // spit out the section location & invoke print on the scetion
+      const int numMaterials = 1;
+      
+      static Vector avgStress(nstress);
+      static Vector avgStrain(nstress);
+      avgStress.Zero();
+      avgStrain.Zero();
+      for (i = 0; i < numMaterials; i++) {
+          avgStress += materialPointers[i]->getStress();
+          avgStrain += materialPointers[i]->getStrain();
+      }
+      avgStress /= numMaterials;
+      avgStrain /= numMaterials;
+      
+      s << "#AVERAGE_STRESS ";
+      for (i = 0; i < nstress; i++)
+          s << avgStress(i) << " ";
+      s << endln;
+      
+      s << "#AVERAGE_STRAIN ";
+      for (i = 0; i < nstress; i++)
+          s << avgStrain(i) << " ";
+      s << endln;
+      
+      /*
+      for (i=0; i<numMaterials; i++) {
+        s << "#MATERIAL\n";
+        //      materialPointers[i]->Print(s, flag);
+        s << materialPointers[i]->getStress();
+      }
+      */
+  }
+  
+  if (flag == OPS_PRINT_CURRENTSTATE) {
+      
+      s << "Standard FourNodeTetrahedron \n";
+      s << "Element Number: " << this->getTag() << endln;
+      s << "Nodes: " << connectedExternalNodes;
+      
+      s << "Material Information : \n ";
+      materialPointers[0]->Print(s, flag);
+      
+      s << "\n";
+      
+      s << "Body Forces: " << b[0] << " " << b[1] << " " << b[2] << "\n";
 
-        s << "Resisting Force (no inertia): " << this->getResistingForce();
-    }
-    
-    if (flag == OPS_PRINT_PRINTMODEL_JSON) {
-        s << "\t\t\t{";
-        s << "\"name\": " << this->getTag() << ", ";
-        s << "\"type\": \"FourNodeTetrahedron\", ";
-        s << "\"nodes\": [";
-        for (int i = 0; i < 3; i++)
-            s << connectedExternalNodes(i) << ", ";
-        s << connectedExternalNodes(3) << "], ";
-        s << "\"bodyForces\": [" << b[0] << ", " << b[1] << ", " << b[2] << "], ";
-        s << "\"material\": \"" << materialPointers[0]->getTag() << "\"}";
-    }
+      s << "Resisting Force (no inertia): " << this->getResistingForce();
+  }
+  
+  if (flag == OPS_PRINT_PRINTMODEL_JSON) {
+      s << OPS_PRINT_JSON_ELEM_INDENT << "{";
+      s << "\"name\": " << this->getTag() << ", ";
+      s << "\"type\": \"" << this->getClassType() << "\", ";
+      s << "\"nodes\": [";
+      for (int i = 0; i < 3; i++)
+          s << connectedExternalNodes(i) << ", ";
+      s << connectedExternalNodes(3) << "], ";
+      s << "\"bodyForces\": [" << b[0] << ", " << b[1] << ", " << b[2] << "], ";
+      s << "\"material\": [" << materialPointers[0]->getTag() << "]}";
+  }
 }
  
  
-//return stiffness matrix 
-const Matrix&  FourNodeTetrahedron::getTangentStiff( ) 
+// return stiffness matrix 
+const Matrix&
+FourNodeTetrahedron::getTangentStiff() 
 {
   int tang_flag = 1 ; //get the tangent 
 
@@ -309,10 +308,10 @@ FourNodeTetrahedron::getInitialStiff( )
     return *Ki;
 
   //strains ordered : eps11, eps22, eps33, 2*eps12, 2*eps23, 2*eps31 
-  static const int ndm = 3 ;
-  static const int ndf = NumDOFsPerNode ; 
-  static const int nstress = NumStressComponents ;
-  static const int nShape = 4 ;
+  static constexpr int ndm = 3 ;
+  static constexpr int ndf = NumDOFsPerNode ; 
+  static constexpr int nstress = NumStressComponents ;
+  static constexpr int nShape = 4 ;
   
   static double volume ;
   static double xsj ;  // determinant jacaobian matrix 
@@ -339,10 +338,10 @@ FourNodeTetrahedron::getInitialStiff( )
 
   
   //zero stiffness and residual 
-  stiff.Zero( ) ;
+  stiff.Zero( );
 
   //compute basis vectors and local nodal coordinates
-  computeBasis( ) ;
+  computeBasis( );
 
   //gauss loop to compute and save shape functions 
 
@@ -373,9 +372,9 @@ FourNodeTetrahedron::getInitialStiff( )
         //volume += dvol[count] ;
 
         count++ ;
-      } //end for k
-    } //end for j
-  } // end for i 
+      }
+    }
+  }
   
 
   //gauss loop 
@@ -877,22 +876,19 @@ FourNodeTetrahedron::update()
       strain(4) += b41 * ul1 + b42 * ul2;
       strain(5) += b50 * ul0 + b52 * ul2;
 
-    } // end for j
+    }
     
-    //send the strain to the material 
-    success = materialPointers[i]->setTrialStrain( strain ) ;
+    // pass the strain to the material 
+    success = materialPointers[i]->setTrialStrain(strain);
 
-    // opserr << "8NB> strain = " << strain << endln;
-
-  } //end for i gauss loop 
+  } // end for i gauss loop 
 
   return 0;
 }
 
 
-//*********************************************************************
-// form residual and tangent
-void  FourNodeTetrahedron::formResidAndTangent( int tang_flag ) 
+void
+FourNodeTetrahedron::formResidAndTangent(int tang_flag) 
 {
 
   // strains ordered : eps11, eps22, eps33, 2*eps12, 2*eps23, 2*eps31 

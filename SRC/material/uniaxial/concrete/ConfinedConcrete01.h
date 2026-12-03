@@ -64,7 +64,7 @@ class ConfinedConcrete01 : public UniaxialMaterial
   ConfinedConcrete01 ();
   ~ConfinedConcrete01();
   
-  const char *getClassType(void) const {return "ConfinedConcrete01";};
+  const char *getClassType() const {return "ConfinedConcrete01";}
   
   int setTrialStrain(double strain, double strainRate = 0.0); 
   int setTrial (double strain, double &stress, double &tangent, double strainRate = 0.0);
@@ -78,10 +78,6 @@ class ConfinedConcrete01 : public UniaxialMaterial
   int revertToStart(void);        
   
   UniaxialMaterial *getCopy(void);
-
-  int sendSelf(int commitTag, Channel &theChannel);  
-  int recvSelf(int commitTag, Channel &theChannel, 
-	       FEM_ObjectBroker &theBroker);    
   
   void Print(OPS_Stream &, int flag) final;
   
@@ -92,8 +88,8 @@ class ConfinedConcrete01 : public UniaxialMaterial
   double getStressSensitivity     (int gradNumber, bool conditional);
   int    commitSensitivity        (double strainGradient, int gradNumber, int numGrads);
   // AddingSensitivity:END ///////////////////////////////////////////
-  
-  int getVariable(const char *variable, Information &);
+
+  int getVariable(const char *variable, Information &) override;
   
  private:
   void setupAttardSetunge(double fpc, double stRatio, double Ec, double aggrType, 

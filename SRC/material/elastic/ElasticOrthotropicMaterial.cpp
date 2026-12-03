@@ -177,7 +177,7 @@ ElasticOrthotropicMaterial::Print (OPS_Stream &s, int flag)
     s << "\"Gxy\": " << Gxy << ", ";
     s << "\"Gyz\": " << Gyz << ", ";
     s << "\"Gzx\": " << Gzx << ", ";
-    s << "\"rho\": " << rho << "}";
+    s << "\"density\": " << this->getRho() << "}";
   }
 }
 
