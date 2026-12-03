@@ -105,7 +105,8 @@ TzSimple1::~TzSimple1()
 }
 
 
-void TzSimple1::getFarField(double z)
+void 
+TzSimple1::getFarField(double z)
 {
 	TFar_z   = z;
 	TFar_t   = TFar_tang * TFar_z;
@@ -113,7 +114,8 @@ void TzSimple1::getFarField(double z)
 }
 
 
-void TzSimple1::getNearField(double zlast, double dz, double dz_old)
+void 
+TzSimple1::getNearField(double zlast, double dz, double dz_old)
 {
 	// Limit "dz" step size if it is oscillating and not shrinking.
 	//
@@ -163,7 +165,7 @@ void TzSimple1::getNearField(double zlast, double dz, double dz_old)
 	
 	// Positive loading
 	//
-	if(dzTotal > 0.0)
+	if (dzTotal > 0.0)
 	{
 		TNF_t=tult-(tult-TNF_tin)*pow(zref,np)
 					*pow(zref + TNF_z - TNF_zin,-np);
@@ -172,7 +174,7 @@ void TzSimple1::getNearField(double zlast, double dz, double dz_old)
 	}
 	// Negative loading
 	//
-	if(dzTotal < 0.0)
+	if (dzTotal < 0.0)
 	{
 		TNF_t=-tult+(tult+TNF_tin)*pow(zref,np)
 					*pow(zref - TNF_z + TNF_zin,-np);
@@ -191,7 +193,7 @@ void TzSimple1::getNearField(double zlast, double dz, double dz_old)
 
 
 int 
-TzSimple1::setTrialStrain (double newz, double zRate)
+TzSimple1::setTrialStrain(double newz, double zRate)
 {
 	// Set trial values for displacement and load in the material
 	// based on the last Tangent modulus.
@@ -216,7 +218,7 @@ TzSimple1::setTrialStrain (double newz, double zRate)
 	
 	// Main loop over the required number of substeps
 	//
-	for(int istep=1; istep <= numSteps; istep++)
+	for (int istep=1; istep <= numSteps; istep++)
 	{
 		Tz = Tz + dz;
 		dt = Ttangent * dz;
@@ -271,7 +273,7 @@ TzSimple1::setTrialStrain (double newz, double zRate)
 }
 
 double 
-TzSimple1::getStress(void)
+TzSimple1::getStress()
 {
 	// Dashpot force is only due to velocity in the far field.
 	// If converged, proportion by Tangents.
