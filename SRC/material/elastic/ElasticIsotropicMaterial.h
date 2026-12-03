@@ -81,4 +81,5 @@ class ElasticIsotropicMaterial : public NDMaterial
   private:
 
 };
+
 } //

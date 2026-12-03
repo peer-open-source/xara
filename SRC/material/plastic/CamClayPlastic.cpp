@@ -477,7 +477,7 @@ CamClayPlastic::Print(OPS_Stream &s, int flag)
     s << "\"pi0\": " << pi0_ << ", ";
     s << "\"gtol\": " << newton_tolerance << ", ";
     s << "\"MaxIter\": " << MaxIter_ << ", ";
-    s << "\"density\": " << density_;
+    s << "\"density\": " << this->getRho();
     s << "}";
   }
   else {

@@ -154,19 +154,20 @@ void
 ElasticIsotropicMaterial::Print(OPS_Stream &s, int flag)
 {
   if (flag == OPS_PRINT_PRINTMODEL_MATERIAL) {
-    s << "Elastic Isotropic Material Model" << endln;
-    s << "\tE:  " << E << endln;
-    s << "\tv:  " << v << endln;
-    s << "\trho:  " << rho << endln;
+    s << "Elastic Isotropic Material Model" << "\n";
+    s << "\tE:  " << E << "\n";
+    s << "\tv:  " << v << "\n";
+    s << "\trho:  " << this->getRho() << "\n";
     return;
   } 
   else if (flag == OPS_PRINT_PRINTMODEL_JSON) {
     s << OPS_PRINT_JSON_MATE_INDENT << "{";
-    s << "\"name\": \"" << this->getTag() << "\", ";
+    s << "\"name\": "   << this->getTag() << ", ";
     s << "\"type\": \"" << this->getClassType() << "\", ";
     s << "\"E\": "   << E   << ", ";
     s << "\"nu\": "  << v   << ", ";
-    s << "\"rho\": " << rho << "}";
+    s << "\"density\": " << this->getRho();
+    s << "}";
     return;
   }
 }
