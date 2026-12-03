@@ -49,8 +49,9 @@ TaggedObject::setTag(Xara::Tag newTag)
   theTag = newTag;
 }
 
-OPS_Stream &operator<<(OPS_Stream &s, TaggedObject &m)
+OPS_Stream &
+operator<<(OPS_Stream &s, TaggedObject &m)
 {
-  m.Print(s);
+  m.Print(s, OPS_PRINT_CURRENTSTATE);
   return s;
 }

@@ -337,29 +337,6 @@ G3_getDomain(G3_Runtime *rt)
 }
 
 
-
-TimeSeries *
-G3_getTimeSeries(G3_Runtime *rt, int tag)
-{
-  TimeSeries *series;
-  ModelRegistry *builder = G3_getSafeBuilder(rt);
-  if (builder) {
-     series = builder->getTypedObject<TimeSeries>(tag);
-     // TODO
-#if 1
-     if (series)
-       return series->getCopy();
-     else
-      return nullptr;
-#endif
-  } else {
-    return nullptr;
-  }
-
-  return series;
-}
-
-
 CrdTransf *
 G3_getCrdTransf(G3_Runtime *rt, G3_Tag tag)
 {

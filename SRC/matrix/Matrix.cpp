@@ -1528,6 +1528,7 @@ Matrix::operator-=(const Matrix &M)
 void 
 Matrix::Print(OPS_Stream &s, int flag) const
 {
+
   if (flag == 0) {
     for (int i=0; i<noRows(); i++) {
       for (int j=0; j<noCols(); j++) {
@@ -1538,6 +1539,30 @@ Matrix::Print(OPS_Stream &s, int flag) const
       }
       s << "\n";
     }
+  }
+
+  else if (flag == OPS_PRINT_PRINTMODEL_JSON) {
+    const Matrix& m = *this;
+    constexpr static char EndJsonRow[] = " "; // "\n";
+
+    s << "[";
+
+    for (int i = 0; i < m.noRows(); ++i) {
+      s << "[";
+      for (int j = 0; j < m.noCols(); ++j) {
+        s << m(i, j);
+        if (j < m.noCols() - 1) {
+          s << ", ";
+        }
+      }
+      s << "]";
+      if (i < m.noRows() - 1) {
+        s << ",";
+      }
+      s << EndJsonRow;
+    }
+
+    s << "  ]";
   }
 }
 
