@@ -70,8 +70,6 @@ class StringStream : public OPS_Stream
   OPS_Stream& operator<<(float n);
   OPS_Stream& operator<<(std::string const&);
 
-  int sendSelf(int commitTag, Channel &);
-  int recvSelf(int commitTag, Channel &, FEM_ObjectBroker &);
 
  private:
   template <class T>

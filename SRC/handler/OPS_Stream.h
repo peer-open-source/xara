@@ -94,8 +94,9 @@ class OPS_Stream:  public MovableObject
   // parallel stuff
   virtual void setAddCommon(int);
   virtual int setOrder(const ID &order);
-  virtual int sendSelf(int commitTag, Channel &) =0;  
-  virtual int recvSelf(int commitTag, Channel &, FEM_ObjectBroker &) =0;
+
+  virtual int sendSelf(int ctag, Channel &) {return -1;};  
+  virtual int recvSelf(int ctag, Channel &, FEM_ObjectBroker &) {return -1;};
 
  protected:
   int addCommonFlag;
