@@ -54,45 +54,13 @@
 #include <math.h>
 #include "QzSimple1.h"
 #include <Vector.h>
-#include <Channel.h>
-#include <elementAPI.h>
+#include <Logging.h>
 
 // Controls on internal iterations between spring components
-const int QZmaxIterations = 20;
+static constexpr int QZmaxIterations = 20;
 const double QZtolerance = 1.0e-12;
 
-void * OPS_ADD_RUNTIME_VPV(OPS_QzSimple1)
-{
-    int numdata = OPS_GetNumRemainingInputArgs();
-    if (numdata < 4) {
-	opserr << "WARNING insufficient arguments\n";
-	opserr << "Want: uniaxialMaterial QzSimple1 tag? qzType? qult? z50? suction? c?\n";
-	return 0;
-    }
-    
-    int idata[2];
-    numdata = 2;
-    if (OPS_GetIntInput(&numdata, idata) < 0) {
-	opserr << "WARNING invalid int inputs\n";
-	return 0;
-    }
-    
-    double ddata[4] = {0,0,0,0};
-    numdata = OPS_GetNumRemainingInputArgs();
-    if (numdata > 4) numdata = 4;
-    if (OPS_GetDoubleInput(&numdata, ddata) < 0) {
-	opserr << "WARNING invalid double inputs\n";
-	return 0;
-    }
-    
-    UniaxialMaterial *theMaterial = 0;
-    theMaterial = new QzSimple1(idata[0], idata[1], ddata[0], ddata[1],
-				ddata[2], ddata[3]);
-    
-    return theMaterial;
-}
 
-/////////////////////////////////////////////////////////////////////
 //	Constructor with data
 
 QzSimple1::QzSimple1(int tag, int qzChoice, double Q_ult, double z_50,
@@ -106,9 +74,7 @@ QzSimple1::QzSimple1(int tag, int qzChoice, double Q_ult, double z_50,
   initialTangent = Ttangent;
 }
 
-/////////////////////////////////////////////////////////////////////
 //	Default constructor
-
 QzSimple1::QzSimple1()
 :UniaxialMaterial(0,MAT_TAG_QzSimple1),
  QzType(0), Qult(0.0), z50(0.0), suction(0.0), dashpot(0.0)
@@ -813,137 +779,6 @@ QzSimple1::getCopy(void)
     return theCopy;
 }
 
-/////////////////////////////////////////////////////////////////////
-int 
-QzSimple1::sendSelf(int cTag, Channel &theChannel)
-{
-  int res = 0;
-  
-  static Vector data(38);
-  
-  data(0) = this->getTag();
-  data(1) = QzType;
-  data(2) = Qult;
-  data(3) = z50;
-  data(4) = suction;
-  data(5) = dashpot;
-  data(6) = zref;
-  data(7) = np;
-  data(8) = Elast;
-  data(9) = maxElast;
-  data(10)= nd;
-  data(11)= NFkrig;
-
-  data(12) = CNF_Qinr;
-  data(13) = CNF_Qinl;
-  data(14) = CNF_zinr;
-  data(15) = CNF_zinl;
-  data(16) = CNF_Q;
-  data(17) = CNF_z;
-  data(18) = CNF_tang;
-
-  data(19) = CSuction_Qin;
-  data(20) = CSuction_zin;
-  data(21) = CSuction_Q;
-  data(22) = CSuction_z;
-  data(23) = CSuction_tang;
-
-  data(24) = CClose_Q;
-  data(25) = CClose_z;
-  data(26) = CClose_tang;
-
-  data(27) = CGap_z;
-  data(28) = CGap_Q;
-  data(29) = CGap_tang;
-
-  data(30) = CFar_z;
-  data(31) = CFar_Q;
-  data(32) = CFar_tang;
-
-  data(33) = Cz;
-  data(34) = CQ;
-  data(35) = Ctangent;
-  data(36) = TzRate;
-
-  data(37) = initialTangent;
-
-  res = theChannel.sendVector(this->getDbTag(), cTag, data);
-  if (res < 0) 
-    opserr << "QzSimple1::sendSelf() - failed to send data\n";
-
-  return res;
-}
-
-/////////////////////////////////////////////////////////////////////
-int 
-QzSimple1::recvSelf(int cTag, Channel &theChannel, 
-			       FEM_ObjectBroker &theBroker)
-{
-  int res = 0;
-  
-  static Vector data(38);
-  res = theChannel.recvVector(this->getDbTag(), cTag, data);
-  
-  if (res < 0) {
-      opserr << "QzSimple1::recvSelf() - failed to receive data\n";
-      CNF_tang = 0; 
-      this->setTag(0);      
-  }
-  else {
-    this->setTag((int)data(0));
-	QzType   = (int)data(1);
-	Qult     = data(2);
-	z50      = data(3);
-	suction  = data(4);
-	dashpot  = data(5);
-	zref     = data(6);
-	np       = data(7);
-	Elast    = data(8);
-	maxElast = data(9);
-	nd       = data(10);
-	NFkrig   = data(11);
-
-	CNF_Qinr = data(12);
-	CNF_Qinl = data(13);
-	CNF_zinr = data(14);
-	CNF_zinl = data(15);
-	CNF_Q    = data(16);
-	CNF_z    = data(17);
-	CNF_tang = data(18);
-
-	CSuction_Qin  = data(19);
-	CSuction_zin  = data(20);
-	CSuction_Q    = data(21);
-	CSuction_z    = data(22);
-	CSuction_tang = data(23);
-
-	CClose_Q      = data(24);
-	CClose_z      = data(25);
-	CClose_tang   = data(26);
-
-	CGap_z    = data(27);
-	CGap_Q    = data(28);
-	CGap_tang = data(29);
-
-	CFar_z    = data(30);
-	CFar_Q    = data(31);
-	CFar_tang = data(32);
-
-	Cz        = data(33);
-	CQ        = data(34);
-	Ctangent  = data(35);
-	TzRate    = data(36);
-	
-	initialTangent = data(37);
-
-	// set the trial quantities
-	this->revertToLastCommit();
-  }
-    
-  return res;
-}
-
-/////////////////////////////////////////////////////////////////////
 void 
 QzSimple1::Print(OPS_Stream &s, int flag)
 {
@@ -961,6 +796,4 @@ QzSimple1::Print(OPS_Stream &s, int flag)
     s << "  suction: " << suction << "\n";
 	s << "  dashpot: " << dashpot << "\n";
 }
-
-/////////////////////////////////////////////////////////////////////
 
