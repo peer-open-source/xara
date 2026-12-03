@@ -5,7 +5,7 @@
 //
 //===----------------------------------------------------------------------===//
 //
-// Copyright (c) 2025, OpenSees/Xara Developers
+// Copyright (c) 2026, OpenSees/Xara Developers
 // All rights reserved.  No warranty, explicit or implicit, is provided.
 //
 // This source code is licensed under the BSD 2-Clause License.
@@ -22,7 +22,6 @@
 // Oct. 2026
 //
 #include <cmath>
-
 #include <SteelGPF.h>
 #include <float.h>
 #include <Information.h>
@@ -225,6 +224,27 @@ SteelGPF::setTrialStrain(double trialStrain, double strainRate)
 }
 
 
+double
+SteelGPF::hardening(double epsmax, double epsmin, double a3, double a4) 
+{
+  double epsy = Fy / E0;
+
+  double d1 = (epsmax - epsmin) / (2.0*(a4 * epsy));
+  double shft = 1.0 + a3 * std::pow(d1, 0.8);
+  return Fy*shft;
+}
+
+void
+SteelGPF::asymptote(double shft, double n, 
+                double epsr, double sigr,
+                double& epss0, double& sigs0) 
+{
+  double Hk = b*E0/(1.0 - b);
+  double eps_pr = epsr - sigr/E0;
+  double delta = n * (Hk * eps_pr + n*shft - sigr);
+  epss0 = epsr + n*delta / E0;
+  sigs0 = sigr + n*delta;
+}
 
 double 
 SteelGPF::getStrain()
