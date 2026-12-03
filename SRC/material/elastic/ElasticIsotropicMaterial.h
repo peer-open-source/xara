@@ -44,12 +44,11 @@ class ElasticIsotropicMaterial : public NDMaterial
 
     virtual ~ElasticIsotropicMaterial();
 
-    virtual const char *getClassType() const {return "ElasticIsotropicMaterial";}
+    const char *getClassType() const {return "ElasticIsotropicMaterial";}
 
     double getRho() override;
 
-    virtual const Matrix &getTangent();
-    virtual const Matrix &getInitialTangent();
+    const Matrix &getInitialTangent();
     
     // Create a copy of material parameters AND state variables
     // Called by GenericSectionXD
@@ -59,9 +58,7 @@ class ElasticIsotropicMaterial : public NDMaterial
     // Called by the continuum elements
     NDMaterial *getCopy (const char *type) override;
 
-    // Return a string indicating the type of material model
-    virtual const char *getType() const;
-
+    const char *getType() const override = 0;
     int getOrder() const override = 0;
 
     void Print(OPS_Stream &s, int flag) override;
@@ -82,4 +79,4 @@ class ElasticIsotropicMaterial : public NDMaterial
 
 };
 
-} //
+} // namespace
