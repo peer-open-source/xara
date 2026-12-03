@@ -62,7 +62,7 @@ class ElasticIsotropicMaterial : public NDMaterial
     // Return a string indicating the type of material model
     virtual const char *getType() const;
 
-    int getOrder() const override=0;
+    int getOrder() const override = 0;
 
     void Print(OPS_Stream &s, int flag) override;
 

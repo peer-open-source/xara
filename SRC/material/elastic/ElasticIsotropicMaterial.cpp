@@ -29,7 +29,7 @@
 //
 // What: "@(#) ElasticIsotropicMaterial.C, revA"
 
-#include <string.h>
+#include <cstring>
 
 #include <ElasticIsotropicMaterial.h>
 #include <ElasticIsotropicPlaneStress2D.h>
@@ -41,7 +41,6 @@
 #include "ElasticIsotropicBeamThread.h"
 #include <ElasticIsotropicBeamFiber2d.h>
 
-#include <Channel.h>
 #include <Information.h>
 #include <Parameter.h>
 
@@ -150,6 +149,7 @@ ElasticIsotropicMaterial::getType() const
 }
 
 
+
 void
 ElasticIsotropicMaterial::Print(OPS_Stream &s, int flag)
 {
@@ -172,18 +172,21 @@ ElasticIsotropicMaterial::Print(OPS_Stream &s, int flag)
   }
 }
 
+
 int
 ElasticIsotropicMaterial::setParameter(const char **argv, int argc, Parameter &param)
 {
-  if (strcmp(argv[0],"E") == 0) {
+  if ((std::strcmp(argv[0],"E") == 0) || std::strcmp(argv[0], "YoungModulus") == 0) {
     param.setValue(E);
     return param.addObject(1, this);
   }
-  else if (strcmp(argv[0],"nu") == 0 || strcmp(argv[0],"v") == 0) {
+  else if (std::strcmp(argv[0], "nu") == 0 || 
+           std::strcmp(argv[0], "PoissonRatio") == 0 ||
+           std::strcmp(argv[0], "v") == 0) {
     param.setValue(v);
     return param.addObject(2, this);
   }
-  else if (strcmp(argv[0],"rho") == 0) {
+  else if (std::strcmp(argv[0],"rho") == 0) {
     param.setValue(rho);
     return param.addObject(3, this);
   }

@@ -44,8 +44,8 @@ class ElasticIsotropicThreeDimensional : public ElasticIsotropicMaterial
 
     const char *getClassType() const {return "ElasticIsotropicThreeDimensional";}
 
-    virtual int setTrialStrain (const Vector &v) final;
-    virtual int setTrialStrain (const Vector &v, const Vector &r) final;
+    virtual int setTrialStrain(const Vector &v) final;
+    virtual int setTrialStrain(const Vector &v, const Vector &r) final;
     virtual int setTrialStrainIncr (const Vector &v) final;
     virtual int setTrialStrainIncr (const Vector &v, const Vector &r) final;
     virtual const Matrix &getTangent() final;
@@ -61,8 +61,6 @@ class ElasticIsotropicThreeDimensional : public ElasticIsotropicMaterial
     NDMaterial *getCopy() override;
     const char *getType() const override;
     int getOrder() const override;
-    int sendSelf(int commitTag, Channel &);
-    int recvSelf(int commitTag, Channel &, FEM_ObjectBroker &);
     
     const Vector& getStressSensitivity(int gradIndex, bool conditional) override;
 
