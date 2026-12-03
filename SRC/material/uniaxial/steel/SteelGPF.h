@@ -14,7 +14,7 @@
 //===----------------------------------------------------------------------===//
 
 #pragma once
-
+#include <cmath>
 #include <UniaxialMaterial.h>
 
 class SteelGPF : public UniaxialMaterial

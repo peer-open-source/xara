@@ -137,10 +137,10 @@ class ZeroLength : public Element
 
     // private methods
     void   setUp(int Nd1, int Nd2);
-    void   checkDirection (  ID& dir ) const;
+    void   checkDirection (ID& dir) const;
     
     void   setTran1d (Etype e, int n );
-    double computeCurrentStrain1d ( int mat, const Vector& diff ) const;    
+    double computeCurrentStrain1d (int mat, const Vector& diff ) const;    
 
     // private attributes - a copy for each object of the class
     ID  connectedExternalNodes;         // contains the tags of the end nodes
