@@ -104,7 +104,7 @@ Tcl_CmdProc XaraCmd_invoke;
 
 // printing.cpp
 Tcl_CmdProc XaraCmd_print;
-Tcl_CmdProc TclCommand_classType;
+Tcl_CmdProc XaraCmd_classType;
 
 Tcl_CmdProc TclCommand_addMaterial;
 #ifdef XARA_ENABLE_CUDA
@@ -128,7 +128,7 @@ constexpr ModelBuilderCommands[] =  {
   {"recorder",             &XaraCmd_recorder},
 
   {"print",                XaraCmd_print},
-  {"classType",            TclCommand_classType},
+  {"classType",            XaraCmd_classType},
   {"printModel",           XaraCmd_print},
 
   {"fix",                  XaraCmd_fix},
