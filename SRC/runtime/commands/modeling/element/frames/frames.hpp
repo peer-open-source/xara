@@ -15,12 +15,12 @@
 //
 #pragma once
 
-// Maximum number of integration points. 
+// Maximum number of integration points.
 // Large values can noticeably impact compile time.
 #ifdef _DEBUG
  #define MAX_NIP 8
 #elif defined(XARA_RELEASE)
- #define MAX_NIP 20
+ #define MAX_NIP 10
 #else
  #define MAX_NIP 15
 #endif

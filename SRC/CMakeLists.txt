@@ -35,4 +35,5 @@ add_subdirectory(testing)
 
 if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/cuda")
   add_subdirectory(cuda)
+  add_subdirectory(modules/sparseCUDA)
 endif()
