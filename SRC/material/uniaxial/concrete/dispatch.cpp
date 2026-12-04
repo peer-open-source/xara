@@ -1,4 +1,18 @@
-
+//===----------------------------------------------------------------------===//
+//
+//                                   xara
+//                              https://xara.so
+//
+//===----------------------------------------------------------------------===//
+//
+// Copyright (c) 2025, OpenSees/Xara Developers
+// All rights reserved.  No warranty, explicit or implicit, is provided.
+//
+// This source code is licensed under the BSD 2-Clause License.
+// See LICENSE file or https://opensource.org/licenses/BSD-2-Clause
+//
+//===----------------------------------------------------------------------===//
+//
 #include <Parsing.h>
 #include <Logging.h>
 #include <ModelRegistry.h>
@@ -26,7 +40,7 @@ TclCommand_newUniaxialConcrete06(ClientData cd, Tcl_Interp* interp, ArgSize argc
     return TCL_ERROR;
   }
 
-  // Read required Concrete01 material parameters
+  // Read required material parameters
   double fc, eo, r, k, fcr, ecr, b, alphaC, alphaT;
 
   if (Tcl_GetDouble(interp, argv[3], &fc) != TCL_OK) {
