@@ -63,7 +63,7 @@ public:
 	~PySimple1();
 
 
-    virtual const char *getClassType() const {return "PySimple1";}
+    const char *getClassType() const override {return "PySimple1";}
 
     int setTrialStrain(double y, double yRate); 
     double getStrain();
@@ -78,10 +78,7 @@ public:
     int revertToStart();        
 
     UniaxialMaterial *getCopy();
-    
-    int sendSelf(int commitTag, Channel &theChannel);
-    int recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &);    
-    
+
     void Print(OPS_Stream &s, int flag);
 
    

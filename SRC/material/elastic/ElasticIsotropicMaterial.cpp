@@ -53,7 +53,8 @@ using namespace OpenSees;
 
 ElasticIsotropicMaterial::ElasticIsotropicMaterial(int tag, int classTag, double e, double nu, double r)
   : NDMaterial(tag, classTag), 
-  E(e), v(nu), rho(r), parameterID(0)
+  E(e), v(nu), rho(r), 
+  parameterID(0)
 {
 
 }
@@ -67,8 +68,9 @@ ElasticIsotropicMaterial::~ElasticIsotropicMaterial()
 double
 ElasticIsotropicMaterial::getRho() 
 { 
-  return rho ;
+  return rho;
 }
+
 
 NDMaterial*
 ElasticIsotropicMaterial::getCopy(const char *type)
@@ -121,31 +123,11 @@ ElasticIsotropicMaterial::getCopy(const char *type)
 }
 
 
-const Matrix&
-ElasticIsotropicMaterial::getTangent()
-{
-  opserr << "ElasticIsotropicMaterial::getTangent -- subclass responsibility\n";
-  exit(-1);
-
-  // Just to make it compile
-  Matrix *ret = new Matrix();
-  return *ret;
-}
 
 const Matrix&
 ElasticIsotropicMaterial::getInitialTangent()
 {
   return this->getTangent();
-}
-
-
-
-const char*
-ElasticIsotropicMaterial::getType() const
-{
-  opserr << "ElasticIsotropicMaterial::getType -- subclass responsibility\n";
-  exit(-1);
-  return 0;
 }
 
 

@@ -31,9 +31,8 @@ extern Tcl_CmdProc  XaraCmd_getNDF;
 extern Tcl_CmdProc  XaraCmd_node;
 extern Tcl_CmdProc  XaraCmd_mass;
 extern Tcl_CmdProc  XaraCmd_nodalLoad;
-extern Tcl_CmdProc  TclCommand_addSeries;
 extern Tcl_CmdProc  XaraCmd_pattern;
-extern Tcl_CmdProc  TclCommand_addTimeSeries;
+extern Tcl_CmdProc  XaraCmd_timeSeries;
 extern Tcl_CmdProc  XaraCmd_geomTransf;
 
 // element.cpp
@@ -48,10 +47,10 @@ extern Tcl_CmdProc  XaraCmd_uniaxialMaterial;
 
 // section.cpp
 extern Tcl_CmdProc  XaraCmd_section;
-extern Tcl_CmdProc  TclCommand_addPatch;
-extern Tcl_CmdProc  TclCommand_addFiberLayer;
+extern Tcl_CmdProc  XaraCmd_patch;
+extern Tcl_CmdProc  XaraCmd_fiber;
+extern Tcl_CmdProc  XaraCmd_layer;
 // extern Tcl_CmdProc  TclCommand_addRemoFiber;
-extern Tcl_CmdProc  TclCommand_addFiber;
 extern Tcl_CmdProc  TclCommand_addHFiber;
 //
 extern Tcl_CmdProc  TclCommand_addYS_PlasticMaterial;
@@ -89,8 +88,8 @@ Tcl_CmdProc TclCommand_addCyclicModel;
 Tcl_CmdProc TclCommand_addDamageModel;
 
 Tcl_CmdProc TclCommand_addParameter;
-Tcl_CmdProc TclCommand_mesh;
-Tcl_CmdProc TclCommand_remesh;
+Tcl_CmdProc XaraCmd_mesh;
+Tcl_CmdProc XaraCmd_remesh;
 Tcl_CmdProc TclCommand_backgroundMesh;
 Tcl_CmdProc XaraCmd_beamIntegration;
 
@@ -108,7 +107,7 @@ Tcl_CmdProc XaraCmd_classType;
 
 Tcl_CmdProc TclCommand_addMaterial;
 #ifdef XARA_ENABLE_CUDA
-extern Tcl_CmdProc XaraCmd_cuda;
+  extern Tcl_CmdProc XaraCmd_cuda;
 #endif
 
 namespace OpenSees {
@@ -149,9 +148,9 @@ constexpr ModelBuilderCommands[] =  {
   {"getResponse",          XaraCmd_getResponse},
 
   {"section",              XaraCmd_section},
-  {"patch",                TclCommand_addPatch},
-  {"fiber",                TclCommand_addFiber},
-  {"layer",                TclCommand_addFiberLayer},
+  {"patch",                XaraCmd_patch},
+  {"fiber",                XaraCmd_fiber},
+  {"layer",                XaraCmd_layer},
   {"Hfiber",               TclCommand_addHFiber},
 
   {"geomTransf",           XaraCmd_geomTransf},
@@ -160,7 +159,7 @@ constexpr ModelBuilderCommands[] =  {
   {"pattern",              XaraCmd_pattern},
 //   {"load",             XaraCmd_nodalLoad},
   {"nodalLoad",            XaraCmd_nodalLoad},
-  {"timeSeries",           TclCommand_addTimeSeries},
+  {"timeSeries",           XaraCmd_timeSeries},
 
   {"equalDOF",             TclCommand_addEqualDOF_MP},
   {"rigidLink",            XaraCmd_rigidLink},

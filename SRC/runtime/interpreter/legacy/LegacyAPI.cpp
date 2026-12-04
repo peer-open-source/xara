@@ -82,9 +82,11 @@ OPS_ResetCurrentInputArg(int cArg)
 }
 
 
-extern "C" int
-OPS_ResetInputNoBuilder(ClientData clientData, Tcl_Interp *interp, int cArg,
-                        int mArg, TCL_Char ** const argv, Domain *domain)
+int
+OPS_ResetInputNoBuilder(Tcl_Interp *interp, 
+                        ArgSize cArg,
+                        ArgSize mArg, 
+                        TCL_Char ** const argv)
 {
   theInterp = interp;
   currentArgv = argv;
@@ -92,6 +94,17 @@ OPS_ResetInputNoBuilder(ClientData clientData, Tcl_Interp *interp, int cArg,
   maxArg = mArg;
   return 0;
 }
+
+
+extern "C" int
+OPS_ResetInputNoBuilder(ClientData clientData, Tcl_Interp *interp, int cArg,
+                        int mArg, 
+                        TCL_Char ** const argv, Domain *domain)
+{
+  return OPS_ResetInputNoBuilder(interp, cArg, mArg, argv);
+}
+
+
 
 extern "C" int
 OPS_GetIntInput(int *numData, int *data)
@@ -199,19 +212,22 @@ int OPS_GetDoubleListInput(int* size, Vector* data)
 }
 
 extern "C"
-int OPS_EvalDoubleStringExpression(const char* theExpression, double& current_val) {
-    if (Tcl_ExprDouble(theInterp, theExpression, &current_val) != TCL_OK) {
-        opserr << "expression \"" << theExpression;
-        opserr << "\" caused error: " << Tcl_GetStringResult(theInterp) 
-               << OpenSees::SignalMessageEnd;
-        return -1;
-    }
-    return 0;
+int 
+OPS_EvalDoubleStringExpression(const char* theExpression, double& current_val) 
+{
+  if (Tcl_ExprDouble(theInterp, theExpression, &current_val) != TCL_OK) {
+    opserr << "expression \"" << theExpression;
+    opserr << "\" caused error: " << Tcl_GetStringResult(theInterp) 
+            << OpenSees::SignalMessageEnd;
+    return -1;
+  }
+  return 0;
 }
 
 
-extern "C" int OPS_SetDoubleListsOutput(
-    std::vector<std::vector<double>>& data) {
+extern "C" int 
+OPS_SetDoubleListsOutput(std::vector<std::vector<double>>& data) 
+{
     // a vector holds tcl objects of lists
     std::vector<Tcl_Obj*> tclData(data.size());
 
@@ -233,48 +249,50 @@ extern "C" int OPS_SetDoubleListsOutput(
     return 0;
 }
 
-extern "C" int OPS_SetDoubleDictOutput(
-    std::map<const char*, double>& data) {
-    // dict object
-    auto* dict = Tcl_NewDictObj();
+extern "C" int 
+OPS_SetDoubleDictOutput(std::map<const char*, double>& data) 
+{
+  // dict object
+  auto* dict = Tcl_NewDictObj();
 
-    // for each item
-    for (auto& item : data) {
-        Tcl_DictObjPut(
-            theInterp, dict,
-            Tcl_NewStringObj(item.first, strlen(item.first)),
-            Tcl_NewDoubleObj(item.second));
-    }
+  // for each item
+  for (auto& item : data) {
+      Tcl_DictObjPut(
+          theInterp, dict,
+          Tcl_NewStringObj(item.first, strlen(item.first)),
+          Tcl_NewDoubleObj(item.second));
+  }
 
-    // set result
-    Tcl_SetObjResult(theInterp, dict);
+  // set result
+  Tcl_SetObjResult(theInterp, dict);
 
-    return 0;
+  return 0;
 }
 
-extern "C" int OPS_SetDoubleDictListOutput(
-    std::map<const char*, std::vector<double>>& data) {
-    // dict object
-    auto* dict = Tcl_NewDictObj();
+extern "C" int 
+OPS_SetDoubleDictListOutput(std::map<const char*, std::vector<double>>& data) 
+{
+  // dict object
+  auto* dict = Tcl_NewDictObj();
 
-    // for each item
-    for (auto& item : data) {
-        // sublist
-        std::vector<Tcl_Obj*> sublist(item.second.size());
-        for (int j = 0; j < (int)item.second.size(); ++j) {
-            sublist[j] = Tcl_NewDoubleObj(item.second[j]);
-        }
-        auto* obj = Tcl_NewListObj((int)sublist.size(), &sublist[0]);
+  // for each item
+  for (auto& item : data) {
+      // sublist
+      std::vector<Tcl_Obj*> sublist(item.second.size());
+      for (int j = 0; j < (int)item.second.size(); ++j) {
+          sublist[j] = Tcl_NewDoubleObj(item.second[j]);
+      }
+      auto* obj = Tcl_NewListObj((int)sublist.size(), &sublist[0]);
 
-        Tcl_DictObjPut(
-            theInterp, dict,
-            Tcl_NewStringObj(item.first, strlen(item.first)), obj);
-    }
+      Tcl_DictObjPut(
+          theInterp, dict,
+          Tcl_NewStringObj(item.first, strlen(item.first)), obj);
+  }
 
-    // set result
-    Tcl_SetObjResult(theInterp, dict);
+  // set result
+  Tcl_SetObjResult(theInterp, dict);
 
-    return 0;
+  return 0;
 }
 
 // 
@@ -347,6 +365,7 @@ G3_getCrdTransf(G3_Runtime *rt, G3_Tag tag)
   return builder->getTypedObject<CrdTransf>(tag);
 }
 
+
 SectionForceDeformation*
 G3_getSectionForceDeformation(G3_Runtime* rt, int tag)
 {
@@ -372,8 +391,10 @@ G3_getUniaxialMaterialInstance(G3_Runtime *rt, int tag)
   return builder->getTypedObject<UniaxialMaterial>(tag);
 }
 
+
 int 
-G3_addUniaxialMaterial(G3_Runtime *rt, UniaxialMaterial *mat) {
+G3_addUniaxialMaterial(G3_Runtime *rt, UniaxialMaterial *mat) 
+{
   ModelRegistry* builder = G3_getSafeBuilder(rt);
   assert(builder != nullptr);
   assert(mat != nullptr);

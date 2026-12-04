@@ -87,7 +87,7 @@ extern Tcl_CmdProc TclCommand_newElasticOrthotropic;
 // 
 extern Tcl_CmdProc TclCommand_newJ2Material;
 extern Tcl_CmdProc TclCommand_newPlasticMaterial;
-extern Tcl_CmdProc TclCommand_newConcreteMaterial;
+extern Tcl_CmdProc XaraMatCmd_FariaPlasticDamage;
 extern Tcl_CmdProc XaraMatCmd_LeeFenves;
 extern Tcl_CmdProc XaraMatCmd_CamClayPlastic;
 extern Tcl_CmdProc XaraMatCmd_DruckerPrager02;
@@ -147,17 +147,17 @@ extern OPS_Routine OPS_PlasticDamageConcretePlaneStressThermal;   // L.Jiang [SI
 
 extern OPS_Routine OPS_AllASDPlasticMaterials;
 
-
 extern OPS_Routine OPS_FSAMMaterial; // K Kolozvari
 
 #ifdef _HAVE_Damage2p
-extern OPS_Routine OPS_Damage2p;
+  extern OPS_Routine OPS_Damage2p;
 #endif
 
 
-extern "C"
-int OPS_ResetInputNoBuilder(ClientData, Tcl_Interp *, int cArg,
-                            int mArg, TCL_Char ** const argv, Domain *);
+int OPS_ResetInputNoBuilder(Tcl_Interp *interp,
+                            ArgSize cArg, 
+                            ArgSize mArg,
+                            TCL_Char ** const argv);
 
 
 namespace {
@@ -166,7 +166,7 @@ dispatch(ClientData clientData, Tcl_Interp* interp, ArgSize argc, G3_Char** cons
 {
   ModelRegistry *builder = static_cast<ModelRegistry*>(clientData);
 
-  OPS_ResetInputNoBuilder(clientData, interp, 2, argc, argv, 0);
+  OPS_ResetInputNoBuilder(interp, 2, argc, argv);
 
   G3_Runtime *rt = G3_getRuntime(interp);
   NDMaterial* theMaterial = (NDMaterial*)fn( rt, argc, argv );
@@ -211,12 +211,7 @@ static std::unordered_map<std::string, Tcl_CmdProc*> MaterialLibrary = {
   {"J2",                               dispatch<TclCommand_newPlasticMaterial>},
   {"J2Plasticity",                     dispatch<TclCommand_newPlasticMaterial>},
   {"GeneralizedJ2",                    dispatch<TclCommand_newPlasticMaterial>},
-#ifdef NEWMATS
-  {"CamClayPlastic",                   dispatch<XaraMatCmd_CamClayPlastic>},
-  {"CapPlasticity",                    dispatch<XaraMatCmd_DruckerPrager02>},
-  {"DruckerPlasticity02",              dispatch<XaraMatCmd_DruckerPrager02>},
-  {"MisesBoundingSurface",             dispatch<XaraMatCmd_MisesBoundingSurface>},
-#endif
+
   {"PlasticJ2",                        dispatch<TclCommand_newPlasticMaterial>},
   {"NonlinearJ2",                      dispatch<TclCommand_newPlasticMaterial>},
   {"NonlinearJ2-UVC",                  dispatch<TclCommand_newPlasticMaterial>},
@@ -236,6 +231,13 @@ static std::unordered_map<std::string, Tcl_CmdProc*> MaterialLibrary = {
 
   {"DruckerPrager",                    dispatch<TclCommand_newPlasticMaterial>},
   {"DruckerPrager01",                  dispatch<TclCommand_newPlasticMaterial>},
+
+#ifdef NEWMATS
+  {"CamClayPlastic",                   dispatch<XaraMatCmd_CamClayPlastic>},
+  {"CapPlasticity",                    dispatch<XaraMatCmd_DruckerPrager02>},
+  {"DruckerPlasticity02",              dispatch<XaraMatCmd_DruckerPrager02>},
+  {"MisesBoundingSurface",             dispatch<XaraMatCmd_MisesBoundingSurface>},
+#endif
 
   {"UVCplanestress",                   dispatch<OPS_UVCplanestress       > },
   {"UVCmultiaxial",                    dispatch<OPS_UVCmultiaxial        > },
@@ -300,10 +302,10 @@ static std::unordered_map<std::string, Tcl_CmdProc*> MaterialLibrary = {
   {"ReinforcedConcretePlaneStress",    dispatch<OPS_ReinforcedConcretePlaneStressMaterial>},
   {"PlaneStressLayeredMaterial",       dispatch<OPS_PlaneStressLayeredMaterial>},
   {"ASDConcrete3D",                    dispatch<TclCommand_addASDConcrete3D>},
-  {"PlasticDamageConcrete",            dispatch<TclCommand_newConcreteMaterial>},
-  {"FariaPlasticDamage",               dispatch<TclCommand_newConcreteMaterial>},
+  {"PlasticDamageConcrete",            dispatch<XaraMatCmd_FariaPlasticDamage>},
+  {"FariaPlasticDamage",               dispatch<XaraMatCmd_FariaPlasticDamage>},
+  {"LeeFenves",                        XaraMatCmd_LeeFenves                   },
   {"PlasticDamageConcretePlaneStress", dispatch<OPS_NewPlasticDamageConcretePlaneStress>},
-  {"LeeFenves",                        dispatch<XaraMatCmd_LeeFenves>},
 };
 
 } // namespace Library

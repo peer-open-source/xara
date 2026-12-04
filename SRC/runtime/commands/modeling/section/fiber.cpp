@@ -788,10 +788,10 @@ XaraCmd_section_Fiber(ClientData context,
 // add patch to fiber section
 //
 int
-TclCommand_addPatch(ClientData clientData, 
-                    Tcl_Interp *interp, 
-                    ArgSize argc,
-                    TCL_Char ** const argv)
+XaraCmd_patch(ClientData clientData, 
+              Tcl_Interp *interp, 
+              ArgSize argc,
+              TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
   ModelRegistry* builder = static_cast<ModelRegistry*>(clientData);
@@ -1025,7 +1025,7 @@ TclCommand_addPatch(ClientData clientData,
 
 // Add a fiber to a fiber section
 int
-TclCommand_addFiber(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
+XaraCmd_fiber(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
                     TCL_Char ** const argv)
 {
   enum class Position : int {
@@ -1255,8 +1255,8 @@ TclCommand_addFiber(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
 // add layers of reinforcing bars to fiber section
 //
 int
-TclCommand_addFiberLayer(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
-                         TCL_Char ** const argv)
+XaraCmd_layer(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
+              TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
   ModelRegistry *builder = static_cast<ModelRegistry*>(clientData);
@@ -1270,7 +1270,7 @@ TclCommand_addFiberLayer(ClientData clientData, Tcl_Interp *interp, ArgSize argc
 
   if (argc < 2) {
     opserr << OpenSees::PromptValueError 
-           << "missing required argument: layer type"
+           << "missing required argument: type"
            << OpenSees::SignalMessageEnd;
     return TCL_ERROR;
   }

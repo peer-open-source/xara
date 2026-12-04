@@ -51,8 +51,8 @@ class LoadFactorParameter : public Parameter
   virtual bool isImplicit();
   virtual double getSensitivity(int index);
   virtual double getPerturbation(void);
-  virtual const char *getType(void) {return "FEResponse";}
-  virtual int getPointerTag(void);
+  virtual const char *getType() {return "FEResponse";}
+  virtual int getPointerTag();
 
   virtual void setDomain(Domain *);
 

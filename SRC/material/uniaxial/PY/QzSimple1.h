@@ -66,27 +66,23 @@ class QzSimple1 : public UniaxialMaterial
     QzSimple1();
     ~QzSimple1();
 
-    virtual const char *getClassType() const {return "QzSimple1";}
+    const char *getClassType() const {return "QzSimple1";}
 
     int setTrialStrain(double z, double zRate); 
-    double getStrain(void);          
-    double getStress(void);
-    double getTangent(void);
-    double getInitialTangent(void);
-    double getStrainRate(void);
-    double getDampTangent(void);
+    double getStrain();          
+    double getStress();
+    double getTangent();
+    double getInitialTangent();
+    double getStrainRate();
+    double getDampTangent();
 
-    int commitState(void);
-    int revertToLastCommit(void);    
-    int revertToStart(void);        
+    int commitState();
+    int revertToLastCommit();    
+    int revertToStart();        
 
-    UniaxialMaterial *getCopy(void);
+    UniaxialMaterial *getCopy();
     
-    int sendSelf(int commitTag, Channel &theChannel);  
-    int recvSelf(int commitTag, Channel &theChannel, 
-		 FEM_ObjectBroker &theBroker);    
-    
-    void Print(OPS_Stream &s, int flag =0);
+    void Print(OPS_Stream &s, int flag);
 
    
   protected:

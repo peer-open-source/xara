@@ -49,7 +49,7 @@ Matrix  FourNodeTetrahedron::mass(NumDOFsTotal,NumDOFsTotal) ;
 Matrix  FourNodeTetrahedron::damping(NumDOFsTotal,NumDOFsTotal) ;
 
     
-//quadrature data
+// quadrature data (TODO)
 const double  FourNodeTetrahedron::root3 = sqrt(3.0) ;
 const double  FourNodeTetrahedron::one_over_root3 = 1.0 / root3 ;
 
@@ -63,7 +63,6 @@ Matrix FourNodeTetrahedron::B(NumStressComponents,NumDOFsPerNode) ;
 
 
 
-//*********************************************************************
 //full constructor
 FourNodeTetrahedron::FourNodeTetrahedron(int tag, 
        const std::array<int, 4> &nodes,
@@ -377,10 +376,10 @@ FourNodeTetrahedron::getInitialStiff( )
   }
   
 
-  //gauss loop 
+  // gauss loop 
   for (int i = 0; i < NumGaussPoints; i++ ) {
 
-    //extract shape functions from saved array
+    // extract shape functions from saved array
     for (int p = 0; p < nShape; p++ ) {
        for (int q = 0; q < NumNodes; q++ ) {
          shp[p][q]  = Shape[p][q][i] ;
@@ -402,7 +401,7 @@ FourNodeTetrahedron::getInitialStiff( )
         for (int q=0; q<nstress; q++) {
           BJtran(p,q) = BJ(q,p) ;
         }
-      }//end for p
+      }
 
       //BJtranD = BJtran * dd ;
       BJtranD.addMatrixProduct(0.0,  BJtran, dd, 1.0) ;
@@ -420,7 +419,7 @@ FourNodeTetrahedron::getInitialStiff( )
           for (int q = 0; q < ndf; q++ ) {
             stiff( jj+p, kk+q ) += stiffJK( p, q ) ;
           }
-        } //end for p
+        }
        kk += ndf ;
       } // end for k loop
 
@@ -446,7 +445,8 @@ FourNodeTetrahedron::getMass( )
 
 
 
-void  FourNodeTetrahedron::zeroLoad( )
+void  
+FourNodeTetrahedron::zeroLoad()
 {
   if (load != 0)
     load->Zero();
@@ -474,15 +474,17 @@ FourNodeTetrahedron::addLoad(ElementalLoad *theLoad, double loadFactor)
       appliedB[1] += loadFactor * b[1];
       appliedB[2] += loadFactor * b[2];
     return 0;
-  } else if (type == LOAD_TAG_SelfWeight) {
-      // added compatibility with selfWeight class implemented for all continuum elements, C.McGann, U.W.
-      applyLoad = 1;
-      appliedB[0] += loadFactor*data(0)*b[0];
-      appliedB[1] += loadFactor*data(1)*b[1];
-      appliedB[2] += loadFactor*data(2)*b[2];
+  }
+  else if (type == LOAD_TAG_SelfWeight) {
+    // added compatibility with selfWeight class implemented for all continuum elements, C.McGann, U.W.
+    applyLoad = 1;
+    appliedB[0] += loadFactor*data(0)*b[0];
+    appliedB[1] += loadFactor*data(1)*b[1];
+    appliedB[2] += loadFactor*data(2)*b[2];
 
-      return 0;
-  } else {
+    return 0;
+  }
+  else {
     opserr << "FourNodeTetrahedron::addLoad() - ele with tag: " << this->getTag() << " does not deal with load type: " << type << "\n";
     return -1;
   }
@@ -531,8 +533,9 @@ FourNodeTetrahedron::addInertiaLoadToUnbalance(const Vector &accel)
 }
 
 
-//get residual
-const Vector&  FourNodeTetrahedron::getResistingForce( ) 
+
+const Vector&  
+FourNodeTetrahedron::getResistingForce() 
 {
   int tang_flag = 0 ; //don't get the tangent
 
@@ -546,7 +549,8 @@ const Vector&  FourNodeTetrahedron::getResistingForce( )
 
 
 //get residual with inertia terms
-const Vector&  FourNodeTetrahedron::getResistingForceIncInertia( )
+const Vector&  
+FourNodeTetrahedron::getResistingForceIncInertia()
 {
   static Vector res(12); res.Zero();
 
@@ -573,14 +577,15 @@ const Vector&  FourNodeTetrahedron::getResistingForceIncInertia( )
 //*********************************************************************
 //form inertia terms
 
-void   FourNodeTetrahedron::formInertiaTerms( int tangFlag ) 
+void
+FourNodeTetrahedron::formInertiaTerms( int tangFlag ) 
 {
 
-  static const int ndm = 3 ;
-  static const int ndf = NumDOFsPerNode ; 
-  static const int numberGauss = NumGaussPoints ;
-  static const int nShape = 4 ;
-  static const int massIndex = nShape - 1 ;
+  static constexpr int ndm = 3 ;
+  static constexpr int ndf = NumDOFsPerNode ; 
+  static constexpr int numberGauss = NumGaussPoints ;
+  static constexpr int nShape = 4 ;
+  static constexpr int massIndex = nShape - 1 ;
 
   double dvol[numberGauss] ; //volume element
   static double shp[nShape][NumNodes] ;  //shape functions at a gauss point
@@ -590,7 +595,7 @@ void   FourNodeTetrahedron::formInertiaTerms( int tangFlag )
 
   double xsj ;  // determinant jacaobian matrix 
 
-  static Vector momentum(ndf) ;
+  static Vector momentum(ndf);
 
   int i, j, k, p, q ;
   int jj, kk ;
@@ -598,8 +603,8 @@ void   FourNodeTetrahedron::formInertiaTerms( int tangFlag )
   double temp, rho, massJK ;
 
 
-  //zero mass 
-  mass.Zero( ) ;
+  // zero mass 
+  mass.Zero( );
 
   if(do_update == 0) {
     return ;
@@ -1406,115 +1411,100 @@ FourNodeTetrahedron::updateParameter(int parameterID, Information &info)
                      shp[3][i] =  N_i
 */
 void  
-FourNodeTetrahedron::shp3d( const double ss[4], double &xsj, double shp[4][4], const double xl[3][4]   )
+FourNodeTetrahedron::shp3d(const double ss[4], double &xsj, double shp[4][4], const double xl[3][4]   )
 {
-    //
-    // Mathematica formulation by Carlos Felippa.
-    //
-    // IsoTet4ShapeFunDer[xyztet_,numer_]:= Module[{
-    // x1,y1,z1,x2,y2,z2,x3,y3,z3,x4,y4,z4,
-    // x12,x13,x14,x23,x24,x34,x21,x31,x32,x42,x43,
-    // y12,y13,y14,y23,y24,y34,y21,y31,y32,y42,y43,
-    // z12,z13,z14,z23,z24,z34,z21,z31,z32,z42,z43,
-    // a1,a2,a3,a4,b1,b2,b3,b4,c1,c2,c3,c4,Nfx,Nyy,Nfz,Jdet},\
-    // x12=x1-x2; x13=x1-x3; x14=x1-x4; x23=x2-x3; x24=x2-x4; x34=x3-x4;
-    // x21=-x12; x31=-x13; x41=-x14; x32=-x23; x42=-x24; x43=-x34;
-    // y12=y1-y2; y13=y1-y3; y14=y1-y4; y23=y2-y3; y24=y2-y4; y34=y3-y4;
-    // y21=-y12; y31=-y13; y41=-y14; y32=-y23; y42=-y24; y43=-y34;
-    // z12=z1-z2; z13=z1-z3; z14=z1-z4; z23=z2-z3; z24=z2-z4; z34=z3-z4;
-    // z21=-z12; z31=-z13; z41=-z14; z32=-z23; z42=-z24; z43=-z34;
-    double x12 = xl[0][0] - xl[0][1];
-    double x13 = xl[0][0] - xl[0][2];
-    double x14 = xl[0][0] - xl[0][3];
-    double x23 = xl[0][1] - xl[0][2];
-    double x24 = xl[0][1] - xl[0][3];
-    double x34 = xl[0][2] - xl[0][3];
+  //
+  // Mathematica formulation by Carlos Felippa.
+  //
+  // IsoTet4ShapeFunDer[xyztet_,numer_]:= Module[{
+  // x1,y1,z1,x2,y2,z2,x3,y3,z3,x4,y4,z4,
+  // x12,x13,x14,x23,x24,x34,x21,x31,x32,x42,x43,
+  // y12,y13,y14,y23,y24,y34,y21,y31,y32,y42,y43,
+  // z12,z13,z14,z23,z24,z34,z21,z31,z32,z42,z43,
+  // a1,a2,a3,a4,b1,b2,b3,b4,c1,c2,c3,c4,Nfx,Nyy,Nfz,Jdet},\
+  // x12=x1-x2; x13=x1-x3; x14=x1-x4; x23=x2-x3; x24=x2-x4; x34=x3-x4;
+  // x21=-x12; x31=-x13; x41=-x14; x32=-x23; x42=-x24; x43=-x34;
+  // y12=y1-y2; y13=y1-y3; y14=y1-y4; y23=y2-y3; y24=y2-y4; y34=y3-y4;
+  // y21=-y12; y31=-y13; y41=-y14; y32=-y23; y42=-y24; y43=-y34;
+  // z12=z1-z2; z13=z1-z3; z14=z1-z4; z23=z2-z3; z24=z2-z4; z34=z3-z4;
+  // z21=-z12; z31=-z13; z41=-z14; z32=-z23; z42=-z24; z43=-z34;
+  double x12 = xl[0][0] - xl[0][1];
+  double x13 = xl[0][0] - xl[0][2];
+  double x14 = xl[0][0] - xl[0][3];
+  double x23 = xl[0][1] - xl[0][2];
+  double x24 = xl[0][1] - xl[0][3];
+  double x34 = xl[0][2] - xl[0][3];
+
+  double x21=-x12;
+  double x31=-x13;
+  double x41=-x14;
+  double x32=-x23;
+  double x42=-x24;
+  double x43=-x34;
   
-    double x21=-x12;
-    double x31=-x13;
-    double x41=-x14;
-    double x32=-x23;
-    double x42=-x24;
-    double x43=-x34;
-    
-    double y12 = xl[1][0]-xl[1][1];
-    double y13 = xl[1][0]-xl[1][2];
-    double y14 = xl[1][0]-xl[1][3];
-    double y23 = xl[1][1]-xl[1][2];
-    double y24 = xl[1][1]-xl[1][3];
-    double y34 = xl[1][2]-xl[1][3];
+  double y12 = xl[1][0]-xl[1][1];
+  double y13 = xl[1][0]-xl[1][2];
+  double y14 = xl[1][0]-xl[1][3];
+  double y23 = xl[1][1]-xl[1][2];
+  double y24 = xl[1][1]-xl[1][3];
+  double y34 = xl[1][2]-xl[1][3];
+
+  double y21 = -y12;
+  double y31 = -y13;
+  double y41 = -y14;
+  double y32 = -y23;
+  double y42 = -y24;
+  double y43 = -y34;
+
+  double z12 = xl[2][0]-xl[2][1];
+  double z13 = xl[2][0]-xl[2][2];
+  double z14 = xl[2][0]-xl[2][3];
+  double z23 = xl[2][1]-xl[2][2];
+  double z24 = xl[2][1]-xl[2][3];
+  double z34 = xl[2][2]-xl[2][3];
+
+  double z21 = -z12;
+  double z31 = -z13;
+  double z41 = -z14;
+  double z32 = -z23;
+  double z42 = -z24;
+  double z43 = -z34;
   
-    double y21 = -y12;
-    double y31 = -y13;
-    double y41 = -y14;
-    double y32 = -y23;
-    double y42 = -y24;
-    double y43 = -y34;
-  
-    double z12 = xl[2][0]-xl[2][1];
-    double z13 = xl[2][0]-xl[2][2];
-    double z14 = xl[2][0]-xl[2][3];
-    double z23 = xl[2][1]-xl[2][2];
-    double z24 = xl[2][1]-xl[2][3];
-    double z34 = xl[2][2]-xl[2][3];
-  
-    double z21 = -z12;
-    double z31 = -z13;
-    double z41 = -z14;
-    double z32 = -z23;
-    double z42 = -z24;
-    double z43 = -z34;
-    
-    // Jdet=x21*(y23*z34-y34*z23)+x32*(y34*z12-y12*z34)+x43*(y12*z23-y23*z12);
-    double Jdet=x21*(y23*z34-y34*z23)+x32*(y34*z12-y12*z34)+x43*(y12*z23-y23*z12);
- 
-    // a1=y42*z32-y32*z42; b1=x32*z42-x42*z32; c1=x42*y32-x32*y42;
-    // a2=y31*z43-y34*z13; b2=x43*z31-x13*z34; c2=x31*y43-x34*y13;
-    // a3=y24*z14-y14*z24; b3=x14*z24-x24*z14; c3=x24*y14-x14*y24;
-    // a4=y13*z21-y12*z31; b4=x21*z13-x31*z12; c4=x13*y21-x12*y31;
-    double a1=y42*z32-y32*z42; double b1=x32*z42-x42*z32; double c1=x42*y32-x32*y42;
-    double a2=y31*z43-y34*z13; double b2=x43*z31-x13*z34; double c2=x31*y43-x34*y13;
-    double a3=y24*z14-y14*z24; double b3=x14*z24-x24*z14; double c3=x24*y14-x14*y24;
-    double a4=y13*z21-y12*z31; double b4=x21*z13-x31*z12; double c4=x13*y21-x12*y31;
+  // Jdet=x21*(y23*z34-y34*z23)+x32*(y34*z12-y12*z34)+x43*(y12*z23-y23*z12);
+  double Jdet=x21*(y23*z34-y34*z23)+x32*(y34*z12-y12*z34)+x43*(y12*z23-y23*z12);
 
-    xsj = Jdet;
+  // a1=y42*z32-y32*z42; b1=x32*z42-x42*z32; c1=x42*y32-x32*y42;
+  // a2=y31*z43-y34*z13; b2=x43*z31-x13*z34; c2=x31*y43-x34*y13;
+  // a3=y24*z14-y14*z24; b3=x14*z24-x24*z14; c3=x24*y14-x14*y24;
+  // a4=y13*z21-y12*z31; b4=x21*z13-x31*z12; c4=x13*y21-x12*y31;
+  double a1=y42*z32-y32*z42; double b1=x32*z42-x42*z32; double c1=x42*y32-x32*y42;
+  double a2=y31*z43-y34*z13; double b2=x43*z31-x13*z34; double c2=x31*y43-x34*y13;
+  double a3=y24*z14-y14*z24; double b3=x14*z24-x24*z14; double c3=x24*y14-x14*y24;
+  double a4=y13*z21-y12*z31; double b4=x21*z13-x31*z12; double c4=x13*y21-x12*y31;
 
-    // Nfx={a1,a2,a3,a4}; Nfy={b1,b2,b3,b4}; Nfz={c1,c2,c3,c4};
-    shp[0][0] = a1/Jdet;
-    shp[0][1] = a2/Jdet;
-    shp[0][2] = a3/Jdet;
-    shp[0][3] = a4/Jdet;
+  xsj = Jdet;
 
-    shp[1][0] = b1/Jdet;
-    shp[1][1] = b2/Jdet;
-    shp[1][2] = b3/Jdet;
-    shp[1][3] = b4/Jdet;
+  // Nfx={a1,a2,a3,a4}; Nfy={b1,b2,b3,b4}; Nfz={c1,c2,c3,c4};
+  shp[0][0] = a1/Jdet;
+  shp[0][1] = a2/Jdet;
+  shp[0][2] = a3/Jdet;
+  shp[0][3] = a4/Jdet;
 
-    shp[2][0] = c1/Jdet;
-    shp[2][1] = c2/Jdet;
-    shp[2][2] = c3/Jdet;
-    shp[2][3] = c4/Jdet;
+  shp[1][0] = b1/Jdet;
+  shp[1][1] = b2/Jdet;
+  shp[1][2] = b3/Jdet;
+  shp[1][3] = b4/Jdet;
 
-    shp[3][0] = ss[0];
-    shp[3][1] = ss[1];
-    shp[3][2] = ss[2];
-    shp[3][3] = 1 - ss[0] - ss[1] - ss[2];
+  shp[2][0] = c1/Jdet;
+  shp[2][1] = c2/Jdet;
+  shp[2][2] = c3/Jdet;
+  shp[2][3] = c4/Jdet;
 
-   return ;
-}
+  shp[3][0] = ss[0];
+  shp[3][1] = ss[1];
+  shp[3][2] = ss[2];
+  shp[3][3] = 1 - ss[0] - ss[1] - ss[2];
 
-
-void
-FourNodeTetrahedron::onActivate()
-{
-    Domain* theDomain = this->getDomain();
-    this->setDomain(theDomain);
-    this->update();
-}
-
-void
-FourNodeTetrahedron::onDeactivate()
-{
-
+  return;
 }
 

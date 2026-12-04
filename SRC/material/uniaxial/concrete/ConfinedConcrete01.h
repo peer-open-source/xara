@@ -87,7 +87,7 @@ class ConfinedConcrete01 : public UniaxialMaterial
   int    activateParameter        (int parameterID);
   double getStressSensitivity     (int gradNumber, bool conditional);
   int    commitSensitivity        (double strainGradient, int gradNumber, int numGrads);
-  // AddingSensitivity:END ///////////////////////////////////////////
+
 
   int getVariable(const char *variable, Information &) override;
   

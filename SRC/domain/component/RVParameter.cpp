@@ -22,6 +22,7 @@
 // $Date: 2008-08-26 15:43:43 $
 // $Source: /usr/local/cvs/OpenSees/SRC/domain/component/RVParameter.cpp,v $
 //
+#include <string.h>
 #include <RVParameter.h>
 #include <RandomVariable.h>
 

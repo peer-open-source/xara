@@ -64,18 +64,18 @@ void * OPS_ADD_RUNTIME_VPV(OPS_BeamColumnJoint2d)
     numdata = 2;
     if (OPS_GetNumRemainingInputArgs() > 1) {
 		if (OPS_GetDoubleInput(&numdata, data) < 0) {
-			opserr<<"WARNING: invalid double inputs\n";
+			opserr << "WARNING: invalid double inputs\n";
 			return 0;
 		}
     }
 
     UniaxialMaterial* mats[13];
     for (int i = 0; i < 13; i++) {
-	mats[i] = OPS_getUniaxialMaterial(idata[5+i]);
-	if (mats[i] == 0) {
-	    opserr<<"WARNING: material "<<idata[5+i]<<" is not defined\n";
-	    return 0;
-	}
+		mats[i] = OPS_GetUniaxialMaterial(idata[5+i]);
+		if (mats[i] == 0) {
+			opserr<<"WARNING: material "<<idata[5+i]<<" is not defined\n";
+			return 0;
+		}
     }
 
     return new BeamColumnJoint2d(idata[0],idata[1],idata[2],idata[3],idata[4],

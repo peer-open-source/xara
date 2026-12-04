@@ -37,15 +37,12 @@
 
 #include <Domain.h>
 #include <Node.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include <ElementResponse.h>
-#include <elementAPI.h>
 
 using namespace OpenSees;
 
@@ -55,72 +52,7 @@ Matrix  ZeroLengthContact3D::stiff(3*numberNodes,3*numberNodes) ;
 Vector  ZeroLengthContact3D::resid(3*numberNodes) ;
 Matrix  ZeroLengthContact3D::zeroMatrix(3*numberNodes,3*numberNodes) ;
 
-void * OPS_ADD_RUNTIME_VPV(OPS_ZeroLengthContact3D)
-{
-    // a quick check on number of args
-    if (OPS_GetNumRemainingInputArgs() < 8) {
-	opserr << "ZeroLengthContact3D::WARNING too few arguments " <<
-	    "want - element ZeroLengthContact3D eleTag? iNode? jNode? Kn? Kt? fs? c? dir?" ;
-	return 0;
-    }
-  
-    // get the ele tag
-    int idata[3];
-    int numdata = 3;
-    if (OPS_GetIntInput(&numdata, idata) < 0) {
-	opserr << "ZeroLengthContact3D::WARNING invalied int inputs\n";
-	return 0;
-    }
-    int eleTag = idata[0];
-    int iNode = idata[1];
-    int jNode = idata[2];
 
-    // read the material properties
-    double ddata[4];
-    numdata = 4;
-    if (OPS_GetDoubleInput(&numdata, ddata) < 0) {
-	opserr << "ZeroLengthContact3D::WARNING invalied double inputs\n";
-	return 0;
-    }
-    double Kn = ddata[0];
-    double Kt = ddata[1];
-    double fs = ddata[2];
-    double c = ddata[3];
-
-    int dir;
-    numdata = 1;
-    if (OPS_GetIntInput(&numdata, &dir) < 0) {
-	opserr << "ZeroLengthContact3D::WARNING invalied direction\n";
-	return 0;
-    }
-  
-    //
-    // now we create the element and add it to the domain
-    //
-  
-    double originX, originY;
-    originX=0;
-    originY=0;
-  
-    if (dir==0) {
-	if (OPS_GetNumRemainingInputArgs() > 1) {
-	    if (OPS_GetDoubleInput(&numdata, &originX) < 0) {
-		opserr << "ZeroLengthContact3D::WARNING invalied originX\n";
-		return 0;
-	    }
-	    if (OPS_GetDoubleInput(&numdata, &originY) < 0) {
-		opserr << "ZeroLengthContact3D::WARNING invalied originY\n";
-		return 0;
-	    }
-	}
-    }
-  
-  
-    return new ZeroLengthContact3D(eleTag, iNode, jNode, dir, Kn, Kt,
-				   fs, c, originX, originY);
-}
-
-//*********************************************************************
 //  Full Constructor:
 
 ZeroLengthContact3D::ZeroLengthContact3D(int tag,
@@ -424,83 +356,10 @@ ZeroLengthContact3D::getResistingForceIncInertia()
 {	
   // there is no Inertia 
  
-  int tang_flag = 0 ; //don't get the tangent
-  formResidAndTangent( tang_flag ) ;
-
+  int tang_flag = 0 ; // don't get the tangent
+  formResidAndTangent(tang_flag);
   return  resid ;   
 }
-
-
-int
-ZeroLengthContact3D::sendSelf(int commitTag, Channel &theChannel)
-{
-    int res = 0;
-    int dataTag = this->getDbTag();
-
-    static Vector data(12);
-    data(0)  = this->getTag();
-    data(1)  = directionID;
-    data(2)  = Kn;
-    data(3)  = Kt;
-    data(4)  = fs;
-    data(5)  = cohesion;
-    data(6)  = ContactFlag;
-    data(7)  = gap_n;
-    data(8)  = origin(0);
-    data(9)  = origin(1);
-    data(10) = stickPt(0);
-    data(11) = stickPt(1);
-
-    res = theChannel.sendVector(dataTag, commitTag, data);
-    if (res < 0) {
-        opserr << "WARNING ZeroLengthContact3D::sendSelf() - " << this->getTag() << " failed to send Vector\n";
-        return -1;
-    }
-
-    res = theChannel.sendID(dataTag, commitTag, connectedExternalNodes);
-    if (res < 0) {
-        opserr << "WARNING ZeroLengthContact3D::sendSelf() - " << this->getTag() << " failed to send ID\n";
-        return -1;
-    }
-
-	return 0;
-}
-
-int
-ZeroLengthContact3D::recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker)
-{
-    int res;
-    int dataTag = this->getDbTag();
-
-    static Vector data(12);
-    res = theChannel.recvVector(dataTag, commitTag, data);
-    if (res < 0) {
-        opserr << "WARNING ZeroLengthContact3D::recvSelf() - failed to receive Vector\n";
-        return -1;
-    }
-
-    this->setTag((int)data(0));
-    directionID = (int)data(1);
-    Kn          = data(2);
-    Kt          = data(3);
-    fs          = data(4);
-    cohesion    = data(5);
-    ContactFlag = (int)data(6);
-    gap_n       = data(7);
-    origin(0)   = data(8);
-    origin(1)   = data(9);
-    stickPt(0)  = data(10);
-    stickPt(1)  = data(11);
-
-    res = theChannel.recvID(dataTag, commitTag, connectedExternalNodes);
-    if (res < 0) {
-        opserr << "WARNING ZeroLengthContact3D::recvSelf() - failed to receive ID\n";
-        return -1;
-    }
-
-    return 0;
-}
-
 
 
 
@@ -508,14 +367,18 @@ void
 ZeroLengthContact3D::Print(OPS_Stream &s, int flag)
 {
     if (flag == 0) { // print everything
-	s << "Element: " << this->getTag(); 
-	s << " type: ZeroLengthContact3D  iNode: " << connectedExternalNodes(0);
-	s << " jNode: " << connectedExternalNodes(1) << endln;
-    } else if (flag == 1) {
-	  s << this->getTag() << endln;
+		s << "Element: " << this->getTag(); 
+		s << " type: ZeroLengthContact3D  iNode: " << connectedExternalNodes(0);
+		s << " jNode: " << connectedExternalNodes(1) << "\n";
+    }
+	else if (flag == 1) {
+	  s << this->getTag() << "\n";
     } 
-
+	else if (flag == OPS_PRINT_PRINTMODEL_JSON) {
+		this->Element::Print(s, flag);
+	}
 }
+
 
 Response*
 ZeroLengthContact3D::setResponse(const char **argv, int argc, OPS_Stream &output)

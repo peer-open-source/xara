@@ -133,18 +133,16 @@ class ZeroLengthContact2D: public Element
   int addInertiaLoadToUnbalance(const Vector &accel);
 
   const Vector &getResistingForce(void);
-  const Vector &getResistingForceIncInertia(void);
+  const Vector &getResistingForceIncInertia();
 
   // public methods for element output
-  int sendSelf(int commitTag, Channel &theChannel);
-  int recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker);
   void Print(OPS_Stream &s, int flag);
 
   Response *setResponse(const char **argv, int argc, OPS_Stream &);
   int getResponse(int responseID, Information &eleInformation);
 
 
- private:
+private:
   //int    directionID;
   ID     connectedExternalNodes;         // contains the tags of the end nodes
   static const int  numberNodes  ;

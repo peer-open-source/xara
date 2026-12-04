@@ -41,9 +41,9 @@
 static int find_faria_peak(double Fc, double An, double Bn, double& Fo);
 
 int
-TclCommand_newConcreteMaterial(ClientData clientData, 
-                               Tcl_Interp *interp,
-                               ArgSize argc, TCL_Char ** const argv)
+XaraMatCmd_FariaPlasticDamage(ClientData clientData, 
+                              Tcl_Interp *interp,
+                              ArgSize argc, TCL_Char ** const argv)
 {
 
   assert(clientData != nullptr);

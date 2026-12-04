@@ -72,16 +72,13 @@ public:
     // return number of dofs
     int getNumDOF();
 
-    // commit state
     int commitState();
-    
-    // revert to last commit 
-    int revertToLastCommit( ); 
+    int revertToLastCommit(); 
     int revertToStart();
     int update();
 
     // print out element data
-    void Print( OPS_Stream &s, int flag ) ;
+    void Print(OPS_Stream &s, int flag ) ;
 	
     // return stiffness matrix 
     const Matrix &getTangentStiff();
@@ -93,7 +90,7 @@ public:
     int  addInertiaLoadToUnbalance(const Vector &accel);
 
     // get residual
-    const Vector &getResistingForce( );
+    const Vector &getResistingForce();
     
     // get residual with inertia terms
     const Vector &getResistingForceIncInertia( );
@@ -105,8 +102,6 @@ public:
     int setParameter(const char **argv, int argc, Parameter &param);
     int updateParameter(int parameterID, Information &info);
 
-    void onActivate();
-    void onDeactivate();
 
   private : 
 

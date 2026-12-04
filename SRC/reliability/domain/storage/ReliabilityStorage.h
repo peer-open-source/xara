@@ -17,13 +17,10 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
-                                                                        
-#ifndef ReliabilityStorage_h
-#define ReliabilityStorage_h
-
+//
 // Written: Kevin Mackie
-
+//
+#pragma once
 #include <Information.h>
 
 class ReliabilityStorage
@@ -34,11 +31,9 @@ class ReliabilityStorage
 
     virtual const char *getClassType() const;
 
-    virtual int setVariable(const char *variable, Information &) {return -1;}
-    virtual int getVariable(const char *variable, Information &) {return -1;}
+    virtual int setVariable(const char *name, Information &) {return -1;}
+    virtual int getVariable(const char *name, Information &) {return -1;}
     
   private:
   
 };
-
-#endif

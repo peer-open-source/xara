@@ -43,9 +43,10 @@
 
 using namespace OpenSees;
 
-extern "C" int OPS_ResetInputNoBuilder(ClientData clientData,
-                                       Tcl_Interp *interp, int cArg, int mArg,
-                                       TCL_Char ** const argv, Domain *domain);
+int OPS_ResetInputNoBuilder(Tcl_Interp *interp,
+                            ArgSize cArg, 
+                            ArgSize mArg,
+                            TCL_Char ** const argv);
 
 #include <PlaneStrainMaterial.h>
 #include <PlaneStressMaterial.h>
@@ -243,7 +244,7 @@ XaraCmd_section(ClientData clientData, Tcl_Interp *interp,
     return TCL_ERROR;
   }
 
-  OPS_ResetInputNoBuilder(clientData, interp, 2, argc, argv, theDomain);
+  OPS_ResetInputNoBuilder(interp, 2, argc, argv);
 
   // Pointer to a section that will be added to the model builder
   SectionForceDeformation *theSection = nullptr;
@@ -628,12 +629,11 @@ TclCommand_addUCFiberSection(ClientData clientData, Tcl_Interp *interp,
 {
   assert(clientData != nullptr);
   ModelRegistry* builder = static_cast<ModelRegistry*>(clientData);
-  G3_Runtime *rt = G3_getRuntime(interp);
-  int secTag;
 
   if (argc < 4)
     return TCL_ERROR;
 
+  int secTag;
   if (Tcl_GetInt(interp, argv[2], &secTag) != TCL_OK) {
     opserr << "could not read section tag\n";
     return TCL_ERROR;
@@ -653,7 +653,8 @@ TclCommand_addUCFiberSection(ClientData clientData, Tcl_Interp *interp,
     section2d = new FiberSection2d(secTag, 30, computeCentroid);
     section = section2d;
     // SectionForceDeformation *section = new FiberSection(secTag, 0, 0);
-  } else if (NDM == 3) {
+  }
+  else if (NDM == 3) {
     UniaxialMaterial *theGJ = new ElasticMaterial(0, 1e10);
     section3d =
         new FiberSection3d(secTag, 30, *theGJ, computeCentroid);
@@ -677,7 +678,8 @@ TclCommand_addUCFiberSection(ClientData clientData, Tcl_Interp *interp,
   if (!theFile) {
     opserr << "section UCFiber - could not open file named " << fileName;
     return TCL_ERROR;
-  } else {
+  }
+  else {
     int foundStart = 0;
     static char garbage[100];
 
@@ -696,13 +698,10 @@ TclCommand_addUCFiberSection(ClientData clientData, Tcl_Interp *interp,
     double ycoord, zcoord, area, prestrain;
     int matTag;
 
-    while (theFile >> ycoord >> zcoord >> area >> prestrain >> garbage >>
-           matTag) {
+    while (theFile >> ycoord >> zcoord >> area >> prestrain >> garbage >> matTag) {
 
-      UniaxialMaterial *theMaterial = G3_getUniaxialMaterialInstance(rt,matTag);
-      if (theMaterial == 0) {
-        opserr << "section UCFiber - no material exists with tag << " << matTag
-               << "\n";
+      UniaxialMaterial *theMaterial = builder->getTypedObject<UniaxialMaterial>(matTag);
+      if (theMaterial == nullptr) {
         return TCL_ERROR;
       }
 

@@ -43,11 +43,9 @@ public:
   //full constructor
   PlateFiberMaterialThermal(int tag, NDMaterial& the3DMaterial);
 
-
-  //destructor
   virtual ~PlateFiberMaterialThermal();
 
-  virtual const char*
+  const char*
   getClassType() const override
   {
     return "PlateFiberMaterialThermal";

@@ -816,11 +816,11 @@ FedeasSteelParse(ClientData clientData, Tcl_Interp *interp,
                               a1, a2, a3, a4, 
                               sigini, density);
   }
-  else if ((strcmp(argv[1], "SteelGPF") == 0)) {
+  else if ((strcasecmp(argv[1], "SteelGPF") == 0)) {
     theMaterial = new SteelGPF(tag, fy, E, b, R0, cR1, cR2, a1, a2, a3, a4, HM, sigini, density);
   }
 
-  else if ((strcmp(argv[1], "Steel02Thermal") == 0)) {
+  else if ((strcasecmp(argv[1], "Steel02Thermal") == 0)) {
     theMaterial = new Steel02Thermal(tag, fy, E, b, R0, cR1, cR2);
   }
 
@@ -832,7 +832,7 @@ FedeasSteelParse(ClientData clientData, Tcl_Interp *interp,
 
 
 int
-TclCommand_newFedeasSteel(ClientData clientData, Tcl_Interp *interp,
+XaraMatCmd_newFedeasSteel(ClientData clientData, Tcl_Interp *interp,
                           ArgSize argc, TCL_Char ** const argv)
 {
   // 
