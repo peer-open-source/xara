@@ -87,7 +87,7 @@ extern Tcl_CmdProc TclCommand_newElasticOrthotropic;
 // 
 extern Tcl_CmdProc TclCommand_newJ2Material;
 extern Tcl_CmdProc TclCommand_newPlasticMaterial;
-extern Tcl_CmdProc TclCommand_newConcreteMaterial;
+extern Tcl_CmdProc XaraMatCmd_FariaPlasticDamage;
 extern Tcl_CmdProc XaraMatCmd_LeeFenves;
 extern Tcl_CmdProc XaraMatCmd_CamClayPlastic;
 extern Tcl_CmdProc XaraMatCmd_DruckerPrager02;
@@ -300,8 +300,8 @@ static std::unordered_map<std::string, Tcl_CmdProc*> MaterialLibrary = {
   {"ReinforcedConcretePlaneStress",    dispatch<OPS_ReinforcedConcretePlaneStressMaterial>},
   {"PlaneStressLayeredMaterial",       dispatch<OPS_PlaneStressLayeredMaterial>},
   {"ASDConcrete3D",                    dispatch<TclCommand_addASDConcrete3D>},
-  {"PlasticDamageConcrete",            dispatch<TclCommand_newConcreteMaterial>},
-  {"FariaPlasticDamage",               dispatch<TclCommand_newConcreteMaterial>},
+  {"PlasticDamageConcrete",            dispatch<XaraMatCmd_FariaPlasticDamage>},
+  {"FariaPlasticDamage",               dispatch<XaraMatCmd_FariaPlasticDamage>},
   {"PlasticDamageConcretePlaneStress", dispatch<OPS_NewPlasticDamageConcretePlaneStress>},
   {"LeeFenves",                        dispatch<XaraMatCmd_LeeFenves>},
 };
