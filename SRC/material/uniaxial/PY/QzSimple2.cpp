@@ -38,7 +38,7 @@
 ** SUPPORT, UPDATES, ENHANCEMENTS, OR MODIFICATIONS.
 **
 ** ****************************************************************** */
-
+//
 // $Revision: 1.1 $
 // $Date: 2009-01-07 22:43:24 $
 // $Source: /usr/local/cvs/OpenSees/SRC/material/uniaxial/PY/QzSimple2.cpp,v $
@@ -54,7 +54,7 @@
 #include <math.h>
 #include "QzSimple2.h"
 #include <Vector.h>
-#include <Channel.h>
+#include <Logging.h>
 
 // Controls on internal iterations between spring components
 constexpr static int QZmaxIterations = 20;
@@ -73,7 +73,7 @@ QzSimple2::QzSimple2(int tag, int qzChoice, double Q_ult, double z_50,
   initialTangent = Ttangent;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 //	Default constructor
 
 QzSimple2::QzSimple2()
@@ -91,14 +91,14 @@ QzSimple2::QzSimple2()
 
 }
 
-/////////////////////////////////////////////////////////////////////
+
 //	Default destructor
 QzSimple2::~QzSimple2()
 {
     // Does nothing
 }
 
-/////////////////////////////////////////////////////////////////////
+
 void QzSimple2::getGap(double zlast, double dz, double dz_old)
 {
 	// For stability in Closure spring, limit "dz" step size to avoid
@@ -118,8 +118,9 @@ void QzSimple2::getGap(double zlast, double dz, double dz_old)
 	return;
 }
 
-/////////////////////////////////////////////////////////////////////
-void QzSimple2::getFarField(double z)
+
+void 
+QzSimple2::getFarField(double z)
 {
 	TFar_z   = z;
 	
@@ -128,8 +129,9 @@ void QzSimple2::getFarField(double z)
 	return;
 }
 
-/////////////////////////////////////////////////////////////////////
-void QzSimple2::getClosure(double zlast, double dz)
+
+void 
+QzSimple2::getClosure(double zlast, double dz)
 {
 	TClose_z = zlast + dz;
 	
@@ -152,7 +154,7 @@ void QzSimple2::getClosure(double zlast, double dz)
 	return;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 void QzSimple2::getSuction(double zlast, double dz)
 {
 	TSuction_z = zlast + dz;
@@ -222,7 +224,7 @@ void QzSimple2::getSuction(double zlast, double dz)
 	return;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 void QzSimple2::getNearField(double zlast, double dz, double dz_old)
 {
 	// Limit "dz" step size if it is oscillating in sign and not shrinking
@@ -337,7 +339,7 @@ void QzSimple2::getNearField(double zlast, double dz, double dz_old)
     return;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 int 
 QzSimple2::setTrialStrain (double newz, double zRate)
 {
@@ -427,7 +429,7 @@ QzSimple2::setTrialStrain (double newz, double zRate)
 
 	return 0;
 }
-/////////////////////////////////////////////////////////////////////
+
 double 
 QzSimple2::getStress(void)
 {
@@ -449,19 +451,19 @@ QzSimple2::getStress(void)
 		return (1.0-QZtolerance)*Qult*(TQ+dashForce)/fabs(TQ+dashForce);
 	else return TQ + dashForce;
 }
-/////////////////////////////////////////////////////////////////////
+
 double 
 QzSimple2::getTangent(void)
 {
     return this->Ttangent;
 }
-/////////////////////////////////////////////////////////////////////
+
 double 
 QzSimple2::getInitialTangent(void)
 {
     return this->initialTangent;
 }
-/////////////////////////////////////////////////////////////////////
+
 double 
 QzSimple2::getDampTangent(void)
 {
@@ -484,19 +486,19 @@ QzSimple2::getDampTangent(void)
 
 	return DampTangent;
 }
-/////////////////////////////////////////////////////////////////////
+
 double 
 QzSimple2::getStrain(void)
 {
     return this->Tz;
 }
-/////////////////////////////////////////////////////////////////////
+
 double 
 QzSimple2::getStrainRate(void)
 {
     return this->TzRate;
 }
-/////////////////////////////////////////////////////////////////////
+
 int 
 QzSimple2::commitState(void)
 {
@@ -539,7 +541,7 @@ QzSimple2::commitState(void)
     return 0;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 int 
 QzSimple2::revertToLastCommit(void)
 {
@@ -581,7 +583,7 @@ QzSimple2::revertToLastCommit(void)
   return 0;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 int 
 QzSimple2::revertToStart(void)
 {
@@ -679,7 +681,7 @@ QzSimple2::revertToStart(void)
     return 0;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 UniaxialMaterial *
 QzSimple2::getCopy(void)
 {
@@ -772,137 +774,7 @@ QzSimple2::getCopy(void)
     return theCopy;
 }
 
-/////////////////////////////////////////////////////////////////////
-int 
-QzSimple2::sendSelf(int cTag, Channel &theChannel)
-{
-  int res = 0;
-  
-  static Vector data(38);
-  
-  data(0) = this->getTag();
-  data(1) = QzType;
-  data(2) = Qult;
-  data(3) = z50;
-  data(4) = suction;
-  data(5) = dashpot;
-  data(6) = zref;
-  data(7) = np;
-  data(8) = Elast;
-  data(9) = maxElast;
-  data(10)= nd;
-  data(11)= NFkrig;
 
-  data(12) = CNF_Qinr;
-  data(13) = CNF_Qinl;
-  data(14) = CNF_zinr;
-  data(15) = CNF_zinl;
-  data(16) = CNF_Q;
-  data(17) = CNF_z;
-  data(18) = CNF_tang;
-
-  data(19) = CSuction_Qin;
-  data(20) = CSuction_zin;
-  data(21) = CSuction_Q;
-  data(22) = CSuction_z;
-  data(23) = CSuction_tang;
-
-  data(24) = CClose_Q;
-  data(25) = CClose_z;
-  data(26) = CClose_tang;
-
-  data(27) = CGap_z;
-  data(28) = CGap_Q;
-  data(29) = CGap_tang;
-
-  data(30) = CFar_z;
-  data(31) = CFar_Q;
-  data(32) = CFar_tang;
-
-  data(33) = Cz;
-  data(34) = CQ;
-  data(35) = Ctangent;
-  data(36) = TzRate;
-
-  data(37) = initialTangent;
-
-  res = theChannel.sendVector(this->getDbTag(), cTag, data);
-  if (res < 0) 
-    opserr << "QzSimple2::sendSelf() - failed to send data\n";
-
-  return res;
-}
-
-/////////////////////////////////////////////////////////////////////
-int 
-QzSimple2::recvSelf(int cTag, Channel &theChannel, 
-			       FEM_ObjectBroker &theBroker)
-{
-  int res = 0;
-  
-  static Vector data(38);
-  res = theChannel.recvVector(this->getDbTag(), cTag, data);
-  
-  if (res < 0) {
-      opserr << "QzSimple2::recvSelf() - failed to receive data\n";
-      CNF_tang = 0; 
-      this->setTag(0);      
-  }
-  else {
-    this->setTag((int)data(0));
-	QzType   = (int)data(1);
-	Qult     = data(2);
-	z50      = data(3);
-	suction  = data(4);
-	dashpot  = data(5);
-	zref     = data(6);
-	np       = data(7);
-	Elast    = data(8);
-	maxElast = data(9);
-	nd       = data(10);
-	NFkrig   = data(11);
-
-	CNF_Qinr = data(12);
-	CNF_Qinl = data(13);
-	CNF_zinr = data(14);
-	CNF_zinl = data(15);
-	CNF_Q    = data(16);
-	CNF_z    = data(17);
-	CNF_tang = data(18);
-
-	CSuction_Qin  = data(19);
-	CSuction_zin  = data(20);
-	CSuction_Q    = data(21);
-	CSuction_z    = data(22);
-	CSuction_tang = data(23);
-
-	CClose_Q      = data(24);
-	CClose_z      = data(25);
-	CClose_tang   = data(26);
-
-	CGap_z    = data(27);
-	CGap_Q    = data(28);
-	CGap_tang = data(29);
-
-	CFar_z    = data(30);
-	CFar_Q    = data(31);
-	CFar_tang = data(32);
-
-	Cz        = data(33);
-	CQ        = data(34);
-	Ctangent  = data(35);
-	TzRate    = data(36);
-	
-	initialTangent = data(37);
-
-	// set the trial quantities
-	this->revertToLastCommit();
-  }
-    
-  return res;
-}
-
-/////////////////////////////////////////////////////////////////////
 void 
 QzSimple2::Print(OPS_Stream &s, int flag)
 {
@@ -921,5 +793,5 @@ QzSimple2::Print(OPS_Stream &s, int flag)
 	s << "  dashpot: " << dashpot << "\n";
 }
 
-/////////////////////////////////////////////////////////////////////
+
 

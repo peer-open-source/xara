@@ -46,7 +46,7 @@
 
 #ifndef QZSIMPLE2_H
 #define QZSIMPLE2_H
-
+//
 // Written: RWB
 // Created: Jan 2002
 // tested and checked: Boris Jeremic (jeremic@ucdavis.edu) Spring 2002
@@ -65,13 +65,13 @@ class QzSimple2 : public UniaxialMaterial
     QzSimple2();
     ~QzSimple2();
 
-    const char *getClassType(void) const {return "QzSimple2";};
+    const char *getClassType() const override {return "QzSimple2";}
 
     int setTrialStrain(double z, double zRate); 
-    double getStrain(void);          
-    double getStress(void);
-    double getTangent(void);
-    double getInitialTangent(void);
+    double getStrain();          
+    double getStress();
+    double getTangent();
+    double getInitialTangent();
     double getStrainRate(void);
     double getDampTangent(void);
 
@@ -79,13 +79,10 @@ class QzSimple2 : public UniaxialMaterial
     int revertToLastCommit(void);    
     int revertToStart(void);        
 
-    UniaxialMaterial *getCopy(void);
+    UniaxialMaterial *getCopy();
+
     
-    int sendSelf(int commitTag, Channel &theChannel);  
-    int recvSelf(int commitTag, Channel &theChannel, 
-		 FEM_ObjectBroker &theBroker);    
-    
-    void Print(OPS_Stream &s, int flag =0);
+    void Print(OPS_Stream &s, int flag);
 
    
   private:
