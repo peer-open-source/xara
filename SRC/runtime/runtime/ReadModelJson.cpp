@@ -24,12 +24,21 @@ namespace Xara {
 int
 ReadModelJson(ModelRegistry& registry, Json& obj) noexcept
 {
-  StringStream s;
-  PrintModelJson(s, registry, OPS_PRINT_PRINTMODEL_JSON);
+  try {
+    StringStream s;
+    if (PrintModelJson(s, registry, OPS_PRINT_PRINTMODEL_JSON) != 0)
+      return -1;
 
-  obj = Json::parse(s.string().data());
+    Json parsed = Json::parse(s.string(), nullptr, false);
+    if (parsed.is_discarded())
+      return -1;
 
-  return 0; // success
+    obj.swap(parsed);
+    return 0;
+  }
+  catch (...) {
+    return -1;
+  }
 }
 
-}
+} // namespace
