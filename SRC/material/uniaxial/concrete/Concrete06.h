@@ -14,7 +14,7 @@ class Concrete06 : public UniaxialMaterial
   Concrete06 ();
   ~Concrete06();
 
-  const char *getClassType(void) const {return "Concrete06";};    
+  const char *getClassType() const {return "Concrete06";}
 
   int setTrialStrain(double strain, double strainRate = 0.0); 
   double getStrain(void);      
