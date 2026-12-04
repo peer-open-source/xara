@@ -37,8 +37,6 @@
 
 #include <Domain.h>
 #include <Node.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 
 #include <math.h>
 #include <stdlib.h>
@@ -128,33 +126,30 @@ ZeroLengthContact2D::~ZeroLengthContact2D()
 
 
 int
-ZeroLengthContact2D::getNumExternalNodes(void) const
+ZeroLengthContact2D::getNumExternalNodes() const
 {
-
-	//opserr<<this->getTag()<<" ZeroLengthContact2D::getNumExternalNodes" <<endln;
-    return 2;
+  return 2;
 }
 
 
 const ID &
-ZeroLengthContact2D::getExternalNodes(void)
+ZeroLengthContact2D::getExternalNodes()
 {
-  //opserr<<this->getTag()<<" ZeroLengthContact2D::getExternalNodes" <<endln;
   return connectedExternalNodes;
 }
 
 
 
 Node **
-ZeroLengthContact2D::getNodePtrs(void)
+ZeroLengthContact2D::getNodePtrs()
 {
-    return nodePointers;
+  return nodePointers;
 }
 
 int
-ZeroLengthContact2D::getNumDOF(void)
+ZeroLengthContact2D::getNumDOF()
 {
-     return numDOF;
+  return numDOF;
 }
 
 
@@ -168,14 +163,11 @@ void
 ZeroLengthContact2D::setDomain(Domain *theDomain)
 {
 
-    //opserr<<this->getTag()<< " ZeroLengthContact2D::setDomain" <<endln;
-
-
     // check Domain is not null - invoked when object removed from a domain
     if (theDomain == 0) {
-	nodePointers[0] = 0;
-	nodePointers[1] = 0;
-	return;
+      nodePointers[0] = 0;
+      nodePointers[1] = 0;
+      return;
     }
 
     // set default values for error conditions

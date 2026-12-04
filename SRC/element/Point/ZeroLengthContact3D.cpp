@@ -356,9 +356,8 @@ ZeroLengthContact3D::getResistingForceIncInertia()
 {	
   // there is no Inertia 
  
-  int tang_flag = 0 ; //don't get the tangent
-  formResidAndTangent( tang_flag ) ;
-
+  int tang_flag = 0 ; // don't get the tangent
+  formResidAndTangent(tang_flag);
   return  resid ;   
 }
 
