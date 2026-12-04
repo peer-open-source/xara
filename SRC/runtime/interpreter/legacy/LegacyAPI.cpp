@@ -391,8 +391,10 @@ G3_getUniaxialMaterialInstance(G3_Runtime *rt, int tag)
   return builder->getTypedObject<UniaxialMaterial>(tag);
 }
 
+
 int 
-G3_addUniaxialMaterial(G3_Runtime *rt, UniaxialMaterial *mat) {
+G3_addUniaxialMaterial(G3_Runtime *rt, UniaxialMaterial *mat) 
+{
   ModelRegistry* builder = G3_getSafeBuilder(rt);
   assert(builder != nullptr);
   assert(mat != nullptr);
