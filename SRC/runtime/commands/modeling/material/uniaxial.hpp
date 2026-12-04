@@ -145,7 +145,7 @@ const char** DeprecatedUniaxialMaterials {
 };
 #endif
 
-typedef UniaxialMaterial*(G3_TclUniaxialPackage)(ClientData, Tcl_Interp *, int, TCL_Char ** const);
+typedef UniaxialMaterial*(G3_TclUniaxialPackage)(ClientData, Tcl_Interp *, ArgSize, TCL_Char ** const);
 G3_TclUniaxialPackage TclBasicBuilder_addFedeasMaterial;
 G3_TclUniaxialPackage TclBasicBuilder_addSnapMaterial;
 Tcl_CmdProc TclBasicBuilder_addDrainMaterial;
@@ -165,7 +165,7 @@ extern Tcl_CmdProc TclCommand_newElasticUniaxialMaterial;
 extern Tcl_CmdProc TclCommand_newPlasticMaterial;
 // extern Tcl_CmdProc TclCommand_newUniaxialJ2Plasticity;
 // Fedeas
-extern Tcl_CmdProc TclCommand_newFedeasSteel;
+extern Tcl_CmdProc XaraMatCmd_newFedeasSteel;
 extern Tcl_CmdProc TclCommand_newFedeasUniaxialDamage;
 extern Tcl_CmdProc TclCommand_newFedeasConcrete;
 extern Tcl_CmdProc TclCommand_newSteel02M;
@@ -193,6 +193,8 @@ extern Tcl_CmdProc TclCommand_newBoucWenMG;
 extern OPS_Routine OPS_DegradingPinchedBW;
 // Abutment
 Tcl_CmdProc TclCommand_HyperbolicGapMaterial;
+// Py-Qz-Tz
+Tcl_CmdProc XaraMatCmd_addPyTzQzMaterial;
 // Other
 static Tcl_CmdProc TclDispatch_newUniaxialPinching4;
 extern Tcl_CmdProc TclDispatch_LegacyUniaxials;
@@ -271,12 +273,12 @@ UniaxialLibrary {
 //
 // Steel
 //
-    {"Steel",                  dispatch<TclCommand_newPlasticMaterial>},
-    {"Steel01",                dispatch<TclCommand_newFedeasSteel>     },
-    {"Steel02",                dispatch<TclCommand_newFedeasSteel>     },
-    {"Steel03",                dispatch<TclCommand_newFedeasSteel>     },
-    {"Steel2",                 dispatch<TclCommand_newFedeasSteel>     },
-    {"SteelGPF",               dispatch<TclCommand_newFedeasSteel>     },
+    {"Steel",                  TclCommand_newPlasticMaterial           },
+    {"Steel01",                XaraMatCmd_newFedeasSteel               },
+    {"Steel02",                XaraMatCmd_newFedeasSteel               },
+    {"Steel03",                XaraMatCmd_newFedeasSteel               },
+    {"Steel2",                 XaraMatCmd_newFedeasSteel               },
+    {"SteelGPF",               XaraMatCmd_newFedeasSteel               },
     {"Steel4",                 dispatch<OPS_Steel4>                    },
     {"RambergOsgood",          dispatch<OPS_RambergOsgoodSteel>        },
     {"RambergOsgoodSteel",     dispatch<OPS_RambergOsgoodSteel>        },
@@ -362,8 +364,8 @@ UniaxialLibrary {
     {"Parallel",               dispatch<TclCommand_newParallelMaterial>},
     {"Ratchet",                dispatch<OPS_Ratchet>                   },
     {"Fatigue",                dispatch<TclCommand_newFatigueMaterial> },
-    {"UniaxialDamage",       dispatch<TclCommand_newFedeasUniaxialDamage>},
-    {"FedeasUniaxialDamage", dispatch<TclCommand_newFedeasUniaxialDamage>},
+    {"UniaxialDamage",         dispatch<TclCommand_newFedeasUniaxialDamage>},
+    {"FedeasUniaxialDamage",   dispatch<TclCommand_newFedeasUniaxialDamage>},
   
 // Other
     {"GNG",                  dispatch<OPS_GNGMaterial>                 },
@@ -422,8 +424,8 @@ UniaxialLibrary {
     {"JankowskiImpact",        dispatch<OPS_JankowskiImpact>           },
 
 // Thermal
-    {"Steel01Thermal",         dispatch<TclCommand_newFedeasSteel>     },
-    {"Steel02Thermal",         dispatch<TclCommand_newFedeasSteel>     },
+    {"Steel01Thermal",         dispatch<XaraMatCmd_newFedeasSteel>     },
+    {"Steel02Thermal",         dispatch<XaraMatCmd_newFedeasSteel>     },
 
     {"SteelECThermal",         dispatch<OPS_SteelECThermal>            },
 
@@ -489,7 +491,6 @@ UniaxialLibrary {
     {"ASD_SMA_3K",             dispatch<OPS_ASD_SMA_3K>                },
 
     {"ASDConcrete1D",          dispatch<TclCommand_addASDConcrete1D>   },
-    // {"ASDConcrete1D",          dispatch<OPS_ASDConcrete1DMaterial>     },
 
     {"HystereticPoly",         dispatch<OPS_HystereticPoly>            },
 
@@ -502,12 +503,24 @@ UniaxialLibrary {
 
     {"Pinching4",              TclDispatch_newUniaxialPinching4        },
 
+// Py-Qz-Tz
+    {"PySimple1",              XaraMatCmd_addPyTzQzMaterial            },
+    {"PySimple2",              XaraMatCmd_addPyTzQzMaterial            },
+    {"PyLiq1",                 XaraMatCmd_addPyTzQzMaterial            },
+    {"QzSimple1",              XaraMatCmd_addPyTzQzMaterial            },
+    {"QzSimple2",              XaraMatCmd_addPyTzQzMaterial            },
+    {"QzLiq1",                 XaraMatCmd_addPyTzQzMaterial            },
+    {"TzSimple1",              XaraMatCmd_addPyTzQzMaterial            },
+    {"TzSimple2",              XaraMatCmd_addPyTzQzMaterial            },
+    {"TzLiq1",                 XaraMatCmd_addPyTzQzMaterial            },
+
 // Legacy
     {"Elastic2",               TclDispatch_LegacyUniaxials             },
     {"ENT",                    TclDispatch_LegacyUniaxials             },
     {"BarSlip",                TclDispatch_LegacyUniaxials             },
     {"ShearPanel",             TclDispatch_LegacyUniaxials             },
     {"Concrete01WithSITC",     TclDispatch_LegacyUniaxials             },
+
 };
 
 } // namespace Library
