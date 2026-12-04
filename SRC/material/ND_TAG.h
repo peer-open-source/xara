@@ -35,7 +35,6 @@
 #define ND_TAG_MaterialCMM                        42
 #define ND_TAG_FSAM                               43
 #define ND_TAG_PlasticDamageConcrete3d            44
-#define ND_TAG_PlasticDamageConcretePlaneStress 4444
 #define ND_TAG_PlaneStressLayeredMaterial         45
 #define ND_TAG_PlaneStressRebarMaterial           46
 #define ND_TAG_Faria1998PlaneStrain               48
@@ -57,9 +56,9 @@
 #define ND_TAG_LowTensionPlaneStress 66
 #define ND_TAG_ExponentialTS 67
 #define ND_TAG_ExponentialTS2D 68
-#define ND_TAG_ElasticTS 69
-#define ND_TAG_ElasticTS2D 70
-#define ND_TAG_BilinearTS 71
+#define ND_TAG_ElasticTS    69
+#define ND_TAG_ElasticTS2D  70
+#define ND_TAG_BilinearTS   71
 #define ND_TAG_BilinearTS2D 72
 
 #define ND_TAG_FluidSolidPorousMaterial         100
@@ -103,6 +102,7 @@
 #define ND_TAG_J2PlateFiber		                              3'010
 #define ND_TAG_J2BeamFiber		                              3'011
 
+#define ND_TAG_PlasticDamageConcretePlaneStress               4'444
 
 
 #define ND_TAG_ElasticIsotropicThermal	      7000

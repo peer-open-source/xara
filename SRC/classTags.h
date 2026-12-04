@@ -25,7 +25,6 @@
 //
 #pragma once
 
-#include "material/ND_TAG.h"
 
 #define ACTOR_TAGS_SUBDOMAIN 1
 
@@ -305,7 +304,7 @@
 
 
 // GNG material - J.Cook UCanterbury
-#define MAT_TAG_GNG 7001
+#define MAT_TAG_GNG     7001
 #define MAT_TAG_Ratchet 7002
 
 #define SEC_TAG_Elastic2d                        3
@@ -369,28 +368,10 @@
 #define SECTION_INTEGRATION_TAG_HSS 8
 
 
-#define FIBER_TAG_Uniaxial2d	1
-#define FIBER_TAG_Uniaxial3d	2
-#define FIBER_TAG_ND2d	3
-#define FIBER_TAG_ND3d	4
-
-#define BACKBONE_TAG_Capped		1
-#define BACKBONE_TAG_LinearCapped	2
-#define BACKBONE_TAG_Material		3
-#define BACKBONE_TAG_Arctangent		4
-#define BACKBONE_TAG_Trilinear		5
-#define BACKBONE_TAG_Multilinear	6
-#define BACKBONE_TAG_Mander		7
-#define BACKBONE_TAG_KentPark		8
-#define BACKBONE_TAG_Raynor		9
-#define BACKBONE_TAG_ReeseStiffClayBelowWS 10
-#define BACKBONE_TAG_ReeseSoftClay      11
-#define BACKBONE_TAG_ReeseSand          12
-#define BACKBONE_TAG_ReeseStiffClayAboveWS 13
-#define BACKBONE_TAG_VuggyLimestone 14
-#define BACKBONE_TAG_CementedSoil 15
-#define BACKBONE_TAG_WeakRock 16
-#define BACKBONE_TAG_LiquefiedSand 17
+// #define FIBER_TAG_Uniaxial2d	1
+// #define FIBER_TAG_Uniaxial3d	2
+// #define FIBER_TAG_ND2d	3
+// #define FIBER_TAG_ND3d	4
 
 
 #define DEG_TAG_STIFF_Constant		1
@@ -569,7 +550,6 @@
 #define ELE_TAG_GenericClient          110
 #define ELE_TAG_GenericCopy            111
 #define ELE_TAG_PY_MACRO2D             112
-// elements added by U.W. - P.Arduino
 #define ELE_TAG_SimpleContact2D        113
 #define ELE_TAG_SimpleContact3D        114
 #define ELE_TAG_BeamContact3D          115
@@ -592,8 +572,8 @@
 #define ELE_TAG_TripleFrictionPendulum 132
 #define ELE_TAG_PFEMElement2D          133
 #define ELE_TAG_FourNodeQuad02         134
-#define ELE_TAG_cont2d01    	       135	// provisional
-#define ELE_TAG_cont2d02    	       136 	// provisional
+#define ELE_TAG_cont2d01    	       135
+#define ELE_TAG_cont2d02    	       136
 #define ELE_TAG_CST	    	           137
 #define ELE_TAG_Truss2                 138
 #define ELE_TAG_CorotTruss2            139
@@ -619,23 +599,23 @@
 #define ELE_TAG_MultipleNormalSpring      159
 #define ELE_TAG_KikuchiBearing            160
 #define ELE_TAG_YamamotoBiaxialHDR        161
-#define ELE_TAG_MVLEM                     162 // Kristijan Kolozvari
-#define ELE_TAG_SFI_MVLEM                 163 // Kristijan Kolozvari
+#define ELE_TAG_MVLEM                     162
+#define ELE_TAG_SFI_MVLEM                 163
 #define ELE_TAG_PFEMElement2DFIC          164
 #define ELE_TAG_ElastomericBearingBoucWenMod3d 165
 #define ELE_TAG_FPBearingPTV              166
 #define ELE_TAG_ShellDKGT                 167
 #define ELE_TAG_ShellNLDKGT               168
 #define ELE_TAG_CatenaryCable             169
-#define ELE_TAG_DispBeamColumn3dThermal   170  // L.Jiang [SIF]
-#define ELE_TAG_ForceBeamColumn2dThermal  171  //L.Jiang [SIF]
-#define ELE_TAG_ForceBeamColumn3dThermal  172  //L.Jiang [SIF] //Still testing
-#define ELE_TAG_ShellMITC4Thermal         173   //L.Jiang [SIF]
-#define ELE_TAG_ShellNLDKGQThermal        174   //L.Jiang [SIF]
-#define ELE_TAG_ShellANDeS                175 //by jaabell (UANDES)
+#define ELE_TAG_DispBeamColumn3dThermal   170
+#define ELE_TAG_ForceBeamColumn2dThermal  171
+#define ELE_TAG_ForceBeamColumn3dThermal  172
+#define ELE_TAG_ShellMITC4Thermal         173
+#define ELE_TAG_ShellNLDKGQThermal        174
+#define ELE_TAG_ShellANDeS                175
 #define ELE_TAG_AxEqDispBeamColumn2d      178
-#define ELE_TAG_FourNodeTetrahedron       179 //by jaabell (UANDES)
-#define ELE_TAG_TriSurfaceLoad            180 //by jaabell (UANDES) 
+#define ELE_TAG_FourNodeTetrahedron       179
+#define ELE_TAG_TriSurfaceLoad            180 
 #define ELE_TAG_QuadBeamEmbedContact      181
 #define ELE_TAG_EmbeddedBeamInterfaceL    182
 #define ELE_TAG_EmbeddedBeamInterfaceP    183
@@ -659,48 +639,48 @@
 #define ELE_TAG_PFEMContact2D             200
 #define ELE_TAG_PML3D                     201
 #define ELE_TAG_PML2D                     202
-#define ELE_TAG_ASDShellQ4                203  // Massimo Petracca (ASDEA)
-#define ELE_TAG_ASDShellT3                204  // Massimo Petracca (ASDEA)
+#define ELE_TAG_ASDShellQ4                203
+#define ELE_TAG_ASDShellT3                204
 #define ELE_TAG_WheelRail                 205
-#define ELE_TAG_DispBeamColumn3dID        206 // Jose Abell the Chileno added 
+#define ELE_TAG_DispBeamColumn3dID        206
 #define ELE_TAG_NineNodeQuad              207
 #define ELE_TAG_EightNodeQuad             208
 #define ELE_TAG_SixNodeTri                209
-#define ELE_TAG_RockingBC	          210
+#define ELE_TAG_RockingBC	              210
 #define ELE_TAG_BeamColumn2DwLHNMYS_Damage 211
-#define ELE_TAG_MVLEM_3D	          212 // Kristijan Kolozvari
-#define ELE_TAG_SFI_MVLEM_3D	          213 // Kristijan Kolozvari
+#define ELE_TAG_MVLEM_3D	              212
+#define ELE_TAG_SFI_MVLEM_3D	          213
 #define ELE_TAG_BeamGT                    214
 #define ELE_TAG_MasonPan12                    215
 #define ELE_TAG_MasonPan3D                    216
-#define ELE_TAG_ASDEmbeddedNodeElement             217  // Massimo Petracca (ASDEA)
+#define ELE_TAG_ASDEmbeddedNodeElement             217  
 #define ELE_TAG_InertiaTruss              218	//Added by Xiaodong Ji, Yuhao Cheng, Yue Yu
-#define ELE_TAG_ASDAbsorbingBoundary2D    219  // Massimo Petracca (ASDEA)
-#define ELE_TAG_ASDAbsorbingBoundary3D    220  // Massimo Petracca (ASDEA)
+#define ELE_TAG_ASDAbsorbingBoundary2D    219
+#define ELE_TAG_ASDAbsorbingBoundary3D    220
 #define ELE_TAG_ZeroLengthContactASDimplex  221  // Onur Deniz Akan (IUSS), Massimo Petracca (ASDEA)
 #define ELE_TAG_IGALinePatch       	  250 // IGA Shell by Felipe Elgueta and jaabell (UANDES)
 #define ELE_TAG_IGASurfacePatch       	  251 // IGA Shell by Felipe Elgueta and jaabell (UANDES)
 #define ELE_TAG_IGAVolumePatch       	  252 // IGA Shell by Felipe Elgueta and jaabell (UANDES)
-#define ELE_TAG_IGAKLShell       	  253 // IGA Shell by Felipe Elgueta and jaabell (UANDES)
+#define ELE_TAG_IGAKLShell       	      253 // IGA Shell by Felipe Elgueta and jaabell (UANDES)
 #define ELE_TAG_IGAKLShell_BendingStrip   254 // IGA Shell by Felipe Elgueta and jaabell (UANDES) 216 because 208 was taken
 #define ELE_TAG_PFEMContact3D             255
 #define ELE_TAG_TenNodeTetrahedron        256 //by jaabell and j0selarenas (UANDES)
-#define ELE_TAG_E_SFI        		  257 // C. N. Lopez
+#define ELE_TAG_E_SFI        		  257
 #define ELE_TAG_TripleFrictionPendulumX   258
-#define ELE_TAG_E_SFI_MVLEM_3D	          259259 // Kristijan Kolozvari
-#define ELE_TAG_ExternalElement           99990
 #define ELE_TAG_PML2D_3                   259
 #define ELE_TAG_PML2D_5                   260
 #define ELE_TAG_PML2D_12                  261
 #define ELE_TAG_PML2DVISCOUS              262
 #define ELE_TAG_Inno3DPnPJoint			  263 // Cristian Miculas
-#define ELE_TAG_MEFI        			  264 // C. N. Lopez
-#define ELE_TAG_FSIFluidElement2D          265  // Massimo Petracca (ASDEA)
-#define ELE_TAG_FSIInterfaceElement2D      266  // Massimo Petracca (ASDEA)
-#define ELE_TAG_FSIFluidBoundaryElement2D  267  // Massimo Petracca (ASDEA)
-#define ELE_TAG_ShellNLDKGTThermal		   268 // Giovanni Rinaldin
+#define ELE_TAG_MEFI        			  264
+#define ELE_TAG_FSIFluidElement2D          265  
+#define ELE_TAG_FSIInterfaceElement2D      266  
+#define ELE_TAG_FSIFluidBoundaryElement2D  267  
+#define ELE_TAG_ShellNLDKGTThermal		   268
 #define ELE_TAG_Pipe                      269
 #define ELE_TAG_CurvedPipe                      270
+#define ELE_TAG_E_SFI_MVLEM_3D	          259259
+#define ELE_TAG_ExternalElement           99990
 
 #define FRN_TAG_Coulomb            1
 #define FRN_TAG_VelDependent       2
@@ -807,7 +787,6 @@ enum {
 #define EquiALGORITHM_TAGS_ElasticAlgorithm 14
 #define EquiALGORITHM_TAGS_NewtonHallM 15
 #define EquiALGORITHM_TAGS_ExpressNewton 16
-
 
 
 #define INTEGRATOR_TAGS_Newmark                          1
