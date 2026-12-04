@@ -405,8 +405,8 @@
 #define LOAD_TAG_Beam3dPointLoad          6
 #define LOAD_TAG_BrickSelfWeight          7
 #define LOAD_TAG_Beam2dTempLoad           8
-#define LOAD_TAG_SurfaceLoader            9 // C.McGann, U.W.
-#define LOAD_TAG_SelfWeight              10 // C.McGann, U.W.
+#define LOAD_TAG_SurfaceLoader            9
+#define LOAD_TAG_SelfWeight              10
 #define LOAD_TAG_Beam2dThermalAction      11
 #define LOAD_TAG_Beam2dPartialUniformLoad 12
 #define LOAD_TAG_Beam3dPartialUniformLoad 121
@@ -414,8 +414,8 @@
 #define LOAD_TAG_ShellThermalAction       14
 #define LOAD_TAG_NodalThermalAction       15
 #define LOAD_TAG_ThermalActionWrapper     16
-#define LOAD_TAG_LysmerVelocityLoader      17  //Jose Abell (UANDES)
-#define LOAD_TAG_IGAFollowerLoad      18  //Jose Abell (UANDES)
+#define LOAD_TAG_LysmerVelocityLoader      17
+#define LOAD_TAG_IGAFollowerLoad      18
 
 
 #define MAT_TAG_IsotropicLinElastic         1001
@@ -479,7 +479,7 @@
 #define ELE_TAG_BBarBrickUP             51
 #define ELE_TAG_PlateMITC4              52
 #define ELE_TAG_ShellMITC4              53
-#define ELE_TAG_ShellMITC9              54 //Tesser
+#define ELE_TAG_ShellMITC9              54
 #define ELE_TAG_Plate1                  55
 #define ELE_TAG_Brick                   56
 #define ELE_TAG_BbarBrick               57
@@ -658,27 +658,27 @@
 #define ELE_TAG_ASDAbsorbingBoundary2D    219
 #define ELE_TAG_ASDAbsorbingBoundary3D    220
 #define ELE_TAG_ZeroLengthContactASDimplex  221  // Onur Deniz Akan (IUSS), Massimo Petracca (ASDEA)
-#define ELE_TAG_IGALinePatch       	  250 // IGA Shell by Felipe Elgueta and jaabell (UANDES)
-#define ELE_TAG_IGASurfacePatch       	  251 // IGA Shell by Felipe Elgueta and jaabell (UANDES)
-#define ELE_TAG_IGAVolumePatch       	  252 // IGA Shell by Felipe Elgueta and jaabell (UANDES)
-#define ELE_TAG_IGAKLShell       	      253 // IGA Shell by Felipe Elgueta and jaabell (UANDES)
-#define ELE_TAG_IGAKLShell_BendingStrip   254 // IGA Shell by Felipe Elgueta and jaabell (UANDES) 216 because 208 was taken
+#define ELE_TAG_IGALinePatch       	      250
+#define ELE_TAG_IGASurfacePatch       	  251
+#define ELE_TAG_IGAVolumePatch       	  252
+#define ELE_TAG_IGAKLShell       	      253
+#define ELE_TAG_IGAKLShell_BendingStrip   254
 #define ELE_TAG_PFEMContact3D             255
-#define ELE_TAG_TenNodeTetrahedron        256 //by jaabell and j0selarenas (UANDES)
+#define ELE_TAG_TenNodeTetrahedron        256
 #define ELE_TAG_E_SFI        		  257
 #define ELE_TAG_TripleFrictionPendulumX   258
 #define ELE_TAG_PML2D_3                   259
 #define ELE_TAG_PML2D_5                   260
 #define ELE_TAG_PML2D_12                  261
 #define ELE_TAG_PML2DVISCOUS              262
-#define ELE_TAG_Inno3DPnPJoint			  263 // Cristian Miculas
+#define ELE_TAG_Inno3DPnPJoint			  263
 #define ELE_TAG_MEFI        			  264
 #define ELE_TAG_FSIFluidElement2D          265  
 #define ELE_TAG_FSIInterfaceElement2D      266  
 #define ELE_TAG_FSIFluidBoundaryElement2D  267  
 #define ELE_TAG_ShellNLDKGTThermal		   268
-#define ELE_TAG_Pipe                      269
-#define ELE_TAG_CurvedPipe                      270
+#define ELE_TAG_Pipe                       269
+#define ELE_TAG_CurvedPipe                 270
 #define ELE_TAG_E_SFI_MVLEM_3D	          259259
 #define ELE_TAG_ExternalElement           99990
 

@@ -31,7 +31,7 @@
 class Information;
 class Parameter;
 
-class HystereticBackbone : public TaggedObject//, public MovableObject
+class HystereticBackbone : public TaggedObject
 {
  public:
   HystereticBackbone(int tag, int classTag);
