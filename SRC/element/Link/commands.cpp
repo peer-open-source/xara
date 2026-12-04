@@ -18,15 +18,13 @@
 **                                                                    **
 ** ****************************************************************** */
 //
+// Description: This file contains the function to parse input
+// for TwoNodeLink elements.
+//
 // Written: Andreas Schellenberg (andreas.schellenberg@gmail.com)
 // Created: 08/08
 // Revision: A
 //
-// Description: This file contains the function to parse the TCL input
-// for the TwoNodeLink element.
-
-#include <stdlib.h>
-#include <float.h>
 #include <string.h>
 #include <cassert>
 #include <Node.h>
@@ -40,20 +38,22 @@
 #include <FrameSection.h>
 #include <ModelRegistry.h>
 #include <VectorND.h>
-#include <Parsing.h>
-#include <Logging.h>
+
 #include <optional>
 
 #include <TwoNodeLink.h>
 #include <TwoNodeLinkSection.h>
 
 using namespace OpenSees;
-
+using namespace Xara;
 
 int
 ParseLinkAxes(Tcl_Interp *interp, ArgSize argc, TCL_Char ** const argv, 
               int ndm, const Vector3D& dx, Matrix3D& R)
 {
+  //
+  // written: cmp
+  //
   const Vector3D Ex{1.0, 0.0, 0.0},
                  Ey{0.0, 1.0, 0.0},
                  Ez{0.0, 0.0, 1.0};
@@ -78,7 +78,7 @@ ParseLinkAxes(Tcl_Interp *interp, ArgSize argc, TCL_Char ** const argv,
                   << "insufficient arguments after -orient\n";
           return TCL_ERROR;
         }
-        if (Tcl_GetDouble(interp, argv[++i], &v1(k)) != TCL_OK) {
+        if (ReadFloat(interp, argv[++i], &v1(k)) != TCL_OK) {
           opserr << OpenSees::PromptValueError
                   << "invalid -orient vector component\n";
           return TCL_ERROR;
@@ -87,10 +87,11 @@ ParseLinkAxes(Tcl_Interp *interp, ArgSize argc, TCL_Char ** const argv,
       n_orient++;
       if (i +3 < argc) {
         for (int k=0; k<3; ++k) {
-          if (Tcl_GetDouble(interp, argv[++i], &v2[k]) != TCL_OK) {
+          if (ReadFloat(interp, argv[++i], &v2[k]) != TCL_OK) {
             if (k == 0) {
               break;
-            } else {
+            }
+            else {
               // If we got some components but then failed, treat as error
               opserr << OpenSees::PromptValueError
                       << "invalid -orient y component\n";
@@ -113,7 +114,7 @@ ParseLinkAxes(Tcl_Interp *interp, ArgSize argc, TCL_Char ** const argv,
                   << "insufficient arguments after -x\n";
           return TCL_ERROR;
         }
-        if (Tcl_GetDouble(interp, argv[++i], &v[k]) != TCL_OK) {
+        if (ReadFloat(interp, argv[++i], &v[k]) != TCL_OK) {
           opserr << OpenSees::PromptValueError
                   << "invalid -x component\n";
           return TCL_ERROR;
@@ -129,7 +130,7 @@ ParseLinkAxes(Tcl_Interp *interp, ArgSize argc, TCL_Char ** const argv,
                   << "insufficient arguments after -y\n";
           return TCL_ERROR;
         }
-        if (Tcl_GetDouble(interp, argv[++i], &v[k]) != TCL_OK) {
+        if (ReadFloat(interp, argv[++i], &v[k]) != TCL_OK) {
           opserr << OpenSees::PromptValueError
                   << "invalid -y component\n";
           return TCL_ERROR;
@@ -139,7 +140,7 @@ ParseLinkAxes(Tcl_Interp *interp, ArgSize argc, TCL_Char ** const argv,
     }
 
     // else if (strcmp(argv[i], "-angle") == 0) {
-    //   if (i + 1 >= argc || Tcl_GetDouble(interp, argv[++i], &angle.emplace()) != TCL_OK) {
+    //   if (i + 1 >= argc || ReadFloat(interp, argv[++i], &angle.emplace()) != TCL_OK) {
     //     opserr << OpenSees::PromptValueError
     //             << "invalid angle\n";
     //     return TCL_ERROR;
@@ -246,6 +247,7 @@ ParseLinkAxes(Tcl_Interp *interp, ArgSize argc, TCL_Char ** const argv,
   }
   return TCL_OK;
 }
+
 
 int
 TclCommand_addTwoNodeLink(ClientData clientData, Tcl_Interp *interp,
@@ -438,7 +440,7 @@ TclCommand_addTwoNodeLink(ClientData clientData, Tcl_Interp *interp,
           return TCL_ERROR;
         }
         for (int k=2; k<4; ++k) {
-          if (Tcl_GetDouble(interp, argv[argi++], &Mratio(k)) != TCL_OK) {
+          if (ReadFloat(interp, argv[argi++], &Mratio(k)) != TCL_OK) {
             opserr << OpenSees::PromptValueError << "invalid -pDelta value\n";
             return TCL_ERROR;
           }
@@ -449,7 +451,7 @@ TclCommand_addTwoNodeLink(ClientData clientData, Tcl_Interp *interp,
           return TCL_ERROR;
         }
         for (int k=0; k<4; ++k) {
-          if (Tcl_GetDouble(interp, argv[argi++], &Mratio(k)) != TCL_OK) {
+          if (ReadFloat(interp, argv[argi++], &Mratio(k)) != TCL_OK) {
             opserr << OpenSees::PromptValueError << "invalid -pDelta value\n";
             return TCL_ERROR;
           }
@@ -465,7 +467,7 @@ TclCommand_addTwoNodeLink(ClientData clientData, Tcl_Interp *interp,
           opserr << OpenSees::PromptValueError << "insufficient data for -shearDist\n";
           return TCL_ERROR;
         }
-        if (Tcl_GetDouble(interp, argv[argi++], &sDistI(0)) != TCL_OK) {
+        if (ReadFloat(interp, argv[argi++], &sDistI(0)) != TCL_OK) {
           opserr << OpenSees::PromptValueError << "invalid -shearDist value\n";
           return TCL_ERROR;
         }
@@ -474,8 +476,8 @@ TclCommand_addTwoNodeLink(ClientData clientData, Tcl_Interp *interp,
           opserr << OpenSees::PromptValueError << "insufficient data for -shearDist\n";
           return TCL_ERROR;
         }
-        if (Tcl_GetDouble(interp, argv[argi++], &sDistI(0)) != TCL_OK ||
-            Tcl_GetDouble(interp, argv[argi++], &sDistI(1)) != TCL_OK) {
+        if (ReadFloat(interp, argv[argi++], &sDistI(0)) != TCL_OK ||
+            ReadFloat(interp, argv[argi++], &sDistI(1)) != TCL_OK) {
           opserr << OpenSees::PromptValueError << "invalid -shearDist value\n";
           return TCL_ERROR;
         }
@@ -493,7 +495,7 @@ TclCommand_addTwoNodeLink(ClientData clientData, Tcl_Interp *interp,
         opserr << OpenSees::PromptValueError << "insufficient mass value\n";
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[argi++], &mass) != TCL_OK) {
+      if (ReadFloat(interp, argv[argi++], &mass) != TCL_OK) {
         opserr << OpenSees::PromptValueError << "invalid -mass value\n";
         return TCL_ERROR;
       }
@@ -515,7 +517,9 @@ TclCommand_addTwoNodeLink(ClientData clientData, Tcl_Interp *interp,
   }
   if (dirs_vec.size() != mats.size()) {
     opserr << OpenSees::PromptValueError
-           << "wrong number of directions, expected " << static_cast<int>(mats.size()) << "\n";
+           << "wrong number of directions, expected " 
+           << static_cast<int>(mats.size())
+           << OpenSees::SignalMessageEnd;
     return TCL_ERROR;
   }
 
@@ -526,9 +530,10 @@ TclCommand_addTwoNodeLink(ClientData clientData, Tcl_Interp *interp,
   //
   // Create and add element
   //
-  Element *theEle = new TwoNodeLink(tag, ndm, iNode, jNode,
+  Element *theEle = new TwoNodeLink(tag, ndm, 
+                                    iNode, jNode,
                                     dirs, &mats[0],
-                                    T,// y, x,
+                                    T,
                                     Mratio, sDistI,
                                     doRayleigh, mass);
 
@@ -578,7 +583,9 @@ TclCommand_addTwoNodeLinkSection(ClientData clientData, Tcl_Interp *interp,
     return TCL_ERROR;
   }
   if (Tcl_GetInt(interp, argv[5], &secTag) != TCL_OK) {
-    opserr << OpenSees::PromptValueError << "invalid section tag " << argv[5] << "\n";
+    opserr << OpenSees::PromptValueError 
+           << "invalid section tag " << argv[5] 
+           << OpenSees::SignalMessageEnd;
     return TCL_ERROR;
   }
 
@@ -587,7 +594,8 @@ TclCommand_addTwoNodeLinkSection(ClientData clientData, Tcl_Interp *interp,
       builder->getTypedObject<FrameSection>(secTag);
   if (theSection == nullptr) {
     opserr << OpenSees::PromptValueError
-           << "no SectionForceDeformation with tag " << secTag << "\n";
+           << "no SectionForceDeformation with tag " << secTag 
+           << "\n";
     return TCL_ERROR;
   }
 
@@ -631,7 +639,7 @@ TclCommand_addTwoNodeLinkSection(ClientData clientData, Tcl_Interp *interp,
           return TCL_ERROR;
         }
         for (int k=2; k<4; ++k) {
-          if (Tcl_GetDouble(interp, argv[i++], &Mratio(k)) != TCL_OK) {
+          if (ReadFloat(interp, argv[i++], &Mratio(k)) != TCL_OK) {
             opserr << OpenSees::PromptValueError << "invalid -pDelta value\n";
             return TCL_ERROR;
           }
@@ -642,7 +650,7 @@ TclCommand_addTwoNodeLinkSection(ClientData clientData, Tcl_Interp *interp,
           return TCL_ERROR;
         }
         for (int k=0; k<4; ++k) {
-          if (Tcl_GetDouble(interp, argv[i++], &Mratio(k)) != TCL_OK) {
+          if (ReadFloat(interp, argv[i++], &Mratio(k)) != TCL_OK) {
             opserr << OpenSees::PromptValueError << "invalid -pDelta value\n";
             return TCL_ERROR;
           }
@@ -660,22 +668,23 @@ TclCommand_addTwoNodeLinkSection(ClientData clientData, Tcl_Interp *interp,
                  << OpenSees::SignalMessageEnd;
           return TCL_ERROR;
         }
-        if (Tcl_GetDouble(interp, argv[i++], &sDistI(0)) != TCL_OK) {
+        if (ReadFloat(interp, argv[i++], &sDistI(0)) != TCL_OK) {
           opserr << OpenSees::PromptValueError 
                  << "invalid shearDist value"
                  << OpenSees::SignalMessageEnd;
           return TCL_ERROR;
         }
         // sDistI(1) stays 0.5 as in your original
-      } else {
+      }
+      else {
         if (i + 2 > argc) {
           opserr << OpenSees::PromptValueError 
                  << "insufficient data for shearDist"
                  << OpenSees::SignalMessageEnd;
           return TCL_ERROR;
         }
-        if (Tcl_GetDouble(interp, argv[i++], &sDistI(0)) != TCL_OK ||
-            Tcl_GetDouble(interp, argv[i++], &sDistI(1)) != TCL_OK) {
+        if (ReadFloat(interp, argv[i++], &sDistI(0)) != TCL_OK ||
+            ReadFloat(interp, argv[i++], &sDistI(1)) != TCL_OK) {
           opserr << OpenSees::PromptValueError
                  << "invalid shearDist"
                  << OpenSees::SignalMessageEnd;
@@ -697,7 +706,7 @@ TclCommand_addTwoNodeLinkSection(ClientData clientData, Tcl_Interp *interp,
                << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i++], &mass) != TCL_OK) {
+      if (ReadFloat(interp, argv[i++], &mass) != TCL_OK) {
         opserr << OpenSees::PromptValueError
                << "invalid -mass value"
                << OpenSees::SignalMessageEnd;
