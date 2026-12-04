@@ -17,18 +17,41 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-
+//
 // Written: fmk
 // Revision: A
 //
-// Purpose: This file contains the declarations of all class tags used.
-
-#ifndef classTags_h
-#define classTags_h
-
+// Description: This file contains the declarations of all class tags used.
+//
+#pragma once
 
 
 #define ACTOR_TAGS_SUBDOMAIN 1
+
+#define MATRIX_TAG_Matrix 	1
+#define VECTOR_TAG_Vector 	1
+#define ID_TAG_ID 		1
+
+#define HANDLER_TAG_PlainHandler 			1
+#define HANDLER_TAG_LagrangeConstraintHandler   	2
+#define HANDLER_TAG_PenaltyConstraintHandler    	3
+#define HANDLER_TAG_TransformationConstraintHandler    	4
+#define HANDLER_TAG_PenaltyHandlerNoHomoSPMultipliers   5
+#define HANDLER_TAG_AutoConstraintHandler    6
+
+#define NUMBERER_TAG_DOF_Numberer      	1
+#define NUMBERER_TAG_PlainNumberer 	2
+#define NUMBERER_TAG_ParallelNumberer 	3
+
+#define GraphNUMBERER_TAG_RCM   		1
+
+#define GraphNUMBERER_TAG_SimpleNumberer   	2
+#define GraphNUMBERER_TAG_MyRCM   		3
+#define GraphNUMBERER_TAG_Metis   		4
+#define GraphNUMBERER_TAG_AMD   		5
+
+
+#define AnaMODEL_TAGS_AnalysisModel 	1
 
 #define DMG_TAG_HystereticEnergy 1
 #define DMG_TAG_ParkAng          2
@@ -64,9 +87,9 @@
 #define TSERIES_TAG_TriangleSeries       10
 #define TSERIES_TAG_PeerMotion       11
 #define TSERIES_TAG_PeerNGAMotion       12
-#define TSERIES_TAG_PathTimeSeriesThermal  13  //L.Jiang [ SIF ]
+#define TSERIES_TAG_PathTimeSeriesThermal  13
 #define TSERIES_TAG_RampSeries  14  //CDM
-#define TSERIES_TAG_MPAccSeries       15 //Tang.S[SEU]
+#define TSERIES_TAG_MPAccSeries       15
 
 #define PARAMETER_TAG_Parameter			   1
 #define PARAMETER_TAG_MaterialStageParameter       2
@@ -85,7 +108,7 @@
 #define MAT_TAG_Steel01				 5
 #define MAT_TAG_Hardening			 6
 #define MAT_TAG_Hysteretic			 7
-#define MAT_TAG_HystereticSM		1969  // Silvia Mazzoni, 2022
+#define MAT_TAG_HystereticSM		1969
 #define MAT_TAG_OOHysteretic  	1976
 #define MAT_TAG_EPPGap				 8
 #define MAT_TAG_Viscous				 9
@@ -174,15 +197,15 @@
 #define MAT_TAG_BilinearOilDamper               89
 #define MAT_TAG_ConcreteCM                      90
 #define MAT_TAG_SteelMPF                        91
-#define MAT_TAG_ElasticMaterialThermal          92   //L.Jiang [SIF]
-#define MAT_TAG_SteelECThermal                  93   //L.Jiang [SIF]
-#define MAT_TAG_StainlessECThermal              94   //L.Jiang [SIF]
-#define MAT_TAG_ConcreteECThermal               95   //L.Jiang [SIF]
+#define MAT_TAG_ElasticMaterialThermal          92
+#define MAT_TAG_SteelECThermal                  93
+#define MAT_TAG_StainlessECThermal              94 
+#define MAT_TAG_ConcreteECThermal               95
 #define MAT_TAG_BoucWenOriginal                 96
 #define MAT_TAG_DamperMaterial                  97
-#define MAT_TAG_SPSW02                          98   //SAJalali
-#define MAT_TAG_Steel02Fatigue                  99 //nassermarafi
-#define MAT_TAG_Concrete02IS                    100 //nassermarafi
+#define MAT_TAG_SPSW02                          98
+#define MAT_TAG_Steel02Fatigue                  99
+#define MAT_TAG_Concrete02IS                    100
 #define MAT_TAG_ConfinedConcrete01              101
 #define MAT_TAG_ElasticPowerFunc                102
 #define MAT_TAG_UVCuniaxial                     103
@@ -203,7 +226,7 @@
 #define MAT_TAG_PySimple3                    215
 #define MAT_TAG_PlateBearingConnectionThermal 216
 #define MAT_TAG_ASD_SMA_3K                    217
-#define MAT_TAG_SteelFractureDI			218 // galvisf
+#define MAT_TAG_SteelFractureDI			218
 #define MAT_TAG_Masonry 219
 #define MAT_TAG_Masonryt 220
 #define MAT_TAG_Trilinwp 221
@@ -320,10 +343,10 @@
 #define SEC_TAG_DoubleMembranePlateFiberSection 29
 #define SEC_TAG_NDFiberSectionWarping2d         30
 #define SEC_TAG_Elliptical2                     31
-#define SEC_TAG_FiberSection3dThermal           32   // L.Jiang[SIF]
-#define SEC_TAG_FiberSectionGJThermal           33   // L.Jiang[SIF]
-#define SEC_TAG_MembranePlateFiberSectionThermal 34  // L.Jiang[SIF]
-#define SEC_TAG_LayeredShellFiberSectionThermal 35     //L.Jiang[SIF]
+#define SEC_TAG_FiberSection3dThermal           32
+#define SEC_TAG_FiberSectionGJThermal           33
+#define SEC_TAG_MembranePlateFiberSectionThermal 34
+#define SEC_TAG_LayeredShellFiberSectionThermal 35
 #define SEC_TAG_BiaxialHysteretic 36
 #define SEC_TAG_ElasticTube3d 37
 #define SEC_TAG_CreepSection 38
@@ -477,16 +500,11 @@
 #define ND_TAG_ManzariDafaliasPlaneStrainRO     14017
 // Stress Density material - C.McGann
 #define ND_TAG_stressDensity                  14018
-// PM4Sand material - L.Chen
 #define ND_TAG_PM4Sand                        14021
-// PM4Silt material - L.Chen
 #define ND_TAG_PM4Silt                        14022
-// J2CyclicBoundingSurface material - P. Arduino,  D.Turello
 #define ND_TAG_J2CyclicBoundingSurface            14023
 #define ND_TAG_J2CyclicBoundingSurface3D          14024
 #define ND_TAG_J2CyclicBoundingSurfacePlaneStrain 14025
-
-// MultiaxialCyclicPlasticity, add by Gang Wang
 #define ND_TAG_MultiaxialCyclicPlasticity             10031
 #define ND_TAG_MultiaxialCyclicPlasticity3D           10032
 #define ND_TAG_MultiaxialCyclicPlasticityAxiSymm      10033
@@ -587,10 +605,10 @@
 #define LOAD_TAG_Beam2dThermalAction      11
 #define LOAD_TAG_Beam2dPartialUniformLoad 12
 #define LOAD_TAG_Beam3dPartialUniformLoad 121
-#define LOAD_TAG_Beam3dThermalAction      13 // L.Jiang [ SIF ]
-#define LOAD_TAG_ShellThermalAction       14 // L.Jiang [ SIF ]
-#define LOAD_TAG_NodalThermalAction       15 //L.Jiang [ SIF ]
-#define LOAD_TAG_ThermalActionWrapper     16 //L.Jiang [ SIF ]
+#define LOAD_TAG_Beam3dThermalAction      13
+#define LOAD_TAG_ShellThermalAction       14
+#define LOAD_TAG_NodalThermalAction       15
+#define LOAD_TAG_ThermalActionWrapper     16
 #define LOAD_TAG_LysmerVelocityLoader      17  //Jose Abell (UANDES)
 #define LOAD_TAG_IGAFollowerLoad      18  //Jose Abell (UANDES)
 
@@ -635,7 +653,7 @@
 #define ELE_TAG_LargeDispBeamColumn3d	30
 #define ELE_TAG_FourNodeQuad	        31
 #define ELE_TAG_FourNodeQuad3d	        32
-#define ELE_TAG_Tri31	                33    //Added by Roozbeh Geraili Mikola
+#define ELE_TAG_Tri31	                33
 #define ELE_TAG_BeamWithHinges2d        34
 #define ELE_TAG_BeamWithHinges3d        35
 #define ELE_TAG_EightNodeBrick          36
@@ -949,31 +967,6 @@ enum {
 #define CNSTRNT_TAG_Pressure_Constraint 8
 
 
-#define MATRIX_TAG_Matrix 	1
-#define VECTOR_TAG_Vector 	1
-#define ID_TAG_ID 		1
-
-#define HANDLER_TAG_PlainHandler 			1
-#define HANDLER_TAG_LagrangeConstraintHandler   	2
-#define HANDLER_TAG_PenaltyConstraintHandler    	3
-#define HANDLER_TAG_TransformationConstraintHandler    	4
-#define HANDLER_TAG_PenaltyHandlerNoHomoSPMultipliers   5
-#define HANDLER_TAG_AutoConstraintHandler    6
-
-#define NUMBERER_TAG_DOF_Numberer      	1
-#define NUMBERER_TAG_PlainNumberer 	2
-#define NUMBERER_TAG_ParallelNumberer 	3
-
-#define GraphNUMBERER_TAG_RCM   		1
-
-#define GraphNUMBERER_TAG_SimpleNumberer   	2
-#define GraphNUMBERER_TAG_MyRCM   		3
-#define GraphNUMBERER_TAG_Metis   		4
-#define GraphNUMBERER_TAG_AMD   		5
-
-
-#define AnaMODEL_TAGS_AnalysisModel 	1
-
 #define EquiALGORITHM_TAGS_Linear 		1
 #define EquiALGORITHM_TAGS_NewtonRaphson       	2
 #define EquiALGORITHM_TAGS_ModifiedNewton 	3
@@ -1210,5 +1203,3 @@ enum {
 
 
 #define CHANNEL_TAGS_FileDatastore	  1
-
-#endif
