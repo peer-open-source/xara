@@ -443,65 +443,6 @@ SimplifiedJ2::getCopy(const char* code)
 }
 
 
-int
-SimplifiedJ2::sendSelf(int commitTag, Channel& theChannel)
-{
-  static Vector data(7 + 6 + 6 + 6 + 6 + 1);
-  data(0) = this->getTag();
-  data(1) = ndm;
-  data(2) = G;
-  data(3) = K;
-  data(4) = sigmaY0;
-  data(5) = H_kin;
-  data(6) = H_iso;
-
-  data(7) = CsigmaY;
-
-  for (int i = 0; i < 6; i++) {
-    data(8 + i)      = Cstress(i);
-    data(8 + 6 + i)  = Cstrain(i);
-    data(8 + 12 + i) = CplastStrainDev(i);
-    data(8 + 18 + i) = CbackStress(i);
-  }
-
-  if (theChannel.sendVector(this->getDbTag(), commitTag, data) < 0) {
-    opserr << "SimplifiedJ2::sendSelf - failed to send vector to channel\n";
-    return -1;
-  }
-
-  return 0;
-}
-
-int
-SimplifiedJ2::recvSelf(int commitTag, Channel& theChannel, FEM_ObjectBroker& theBroker)
-{
-  static Vector data(7 + 6 + 6 + 6 + 6 + 1);
-  if (theChannel.recvVector(this->getDbTag(), commitTag, data) < 0) {
-    opserr << "SimplifiedJ2::recvSelf - failed to recv vector from channel\n";
-    return -1;
-  }
-
-  this->setTag((int)data(0));
-  ndm     = (int)data(1);
-  G       = data(2);
-  K       = data(3);
-  sigmaY0 = data(4);
-  H_kin   = data(5);
-  H_iso   = data(6);
-
-  CsigmaY = data(7);
-
-  for (int i = 0; i < 6; i++) {
-    Cstress(i)         = data(8 + i);
-    Cstrain(i)         = data(8 + 6 + i);
-    CplastStrainDev(i) = data(8 + 12 + i);
-    CbackStress(i)     = data(8 + 18 + i);
-  }
-
-  return 0;
-}
-
-
 Response*
 SimplifiedJ2::setResponse(const char** argv, int argc, OPS_Stream& s)
 {
@@ -538,31 +479,11 @@ SimplifiedJ2::getResponse(int responseID, Information& matInfo)
   case 3:
     return matInfo.setMatrix(theTangent);
 
-
   case 4:
     return matInfo.setVector(plastStrainDev);
-
   }
 
   return 0;
-}
-
-void
-SimplifiedJ2::Print(OPS_Stream& s, int flag)
-{
-  if (flag == OPS_PRINT_PRINTMODEL_JSON) {
-    s << OPS_PRINT_JSON_MATE_INDENT << "{";
-    s << "\"name\": " << this->getTag() << ", ";
-    s << "\"type\": \"" << this->getClassType() << "\", ";
-    s << "\"G\": " << G << ", ";
-    s << "\"K\": " << K << ", ";
-    s << "\"Fy\": " << sigmaY0 << ", ";
-    s << "\"Hiso\": " << H_iso << ", ";
-    s << "\"Hkin\": " << H_kin << ", ";
-    s << "\"density\": " << density;
-    s << "}";
-  }
-  return;
 }
 
 
@@ -608,4 +529,23 @@ SimplifiedJ2::updateParameter(int responseID, Information& eleInformation)
     }
     */
   return 0;
+}
+
+
+void
+SimplifiedJ2::Print(OPS_Stream& s, int flag)
+{
+  if (flag == OPS_PRINT_PRINTMODEL_JSON) {
+    s << OPS_PRINT_JSON_MATE_INDENT << "{";
+    s << "\"name\": " << this->getTag() << ", ";
+    s << "\"type\": \"" << this->getClassType() << "\", ";
+    s << "\"G\": " << G << ", ";
+    s << "\"K\": " << K << ", ";
+    s << "\"Fy\": " << sigmaY0 << ", ";
+    s << "\"Hiso\": " << H_iso << ", ";
+    s << "\"Hkin\": " << H_kin << ", ";
+    s << "\"density\": " << density;
+    s << "}";
+  }
+  return;
 }

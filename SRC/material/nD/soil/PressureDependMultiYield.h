@@ -1,6 +1,5 @@
 // $Revision: 1.22 $
 // $Date: 2007-03-30 01:52:10 $
-//>>>>>>> 1.7
 
 // $Source: /usr/local/cvs/OpenSees/SRC/material/nD/soil/PressureDependMultiYield.h,v $
 // Written: ZHY
@@ -102,10 +101,8 @@ public:
      const char *getType() const ;
 
      // Return ndm.
-     int getOrder() const ;
+     int getOrder() const override;
 
-     int sendSelf(int commitTag, Channel &);  
-     int recvSelf(int commitTag, Channel &, FEM_ObjectBroker &theBroker);    
      Response *setResponse (const char **argv, int argc, OPS_Stream &s);
      int getResponse (int responseID, Information &);
      void Print(OPS_Stream &s, int flag);

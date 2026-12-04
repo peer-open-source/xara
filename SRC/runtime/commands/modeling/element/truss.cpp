@@ -28,13 +28,14 @@
 #include <UniaxialMaterial.h>
 #include <ModelRegistry.h>
 // Elements
+#include <ExactTruss.h>
 #include <TrussSection.h>
 #include <CorotTruss.h>
 #include <CorotTrussSection.h>
 #include <FrameFiberSection3d.h>
-#include <FrameSolidSection3d.h>
 
-#ifdef _MSC_VER
+
+#if defined(_MSC_VER) && !defined(strcasecmp)
 #  include <string.h>
 #  define strcasecmp _stricmp
 #else
@@ -52,8 +53,9 @@ using namespace OpenSees;
 
 template <typename Positions>
 static int 
-CreateTruss(ClientData clientData, Tcl_Interp *interp, int argc, 
-                TCL_Char **argv)
+CreateTruss(ClientData clientData, 
+            Tcl_Interp *interp, ArgSize argc, 
+            TCL_Char **argv)
 {
   assert(clientData != nullptr);
 
@@ -83,6 +85,7 @@ CreateTruss(ClientData clientData, Tcl_Interp *interp, int argc,
   double area    = 0;
   UniaxialMaterial *material = nullptr;
   FrameSection *section = nullptr;
+  int strain_type = 1;
 
   //
   // 1. Parse nodes
@@ -106,16 +109,31 @@ CreateTruss(ClientData clientData, Tcl_Interp *interp, int argc,
   // 2. Keywords 
   //
   for (int i=node_end; i<argc; i++) {
-    if (strcmp(argv[i], "-rho") == 0) {
-      if (argc == ++i || Tcl_GetDouble(interp, argv[i], &rho) != TCL_OK) {
+    if (ArgMatch(argv[i], "-rho")) {
+      if (argc == ++i || ReadFloat(interp, argv[i], &rho) != TCL_OK) {
         opserr << OpenSees::PromptValueError
                << "failed to read density\n";
         return TCL_ERROR;
       }
       tracker.consume(Positions::Density);
     }
+    else if (ArgMatch(argv[i], "-strain")) {
+      if (i+1 >= argc) {
+        opserr << OpenSees::PromptValueError
+               << "Missing required argument for strain"
+               << OpenSees::SignalMessageEnd;
+        return TCL_ERROR;
+      }
+      i++;
+      if (Tcl_GetInt(interp, argv[i], &strain_type) != TCL_OK) {
+        // TODO: Allow for string input for strain type, e.g. "linear", "GL", etc.
+        opserr << OpenSees::PromptValueError
+               << "failed to read strain type\n";
+        return TCL_ERROR;
+      }
+    }
 
-    else if (strcmp(argv[i], "-section") == 0) {
+    else if (ArgMatch(argv[i], "-section")) {
       int sec;
       if (argc == ++i || Tcl_GetInt(interp, argv[i], &sec) != TCL_OK) {
         opserr << OpenSees::PromptValueError
@@ -131,7 +149,7 @@ CreateTruss(ClientData clientData, Tcl_Interp *interp, int argc,
       tracker.consume(Positions::Material);
     }
 
-    else if (strcmp(argv[i], "-material") == 0) {
+    else if (ArgMatch(argv[i], "-material")) {
       int mat;
       if (argc == ++i || Tcl_GetInt(interp, argv[i], &mat) != TCL_OK) {
         opserr << OpenSees::PromptValueError
@@ -146,7 +164,7 @@ CreateTruss(ClientData clientData, Tcl_Interp *interp, int argc,
     }
     else if ((strcasecmp(argv[i], "-A") == 0) ||
              (strcasecmp(argv[i], "-area") == 0)) {
-      if (argc == ++i || Tcl_GetDouble(interp, argv[i], &area) != TCL_OK) {
+      if (argc == ++i || ReadFloat(interp, argv[i], &area) != TCL_OK) {
         opserr << OpenSees::PromptValueError
                << "failed to read area\n";
         return TCL_ERROR;
@@ -233,7 +251,7 @@ CreateTruss(ClientData clientData, Tcl_Interp *interp, int argc,
       }
 
       case Positions::Density:
-        if (Tcl_GetDouble(interp, argv[i], &rho) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &rho) != TCL_OK) {
           opserr << OpenSees::PromptValueError
                  << "failed to read density\n";
           return TCL_ERROR;
@@ -267,7 +285,7 @@ CreateTruss(ClientData clientData, Tcl_Interp *interp, int argc,
         break;
       
       case Positions::Area:
-        if (Tcl_GetDouble(interp, argv[i], &area) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &area) != TCL_OK) {
           opserr << OpenSees::PromptValueError
                  << "failed to read area\n";
           return TCL_ERROR;
@@ -318,6 +336,7 @@ CreateTruss(ClientData clientData, Tcl_Interp *interp, int argc,
       }
       tracker.increment();
     }
+    opserr << OpenSees::SignalMessageEnd;
     return TCL_ERROR;
   }
 
@@ -326,7 +345,7 @@ CreateTruss(ClientData clientData, Tcl_Interp *interp, int argc,
   //
   bool free_section = false;
   if (section == nullptr) {
-    if (tracker.contains(Positions::Area)) {
+    if (!tracker.received(Positions::Area)) {
         opserr << OpenSees::PromptValueError
                << "missing required argument area\n";
         return TCL_ERROR;
@@ -341,6 +360,8 @@ CreateTruss(ClientData clientData, Tcl_Interp *interp, int argc,
     const double smass = 0.0;
     const bool use_mass = false;
     Frame::Shape shape(1,1);
+    shape.A = 1.0;
+    shape.E = 1.0;
     auto fiber_section = new FrameFiberSection3d(stag, 
                                                  numFibers, 
                                                  shape,
@@ -355,12 +376,12 @@ CreateTruss(ClientData clientData, Tcl_Interp *interp, int argc,
   //
   //
   int status = TCL_ERROR;
-  if (strstr(argv[1], "Corot") != nullptr && strstr(argv[1], "2") == nullptr) {
-    if (ndm != 3) {
-      opserr << OpenSees::PromptValueError
-             << "CorotTruss only valid in 3D\n";
-      return TCL_ERROR;
+  if (strcmp(argv[1], "ExactTruss") == 0) {
+    if (builder->getDomain()->addElement(new ExactTruss(tag, ndm, nodes[0], nodes[1], *section, rho, cMass, doRayleigh, strain_type))) {
+      status = TCL_OK;
     }
+  }
+  else if (strstr(argv[1], "Corot") != nullptr && strstr(argv[1], "2") == nullptr) {
 
     if (builder->getDomain()->addElement(new CorotTrussSection(tag, ndm, nodes[0], nodes[1], *section, rho, cMass, doRayleigh))) {
       status = TCL_OK;
@@ -382,11 +403,12 @@ CreateTruss(ClientData clientData, Tcl_Interp *interp, int argc,
 int
 TclCommand_addTruss(ClientData clientData, 
                     Tcl_Interp *interp,  
-                    Tcl_Size argc, 
+                    ArgSize argc, 
                     TCL_Char ** const argv)
 {
 
   if (strstr(argv[1], "ection") != nullptr || 
+      strstr(argv[1], "Exact") != nullptr ||
      ((strcasecmp(argv[1], "Truss") == 0) && (argc == 6))) {
     enum class Arguments : int {
         Tag,
@@ -421,5 +443,4 @@ TclCommand_addTruss(ClientData clientData,
     };
     return CreateTruss<Arguments>(clientData, interp, argc, argv);
   }
-
 }

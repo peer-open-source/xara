@@ -13,11 +13,8 @@
 // Written: cmp
 //          Stanford University
 //
-#pragma once 
+#pragma once
 #include <LoadPattern.h>
-
-#include <TaggedObject.h>
-#include <MovableObject.h>
 #include <Vector.h>
 
 class Domain;
@@ -95,7 +92,6 @@ private:
 
     int	   currentGeoTag;
     int    lastGeoSendTag;
-
 
     Vector *randomLoads;
     bool RVisRandomProcessDiscretizer;

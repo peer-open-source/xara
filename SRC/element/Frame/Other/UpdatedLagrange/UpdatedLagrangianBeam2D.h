@@ -19,8 +19,9 @@
 **                    Stanford University                             **
 ** ****************************************************************** **/
 
-
+//
 // UpdatedLagrangianBeam2D.h: interface for the UpdatedLagrangianBeam2D class
+//
 // Written: rkaul
 //
 // Description: This file contains the class definition for UpdatedLagrangianBeam2D.
@@ -56,7 +57,6 @@ public:
 
   //////////////////////////////////////////////////////////////////////
   // Overridden public methods, defined in Element class
-  // (see ~/OpenSees/SRC/element/Element.h)
   //////////////////////////////////////////////////////////////////////
  public:
   int update() override;
@@ -65,13 +65,13 @@ public:
   // methods dealing with nodes and number of external dof
   int		getNumExternalNodes(void) const;
   const	ID &getExternalNodes(void);
-  Node **getNodePtrs(void);
+  Node **getNodePtrs();
 
-  int		getNumDOF(void);
+  int		getNumDOF();
   virtual void setDomain(Domain *theDomain);
   
-  virtual int commitState(void);
-  virtual int revertToLastCommit(void);
+  virtual int commitState();
+  virtual int revertToLastCommit();
   
   // methods to return the current linearized stiffness,
   // damping and mass matrices
@@ -90,8 +90,8 @@ public:
 
   Response *setResponse(const char **argv, int argc, OPS_Stream&) override;
   int getResponse(int responseID, Information &eleInformation) override;
-  
- protected:
+
+protected:
   
   virtual void  getLocalStiff(Matrix &K)=0;
   virtual void  getLocalMass(Matrix &M)=0;
@@ -104,7 +104,7 @@ public:
   void    getTrialLocalDisp(Vector &lDisp);
   void    getTrialLocalForce(Vector &force);
   
-  virtual	void	updateState(void);
+  virtual	void	updateState();
 
   void  addInternalGeomStiff(Matrix &K);
   void  addExternalGeomStiff(Matrix &K);

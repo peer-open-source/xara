@@ -19,7 +19,6 @@
 //
 #include <assert.h>
 #include <Parsing.h>
-#include <runtimeAPI.h>
 #include <Logging.h>
 #include <StandardStream.h>
 #include <FileStream.h>
@@ -52,8 +51,6 @@
 #include <TransformationConstraintHandler.h>
 
 // numberers
-#include <numberer/DOF_Numberer.h>
-#include <numberer/PlainNumberer.h>
 #include "analysis.h"
 
 using namespace Xara;
@@ -86,7 +83,7 @@ XaraInit_AnalysisCommands(Tcl_Interp *interp, ModelRegistry& context)
 }
 
 //
-// command invoked to build an Analysis object
+// command invoked to build an Analysis
 //
 static int
 XaraCmd_analysis(ClientData clientData,
@@ -143,9 +140,6 @@ XaraCmd_analysis(ClientData clientData,
 }
 
 
-//
-// Command invoked to build the model, i.e. to invoke analyze()
-// on the Analysis object
 //
 static int
 XaraCmd_analyze(ClientData clientData, 
@@ -530,7 +524,7 @@ XaraCmd_damping(ClientData clientData,
       opserr << OpenSees::PromptValueError 
             << "same number of damping factors as modes must be "
                 "specified\n";
-  //  opserr << " same damping ratio will be applied to all\n";
+      //  opserr << " same damping ratio will be applied to all\n";
       return TCL_ERROR;
     }
 
@@ -1047,7 +1041,7 @@ XaraCmd_solveA(ClientData clientData, Tcl_Interp *interp, ArgSize argc, TCL_Char
   }
   Tcl_Free((char *)list_argv);
 
-  // opserr << "Solving Ax = b for x, where b = " << B << "\n";
+
   if (theSOE->solve(B, X) < 0) {
     opserr << OpenSees::PromptValueError
            << "applyA failed to apply matrix A to vector\n";

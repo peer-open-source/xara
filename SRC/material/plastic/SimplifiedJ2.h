@@ -1,15 +1,14 @@
+//===----------------------------------------------------------------------===//
 //
 // Written: Quan Gu and Zhijian Qiu
 // Created: 2013.7
-// Reference:JP Conte, MK. Jagannath, \Seismic relibility analysis of concrete
-// gravity dams, A Report on Research, Rice University, 1995.
-// 3D J2 plasticity model with linear isotropic and kinematic hardening
+// Reference:
+//   JP Conte, MK. Jagannath, \Seismic relibility analysis of concrete
+//   gravity dams, A Report on Research, Rice University, 1995.
+//   3D J2 plasticity model with linear isotropic and kinematic hardening
 //
-// -------------------
-
-
-#ifndef SimplifiedJ2_h
-#define SimplifiedJ2_h
+//===----------------------------------------------------------------------===//
+#pragma once
 
 #include <NDMaterial.h>
 #include <Matrix.h>
@@ -33,20 +32,17 @@ public:
   virtual ~SimplifiedJ2();
 
   const char*
-  getClassType() const override
-  {
+  getClassType() const override {
     return "SimplifiedJ2";
   }
 
   const char*
-  getType() const override
-  {
+  getType() const override {
     return "ThreeDimensional";
   }
 
   double
-  getRho()
-  {
+  getRho() override {
     return density;
   }
 
@@ -65,10 +61,11 @@ public:
   const Vector& getCommittedStress();
   const Vector& getCommittedStrain();
 
-  /*int setTrialStrain (const Tensor &v) {return 0;}
-    int setTrialStrain (const Tensor &v, const Tensor &r) {return 0;}
-    int setTrialStrainIncr (const Tensor &v) {return 0;}
-    int setTrialStrainIncr (const Tensor &v, const Tensor &r) {return 0;}
+  /*
+  int setTrialStrain (const Tensor &v) {return 0;}
+  int setTrialStrain (const Tensor &v, const Tensor &r) {return 0;}
+  int setTrialStrainIncr (const Tensor &v) {return 0;}
+  int setTrialStrainIncr (const Tensor &v, const Tensor &r) {return 0;}
   */
 
   int commitState();
@@ -78,9 +75,6 @@ public:
   NDMaterial* getCopy();
   NDMaterial* getCopy(const char* code);
 
-
-  int sendSelf(int commitTag, Channel&);
-  int recvSelf(int commitTag, Channel&, FEM_ObjectBroker&);
 
   Response* setResponse(const char** argv, int argc, OPS_Stream& s);
   int getResponse(int responseID, Information& matInformation);
@@ -133,5 +127,3 @@ private:
   static Vector tmpVector;
   static Matrix tmpMatrix;
 };
-
-#endif

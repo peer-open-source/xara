@@ -17,7 +17,6 @@
 // to enable backwards-compatible command behaviors.
 //
 #include <Parsing.h>
-#include <unordered_map>
 
 namespace Xara {
 
@@ -28,6 +27,8 @@ enum class XCP {
   XCP0003 = 3, // Use old determinant switching logic for static integrators
 
   XCP0004 = 4, // Use inconsistent tangent in PDelta
+
+  XCP0005 = 5, // Raise error on bad `fix` constraint.
 };
 
 

@@ -17,11 +17,7 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
-// $Revision: 1.3 $
-// $Date: 2007-06-08 00:38:39 $
-// $Source: /usr/local/cvs/OpenSees/SRC/material/uniaxial/Concrete02.cpp,v $
-                                                                      
+//
 // Written: fmk
 // Created: 03/06
 //
@@ -43,7 +39,6 @@
 #include <Concrete02.h>
 #include <OPS_Globals.h>
 #include <float.h>
-#include <Channel.h>
 #include <Information.h>
 
 
@@ -81,11 +76,13 @@ Concrete02::~Concrete02()
   // Does nothing
 }
 
+
 UniaxialMaterial*
 Concrete02::getCopy()
 {
   return new Concrete02(this->getTag(), fc, epsc0, fcu, epscu, rat, ft, Ets, density);
 }
+
 
 double
 Concrete02::getInitialTangent()
@@ -93,12 +90,13 @@ Concrete02::getInitialTangent()
   return 2.0*fc/epsc0;
 }
 
+
 int
 Concrete02::setTrialStrain(double trialStrain, double strainRate)
 {
   double  ec0 = fc * 2. / epsc0;
 
-  // retrieve concrete history variables
+  // retrieve history variables
 
   ecmin = ecminP;
   dept = deptP;
@@ -118,7 +116,8 @@ Concrete02::setTrialStrain(double trialStrain, double strainRate)
   if (eps < ecmin) {
     this->Compr_Envlp(eps, sig, e);
     ecmin = eps;
-  } else {;
+  }
+  else {
 
     // else, if the current strain is between the minimum strain and ept 
     // (which corresponds to zero stress) the material is in the unloading- 
@@ -148,7 +147,7 @@ Concrete02::setTrialStrain(double trialStrain, double strainRate)
     
     if (eps <= ept) {
       double sigmin = sigmm + er * (eps - ecmin);
-      double sigmax = er * .5f * (eps - ept);
+      double sigmax = er * 0.5 * (eps - ept);
       sig = sigP + ec0 * deps;
       e = ec0;
       if (sig <= sigmin) {
@@ -159,8 +158,8 @@ Concrete02::setTrialStrain(double trialStrain, double strainRate)
         sig = sigmax;
         e = 0.5 * er;
       }
-    } else {
-      
+    } 
+    else {
       // else, if the current strain is between ept and epn 
       // (which corresponds to maximum remaining tensile strength) 
       // the response corresponds to the reloading branch in tension 
@@ -263,85 +262,6 @@ Concrete02::revertToStart()
   return 0;
 }
 
-int 
-Concrete02::sendSelf(int commitTag, Channel &theChannel)
-{
-  static Vector data(13);
-  data(0) =fc;    
-  data(1) =epsc0; 
-  data(2) =fcu;   
-  data(3) =epscu; 
-  data(4) =rat;   
-  data(5) =ft;    
-  data(6) =Ets;   
-  data(7) =ecminP;
-  data(8) =deptP; 
-  data(9) =epsP;  
-  data(10) =sigP; 
-  data(11) =eP;   
-  data(12) = this->getTag();
-
-  if (theChannel.sendVector(this->getDbTag(), commitTag, data) < 0) {
-    opserr << "Concrete02::sendSelf() - failed to sendSelf\n";
-    return -1;
-  }
-  return 0;
-}
-
-int 
-Concrete02::recvSelf(int commitTag, Channel &theChannel, 
-	     FEM_ObjectBroker &theBroker)
-{
-
-  static Vector data(13);
-
-  if (theChannel.recvVector(this->getDbTag(), commitTag, data) < 0) {
-    opserr << "Concrete02::recvSelf() - failed to recvSelf\n";
-    return -1;
-  }
-
-  fc = data(0);
-  epsc0 = data(1);
-  fcu = data(2);
-  epscu = data(3);
-  rat = data(4);
-  ft = data(5);
-  Ets = data(6);
-  ecminP = data(7);
-  deptP = data(8);
-  epsP = data(9);
-  sigP = data(10);
-  eP = data(11);
-  this->setTag(data(12));
-
-  e = eP;
-  sig = sigP;
-  eps = epsP;
-  
-  return 0;
-}
-
-void 
-Concrete02::Print(OPS_Stream &s, int flag)
-{
-  if (flag == OPS_PRINT_PRINTMODEL_MATERIAL) {      
-    s << "Concrete02:(strain, stress, tangent) " << eps << " " << sig << " " << e << "\n";
-  }
-
-  if (flag == OPS_PRINT_PRINTMODEL_JSON) {
-    s << OPS_PRINT_JSON_MATE_INDENT << "{";
-    s << "\"name\": " << this->getTag() << ", ";
-    s << "\"type\": \"Concrete02\", ";
-    s << "\"Ec\": " << 2.0*fc/epsc0 << ", ";
-    s << "\"fc\": " << fc << ", ";
-    s << "\"epsc\": " << epsc0 << ", ";
-    s << "\"fcu\": " << fcu << ", ";
-    s << "\"epscu\": " << epscu << ", ";
-    s << "\"ratio\": " << rat << ", ";
-    s << "\"ft\": " << ft << ", ";
-    s << "\"Ets\": " << Ets << "}";
-  }
-}
 
 
 void
@@ -431,4 +351,27 @@ Concrete02::getVariable(const char *varName, Information &theInfo)
     return 0;
   } else
     return -1;
+}
+
+
+void 
+Concrete02::Print(OPS_Stream &s, int flag)
+{
+  if (flag == OPS_PRINT_PRINTMODEL_MATERIAL) {      
+    s << "Concrete02:(strain, stress, tangent) " << eps << " " << sig << " " << e << "\n";
+  }
+
+  if (flag == OPS_PRINT_PRINTMODEL_JSON) {
+    s << OPS_PRINT_JSON_MATE_INDENT << "{";
+    s << "\"name\": " << this->getTag() << ", ";
+    s << "\"type\": \"Concrete02\", ";
+    s << "\"Ec\": " << 2.0*fc/epsc0 << ", ";
+    s << "\"fc\": " << fc << ", ";
+    s << "\"epsc\": " << epsc0 << ", ";
+    s << "\"fcu\": " << fcu << ", ";
+    s << "\"epscu\": " << epscu << ", ";
+    s << "\"ratio\": " << rat << ", ";
+    s << "\"ft\": " << ft << ", ";
+    s << "\"Ets\": " << Ets << "}";
+  }
 }

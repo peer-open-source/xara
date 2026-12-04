@@ -35,26 +35,23 @@
 
 class DrainPinch1Material : public DrainMaterial
 {
- public:
+public:
   DrainPinch1Material(int tag,
-		      double E, double fyp, double fyn, double alpha,
-		      double ecaps, double ecapk, double ecapa, double ecapd,
-		      double cs, double ck, double ca, double cd,
-		      double capSlope, double capDispP, double capDispN,
-		      double fpp, double fpn, double pinch, double res, double beto = 0.0);
-    DrainPinch1Material(int tag, const Vector &input, double beto = 0.0);
-    DrainPinch1Material(void);
-    virtual ~DrainPinch1Material();
+        double E, double fyp, double fyn, double alpha,
+        double ecaps, double ecapk, double ecapa, double ecapd,
+        double cs, double ck, double ca, double cd,
+        double capSlope, double capDispP, double capDispN,
+        double fpp, double fpn, double pinch, double res, double beto = 0.0);
+  DrainPinch1Material(int tag, const Vector &input, double beto = 0.0);
+  DrainPinch1Material();
+  virtual ~DrainPinch1Material();
     
-  const char *getClassType(void) const {return "DrainPinch1Material";};
-    int revertToStart(void);
-    
-    UniaxialMaterial *getCopy(void);
-    
-  private:
+  const char *getClassType() const {return "DrainPinch1Material";}
+  int revertToStart();
+  
+  UniaxialMaterial *getCopy();
 
 };
-
 
 #endif
 

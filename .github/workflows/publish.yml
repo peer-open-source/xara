@@ -1,0 +1,218 @@
+name: Publish wheels
+
+# Failed overall test runs are valid: only successfully tested targets upload.
+on:
+  workflow_dispatch:
+    inputs:
+      run_ids:
+        description: "Test wheels run IDs, comma-separated; later IDs override earlier targets"
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-pypi
+  cancel-in-progress: false
+
+jobs:
+  assemble:
+    name: Assemble and validate release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install wheel metadata parser
+        run: python -m pip install packaging
+
+      # No source checkout or execution of code from the downloaded artifacts.
+      - name: Select tested wheels from test runs
+        shell: python
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TEST_RUN_IDS: ${{ inputs.run_ids }}
+        run: |
+          import hashlib
+          import io
+          import json
+          import os
+          import re
+          import subprocess
+          import zipfile
+          from email.parser import BytesParser
+          from pathlib import Path
+          from packaging.utils import canonicalize_name, parse_wheel_filename
+          from packaging.version import Version
+
+          def require(condition, message):
+              if not condition:
+                  raise RuntimeError(message)
+
+          def api(path, binary=False):
+              data = subprocess.check_output(["gh", "api", path])
+              return data if binary else json.loads(data)
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          run_ids = re.split(r"[,\s]+", os.environ["TEST_RUN_IDS"].strip())
+          require(all(re.fullmatch(r"[1-9][0-9]*", rid) for rid in run_ids),
+                  "Supply numeric test run IDs separated by commas or whitespace")
+          require(len(run_ids) == len(set(run_ids)), "Each run ID should appear only once")
+          platforms = ["linux-x86_64", "macos-arm64", "macos-x86_64", "windows-x86_64"]
+          pythons = ["cp310", "cp311", "cp312", "cp313"]
+          expected = set(platforms)
+          pattern = re.compile(
+              r"tested-wheels-(linux-x86_64|macos-arm64|macos-x86_64|windows-x86_64)"
+              r"-attempt-([1-9][0-9]*)"
+          )
+          selected = {}
+          for rid in run_ids:
+              run = api(f"repos/{repo}/actions/runs/{rid}")
+              require(run["path"].split("@", 1)[0] == ".github/workflows/test-wheels.yml",
+                      f"Run {rid} is not from test-wheels.yml")
+              require(run["event"] == "workflow_dispatch", f"Run {rid} was not manually triggered")
+              require(run["status"] == "completed", f"Wait for run {rid} to finish before publishing")
+              # Do not require overall success: another target may have failed.
+              candidates = {}
+              page = 1
+              while True:
+                  artifacts = api(f"repos/{repo}/actions/runs/{rid}/artifacts?per_page=100&page={page}")["artifacts"]
+                  for artifact in artifacts:
+                      match = pattern.fullmatch(artifact["name"])
+                      if not match:
+                          continue
+                      target, attempt = match.groups()
+                      record = (int(attempt), artifact["id"], artifact, run)
+                      if target not in candidates or record[:2] > candidates[target][:2]:
+                          candidates[target] = record
+                  if len(artifacts) < 100:
+                      break
+                  page += 1
+              require(candidates, f"Run {rid} has no tested wheel artifacts")
+              # Input order is explicit precedence; never choose by filename alone.
+              selected.update(candidates)
+
+          missing = expected - selected.keys()
+          require(not missing, f"Missing targets: {sorted(missing)}. Build these and add their run IDs.")
+          destination = Path("dist")
+          destination.mkdir()
+          release = None
+          rows = []
+          for target in sorted(expected):
+              attempt, artifact_id, artifact, run = selected[target]
+              rid = run["id"]
+              require(not artifact["expired"], f"Artifact {artifact_id} expired; rebuild {target}")
+              archive = api(f"repos/{repo}/actions/artifacts/{artifact_id}/zip", binary=True)
+              with zipfile.ZipFile(io.BytesIO(archive)) as bundle:
+                  names = [info.filename for info in bundle.infolist() if not info.is_dir()]
+                  require(len(names) == 3 and "manifest.json" in names and "test.json" in names,
+                          f"Artifact {artifact_id} must contain exactly a wheel, manifest.json and test.json")
+                  manifest = json.loads(bundle.read("manifest.json"))
+                  result = json.loads(bundle.read("test.json"))
+                  filename = manifest["filename"]
+                  require(filename.endswith(".whl") and "/" not in filename and "\\" not in filename,
+                          f"Invalid wheel filename in artifact {artifact_id}")
+                  require(filename in names, f"Missing wheel {filename}")
+                  data = bundle.read(filename)
+
+              require(manifest["schema"] in (2, 3), f"Unsupported manifest in {artifact_id}")
+              require(manifest["repository"] == repo, f"Repository mismatch in {artifact_id}")
+              require(result["schema"] == 3 and result["repository"] == repo,
+                      f"Invalid test record in {artifact_id}")
+              require(result["test_run_id"] == rid and result["test_run_attempt"] == attempt,
+                      f"Test run identity mismatch in {artifact_id}")
+              require(result["test_workflow_sha"] == run["head_sha"], f"Test workflow commit mismatch in {artifact_id}")
+              require(result["build_run_id"] == manifest["run_id"] and result["build_run_attempt"] == manifest["run_attempt"]
+                      and result["source_sha"] == manifest["source_sha"] and result["platform"] == target,
+                      f"Build identity mismatch in {artifact_id}")
+              build_run = api(f"repos/{repo}/actions/runs/{manifest['run_id']}")
+              require(build_run["path"].split("@", 1)[0] == ".github/workflows/build-wheels.yml"
+                      and build_run["event"] == "workflow_dispatch" and build_run["status"] == "completed"
+                      and build_run["head_sha"] == manifest["workflow_sha"],
+                      f"Invalid originating build run in {artifact_id}")
+              require(manifest["platform"] == target and set(manifest["python_tags"]) == set(pythons)
+                      and set(result["python_tags"]) == set(pythons),
+                      f"Target or tested Python versions mismatch in {artifact_id}")
+              require(result["smoke_test"] == "passed", f"Smoke test did not pass for {target}")
+              require(result["benchmarks"] == "passed" and result["benchmark_python"] == "3.12"
+                      and re.fullmatch(r"[0-9a-f]{40}", result["benchmark_sha"] or ""),
+                      f"The selected {target} wheel must have passed the Python 3.12 benchmark suite")
+              ignored = [] if target == "linux-x86_64" else [
+                  "frame-0302/test_frame_0302.py",
+                  "frame-0303/test_fiber_0303.py",
+                  "frame-1301/test_frame_1301.py",
+              ]
+              require(result["benchmark_ignored_files"] == ignored,
+                      f"Unexpected benchmark exclusions for {target}")
+              require(re.fullmatch(r"[0-9a-f]{40}", manifest["source_sha"]), "Invalid source commit")
+              identity = (canonicalize_name(manifest["project"]),
+                          str(Version(manifest["version"])), manifest["source_sha"])
+              require(identity[0] == "opensees", f"Unexpected project: {identity[0]}")
+              if release is None:
+                  release = identity
+              require(identity == release, f"Mixed package versions or source commits: {identity} != {release}")
+              require(hashlib.sha256(data).hexdigest() == manifest["sha256"] == result["wheel_sha256"], f"Checksum mismatch: {filename}")
+
+              name, version, build, tags = parse_wheel_filename(filename)
+              require((name, str(version)) == release[:2], f"Wheel metadata mismatch: {filename}")
+              platform = target
+              def platform_matches(tag):
+                  if platform == "linux-x86_64":
+                      return tag.startswith("manylinux") and tag.endswith("_x86_64")
+                  if platform.startswith("macos-"):
+                      return tag.startswith("macosx_") and tag.endswith("_" + platform.removeprefix("macos-"))
+                  return tag == "win_amd64"
+              require({tag.interpreter for tag in tags} == set(pythons)
+                      and all(tag.abi == "none" and platform_matches(tag.platform) for tag in tags),
+                      f"Wheel tags do not match {target}: {filename}")
+              with zipfile.ZipFile(io.BytesIO(data)) as wheel:
+                  metadata = [n for n in wheel.namelist() if n.endswith(".dist-info/METADATA")]
+                  require(len(metadata) == 1, f"Invalid wheel metadata: {filename}")
+                  fields = BytesParser().parsebytes(wheel.read(metadata[0]))
+                  require((canonicalize_name(fields["Name"]), str(Version(fields["Version"]))) == release[:2],
+                          f"Internal wheel metadata mismatch: {filename}")
+              require(not (destination / filename).exists(), f"Duplicate wheel: {filename}")
+              (destination / filename).write_bytes(data)
+              rows.append(f"| {platform} | {manifest['run_id']} | {rid} | {attempt} | `{filename}` |")
+
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+              summary.write(f"Validated **{release[0]} {release[1]}**, source `{release[2]}`.\n\n")
+              summary.write("All four wheels passed smoke tests on Python 3.10–3.13 and the Python 3.12 benchmarks; non-Ubuntu runs exclude three JAX-dependent files.\n\n")
+              summary.write("| Platform | Build run | Test run | Test attempt | Wheel |\n")
+              summary.write("| --- | --- | --- | --- | --- |\n" + "\n".join(rows) + "\n")
+
+      - name: Save validated release for publication
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-wheels
+          path: dist/*.whl
+          if-no-files-found: error
+          # A partial rerun of publish can reuse this artifact; a rerun of
+          # assemble replaces it only after the entire release validates.
+          overwrite: true
+          retention-days: 90
+
+  publish:
+    name: Publish to PyPI
+    needs: assemble
+    runs-on: ubuntu-24.04
+    environment:
+      name: pypi
+      url: https://pypi.org/project/opensees/
+    permissions:
+      id-token: write
+    steps:
+      - name: Download validated release
+        uses: actions/download-artifact@v7
+        with:
+          name: release-wheels
+          path: dist
+
+      - name: Upload to PyPI using Trusted Publishing
+        uses: pypa/gh-action-pypi-publish@release/v1

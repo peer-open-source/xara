@@ -46,14 +46,14 @@ class NodeResponseParameter : public Parameter
   virtual int update(int newValue); 
   virtual int update(double newValue); 
   //virtual int activate(bool active);
-  virtual double getValue(void);
+  virtual double getValue();
   virtual void setValue(double newValue);
 
-  virtual bool isImplicit(void);
+  virtual bool isImplicit();
   virtual double getSensitivity(int index);
-  virtual double getPerturbation(void);
-  virtual const char *getType(void) {return "FEResponse";}
-  virtual int getPointerTag(void);
+  virtual double getPerturbation();
+  virtual const char *getType() {return "FEResponse";}
+  virtual int getPointerTag();
 
   virtual void setDomain(Domain *theDomain);
   virtual int sendSelf(int commitTag, Channel &theChannel);  

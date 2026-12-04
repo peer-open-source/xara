@@ -203,12 +203,8 @@ public:
 	int revertToStart(void);
 
 	// copy and others...
-	UniaxialMaterial* getCopy(void);
-	void Print(OPS_Stream& s, int flag = 0);
-
-	// send/recv self
-	int sendSelf(int commitTag, Channel& theChannel);
-	int recvSelf(int commitTag, Channel& theChannel, FEM_ObjectBroker& theBroker);
+	UniaxialMaterial* getCopy();
+	void Print(OPS_Stream& s, int flag);
 
 	// parameters and responses
 	int setParameter(const char** argv, int argc, Parameter& param);

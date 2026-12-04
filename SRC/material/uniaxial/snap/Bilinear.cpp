@@ -34,14 +34,12 @@
 //////////////////////////////////////////////////////////////////////
 
 #include <Bilinear.h>
-#include <Channel.h>
 #include <Parameter.h>
 
 #include <stdlib.h>
 #include <math.h>
 #include <string.h>
 
-#define DEBG 0
 
 //////////////////////////////////////////////////////////////////////
 // Construction/Destruction
@@ -128,33 +126,7 @@ Bilinear::Bilinear(int tag, Vector inputParam  ,DamageModel *strength,DamageMode
 		opserr << "Error: Bilinear::Bilinear  : Residual must be positive and less than 1.0\n" << "\a";
 		ErrorFlag =1;
     }
-	
-	if ( DEBG ==1 )
-    {
-		// Open an output file for debugging
-		char FileName[20];						// debugging
-		sprintf(FileName, "Bilinear%d.out", tag);
-		OutputFile = fopen ( FileName , "w" );	// debugging
-		fprintf( OutputFile , "Constructor called\n" );	// debugging
-		fprintf( OutputFile , "elstk = %f\n",inputParam[0]);
-		fprintf( OutputFile , "fyieldPos = %f\n",inputParam[1]);
-		fprintf( OutputFile , "fyieldNeg = %f\n",inputParam[2]);
-		fprintf( OutputFile , "alfa = %f\n",inputParam[3]);
-		fprintf( OutputFile , "alfaCap = %f\n",inputParam[4]);
-		fprintf( OutputFile , "capDispPos = %f\n",inputParam[5]);
-		fprintf( OutputFile , "capDispNeg = %f\n",inputParam[6]);
-		fprintf( OutputFile , "flagCapenv = %d\n",(int) inputParam[7]);
-		fprintf( OutputFile , "Resfac = %f\n",inputParam[8]);
-    }
-	
-	
-	if ( DEBG ==2 )
-    {
-		// Open an output file for debugging
-		char FileName[20];						// debugging
-		sprintf(FileName, "Bilinear%d.out", tag);
-		OutputFile = fopen ( FileName , "w" );	// debugging
-    }
+
 
 	if ( ErrorFlag == 1 )    {
 		opserr << "Error: Bilinear::Bilinear  : Error: check the input values\n" << "\a";	
@@ -197,17 +169,12 @@ Bilinear::Bilinear(int tag, Vector inputParam  ,DamageModel *strength,DamageMode
 Bilinear::Bilinear()
   :UniaxialMaterial(0,MAT_TAG_SnapBilinear)
 {
-	if ( DEBG ==1 ) fprintf( OutputFile , "Empty constructor called\n" );	// debugging
+
 }
 
 
 Bilinear::~Bilinear()
 {
-	if ( DEBG == 1 || DEBG == 2 )
-    {
-		fprintf( OutputFile , "Distructor called\n" );		// debugging
-		fclose( OutputFile );						// debugging
-    }
 
 	if ( StrDamage != 0 ) delete StrDamage;
 	if ( StfDamage != 0 ) delete StfDamage;
@@ -217,7 +184,6 @@ Bilinear::~Bilinear()
 
 int Bilinear::revertToStart()
 {
-	if ( DEBG ==1 ) fprintf( OutputFile , "Revert to start\n" );		// debugging
 
 	hsLastCommit[0] =  0.0;													// dP
 	hsLastCommit[1] =  0.0;													// fP
@@ -244,13 +210,7 @@ int Bilinear::revertToStart()
 	if ( StrDamage != NULL ) StrDamage->revertToStart();
 	if ( StfDamage != NULL ) StfDamage->revertToStart();
 	if ( CapDamage != NULL ) CapDamage->revertToStart();
-	
-	if ( DEBG == 1 || DEBG == 2 )
-    {
-		if ( StrDamage != NULL ) fprintf( OutputFile , "%f" ,StrDamage->getDamage() );		// debugging
-		if ( StfDamage != NULL ) fprintf( OutputFile , "\t%f" , StfDamage->getDamage() );		// debugging
-		if ( CapDamage != NULL ) fprintf( OutputFile , "\t%f\n" , CapDamage->getDamage() );		// debugging
-    }
+
 
 	return 0;
 }
@@ -258,7 +218,6 @@ int Bilinear::revertToStart()
 
 void Bilinear::Print(OPS_Stream &s, int flag)
 {
-	if ( DEBG ==1 ) fprintf( OutputFile , "Print\n" );	// debugging
 	s << "Bilinear Tag: " << this->getTag() << endln;
 	s << "d : " << hsTrial[0] << endln;
 	s << "f : " << hsTrial[1] << endln;
@@ -269,7 +228,6 @@ void Bilinear::Print(OPS_Stream &s, int flag)
 
 int Bilinear::revertToLastCommit()
 {
-	if ( DEBG ==1 ) fprintf( OutputFile , "Revert to last commit\n" );	// debugging
 	
 	for(int i=0; i<17; i++) {
 		hsTrial[i] = hsCommit[i];
@@ -285,14 +243,13 @@ int Bilinear::revertToLastCommit()
 
 int Bilinear::commitState()
 {
-	if ( DEBG ==1 ) fprintf( OutputFile , "Commit state\n" );	// debugging
 	
 	for(int i=0; i<17; i++) {
 		hsLastCommit[i] = hsCommit[i];
 		hsCommit[i] = hsTrial[i];
 	}
 
-		// Calling the damage object
+	// Calling the damage object
 	Vector InforForDamage(3);
 	InforForDamage(0) = hsCommit[0];
 	InforForDamage(1) = hsCommit[1];
@@ -319,57 +276,34 @@ int Bilinear::commitState()
 
 double Bilinear::getTangent()
 {
-	if ( DEBG ==1 ) {
-		fprintf( OutputFile , "Get tangent\n" );
-		fprintf( OutputFile , "tangent = %f\n",hsTrial[2]);
-	} // debugging
 	return hsTrial[2];
 }
 
-double Bilinear::getInitialTangent (void)
+double 
+Bilinear::getInitialTangent()
 {
-	if ( DEBG ==1 ) fprintf( OutputFile , "Get initial tangent\n" );	// debugging
 	return elstk;
 }
 
-double Bilinear::getStress()
+double 
+Bilinear::getStress()
 {
-	if ( DEBG ==1 ) {
-		fprintf( OutputFile , "Get stress\n" );
-		fprintf( OutputFile , "Stress = %f\n",hsTrial[1]);
-	}// debugging
 	return hsTrial[1];
 }
 
 
-double Bilinear::getStrain (void)
+double 
+Bilinear::getStrain()
 {
-	if ( DEBG ==1 ) {
-		fprintf( OutputFile , "Get strain\n" );
-		fprintf( OutputFile , "Strain = %f\n",hsTrial[0]);
-	}	// debugging
 	return hsTrial[0];
 }
 
 
-int Bilinear::recvSelf(int cTag, Channel &theChannel, 
-			       FEM_ObjectBroker &theBroker)
+
+
+UniaxialMaterial *
+Bilinear::getCopy()
 {
-	if ( DEBG ==1 ) fprintf( OutputFile , "Receive self\n" );	// debugging
-	return 0;
-}
-
-
-int Bilinear::sendSelf(int cTag, Channel &theChannel)
-{
-	if ( DEBG ==1 ) fprintf( OutputFile , "Send self\n" );	// debugging
-	return 0;
-}
-
-
-UniaxialMaterial *Bilinear::getCopy(void)
-{
-	if ( DEBG ==1 ) fprintf( OutputFile , "Get copy\n" );	// debugging
 	Vector inp(9);
 	
 	inp[0]  = elstk;
@@ -395,13 +329,9 @@ UniaxialMaterial *Bilinear::getCopy(void)
 }
 
 
-int Bilinear::setTrialStrain( double d, double strainRate)
+int 
+Bilinear::setTrialStrain( double d, double strainRate)
 {
-	if ( DEBG ==1 ){
-		fprintf( OutputFile , "Set trial displacement to %f\n" ,d);
-
-	}
-	// debugging
 	
 	// HYSTERETIC VARIABLES
 	double dP,fP,ekP,ekexcurs,fyPos,fyNeg,ekhard,cpPos,cpNeg,ekcap,dmax,dmin;
@@ -483,17 +413,15 @@ int Bilinear::setTrialStrain( double d, double strainRate)
 	ek = ekenvPos = ekenvNeg = ekexcurs;
 
 	// Calculate the envelopes
-	if ( f >= 0 )
-	{
+	if ( f >= 0 ) {
 		this->envelPosCap( ekexcurs, fyPos, ekhard, cpPos, ekcap, Resfac*fyieldPos, &fuPos, d, &fenvPos, &ekenvPos );
 		fenvNeg = 0.0; 
-	} else
-	{
+	}
+	else {
 		this->envelNegCap( ekexcurs, fyNeg, ekhard, cpNeg, ekcap, Resfac*fyieldNeg, &fuNeg, d, &fenvNeg, &ekenvNeg );
 		fenvPos = 0.0; 
 	}
 
-	if ( DEBG == 2 ) fprintf( OutputFile , "%f  %f  %f\n" , d , cpPos, fuPos );	// debugging
 
 	// Compare the predictor force with the envelope and correct the 
 	if ( f > fenvPos )
@@ -647,19 +575,6 @@ void Bilinear::envelPosCap( double ekelstk, double fy, double ekhard, double dca
 	fucap = fRes + (dcap - dmin) * ekhard;
 	dRes = dcap + ( fRes - fucap ) / ekcap;
 
-	
-	if ( DEBG ==1 )
-    {		
-		fprintf( OutputFile , "Positive envelope called\n" );	// debugging
-		fprintf( OutputFile , "dmin = %f\n",dmin);
-		fprintf( OutputFile , "dy = %f\n",dy);
-		fprintf( OutputFile , "fy = %f\n",fy);
-		fprintf( OutputFile , "dcap = %f\n",dcap);
-		fprintf( OutputFile , "fucap = %f\n",fucap);
-		fprintf( OutputFile , "dRes = %f\n",dRes);
-		fprintf( OutputFile , "fRes = %f\n",fRes);
-    }
-
 
 	if ( d < dmin ){
 		*f = fRes;
@@ -698,18 +613,7 @@ void Bilinear::envelNegCap( double ekelstk, double fy, double ekhard, double dca
 //	dcap = ( dcap < dy ) ? dcap : dy;
 	fucap = fRes + (dcap - dmax)*ekhard;
 	dRes = dcap + ( fRes - fucap ) / ekcap;
-	
-	if ( DEBG ==1 )
-    {		
-		fprintf( OutputFile , "Negative envelope called\n" );	// debugging
-		fprintf( OutputFile , "dRes = %f\n",dRes);
-		fprintf( OutputFile , "fRes = %f\n",fRes);
-		fprintf( OutputFile , "dcap = %f\n",dcap);
-		fprintf( OutputFile , "fucap = %f\n",fucap);
-		fprintf( OutputFile , "dy = %f\n",dy);
-		fprintf( OutputFile , "fy = %f\n",fy);
-		fprintf( OutputFile , "dmax = %f\n",dmax);
-    }
+
 		
 	if ( d > dmax ){
 		*f = fRes;

@@ -21,8 +21,6 @@
 #include <Domain.h>
 #include <Information.h>
 #include <Parameter.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <ElementResponse.h>
 #include <ElementalLoad.h>
 using namespace OpenSees;
@@ -457,20 +455,20 @@ EightNodeQuad::getResistingForce()
     //P.addMatrixTransposeVector(1.0, B, sigma, intWt(i)*intWt(j)*detJ);
     for (int alpha = 0, ia = 0; alpha < NEN; alpha++, ia += 2) {
 
-        P(ia) += dvol*(shp[0][alpha]*sigma(0) + shp[1][alpha]*sigma(2));
+      P(ia) += dvol*(shp[0][alpha]*sigma(0) + shp[1][alpha]*sigma(2));
 
-        P(ia+1) += dvol*(shp[1][alpha]*sigma(1) + shp[0][alpha]*sigma(2));
+      P(ia+1) += dvol*(shp[1][alpha]*sigma(1) + shp[0][alpha]*sigma(2));
 
-        // Subtract equiv. body forces from the nodes
-        //P = P - (N^ b) * intWt(i)*intWt(j) * detJ;
-        //P.addMatrixTransposeVector(1.0, N, b, -intWt(i)*intWt(j)*detJ);
-        if (applyLoad == 0) {
-            P(ia) -= dvol*(shp[2][alpha]*b[0]);
-            P(ia+1) -= dvol*(shp[2][alpha]*b[1]);
-        } else {
-            P(ia)   -= dvol*(shp[2][alpha]*appliedB[0]);
-            P(ia+1) -= dvol*(shp[2][alpha]*appliedB[1]);
-        }
+      // Subtract equiv. body forces from the nodes
+      //P = P - (N^ b) * intWt(i)*intWt(j) * detJ;
+      //P.addMatrixTransposeVector(1.0, N, b, -intWt(i)*intWt(j)*detJ);
+      if (applyLoad == 0) {
+          P(ia) -= dvol*(shp[2][alpha]*b[0]);
+          P(ia+1) -= dvol*(shp[2][alpha]*b[1]);
+      } else {
+          P(ia)   -= dvol*(shp[2][alpha]*appliedB[0]);
+          P(ia+1) -= dvol*(shp[2][alpha]*appliedB[1]);
+      }
     }
   }
 

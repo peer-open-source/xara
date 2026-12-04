@@ -58,6 +58,7 @@ class EigenSOE : public MovableObject
      EigenSOE(EigenSolver &, int classTag);
      EigenSOE(int classTag);
      virtual ~EigenSOE();
+     const char *getClassType() const override {return "EigenSOE";}
      
      virtual int solve(int numModes, bool generalized, bool findSmallest = true);
      virtual int setLinks(AnalysisModel &);    

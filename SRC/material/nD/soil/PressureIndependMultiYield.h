@@ -81,23 +81,16 @@ public:
 
      // Return an exact copy of itself.
      NDMaterial *getCopy();
-
-     // Return a copy of itself if "code"="PressureIndependMultiYield", otherwise return null.
      NDMaterial *getCopy(const char *code);
-
-     // Return the string "PressureIndependMultiYield".
-     const char *getType() const ;
+     const char *getType() const;
 
      // Return ndm.
      int getOrder() const ;
 
-     int sendSelf(int commitTag, Channel &theChannel);  
-     int recvSelf(int commitTag, Channel &theChannel, 
-		  FEM_ObjectBroker &theBroker);    
 
      Response *setResponse (const char **argv, int argc, OPS_Stream &s);
      int getResponse (int responseID, Information &matInformation);
-     void Print(OPS_Stream &s, int flag =0);
+     void Print(OPS_Stream &s, int flag);
 
      //void setCurrentStress(const Vector stress) { currentStress=T2Vector(stress); }
      int setParameter(const char **argv, int argc, Parameter &param);
@@ -106,7 +99,7 @@ public:
     // RWB; PyLiq1 & TzLiq1 need to see the excess pore pressure and initial stresses.
     friend class PyLiq1;
     friend class TzLiq1;
-    friend class QzLiq1; // Sumeet
+    friend class QzLiq1;
 
 private:
 	static int matCount;
@@ -180,10 +173,3 @@ private:
 };
 } // namespace OpenSees
 #endif
-
-
-
-
-
-
-

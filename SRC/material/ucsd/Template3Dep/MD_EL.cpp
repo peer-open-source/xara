@@ -291,7 +291,6 @@ void MDEvolutionLaw::UpdateAllVars( EPState *EPS, double dlamda) {
     if (tempd < -1.0 ) tempd = -1.0;
 
     double theta = acos( tempd ) / 3.0;
-    //cout << "Theta = " << theta << endlnn;
     
     //=========================================================================
     //calculate the alpha_theta_b and alpha_theta_d
@@ -417,8 +416,6 @@ double MDEvolutionLaw::getKp( EPState *EPS , double dummy) {
     double e = EPS->getScalarVar(3);
     double ec = getec_ref() - getLambda() * log( p/getp_ref() );
     double xi = e - ec;
-    //cout << "ec = " << ec << endlnn;
-    //cout << "xi = " << xi << endlnn;
 
     //Calculating the lode angle theta
     double J2_bar = r_bar.Jinvariant2();
@@ -428,7 +425,6 @@ double MDEvolutionLaw::getKp( EPState *EPS , double dummy) {
     if (tempd > 1.0 ) tempd = 1.0; //bug. if tempd = 1.00000000003, acos gives nan
     if (tempd < -1.0 ) tempd = -1.0;
     double theta = acos( tempd ) / 3.0;
-    //cout << "theta = " << theta << endlnn;
     
     //calculate the alpha_theta_b and alpha_theta_d
     double m = EPS->getScalarVar(1);
@@ -436,7 +432,6 @@ double MDEvolutionLaw::getKp( EPState *EPS , double dummy) {
 
     double cd = getke_d() / getkc_d();
     stresstensor alpha_theta_d = n("ij") * (g_WW(theta, c) * Mc + g_WW(theta, cd) * kc_d * xi - m) * pow(2.0/3.0, 0.5);
-    //cout << "alpha_theta_d " << alpha_theta_d<<" g_WW(theta, c) "<< g_WW(theta, c) << endlnn;
 
     double cb = getke_b() / getkc_b();
     if ( xi > 0.0 ) xi = 0.0;  // < -xi >

@@ -17,11 +17,11 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-
+//
 // $Revision: 1.0 $
 // $Date: 2012-05-28 22:03:16 $
 // $Source: /usr/local/cvs/OpenSees/SRC/material/nD/PlateFromPlaneStressMaterial.cpp,v $
-
+//
 //
 // Yuli Huang (yulihuang@gmail.com) & Xinzheng Lu (luxz@tsinghua.edu.cn)
 //
@@ -33,8 +33,6 @@ Earthquake Engineering & Structural Dynamics, 2013, 42(5): 705-723*/
 
 
 #include <PlateFromPlaneStressMaterial.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <MaterialResponse.h>
 #include <elementAPI.h>
 
@@ -84,14 +82,12 @@ OPS_ADD_RUNTIME_VPV(OPS_PlateFromPlaneStressMaterial)
   return mat;
 }
 
-//null constructor
 PlateFromPlaneStressMaterial::PlateFromPlaneStressMaterial()
  : NDMaterial(0, ND_TAG_PlateFromPlaneStressMaterial), strain(5)
 {
 }
 
 
-//full constructor
 PlateFromPlaneStressMaterial::PlateFromPlaneStressMaterial(int tag, NDMaterial& ndMat, double g)
  : NDMaterial(tag, ND_TAG_PlateFromPlaneStressMaterial), strain(5), gmod(g)
 {
@@ -110,7 +106,7 @@ PlateFromPlaneStressMaterial::~PlateFromPlaneStressMaterial()
 NDMaterial*
 PlateFromPlaneStressMaterial::getCopy()
 {
-  PlateFromPlaneStressMaterial* clone; //new instance of this class
+  PlateFromPlaneStressMaterial* clone;
 
   clone = new PlateFromPlaneStressMaterial(this->getTag(), *theMat, gmod);
 
@@ -142,7 +138,6 @@ PlateFromPlaneStressMaterial::getType() const
 }
 
 
-//swap history variables
 int
 PlateFromPlaneStressMaterial::commitState()
 {
@@ -160,9 +155,7 @@ PlateFromPlaneStressMaterial::revertToLastCommit()
 int
 PlateFromPlaneStressMaterial::revertToStart()
 {
-
   strain.Zero();
-
   return theMat->revertToStart();
 }
 
@@ -285,94 +278,6 @@ PlateFromPlaneStressMaterial::Print(OPS_Stream& s, int flag)
 }
 
 
-int
-PlateFromPlaneStressMaterial::sendSelf(int commitTag, Channel& theChannel)
-{
-  int res = 0;
-
-  int dataTag = this->getDbTag();
-
-  int matDbTag;
-
-  static ID idData(3);
-  idData(0) = dataTag;
-  idData(1) = theMat->getClassTag();
-  matDbTag  = theMat->getDbTag();
-  if (matDbTag == 0) {
-    matDbTag = theChannel.getDbTag();
-    theMat->setDbTag(matDbTag);
-  }
-  idData(2) = matDbTag;
-
-  res = theChannel.sendID(dataTag, commitTag, idData);
-  if (res < 0) {
-    opserr << "PlateFromPlaneStressMaterial::sendSelf() - failed to send data" << endln;
-    return res;
-  }
-
-  static Vector vecData(1);
-  vecData(0) = gmod;
-
-  res = theChannel.sendVector(dataTag, commitTag, vecData);
-  if (res < 0) {
-    opserr << "PlateFromPlaneStressMaterial::sendSelf() - failed to send data" << endln;
-    return res;
-  }
-
-  // now send the materials data
-  res += theMat->sendSelf(commitTag, theChannel);
-  if (res < 0)
-    opserr << "PlateFromPlaneStressMaterial::sendSelf() - failed to send material1" << endln;
-
-  return res;
-}
-
-int
-PlateFromPlaneStressMaterial::recvSelf(int commitTag,
-                                       Channel& theChannel,
-                                       FEM_ObjectBroker& theBroker)
-{
-  int res = 0;
-
-  int dataTag = this->getDbTag();
-
-  // recv an id containing the tag and associated materials class and db tags
-  static ID idData(3);
-  res = theChannel.recvID(dataTag, commitTag, idData);
-  if (res < 0) {
-    opserr << "PlateFromPlaneStressMaterial::sendSelf() - failed to receive id data" << endln;
-    return res;
-  }
-
-  this->setTag(idData(0));
-  int matClassTag = idData(1);
-  if (theMat->getClassTag() != matClassTag) {
-    if (theMat != 0)
-      delete theMat;
-    theMat = theBroker.getNewNDMaterial(matClassTag);
-    if (theMat == 0) {
-      opserr << "PlateFromPlaneStressMaterial::recvSelf() - failed to get a material of type: "
-             << matClassTag << endln;
-      return -1;
-    }
-  }
-  theMat->setDbTag(idData(2));
-
-  static Vector vecData(1);
-  res = theChannel.recvVector(dataTag, commitTag, vecData);
-  if (res < 0) {
-    opserr << "PlateFromPlaneStressMaterial::sendSelf() - failed to receive vector data" << endln;
-    return res;
-  }
-  gmod = vecData(0);
-
-  // now receive the materials data
-  res = theMat->recvSelf(commitTag, theChannel, theBroker);
-  if (res < 0)
-    opserr << "PlateFromPlaneStressMaterial::sendSelf() - failed to receive material1" << endln;
-
-  return res;
-}
 
 //setResponse - added by V.K. Papanikolaou [AUTh] - start
 Response*

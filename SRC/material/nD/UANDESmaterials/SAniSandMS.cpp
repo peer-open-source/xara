@@ -498,7 +498,7 @@ int SAniSandMS::revertToStart(void)
 
 
 NDMaterial*
-SAniSandMS::getCopy(void)
+SAniSandMS::getCopy()
 {
 	opserr << "SAniSandMS::getCopy -- subclass responsibility\n";
 	exit(-1);
@@ -506,7 +506,7 @@ SAniSandMS::getCopy(void)
 }
 
 const char*
-SAniSandMS::getType(void) const
+SAniSandMS::getType() const
 {
 	opserr << "SAniSandMS::getType -- subclass responsibility\n";
 	exit(-1);
@@ -514,7 +514,7 @@ SAniSandMS::getType(void) const
 }
 
 int
-SAniSandMS::getOrder(void) const
+SAniSandMS::getOrder() const
 {
 	opserr << "SAniSandMS::getOrder -- subclass responsibility\n";
 	exit(-1);
@@ -585,18 +585,6 @@ SAniSandMS::getResponse(int responseID, Information &matInfo)
 	}
 }
 
-int
-SAniSandMS::sendSelf(int commitTag, Channel &theChannel)
-{
-	return -1;
-}
-
-int
-SAniSandMS::recvSelf(int commitTag, Channel &theChannel,
-	FEM_ObjectBroker &theBroker)
-{
-	return -1;
-}
 
 void SAniSandMS::Print(OPS_Stream &s, int flag)
 {
@@ -1597,7 +1585,6 @@ void SAniSandMS::RungeKutta4(const Vector& CurStress, const Vector& CurStrain, c
 		else {
 
 			if (debugFlag)
-				// if (true) 
 				opserr << "+++ Successful increment: T = " << T << ", dT = " << dT << "  Error =  " << curStepError << endln;
 
 			NextElasticStrain -= dPStrain;

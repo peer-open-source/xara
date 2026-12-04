@@ -118,15 +118,15 @@ void * OPS_ADD_RUNTIME_VPV(OPS_ZeroLengthVG_HG)
     
     for (int i=0; i<numMats; i++) {
 
-      theMats[i] = OPS_getUniaxialMaterial(matTags(i));
-      theDampMats[i] = 0;
+      theMats[i] = OPS_GetUniaxialMaterial(matTags(i));
+      theDampMats[i] = nullptr;
 
       if (theMats[i] == 0) {
-	opserr << "WARNING no material " << matTags(i) <<
-	  "exitsts - element ZeroLengthVG_HG eleTag? iNode? jNode? " <<
-	  "-mat matID1? ... -dir dirMat1? .. " <<
-	  "<-orient x1? x2? x3? y1? y2? y3?>\n";
-	return 0;
+        opserr << "WARNING no material " << matTags(i) <<
+          "exitsts - element ZeroLengthVG_HG eleTag? iNode? jNode? " <<
+          "-mat matID1? ... -dir dirMat1? .. " <<
+          "<-orient x1? x2? x3? y1? y2? y3?>\n";
+        return 0;
       }
     }
 
@@ -167,56 +167,57 @@ void * OPS_ADD_RUNTIME_VPV(OPS_ZeroLengthVG_HG)
     double tol = 1.0e-12;
 
     while (OPS_GetNumRemainingInputArgs() > 0) {
-	type = OPS_GetString();
-	if (strcmp(type,"-doRayleigh") == 0) {
-	    doRayleighDamping = 1;
-	    if (OPS_GetNumRemainingInputArgs() > 0) {
-		numdata = 1;
-		if (OPS_GetIntInput(&numdata,&doRayleighDamping) < 0) {
-		    opserr<<"WARNING: invalid integer\n";
-		    return 0;
-		}
-	    }
-	} else if (strcmp(type,"-tol") == 0) {
-	    if (OPS_GetNumRemainingInputArgs() > 0) {
-		numdata = 1;
-		if (OPS_GetDoubleInput(&numdata,&tol) < 0) {
-		    opserr<<"WARNING: invalid integer\n";
-		    return 0;
-		}
-	    }
-	} else 	if (strcmp(type,"-dampMats") == 0)  {
-	  doRayleighDamping = 2;
-	  numdata = 1;
-	  int matType;
-	  for (int i=0; i<numMats; i++) {
-	    // the first one not an int
-	    if (OPS_GetIntInput(&numdata,&matType) < 0) {
-	      UniaxialMaterial *theMat = OPS_getUniaxialMaterial(matType);
-	      if (theMat == 0) {
-		opserr << "WARNING no damp material material " << matType << " for zeroLength ele: " << idata[0] << endln;
-		return 0;
-	      } else {
-		theDampMats[i] = theMat;
-	      }
-	    }
-	  }
+      type = OPS_GetString();
+      if (strcmp(type,"-doRayleigh") == 0) {
+          doRayleighDamping = 1;
+          if (OPS_GetNumRemainingInputArgs() > 0) {
+            numdata = 1;
+            if (OPS_GetIntInput(&numdata,&doRayleighDamping) < 0) {
+              opserr<<"WARNING: invalid integer\n";
+              return 0;
+            }
+          }
+      } 
+      else if (strcmp(type,"-tol") == 0) {
+          if (OPS_GetNumRemainingInputArgs() > 0) {
+            numdata = 1;
+            if (OPS_GetDoubleInput(&numdata,&tol) < 0) {
+                opserr<<"WARNING: invalid integer\n";
+                return 0;
+            }
+          }
+      } else 	if (strcmp(type,"-dampMats") == 0)  {
+        doRayleighDamping = 2;
+        numdata = 1;
+        int matType;
+        for (int i=0; i<numMats; i++) {
+          // the first one not an int
+          if (OPS_GetIntInput(&numdata,&matType) < 0) {
+            UniaxialMaterial *theMat = OPS_GetUniaxialMaterial(matType);
+            if (theMat == 0) {
+              opserr << "WARNING no damp material material " << matType << " for zeroLength ele: " << idata[0] << endln;
+              return 0;
+            } else {
+              theDampMats[i] = theMat;
+            }
+          }
+        }
 
-	} else if (strcmp(type,"-orient") == 0) {
-	    if (OPS_GetNumRemainingInputArgs() < 6) {
-		opserr<<"WARNING: insufficient orient values\n";
-		return 0;
-	    }
-	    numdata = 3;
-	    if (OPS_GetDoubleInput(&numdata,&x(0)) < 0) {
-		opserr<<"WARNING: invalid double input\n";
-		return 0;
-	    }
-	    if (OPS_GetDoubleInput(&numdata,&y(0)) < 0) {
-		opserr<<"WARNING: invalid double input\n";
-		return 0;
-	    }
-	}
+      } else if (strcmp(type,"-orient") == 0) {
+          if (OPS_GetNumRemainingInputArgs() < 6) {
+        opserr<<"WARNING: insufficient orient values\n";
+        return 0;
+          }
+          numdata = 3;
+          if (OPS_GetDoubleInput(&numdata,&x(0)) < 0) {
+        opserr<<"WARNING: invalid double input\n";
+        return 0;
+          }
+          if (OPS_GetDoubleInput(&numdata,&y(0)) < 0) {
+        opserr<<"WARNING: invalid double input\n";
+        return 0;
+          }
+      }
     }
 
     Element *theEle = 0;

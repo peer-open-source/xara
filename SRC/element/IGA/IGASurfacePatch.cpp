@@ -444,45 +444,43 @@ bool IGASurfacePatch::buildConnectivity(int p, const Vector & knotVec, int nE, M
 // Destructor
 IGASurfacePatch::~IGASurfacePatch()
 {
-    // opserr << "IGASurfacePatch::~IGASurfacePatch" << endln;
-    // opserr << "IGASurfacePatch::IGASurfacePatch" << endln;
 
     if (index!= 0) {
         delete index;
         index = 0;
-    };
+    }
     if (elRangeU!= 0) {
         delete elRangeU;
         elRangeU = 0;
-    };
+    }
     if (elRangeV!= 0) {
         delete elRangeV;
         elRangeV = 0;
-    };
+    }
     if (element!= 0) {
         delete element;
         element = 0;
-    };
+    }
     if (elConnU!= 0) {
         delete elConnU;
         elConnU = 0;
-    };
+    }
     if (elConnV!= 0) {
         delete elConnV;
         elConnV = 0;
-    };
+    }
     if (quadPoint!= 0) {
         delete quadPoint;
         quadPoint = 0;
-    };
+    }
     if (quadWeight!= 0) {
         delete quadWeight;
         quadWeight = 0;
-    };
+    }
     if (Zk!= 0) {
         delete Zk;
         Zk = 0;
-    };
+    }
 }
 
 
@@ -501,14 +499,6 @@ bool IGASurfacePatch::generateIGA2DMesh(int & noElems, int & noElemsU, int & noE
 
     noElemsU = uniqueUKnots_set.size() - 1; //Now these are given by reference
     noElemsV = uniqueVKnots_set.size() - 1;
-
-    opserr << "noElemsU = " << noElemsU << endln;
-    opserr << "uKnot = " << uKnot << endln;
-
-    opserr << "noElemsV = " << noElemsV << endln;
-    opserr << "vKnot = " << vKnot << endln;
-
-
 
 
     // combine info from two directions to build the elements
@@ -611,9 +601,6 @@ int
 IGASurfacePatch::Nurbs2DBasis2ndDers(double xi, double eta, Vector & R, Vector & dRdxi, Vector & dRdeta, Vector & dR2dxi, Vector & dR2deta, Vector & dR2dxideta)
 {
     bool result = false;
-
-
-    // opserr << "weights = " << weights << endln;
 
     /* Return the 2D NURBS basis functions and first/second derivatives
        All non-zero basis functions and derivatives at point [xi,eta] are computed.

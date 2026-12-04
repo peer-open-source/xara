@@ -17,17 +17,27 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
+/*
+gradientInelasticBeamColumn eleTag? iNode? jNode? 
+    numIntgrPts? endSecTag1? intSecTag? endSecTag2? secLR1? 
+    secLR2? lc? transfTag? 
+    <-constH> 
+    <-integration integrType?> 
+    <-iter maxIter? minTol? maxTol?> 
+    <-corControl auto/maxEpsInc? maxPhiInc?>
+*/
 
 /* Written by: Mohammad Salehi (mohammad.salehi@tamu.edu)
 ** Created: 07/19
 ** Description: The source code for the Tcl commands of gradient inelastic (GI)
-*force-based beam-column element formulation
+*  force-based beam-column element formulation
 */
-#include <stdlib.h>
+
 #include <string.h>
 #include <Domain.h>
 #include <Logging.h>
 #include <Parsing.h>
+#include <FrameSection.h>
 #include <ModelRegistry.h>
 
 #include "Frame/Other/GradientInelastic/GradientInelasticBeamColumn2d.h"
@@ -39,11 +49,11 @@
 #include <LobattoBeamIntegration.h>
 #include <LegendreBeamIntegration.h>
 
-
 int
-TclBasicBuilder_addGradientInelasticBeamColumn(ClientData clientData,
-                                               Tcl_Interp *interp, int argc,
-                                               TCL_Char ** const argv)
+XaraElemCmd_GradientInelasticBeamColumn(ClientData clientData,
+                                        Tcl_Interp *interp, 
+                                        ArgSize argc,
+                                        TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
   ModelRegistry *builder = (ModelRegistry*)clientData;
@@ -59,7 +69,7 @@ TclBasicBuilder_addGradientInelasticBeamColumn(ClientData clientData,
     // check plane frame problem has 3 dof per node
     if (ndf != 3) {
       opserr << "WARNING invalid ndf: " << ndf;
-      opserr << ", for plane problem need 3 - gradientInelasticBeamColumn\n";
+      opserr << ", need 3\n";
       return TCL_ERROR;
     }
 
@@ -85,7 +95,7 @@ TclBasicBuilder_addGradientInelasticBeamColumn(ClientData clientData,
     double maxEpsInc = 0.0, maxPhiInc = 0.0;
 
     if (Tcl_GetInt(interp, argv[1 + eleArgStart], &tag) != TCL_OK) {
-      opserr << "WARNING invalid gradientInelasticBeamColumn eleTag\n";
+      opserr << "WARNING invalid eleTag\n";
       return TCL_ERROR;
     }
 
@@ -120,7 +130,7 @@ TclBasicBuilder_addGradientInelasticBeamColumn(ClientData clientData,
     }
 
     SectionForceDeformation *endSection1 =
-        builder->getTypedObject<SectionForceDeformation>(endSecTag1);
+        builder->getTypedObject<FrameSection>(endSecTag1);
 
     if (!endSection1) {
       opserr << "WARNING end section not found";
@@ -128,7 +138,7 @@ TclBasicBuilder_addGradientInelasticBeamColumn(ClientData clientData,
       return TCL_ERROR;
     }
 
-    SectionForceDeformation *intSection = builder->getTypedObject<SectionForceDeformation>(intSecTag);
+    SectionForceDeformation *intSection = builder->getTypedObject<FrameSection>(intSecTag);
 
     if (!intSection) {
       opserr << "WARNING intermediate section not found";
@@ -137,7 +147,7 @@ TclBasicBuilder_addGradientInelasticBeamColumn(ClientData clientData,
     }
 
     SectionForceDeformation *endSection2 =
-        builder->getTypedObject<SectionForceDeformation>(endSecTag2);
+        builder->getTypedObject<FrameSection>(endSecTag2);
 
     if (!endSection2) {
       opserr << "WARNING end section not found";
@@ -191,7 +201,8 @@ TclBasicBuilder_addGradientInelasticBeamColumn(ClientData clientData,
           }
 
           beamIntegr = new SimpsonBeamIntegration();
-        } else if (strcmp(argv[i + 1], "Trapezoidal") == 0)
+        }
+        else if (strcmp(argv[i + 1], "Trapezoidal") == 0)
           beamIntegr = new TrapezoidalBeamIntegration();
         else if (strcmp(argv[i + 1], "Lobatto") == 0)
           beamIntegr = new LobattoBeamIntegration();
@@ -264,22 +275,18 @@ TclBasicBuilder_addGradientInelasticBeamColumn(ClientData clientData,
         &endSection2, secLR1, secLR2, *beamIntegr, *theTransf2d, lc, minTol,
         maxTol, maxIter, constH, correctionControl, maxEpsInc, maxPhiInc);
 
-    if (!theElement) {
-      opserr << "WARNING ran out of memory creating element";
-      return TCL_ERROR;
-    }
-
     // then add the NonlocalBeamColumn to the domain
     if (builder->getDomain()->addElement(theElement) == false) {
       opserr << "WARNING could not add element to the domain";
       delete theElement;
       return TCL_ERROR;
     }
-  } else if (ndm == 3) {
-    // check plane frame problem has 6 dof per node
+  }
+  else if (ndm == 3) {
+    // check problem has 6 dof per node
     if (ndf != 6) {
       opserr << "WARNING invalid ndf: " << ndf;
-      opserr << ", for plane problem need 6 - gradientInelasticBeamColumn\n";
+      opserr << ", need 6 - gradientInelasticBeamColumn\n";
       return TCL_ERROR;
     }
 
@@ -305,7 +312,7 @@ TclBasicBuilder_addGradientInelasticBeamColumn(ClientData clientData,
     double maxEpsInc = 0.0, maxPhiInc = 0.0;
 
     if (Tcl_GetInt(interp, argv[1 + eleArgStart], &tag) != TCL_OK) {
-      opserr << "WARNING invalid gradientInelasticBeamColumn eleTag\n";
+      opserr << "WARNING invalid eleTag\n";
       return TCL_ERROR;
     }
 
@@ -339,7 +346,7 @@ TclBasicBuilder_addGradientInelasticBeamColumn(ClientData clientData,
       return TCL_ERROR;
     }
 
-    SectionForceDeformation *endSection1 = builder->getTypedObject<SectionForceDeformation>(endSecTag1);
+    SectionForceDeformation *endSection1 = builder->getTypedObject<FrameSection>(endSecTag1);
 
     if (!endSection1) {
       opserr << "WARNING end section not found";
@@ -347,7 +354,7 @@ TclBasicBuilder_addGradientInelasticBeamColumn(ClientData clientData,
       return TCL_ERROR;
     }
 
-    SectionForceDeformation *intSection = builder->getTypedObject<SectionForceDeformation>(intSecTag);
+    SectionForceDeformation *intSection = builder->getTypedObject<FrameSection>(intSecTag);
 
     if (!intSection) {
       opserr << "WARNING intermediate section not found";
@@ -356,7 +363,7 @@ TclBasicBuilder_addGradientInelasticBeamColumn(ClientData clientData,
     }
 
     SectionForceDeformation *endSection2 =
-        builder->getTypedObject<SectionForceDeformation>(endSecTag2);
+        builder->getTypedObject<FrameSection>(endSecTag2);
 
     if (!endSection2) {
       return TCL_ERROR;
@@ -494,7 +501,5 @@ TclBasicBuilder_addGradientInelasticBeamColumn(ClientData clientData,
     return TCL_ERROR;
   }
 
-  // if get here we have sucessfully created the NonlocalBeamColumn and added it
-  // to the domain
   return TCL_OK;
 }

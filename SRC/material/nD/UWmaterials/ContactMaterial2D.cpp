@@ -44,11 +44,11 @@
 
 #include <elementAPI.h>
 #define OPS_Export
-static int numContactMaterial2DMaterials = 0;
 int ContactMaterial2D::mFrictFlag = 1;
 
 void * OPS_ADD_RUNTIME_VPV(OPS_ContactMaterial2DMaterial)
 {
+  static int numContactMaterial2DMaterials = 0;
   if (numContactMaterial2DMaterials == 0) {
     numContactMaterial2DMaterials++;
     opslog << "ContactMaterial2D nDmaterial - Written: K.Petek, P.Mackenzie-Helnwein, P.Arduino, U.Washington\n";
@@ -154,7 +154,8 @@ void ContactMaterial2D::zero( )
 }
 
 
-int ContactMaterial2D::setTrialStrain (const Vector &strain_from_element)
+int
+ContactMaterial2D::setTrialStrain(const Vector &strain_from_element)
 {
 #ifdef DEBUG
         opserr << "ContactMaterial2D::setTrialStrain()" << endln;
@@ -477,11 +478,6 @@ int ContactMaterial2D::recvSelf(int commitTag, Channel &theChannel,
 }
 
 
-void ContactMaterial2D::Print(OPS_Stream &s, int flag )
-{
-  s << "ContactMaterial2D" << endln;
-}
-
 
 int ContactMaterial2D::updateParameter(int responseID, Information &info)
 {
@@ -495,24 +491,40 @@ int ContactMaterial2D::updateParameter(int responseID, Information &info)
   return 0;
 }
 
-double ContactMaterial2D::getcohesion(void)
+double
+ContactMaterial2D::getcohesion()
 {
     return cohesion;
 }
 
-void ContactMaterial2D::ScaleCohesion(const double len) 
+void
+ContactMaterial2D::ScaleCohesion(const double len) 
 {
     cohesion *= len;
     //return 0;
 }
 
-double ContactMaterial2D::getTensileStrength(void)
+double
+ContactMaterial2D::getTensileStrength()
 {
     return tensileStrength;
 }
 
-void ContactMaterial2D::ScaleTensileStrength(const double len)
+void
+ContactMaterial2D::ScaleTensileStrength(const double len)
 {
     tensileStrength *= len;
     //return 0;
+}
+
+
+void
+ContactMaterial2D::Print(OPS_Stream &s, int flag )
+{
+  if (flag == OPS_PRINT_PRINTMODEL_JSON) {
+    this->NDMaterial::Print(s, flag);
+    return;
+  }
+  else
+    s << "ContactMaterial2D" << "\n";
 }

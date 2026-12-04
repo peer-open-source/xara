@@ -1,10 +1,7 @@
 #include <math.h>
 #include <elementAPI.h>
 #include <Vector.h>
-#include <Channel.h>
 #include <float.h>
-#include <iostream>
-
 
 #include "SLModel.h"
 
@@ -12,10 +9,9 @@
 #include <OPS_Globals.h>
 
 
-static int numSLModel = 0;
-
 void * OPS_ADD_RUNTIME_VPV(OPS_SLModel)
 {
+  static int numSLModel = 0;
   // print out some KUDO's
   if (numSLModel == 0) {
     numSLModel++;
@@ -73,7 +69,7 @@ SLModel::SLModel()
 :UniaxialMaterial(0, MAT_TAG_SLModel), Dt(0.0), E(0.0), sgm_ini(0.0), c(0.0), gamma(0.0), q(0.0), beta(0.0), sigmaC(0.0), epsiC(0.0), Ed1(0.0),Ed2(0.0), sigmaDM(0.0),
 aSigma(0.0), aE(0.0), lambda1Degrad(0.0), cDegrad(0.0)
 {
-	 this->revertToStart();
+	this->revertToStart();
 }
 
 SLModel::~SLModel()
@@ -81,12 +77,7 @@ SLModel::~SLModel()
 	// does nothing
 }
 
-	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-	
-	
+
 int 
 SLModel::setTrialStrain(double strain, double strainRate)
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////TODO
@@ -115,7 +106,6 @@ SLModel::setTrialStrain(double strain, double strainRate)
 	if (iInitial <= 0) {
 		iInitial++;
 	}
-	/////////////////////////////////////////////////////////
 	
 	
 	// pre-buckling process
@@ -262,7 +252,6 @@ SLModel::setTrialStrain(double strain, double strainRate)
 				status = 1000;
 				nsgm = -0.0001;
 				Tangent = 1.0e-10;
-				//std::cout << "*********************** 1111 **************************\n";
 			}
 			
 			//plastic stain
@@ -335,7 +324,6 @@ SLModel::setTrialStrain(double strain, double strainRate)
 		status = 1000;
 		nsgm = -0.00001;
 		Tangent = 1.0e-10;
-		//std::cout << "*********************** 2222 **************************\n";
 	}
 	
 	
@@ -418,35 +406,26 @@ SLModel::setTrialStrain(double strain, double strainRate)
 }
 
 
-
-	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-
-
 double 
-SLModel::getStrain(void)
+SLModel::getStrain()
 {
   return neps;
 }
 
 double 
-SLModel::getStress(void)
+SLModel::getStress()
 {
   return  nsgm;
 }
 
 double 
-SLModel::getTangent(void)
+SLModel::getTangent()
 {
-	//std::cout << "*********" << Tangent << "****************************\n";
 	return Tangent;
 }
 
 int 
-SLModel::commitState(void)
+SLModel::commitState()
 {
 	
 	C_status = status;
@@ -565,7 +544,7 @@ SLModel::commitState(void)
 
 
 int 
-SLModel::revertToLastCommit(void)
+SLModel::revertToLastCommit()
 {
 	//the opposite of commit trial history variables
 	status = C_status;
@@ -684,7 +663,7 @@ SLModel::revertToLastCommit(void)
 
 
 int 
-SLModel::revertToStart(void)
+SLModel::revertToStart()
 {
 	// Initialize state variables
 	status = C_status = 1;
@@ -917,7 +896,7 @@ SLModel::revertToStart(void)
 
 
 UniaxialMaterial *
-SLModel::getCopy(void)
+SLModel::getCopy()
 {
 	SLModel *theCopy = new SLModel(this->getTag(), Dt, E, sgm_ini, c, gamma, q, beta, sigmaC, epsiC, Ed1, Ed2, sigmaDM, aSigma, aE, lambda1Degrad, cDegrad);
 
@@ -1106,440 +1085,6 @@ SLModel::getCopy(void)
 }
 
 
-int 
-SLModel::sendSelf(int cTag, Channel &theChannel)
-{
-	int res = 0;
-	static Vector data(182);
-	data(0) = this->getTag();
-	
-	// constaint variables
-	data(1) = Dt;
-	data(2) = sgm_ini;
-	//data(3) = OP_Material;
-	data(3) = 0.;
-	
-	// constaint variables
-	data(4) = E;
-	data(5) = Dteq;
-	data(6) = q;
-	data(7) = beta;
-	data(8) = c;
-	data(9) = gamma;
-	data(10) = CapYieldStressM;
-	data(11) = CapYieldStrainM;
-	data(12) = Ed1EM;
-	data(13) = Ed2EM;
-	data(14) = DetCapStressM;
-	data(15) = ay;
-	data(16) = au;
-	data(17) = Lambda1;
-	data(18) = c1;
-	data(19) = Lambda2;
-	data(20) = c2;
-	data(21) = Lambda3;
-	data(22) = c3;
-	data(23) = Et1;
-	data(24) = Et2;
-	data(25) = Et3;
-	
-	// State variables from last converged state
-	data(26) = status;
-	data(27) = p_teps;
-	data(28) = p_neps;
-	data(29) = p_neps_prev;
-	data(30) = p_teps_prev;
-	data(31) = cum_p_teps;
-	data(31) = sgm_0;
-	data(33) = alf_d;
-	data(34) = alf;
-	data(35) = ytsgm_p;
-	data(36) = ytsgm_n;
-	data(37) = yteps_p;
-	data(38) = yteps_n;
-	data(39) = teps;
-	data(40) = neps;
-	data(41) = tsgm;
-	data(42) = nsgm;
-	data(43) = teps_prev;
-	data(44) = neps_prev;
-	data(45) = tsgm_prev;
-	data(46) = nsgm_prev;
-	data(47) = cEu;
-	data(48) = cSgmy;
-	data(49) = cEpsy;
-	data(50) = cSgmc;
-	data(51) = cEpsc;
-	data(52) = cSgmd1;
-	data(53) = cEpsd1;
-	data(54) = cSgmd2;
-	data(55) = cEpsd2;
-	data(56) = cSgmb;
-	data(57) = cSgmd;
-	data(58) = cEsth;
-	data(59) = cEd1;
-	data(60) = cEd2;
-	data(61) = cIniSgmy;
-	data(62) = cIniEpsy;
-	data(63) = cIniSgmc;
-	data(64) = cIniEpsc;
-	data(65) = cIniEsth;
-	data(66) = cIniEd1;
-	data(67) = cIniEd2;
-	data(68) = cIniSgmd1;
-	data(69) = cIniEpsd1;
-	data(70) = cIniSgmb;
-	data(71) = cIniSgmd;
-	data(72) = cIniSgmd2;
-	data(73) = cIniEpsd2;
-	data(74) = tEu;
-	data(75) = tSgmy;
-	data(76) = tEpsy;
-	data(77) = tSgmp;
-	data(78) = tEpsp;
-	data(79) = tEpsp2;
-	data(80) = tEr;
-	data(81) = tEr2;
-	data(82) = refEps;
-	data(83) = Beta1;
-	data(84) = Beta2;
-	data(85) = Beta3;
-	data(86) = Alpha1;
-	data(87) = Alpha2;
-	data(88) = Alpha3;
-	data(89) = TotalE;
-	data(90) = DeltaE;
-	data(91) = Tangent;
-	
-	// constaint variables
-	data(92) = C_E;
-	data(93) = C_Dteq;
-	data(94) = C_q;
-	data(95) = C_beta;
-	data(96) = C_c;
-	data(97) = C_gamma;
-	data(98) = C_CapYieldStressM;
-	data(99) = C_CapYieldStrainM;
-	data(100) = C_Ed1EM;
-	data(101) = C_Ed2EM;
-	data(102) = C_DetCapStressM;
-	data(103) = C_ay;
-	data(104) = C_au;
-	data(105) = C_Lambda1;
-	data(106) = C_c1;
-	data(107) = C_Lambda2;
-	data(108) = C_c2;
-	data(109) = C_Lambda3;
-	data(110) = C_c3;
-	data(111) = C_Et1;
-	data(112) = C_Et2;
-	data(113) = C_Et3;
-	
-	// State variables from last converged state
-	data(114) = C_status;
-	data(115) = C_p_teps;
-	data(116) = C_p_neps;
-	data(117) = C_p_neps_prev;
-	data(118) = C_p_teps_prev;
-	data(119) = C_cum_p_teps;
-	data(120) = C_sgm_0;
-	data(121) = C_alf_d;
-	data(122) = C_alf;
-	data(123) = C_ytsgm_p;
-	data(124) = C_ytsgm_n;
-	data(125) = C_yteps_p;
-	data(126) = C_yteps_n;
-	data(127) = C_teps;
-	data(128) = C_neps;
-	data(129) = C_tsgm;
-	data(130) = C_nsgm;
-	data(131) = C_teps_prev;
-	data(132) = C_neps_prev;
-	data(133) = C_tsgm_prev;
-	data(134) = C_nsgm_prev;
-	data(135) = C_cEu;
-	data(136) = C_cSgmy;
-	data(137) = C_cEpsy;
-	data(138) = C_cSgmc;
-	data(139) = C_cEpsc;
-	data(140) = C_cSgmd1;
-	data(141) = C_cEpsd1;
-	data(142) = C_cSgmd2;
-	data(143) = C_cEpsd2;
-	data(144) = C_cSgmb;
-	data(145) = C_cSgmd;
-	data(146) = C_cEsth;
-	data(147) = C_cEd1;
-	data(148) = C_cEd2;
-	data(149) = C_cIniSgmy;
-	data(150) = C_cIniEpsy;
-	data(151) = C_cIniSgmc;
-	data(152) = C_cIniEpsc;
-	data(153) = C_cIniEsth;
-	data(154) = C_cIniEd1;
-	data(155) = C_cIniEd2;
-	data(156) = C_cIniSgmd1;
-	data(157) = C_cIniEpsd1;
-	data(158) = C_cIniSgmb;
-	data(159) = C_cIniSgmd;
-	data(160) = C_cIniSgmd2;
-	data(161) = C_cIniEpsd2;
-	data(162) = C_tEu;
-	data(163) = C_tSgmy;
-	data(164) = C_tEpsy;
-	data(165) = C_tSgmp;
-	data(166) = C_tEpsp;
-	data(167) = C_tEpsp2;
-	data(168) = C_tEr;
-	data(169) = C_tEr2;
-	data(170) = C_refEps;
-	data(171) = C_Beta1;
-	data(172) = C_Beta2;
-	data(173) = C_Beta3;
-	data(174) = C_Alpha1;
-	data(175) = C_Alpha2;
-	data(176) = C_Alpha3;
-	data(177) = C_TotalE;
-	data(178) = C_DeltaE;
-	data(179) = C_Tangent;
-	
-	data(180) = iInitial;
-	data(181) = C_iInitial;
-	
-	res = theChannel.sendVector(this->getDbTag(), cTag, data);
-	if (res < 0) 
-		opserr << "SLModel::sendSelf() - failed to send data\n";
-
-	return res;
-}
-
-int 
-SLModel::recvSelf(int cTag, Channel &theChannel, FEM_ObjectBroker &theBroker)
-{
-  int res = 0;
-  static Vector data(182);
-  res = theChannel.recvVector(this->getDbTag(), cTag, data);
-  if (res < 0) 
-    opserr << "SLModel::recvSelf() - failed to recv data\n";
-  else {
-  	
-  	this->setTag(data(0));
-	
-	// constaint variables
-	 Dt= data(1);;
-	 sgm_ini = data(2);;
-	 //OP_Material = data(3);
-	
-	// constaint variables
-	 E = data(4);
-	 Dteq = data(5);
-	 q = data(6);
-	 beta = data(7);
-	 c = data(8);
-	 gamma = data(9);
-	 CapYieldStressM = data(10);
-	 CapYieldStrainM = data(11);
-	 Ed1EM = data(12);
-	 Ed2EM = data(13);
-	 DetCapStressM = data(14);
-	 ay = data(15);
-	 au = data(16);
-	 Lambda1 = data(17);
-	 c1 = data(18);
-	 Lambda2 = data(19);
-	 c2 = data(20);
-	 Lambda3 = data(21);
-	 c3 = data(22);
-	 Et1 = data(23);
-	 Et2 = data(24);
-	 Et3 = data(25);
-	
-	// State variables from last converged state
-	 status = data(26);
-	 p_teps = data(27);
-	 p_neps = data(28);
-	 p_neps_prev = data(29);
-	 p_teps_prev = data(30);
-	 cum_p_teps = data(31);
-	 sgm_0 = data(31);
-	 alf_d = data(33);
-	 alf = data(34);
-	 ytsgm_p = data(35);
-	 ytsgm_n = data(36);
-	 yteps_p = data(37);
-	 yteps_n = data(38);
-	 teps = data(39);
-	 neps = data(40);
-	 tsgm = data(41);
-	 nsgm = data(42);
-	 teps_prev = data(43);
-	 neps_prev = data(44);
-	 tsgm_prev = data(45);
-	 nsgm_prev = data(46);
-	 cEu = data(47);
-	 cSgmy = data(48);
-	 cEpsy = data(49);
-	 cSgmc = data(50);
-	 cEpsc = data(51);
-	 cSgmd1 = data(52);
-	 cEpsd1 = data(53);
-	 cSgmd2 = data(54);
-	 cEpsd2 = data(55);
-	 cSgmb = data(56);
-	 cSgmd = data(57);
-	 cEsth = data(58);
-	 cEd1 = data(59);
-	 cEd2 = data(60);
-	 cIniSgmy = data(61);
-	 cIniEpsy = data(62);
-	 cIniSgmc = data(63);
-	 cIniEpsc = data(64);
-	 cIniEsth = data(65);
-	 cIniEd1 = data(66);
-	 cIniEd2 = data(67);
-	 cIniSgmd1 = data(68);
-	 cIniEpsd1 = data(69);
-	 cIniSgmb = data(70);
-	 cIniSgmd = data(71);
-	 cIniSgmd2 = data(72);
-	 cIniEpsd2= data(73);
-	 tEu = data(74);
-	 tSgmy = data(75);
-	 tEpsy = data(76);
-	 tSgmp = data(77);
-	 tEpsp = data(78);
-	 tEpsp2 = data(79);
-	 tEr = data(80);
-	 tEr2 = data(81);
-	 refEps = data(82);
-	 Beta1 = data(83);
-	 Beta2 = data(84);
-	 Beta3 = data(85);
-	 Alpha1 = data(86);
-	 Alpha2 = data(87);
-	 Alpha3 = data(88);
-	 TotalE = data(89);
-	 DeltaE = data(90);
-	 Tangent = data(91);
-	
-	// constaint variables
-	 C_E = data(92);
-	 C_Dteq = data(93);
-	 C_q = data(94);
-	 C_beta = data(95);
-	 C_c = data(96);
-	 C_gamma = data(97);
-	 C_CapYieldStressM = data(98);
-	 C_CapYieldStrainM = data(99);
-	 C_Ed1EM = data(100);
-	 C_Ed2EM = data(101);
-	 C_DetCapStressM = data(102);
-	 C_ay = data(103);
-	 C_au = data(104);
-	 C_Lambda1 = data(105);
-	 C_c1 = data(106);
-	 C_Lambda2 = data(107);
-	 C_c2 = data(108);
-	 C_Lambda3 = data(109);
-	 C_c3 = data(110);
-	 C_Et1 = data(111);
-	 C_Et2 = data(112);
-	 C_Et3 = data(113);
-	
-	// State variables from last converged state
-	 C_status = data(114);
-	 C_p_teps = data(115);
-	 C_p_neps = data(116);
-	 C_p_neps_prev = data(117);
-	 C_p_teps_prev = data(118);
-	 C_cum_p_teps = data(119);
-	 C_sgm_0 = data(120);
-	 C_alf_d = data(121);
-	 C_alf = data(122);
-	 C_ytsgm_p = data(123);
-	 C_ytsgm_n = data(124);
-	 C_yteps_p = data(125);
-	 C_yteps_n = data(126);
-	 C_teps = data(127);
-	 C_neps = data(128);
-	 C_tsgm = data(129);
-	 C_nsgm = data(130);
-	 C_teps_prev = data(131);
-	 C_neps_prev = data(132);
-	 C_tsgm_prev = data(133);
-	 C_nsgm_prev = data(134);
-	 C_cEu = data(135);
-	 C_cSgmy = data(136);
-	 C_cEpsy = data(137);
-	 C_cSgmc = data(138);
-	 C_cEpsc = data(139);
-	 C_cSgmd1 = data(140);
-	 C_cEpsd1 = data(141);
-	 C_cSgmd2 = data(142);
-	 C_cEpsd2 = data(143);
-	 C_cSgmb = data(144);
-	 C_cSgmd = data(145);
-	 C_cEsth = data(146);
-	 C_cEd1 = data(147);
-	 C_cEd2 = data(148);
-	 C_cIniSgmy = data(149);
-	 C_cIniEpsy = data(150);
-	 C_cIniSgmc = data(151);
-	 C_cIniEpsc = data(152);
-	 C_cIniEsth = data(153);
-	 C_cIniEd1 = data(154);
-	 C_cIniEd2 = data(155);
-	 C_cIniSgmd1 = data(156);
-	 C_cIniEpsd1 = data(157);
-	 C_cIniSgmb = data(158);
-	 C_cIniSgmd = data(159);
-	 C_cIniSgmd2 = data(160);
-	 C_cIniEpsd2 = data(161);
-	 C_tEu = data(162);
-	 C_tSgmy = data(163);
-	 C_tEpsy = data(164);
-	 C_tSgmp = data(165);
-	 C_tEpsp = data(166);
-	 C_tEpsp2 = data(167);
-	 C_tEr = data(168);
-	 C_tEr2 = data(169);
-	 C_refEps = data(170);
-	 C_Beta1 = data(171);
-	 C_Beta2 = data(172);
-	 C_Beta3 = data(173);
-	 C_Alpha1 = data(174);
-	 C_Alpha2 = data(175);
-	 C_Alpha3 = data(176);
-	 C_TotalE = data(177);
-	 C_DeltaE = data(178);
-	 C_Tangent = data(179);
-  	
-
-	iInitial = data(180);
-	C_iInitial = data(181);
-  	
-  	}
-
-  return res;
-}
-
-
-void 
-SLModel::Print(OPS_Stream &s, int flag)
-{
-	s << "SLModel tag: " << this->getTag() << endln;
-	s << "  Dt: " << Dt << endln; 
-	s << "  sgm_ini: " << sgm_ini << endln;
-	//s << "  OP_Material: " << OP_Material << endln;
-}
-
-
-
-	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
 
 /********************************************************************************************
  *** StrainHardeningFunc
@@ -1660,7 +1205,7 @@ void SLModel::YieldPointFunc(void)
 /********************************************************************************************
  *** post-buckling excursion in compression
  ********************************************************************************************/
-void SLModel::BackBoneCompFunc(void)
+void SLModel::BackBoneCompFunc()
 {
 	
 	// local variables
@@ -1894,7 +1439,7 @@ void SLModel::BackBoneTenFunc(void)
 /********************************************************************************************
  *** Unloading in compression
  ********************************************************************************************/
-void SLModel::BackBoneComp2Func(void)
+void SLModel::BackBoneComp2Func()
 {
 	
 	// local variables
@@ -2008,7 +1553,7 @@ void SLModel::BackBoneComp2Func(void)
 /********************************************************************************************
  *** Unloading in tension
  ********************************************************************************************/
-void SLModel::BackBoneTen2Func(void)
+void SLModel::BackBoneTen2Func()
 {
 	// local variables
 	double tSgme, TemptSgmp; 
@@ -2022,7 +1567,13 @@ void SLModel::BackBoneTen2Func(void)
 	TemptSgmp = tSgmp-tEpsp2*tEr2;
 	tEpsy = -(tSgme-TemptSgmp)/(tEu-tEr2);
 	tSgmy = tEu*tEpsy+tSgme;
-	
-	
 }
 
+
+void 
+SLModel::Print(OPS_Stream &s, int flag)
+{
+	s << "SLModel tag: " << this->getTag() << endln;
+	s << "  Dt: " << Dt << endln; 
+	s << "  sgm_ini: " << sgm_ini << endln;
+}

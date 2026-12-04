@@ -14,21 +14,21 @@
 //===----------------------------------------------------------------------===//
 //
 //
-#include <assert.h>
+#include <cmath>
+#include <cassert>
 #include <Parsing.h>
 #include <Domain.h>
 #include <Element.h>
 #include <ElementIter.h>
 #include <Vector.h>
 #include <Logging.h>
-#include <cmath>
 
 namespace OpenSees {
 namespace DomainCommands {
 
 int
-getEleTags(ClientData clientData, Tcl_Interp *interp, int argc,
-            TCL_Char ** const argv)
+getEleTags(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
+           TCL_Char ** const argv)
 {
   // NOTE: Maybe this can use a base class of ElementIter so we only need
   //       to work in terms of tagged object
@@ -50,7 +50,7 @@ getEleTags(ClientData clientData, Tcl_Interp *interp, int argc,
 }
 
 int
-getNumElements(ClientData clientData, Tcl_Interp *interp, int argc,
+getNumElements(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
                TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
@@ -63,7 +63,7 @@ getNumElements(ClientData clientData, Tcl_Interp *interp, int argc,
 
 int
 addElementRayleigh(ClientData clientData, Tcl_Interp *interp,
-                              int argc, TCL_Char ** const argv)
+                   ArgSize argc, TCL_Char ** const argv)
 {
 
   assert(clientData != nullptr);
@@ -129,7 +129,7 @@ addElementRayleigh(ClientData clientData, Tcl_Interp *interp,
 #if 0
 int
 setElementRayleighDampingFactors(ClientData clientData, Tcl_Interp *interp,
-                                 int argc, TCL_Char ** const argv)
+                                 ArgSize argc, TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
   Domain *the_domain = static_cast<Domain*>(clientData);
@@ -177,7 +177,7 @@ setElementRayleighDampingFactors(ClientData clientData, Tcl_Interp *interp,
 #endif
 
 int
-eleForce(ClientData clientData, Tcl_Interp *interp, int argc, TCL_Char** const argv)
+eleForce(ClientData clientData, Tcl_Interp *interp, ArgSize argc, TCL_Char** const argv)
 {
   assert(clientData != nullptr);
   Domain *domain = (Domain*)clientData;
@@ -246,7 +246,7 @@ eleForce(ClientData clientData, Tcl_Interp *interp, int argc, TCL_Char** const a
 }
 
 int
-localForce(ClientData clientData, Tcl_Interp *interp, int argc, TCL_Char** const argv)
+localForce(ClientData clientData, Tcl_Interp *interp, ArgSize argc, TCL_Char** const argv)
 {
   assert(clientData != nullptr);
   Domain *theDomain = (Domain*)clientData;
@@ -307,7 +307,9 @@ localForce(ClientData clientData, Tcl_Interp *interp, int argc, TCL_Char** const
 }
 
 int
-eleDynamicalForce(ClientData clientData, Tcl_Interp *interp, int argc,
+eleDynamicalForce(ClientData clientData,
+                  Tcl_Interp *interp,
+                  ArgSize argc,
                   TCL_Char** const argv)
 {
   assert(clientData != nullptr);
@@ -362,7 +364,7 @@ eleDynamicalForce(ClientData clientData, Tcl_Interp *interp, int argc,
 
 
 int
-eleResponse(ClientData clientData, Tcl_Interp *interp, int argc,
+eleResponse(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
             TCL_Char** const argv)
 {
   Domain* the_domain = (Domain*)clientData; 
@@ -382,17 +384,17 @@ eleResponse(ClientData clientData, Tcl_Interp *interp, int argc,
   const Vector *data = the_domain->getElementResponse(tag, argv + 2, argc - 2);
   if (data != nullptr) {
     const int size = data->Size();
-    Tcl_Obj* listPtr = Tcl_NewListObj(size, nullptr);
+    Tcl_Obj* list = Tcl_NewListObj(size, nullptr);
     for (int i = 0; i < size; ++i)
-      Tcl_ListObjAppendElement(interp, listPtr, Tcl_NewDoubleObj((*data)(i)));
+      Tcl_ListObjAppendElement(interp, list, Tcl_NewDoubleObj((*data)(i)));
 
-    Tcl_SetObjResult(interp,listPtr);	
+    Tcl_SetObjResult(interp,list);
   }
   return TCL_OK;
 }
 
 int
-eleNodes(ClientData clientData, Tcl_Interp *interp, int argc, TCL_Char ** const argv)
+eleNodes(ClientData clientData, Tcl_Interp *interp, ArgSize argc, TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
   Domain *the_domain = static_cast<Domain*>(clientData);
@@ -403,31 +405,38 @@ eleNodes(ClientData clientData, Tcl_Interp *interp, int argc, TCL_Char ** const 
   }
 
   int tag;
-
   if (Tcl_GetInt(interp, argv[1], &tag) != TCL_OK) {
     opserr << OpenSees::PromptValueError << "eleNodes eleTag? \n";
     return TCL_ERROR;
   }
 
-  char buffer[48];
 
   Element *theElement = the_domain->getElement(tag);
   if (theElement == nullptr) {
-    opserr << OpenSees::PromptValueError << "eleNodes ele " << tag << " not found" << "\n";
+    opserr << OpenSees::PromptValueError 
+           << "element with tag " << tag << " not found" 
+           << OpenSees::SignalMessageEnd;
     return TCL_ERROR;
   }
-  int numTags = theElement->getNumExternalNodes();
+
+  const int size = theElement->getNumExternalNodes();
   const ID &tags = theElement->getExternalNodes();
-  for (int i = 0; i < numTags; ++i) {
-    sprintf(buffer, "%d ", tags(i));
-    Tcl_AppendResult(interp, buffer, NULL);
+
+  // char buffer[48];
+  Tcl_Obj* list = Tcl_NewListObj(size, nullptr);
+  for (int i = 0; i < size; ++i) {
+    // sprintf(buffer, "%d ", tags(i));
+    // Tcl_AppendResult(interp, buffer, NULL);
+
+    Tcl_ListObjAppendElement(interp, list, Tcl_NewIntObj(tags(i)));
   }
 
+  Tcl_SetObjResult(interp, list);
   return TCL_OK;
 }
 
 int
-eleType(ClientData clientData, Tcl_Interp *interp, int argc, TCL_Char ** const argv)
+eleType(ClientData clientData, Tcl_Interp *interp, ArgSize argc, TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
   Domain *the_domain = static_cast<Domain*>(clientData);
@@ -458,7 +467,7 @@ eleType(ClientData clientData, Tcl_Interp *interp, int argc, TCL_Char ** const a
 
 
 int
-getEleClassTags(ClientData clientData, Tcl_Interp *interp, int argc,
+getEleClassTags(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
                 TCL_Char ** const argv)
 {
   assert(clientData != nullptr);

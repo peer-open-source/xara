@@ -17,11 +17,7 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
-// $Revision$
-// $Date$
-// $Source$
-
+//
 // Written: MHS
 // Created: August 2000
 //
@@ -53,12 +49,9 @@ class DuctilityStiffnessDegradation : public StiffnessDegradation
   int revertToStart(void);
   
   StiffnessDegradation *getCopy(void);
+
   
-  int sendSelf(int commitTag, Channel &theChannel);  
-  int recvSelf(int commitTag, Channel &theChannel, 
-	       FEM_ObjectBroker &theBroker);    
-  
-  void Print(OPS_Stream &s, int flag = 0);
+  void Print(OPS_Stream &s, int flag);
   
  private:
   bool isNegative;

@@ -38,8 +38,6 @@
 #include <VertexIter.h>
 #include <math.h>
 
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <iostream>
 using std::nothrow;
 

@@ -52,6 +52,7 @@ class BeamFiberMaterial: public NDMaterial {
     const Vector& getStress();
     const Matrix& getTangent();
     const Matrix& getInitialTangent();
+
     bool threadSafe() const override {
       if (theMaterial != nullptr)
         return theMaterial->threadSafe();
@@ -74,9 +75,6 @@ class BeamFiberMaterial: public NDMaterial {
     int getResponse(int responseID, Information &) override;
 
     void Print(OPS_Stream &s, int flag);
-
-    int sendSelf(int commitTag, Channel &);
-    int recvSelf(int commitTag, Channel &, FEM_ObjectBroker &);
 
     int setParameter(const char **argv, int argc, Parameter &param);
 

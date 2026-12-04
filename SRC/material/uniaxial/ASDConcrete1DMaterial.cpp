@@ -28,7 +28,6 @@
 //
 
 #include <ASDConcrete1DMaterial.h>
-#include <Channel.h>
 #include <Logging.h>
 #include <Information.h>
 #include <Parameter.h>
@@ -781,13 +780,13 @@ ASDConcrete1DMaterial::Print(OPS_Stream& s, int flag)
 		s << "\"type\": \"ASDConcrete1DMaterial\", ";
 		s << "\"E\": " << E << ", ";
 		s << "\"eta\": " << eta << ", ";
-		s << "\"implex\": " << implex << ", ";
-		s << "\"implex_control\": " << implex_control << ", ";
+		s << "\"implex\": " << (implex ? "true" : "false") << ", ";
+		s << "\"implex_control\": " << (implex_control ? "true" : "false") << ", ";
 		s << "\"implex_error_tolerance\": " << implex_error_tolerance << ", ";
 		s << "\"implex_time_redution_limit\": " << implex_time_redution_limit << ", ";
 		s << "\"implex_alpha\": " << implex_alpha << ", ";
-		s << "\"tangent\": " << tangent << ", ";
-		s << "\"auto_regularize\": " << auto_regularize << ", ";
+		s << "\"tangent\": " << (tangent ? "true" : "false") << ", ";
+		s << "\"auto_regularize\": " << (auto_regularize ? "true" : "false") << ", ";
 		s << "\"lch_ref\": " << lch_ref << "}";	 
 		// s << "\"hardening_law\": {\n";
 		// s << OPS_PRINT_JSON_MATE_INDENT << "  ";
@@ -805,140 +804,9 @@ ASDConcrete1DMaterial::Print(OPS_Stream& s, int flag)
 		s << "ASDConcrete1D Material, tag: " << this->getTag() << "\n";
 }
 
-int ASDConcrete1DMaterial::sendSelf(int commitTag, Channel &theChannel)
-{
-	// aux
-	int counter;
 
-	// variable DBL data size
-	int nv_dbl = 28 +
-		ht.serializationDataSize() +
-		hc.serializationDataSize();
-
-	// send INT data
-	static ID idata(9);
-	counter = 0;
-	idata(counter++) = getTag();
-	idata(counter++) = static_cast<int>(implex);
-	idata(counter++) = static_cast<int>(implex_control);
-	idata(counter++) = static_cast<int>(tangent);
-	idata(counter++) = static_cast<int>(auto_regularize);
-	idata(counter++) = static_cast<int>(regularization_done);
-	idata(counter++) = static_cast<int>(dtime_is_user_defined);
-	idata(counter++) = static_cast<int>(commit_done);
-	idata(counter++) = nv_dbl;
-	if (theChannel.sendID(getDbTag(), commitTag, idata) < 0) {
-		opserr << "ASDConcrete1DMaterial::sendSelf() - failed to send INT data\n";
-		return -1;
-	}
-
-	// send DBL data
-	Vector ddata(nv_dbl);
-	counter = 0;
-	ddata(counter++) = E;
-	ddata(counter++) = eta;
-	ddata(counter++) = implex_error_tolerance;
-	ddata(counter++) = implex_time_redution_limit;
-	ddata(counter++) = implex_alpha;
-	ddata(counter++) = lch;
-	ddata(counter++) = lch_ref;
-	ddata(counter++) = xt;
-	ddata(counter++) = xt_commit;
-	ddata(counter++) = xt_commit_old;
-	ddata(counter++) = xc;
-	ddata(counter++) = xc_commit;
-	ddata(counter++) = xc_commit_old;
-	ddata(counter++) = dtime_n;
-	ddata(counter++) = dtime_n_commit;
-	ddata(counter++) = dtime_0;
-	ddata(counter++) = implex_error;
-	ddata(counter++) = PT_commit;
-	ddata(counter++) = strain;
-	ddata(counter++) = strain_commit;
-	ddata(counter++) = stress;
-	ddata(counter++) = stress_commit;
-	ddata(counter++) = stress_eff;
-	ddata(counter++) = stress_eff_commit;
-	ddata(counter++) = C;
-	ddata(counter++) = dt_bar;
-	ddata(counter++) = dc_bar;
-	ddata(counter++) = energy;
-	ht.serialize(ddata, counter);
-	hc.serialize(ddata, counter);
-	if (theChannel.sendVector(getDbTag(), commitTag, ddata) < 0) {
-		opserr << "ASDConcrete1DMaterial::sendSelf() - failed to send DBL data\n";
-		return -1;
-	}
-
-	// done
-	return 0;
-}
-
-int ASDConcrete1DMaterial::recvSelf(int commitTag, Channel& theChannel, FEM_ObjectBroker& theBroker)
-{
-	// aux
-	int counter;
-
-	// recv INT data
-	static ID idata(9);
-	if (theChannel.recvID(getDbTag(), commitTag, idata) < 0) {
-		opserr << "ASDConcrete1DMaterial::recvSelf() - failed to receive INT data\n";
-		return -1;
-	}
-	counter = 0;
-	setTag(idata(counter++));
-	implex = static_cast<bool>(idata(counter++));
-	implex_control = static_cast<bool>(idata(counter++));
-	tangent = static_cast<bool>(idata(counter++));
-	auto_regularize = static_cast<bool>(idata(counter++));
-	regularization_done = static_cast<bool>(idata(counter++));
-	dtime_is_user_defined = static_cast<bool>(idata(counter++));
-	commit_done = static_cast<bool>(idata(counter++));
-	int nv_dbl = idata(counter++);
-
-	// recv DBL data
-	Vector ddata(nv_dbl);
-	if (theChannel.recvVector(getDbTag(), commitTag, ddata) < 0) {
-		opserr << "ASDConcrete1DMaterial::recvSelf() - failed to receive DBL data\n";
-		return -1;
-	}
-	counter = 0;
-	E = ddata(counter++);
-	eta = ddata(counter++);
-	implex_error_tolerance = ddata(counter++);
-	implex_time_redution_limit = ddata(counter++);
-	implex_alpha = ddata(counter++);
-	lch = ddata(counter++);
-	lch_ref = ddata(counter++);
-	xt = ddata(counter++);
-	xt_commit = ddata(counter++);
-	xt_commit_old = ddata(counter++);
-	xc = ddata(counter++);
-	xc_commit = ddata(counter++);
-	xc_commit_old = ddata(counter++);
-	dtime_n = ddata(counter++);
-	dtime_n_commit = ddata(counter++);
-	dtime_0 = ddata(counter++);
-	implex_error = ddata(counter++);
-	PT_commit = ddata(counter++);
-	strain = ddata(counter++);
-	strain_commit = ddata(counter++);
-	stress = ddata(counter++);
-	stress_commit = ddata(counter++);
-	stress_eff = ddata(counter++);
-	stress_eff_commit = ddata(counter++);
-	C = ddata(counter++);
-	dt_bar = ddata(counter++);
-	dc_bar = ddata(counter++);
-	energy = ddata(counter++);
-	ht.deserialize(ddata, counter);
-	hc.deserialize(ddata, counter);
-
-	// done
-	return 0;
-}
-
-int ASDConcrete1DMaterial::setParameter(const char** argv, int argc, Parameter& param)
+int 
+ASDConcrete1DMaterial::setParameter(const char** argv, int argc, Parameter& param)
 {
 	// 1000 - elasticity & mass
 	if (strcmp(argv[0], "E") == 0) {

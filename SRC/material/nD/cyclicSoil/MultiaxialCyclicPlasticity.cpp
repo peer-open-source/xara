@@ -226,22 +226,20 @@ MultiaxialCyclicPlasticity::MultiaxialCyclicPlasticity(int    tag,
   bulk        = K ;
   shear       = G ;
   R           = sqrt(8.0/3.0)*Su;
-  //opserr<<"MCP::235 R= "<<R <<endln; 
   Ho          = Ho_kin;        // kinematic hardening modulus
-  h        = Parameter_h; 
+  h           = Parameter_h; 
   m           = Parameter_m ;
   beta        = Parameter_beta ;
   eta         = viscosity ;
  
-  ///////////// compute modulus for stage1 K0 consolidation ////////////
+  ///////////// compute modulus for stage1 K0 consolidation
   K0 = Kcoeff;
-  // Poisson's ratio v=K0/(1+K0)
+  // Poisson's ratio
   double v = K0 /(1+K0); 
   double E = 9 * bulk * shear / (3*bulk+shear);
   // compute shear and bulk modulus for K0 consolidation, cf. Fung, p.141
   shear_K0 =  E /(2*(1+v));
   bulk_K0  =  E/(3*(1-2*v));
-  ///////////////////////////////////////////////////////////////
   
   if (tag==200) { // to be a fluid
     v = 0.499;
@@ -249,21 +247,21 @@ MultiaxialCyclicPlasticity::MultiaxialCyclicPlasticity(int    tag,
       bulk_K0  *=  1000;
   }
 
-  this->initialize( ) ;
+  this->initialize();
 
-  int i, j, k, l ;
+  int i, j, k, l;
 
-  //zero rank4 IIdev and IbunI 
+  // zero rank4 IIdev and IbunI 
   for ( i = 0; i < 3; i++ ) {
     for ( j = 0; j < 3; j++ ) {
       for ( k = 0; k < 3; k++ ) {
-    for ( l = 0; l < 3; l++)  { 
+        for ( l = 0; l < 3; l++)  { 
 
-      IbunI[i][j][k][l] = 0.0 ;
+          IbunI[i][j][k][l] = 0.0 ;
 
-      IIdev[i][j][k][l] = 0.0 ;
+          IIdev[i][j][k][l] = 0.0 ;
 
-    } // end for l
+        } // end for l
       } // end for k
     } // end for j
   } // end for i
@@ -322,59 +320,27 @@ MultiaxialCyclicPlasticity::getCopy(const char *type)
     MultiaxialCyclicPlasticityPlaneStrain  *clone ;
     clone = new MultiaxialCyclicPlasticityPlaneStrain(this->getTag(), density, bulk, shear, sqrt(3.0/8.0)*R,
                 Ho, h, m, beta, K0, eta) ; 
-    return clone ;  
+    clone->setDomain(*this);
+    return clone;  
   }
   else if (strcmp(type,"AxiSymmetric2D") == 0 || strcmp(type,"AxiSymmetric") == 0)
   {
     MultiaxialCyclicPlasticityAxiSymm  *clone ;
     clone = new MultiaxialCyclicPlasticityAxiSymm(this->getTag(), density, bulk, shear, sqrt(3.0/8.0)*R,
                 Ho, h, m, beta, K0, eta) ; 
-    return clone ;
+    clone->setDomain(*this);
+    return clone;
   }
   else if ((strcmp(type,"ThreeDimensional") == 0) || (strcmp(type,"3D") == 0))
   {
-    MultiaxialCyclicPlasticity3D  *clone ;
-    clone = new MultiaxialCyclicPlasticity3D(this->getTag(), density, bulk, shear, sqrt(3.0/8.0)*R,
-              Ho, h, m, beta, K0, eta) ; 
-    return clone ;  
+    MultiaxialCyclicPlasticity3D  *clone = new MultiaxialCyclicPlasticity3D(
+          this->getTag(), density, bulk, shear, sqrt(3.0/8.0)*R,
+          Ho, h, m, beta, K0, eta) ;
+    clone->setDomain(*this);
+    return clone;  
   }
-  return this->NDMaterial::getCopy(type);
-}
-
-//print out material data
-void
-MultiaxialCyclicPlasticity::Print( OPS_Stream &s, int flag )
-{
-  if (flag == OPS_PRINT_PRINTMODEL_JSON) {
-    s << OPS_PRINT_JSON_MATE_INDENT << "{";
-    s << "\"name\": " << this->getTag() << ", ";
-    s << "\"type\": \"" << this->getClassType() << "\", ";
-    s << "\"G\": " << shear << ", ";
-    s << "\"K\": " << bulk << ", ";
-    s << "\"Su\": " << std::sqrt(3.0/8.0)*R << ", ";
-    s << "\"density\": " << density << ", ";
-    s << "\"H\": " << h << ", ";
-    s << "\"m\": " << m << ", ";
-    s << "\"Ho\": " << Ho << ", ";
-    s << "\"eta\": " << eta << ", ";
-    s << "\"beta\": " << beta;
-    s << "}";
-  }
-  else {
-    s << "\n" ;
-    s << "MultiaxialCyclicPlasticity : " ; 
-    s << this->getType( )  << "\n" ;
-    s << "K    =   " << bulk        << "\n" ;
-    s << "Gmax =   " << shear       << "\n" ;
-    s << "Rho  =   " << density     << "\n" ;
-    s << "R    =   " << R           << "\n" ;
-    s << "Ho   =   " << Ho          << "\n" ;
-    s << "h    =   " << h           << "\n" ;
-    s << "m    =   " << m           << "\n" ;
-    s << "beta =   " << beta        << "\n" ;
-    s << "eta  =   " << eta         << "\n" ;
-    s << "\n" ;
-  }
+  else
+    return this->NDMaterial::getCopy(type);
 }
 
 
@@ -382,11 +348,7 @@ void
 MultiaxialCyclicPlasticity::elastic_integrator()
 {
   static Matrix dev_strain(3,3); //deviatoric strain  
-
   static Matrix dev_stress(3,3); //deviatoric stress
-
-  // add
-  double pressure;                // 1/3 trace(stress) 
 
   double trace = 0.0 ; //trace of strain
 
@@ -394,14 +356,15 @@ MultiaxialCyclicPlasticity::elastic_integrator()
   int ii, jj ; 
 
 
+  double pressure;                // 1/3 trace(stress) 
   if (IncrFormulationFlag==0){
     trace = strain(0,0) + strain(1,1) + strain(2,2) ;
     
-    //compute the deviatoric strains
+    // compute the deviatoric strains
     dev_strain = strain ;
-
+  
     for (int i = 0; i < 3; i++ )
-    dev_strain(i,i) -= ( one3*trace ) ;
+      dev_strain(i,i) -= ( one3*trace ) ;
 
     //compute the trial deviatoric stresses
     dev_stress = dev_strain;
@@ -413,10 +376,9 @@ MultiaxialCyclicPlasticity::elastic_integrator()
   }
 
   static Matrix IncrStrain(3,3);
-
   static Matrix DevStress_n(3,3);
 
-  static double pressure_n;
+  double pressure_n;
 
   if (IncrFormulationFlag==1) {
 
@@ -448,17 +410,16 @@ MultiaxialCyclicPlasticity::elastic_integrator()
     pressure = trace;
     pressure *= bulk_K0;
     pressure += pressure_n;
-
   }
   
   // add on bulk part of stress, compute TOTAL stress at t=n+1
 
   stress = dev_stress ;
-  for ( i = 0; i < 3; i++ )
-     stress(i,i) += pressure ;
+  for (int i = 0; i < 3; i++ )
+    stress(i,i) += pressure ;
 
 
-  //compute the tangent 
+  // compute the tangent 
   
   for ( ii = 0; ii < 6; ii++ ) {
     for ( jj = 0; jj < 6; jj++ )  {
@@ -495,18 +456,17 @@ void MultiaxialCyclicPlasticity::doInitialTangent()
   //compute the deviatoric strains
   for ( ii = 0; ii < 6; ii++ ) {
     for ( jj = 0; jj < 6; jj++ )  {
+      index_map( ii, i, j ) ;
+      index_map( jj, k, l ) ;
 
-          index_map( ii, i, j ) ;
-          index_map( jj, k, l ) ;
+      //elastic terms
+      initialTangent[i][j][k][l]  = bulk * IbunI[i][j][k][l] ;
+      initialTangent[i][j][k][l] += (2.0*shear) * IIdev[i][j][k][l] ;
 
-          //elastic terms
-          initialTangent[i][j][k][l]  = bulk * IbunI[i][j][k][l] ;
-          initialTangent[i][j][k][l] += (2.0*shear) * IIdev[i][j][k][l] ;
-
-          //minor symmetries 
-          initialTangent [j][i][k][l] = initialTangent[i][j][k][l] ;
-          initialTangent [i][j][l][k] = initialTangent[i][j][k][l] ;
-          initialTangent [j][i][l][k] = initialTangent[i][j][k][l] ;
+      //minor symmetries 
+      initialTangent [j][i][k][l] = initialTangent[i][j][k][l] ;
+      initialTangent [i][j][l][k] = initialTangent[i][j][k][l] ;
+      initialTangent [j][i][l][k] = initialTangent[i][j][k][l] ;
 
     } // end for jj
   } // end for ii
@@ -517,7 +477,8 @@ void MultiaxialCyclicPlasticity::doInitialTangent()
 
 
 // matrix_index ---> tensor indices i,j
-void MultiaxialCyclicPlasticity::index_map( int matrix_index, int &i, int &j )
+void
+MultiaxialCyclicPlasticity::index_map( int matrix_index, int &i, int &j )
 {
   switch ( matrix_index+1 ) { //add 1 for standard tensor indices
 
@@ -559,15 +520,15 @@ void MultiaxialCyclicPlasticity::index_map( int matrix_index, int &i, int &j )
 
   } //end switch
 
-i-- ; //subtract 1 for C-indexing
-j-- ;
+  i-- ; //subtract 1 for C-indexing
+  j-- ;
 
-return ; 
+  return;
 }
 
 
 NDMaterial*
-MultiaxialCyclicPlasticity::getCopy (void)
+MultiaxialCyclicPlasticity::getCopy()
 {
   opserr << "MultiaxialCyclicPlasticity::getCopy -- subclass responsibility\n"; 
   exit(-1);
@@ -577,9 +538,9 @@ MultiaxialCyclicPlasticity::getCopy (void)
 const char*
 MultiaxialCyclicPlasticity::getType (void) const
 {
-    opserr << "MultiaxialCyclicPlasticity::getType -- subclass responsibility\n";
-    exit(-1);
-    return 0;
+  opserr << "MultiaxialCyclicPlasticity::getType -- subclass responsibility\n";
+  exit(-1);
+  return 0;
 }
 
 int
@@ -592,7 +553,7 @@ MultiaxialCyclicPlasticity::getOrder (void) const
 
 
 int 
-MultiaxialCyclicPlasticity::commitState( ) 
+MultiaxialCyclicPlasticity::commitState()
 {
  
   stress_n   = stress;     // april 2, 2004
@@ -670,10 +631,8 @@ MultiaxialCyclicPlasticity::plastic_integrator()
   static double tolforload= 1.0e-10;     // tol to determine loading/unloading
   static double tolforX   = 1.0e-6;;       // tol for compute norm g1g2 in iteration X[1], X[2]
 
-  int ii,jj;              // for loop iterators
   int i,j,k,l;
 
-  static Matrix de(3,3) ;   //incremental deviatoric strain  
   static Matrix  s(3,3) ;   //deviatoric stress
  // add
   static double p;          // pressure, 1/3 trace(stress)
@@ -693,24 +652,16 @@ MultiaxialCyclicPlasticity::plastic_integrator()
   double Hn1=0;
   double ftrial;
   double temp;
-  double normde;
   double fn;
   int zeroloadflag;
-  int showdebugInfo;
-
-  showdebugInfo=0;
-
-  Vector debugInfo(10);
-  debugInfo.Zero();
-  for (int i = 0; i < 10; i++ ) 
-    debugInfo(i) = -1.0 ;
 
   unloadflag=0;
   zeroloadflag=0;
   load = 0;
   icounter=0;
   flagjustunload = 0;
-  X[1]=0; X[2]=0;
+  X[1]=0;
+  X[2]=0;
 
   iternum++;
 
@@ -724,7 +675,8 @@ MultiaxialCyclicPlasticity::plastic_integrator()
   // incr. vol.strain, trace(incremental strains)
   double e = IncrStrain(0,0) + IncrStrain(1,1) + IncrStrain(2,2) ;
 
-  de = IncrStrain ;
+  static Matrix de(3,3) ;   //incremental deviatoric strain  
+  de = IncrStrain;
   for (int i = 0; i < 3; i++ ) 
     de(i,i) -= ( one3*e ) ;
  
@@ -740,18 +692,18 @@ MultiaxialCyclicPlasticity::plastic_integrator()
  
   flagfirstload++;
 
+  double normde = 0;
+
   // initialize so_n if it is a very first call of this routine
   if (flagfirstload==1) {
-    //opserr<<"MCP::firstload"<<endln;
-    so_n=s_n;
+    so_n = s_n;
     so=so_n;
     backs_n=s_n;
     kappa=infinity;
     Psi=2*shear;
-    plasticflag=0;
+    plasticflag = 0;
     X[1]=2*shear;
     X[2]=infinity;
-    debugInfo(1)=1;
     goto LABEL10;
   }
 
@@ -759,23 +711,20 @@ MultiaxialCyclicPlasticity::plastic_integrator()
 
 
   // normde=||de||
-  normde = 0;
   for (int i = 0; i < 3; i++ ) {
     for (int j = 0; j < 3; j++ ) {
       normde += de(i,j)*de(i,j) ;
     }
   }
-  normde=sqrt(normde);
+  normde = sqrt(normde);
 
   if (normde<=zerotol)
   {
     X[1] = 2*shear;
-      X[2] = infinity;
+    X[2] = infinity;
     plasticflag=0;
     load = 1000; 
     zeroloadflag=1;
-    debugInfo(1)=2;
-    //opserr<<"MCP::small strain incr" <<endln;
     goto LABEL10;
   }
   MCPparameter(9) = normde;
@@ -789,9 +738,8 @@ MultiaxialCyclicPlasticity::plastic_integrator()
   int plasticflagsave;
 
   kappasave = kappa;  // this kappa is obtained from previous solution of X[2]
-  plasticflagsave=plasticflag_n;
+  plasticflagsave = plasticflag_n;
 
-  fn = 0;
 
   chitri = s_n - backs_n;
   normchi=0;
@@ -805,15 +753,14 @@ MultiaxialCyclicPlasticity::plastic_integrator()
     normchi =sqrt(normchi); 
   } else {
     normchi = 0;
-    opserr<<"Problem!!"<<endln;
+    opserr<<"Problem!!"<< "\n";
   }
 
   fn = normchi - R;
 
   if ((fn >=0) && (plasticflag_n!=1))
   {
-    opserr<<"MCP::995:strange, fn="<<fn<<" plasticflag_n="<<plasticflag_n<<endln;
-    showdebugInfo=1;
+    opserr<<"MCP::995:strange, fn="<<fn<<" plasticflag_n="<<plasticflag_n<< "\n";
   }
 
   if (fn >=0 ) {
@@ -830,11 +777,10 @@ MultiaxialCyclicPlasticity::plastic_integrator()
     double t1dott2=0;
 
     n1=0.0;
-
-    for ( i = 0; i < 3; i++ ){
-      for ( j = 0; j < 3; j++ ) {
-        temp=s_n(i,j)-backs_n(i,j);
-          n1 += temp*temp;
+    for (int i = 0; i < 3; i++ ){
+      for (int j = 0; j < 3; j++ ) {
+        double temp=s_n(i,j)-backs_n(i,j);
+        n1 += temp*temp;
       }
     }
     
@@ -843,15 +789,15 @@ MultiaxialCyclicPlasticity::plastic_integrator()
     }
 
     n2=0.0;
-    for ( i = 0; i < 3; i++ ){
-      for ( j = 0; j < 3; j++ ) {
-        temp=s_n(i,j)-so_n(i,j);
+    for (int i = 0; i < 3; i++ ){
+      for (int j = 0; j < 3; j++ ) {
+        double temp=s_n(i,j)-so_n(i,j);
         n2 += temp*temp ;
       }
     }
 
     if (n2 >= 0.0) {
-      n2=sqrt(n2); 
+      n2 = sqrt(n2); 
     }
 
     if (n2==0) { // just unload
@@ -859,42 +805,36 @@ MultiaxialCyclicPlasticity::plastic_integrator()
     }
     else {
       t1dott2=0;
-      for ( i = 0; i < 3; i++ ) {
-        for ( j = 0; j < 3; j++ ) {
+      for (int i = 0; i < 3; i++ ) {
+        for (int j = 0; j < 3; j++ ) {
           t1dott2 += (s_n(i,j)-backs_n(i,j))*(s_n(i,j)-so_n(i,j)) ;
         }
       }
       t1dott2=t1dott2/(n1*n2);
 
-
       // find kappa directly for t_n    cf Montans Eq. (15)
+
       //kappa =-n1/n2*t1dott2+sqrt(R*R/n2/n2-n1*n1/n2/n2*(1-t1dott2*t1dott2));
-                    
- 
+
       // just another formula, cf Borja   Eq. (29), better than Montans!!
       // because Montans requires n1,n2!=0, borja only requires n2!=0
       // which is just unload case for n2=0
 
-      temp = t1dott2*n1*n2,
-      kappa =sqrt(temp*temp + n2*n2*(R*R-normchi*normchi))-t1dott2*n1*n2;
+      double temp = t1dott2*n1*n2,
+      kappa = sqrt(temp*temp + n2*n2*(R*R-normchi*normchi))-t1dott2*n1*n2;
       kappa *=1.0/(n2*n2);
 
-      if ((fabs(kappa-kappasave)>1e-6)&&((fabs(kappasave)<infinity))) {
+      if ((fabs(kappa-kappasave)>1e-6) && ((fabs(kappasave)<infinity))) {
         // opserr<<"MCP:992 big error in last computed X[2]" <<endln;
         //  opserr<<"MCP:992 kappa-kappaS   ="<<kappa-kappasave   <<endln;  
         //  opserr<<"MCP:992 kappa="<<kappa<<" kappaS="<<kappasave   <<endln;
-      }
-      
+      } 
     }
-             
   }
 
 
-   
-
-
   /// note: two options, (1) calculate tn (2) not, use previous value
-    /// looks (2) is better!!!
+  /// looks (2) is better!!!
   
   kappa = kappasave;
   //plasticflag_n=plasticflagsave;
@@ -910,8 +850,6 @@ MultiaxialCyclicPlasticity::plastic_integrator()
 
 
 
-
-
   // (3) compute for Psi for t_n
 
   Hn = h*pow(kappa,m)+Ho; 
@@ -921,14 +859,14 @@ MultiaxialCyclicPlasticity::plastic_integrator()
   // in general Psi is not equal X[1]. since the latter is secant of
   // step n-> n+1, and Psi is secant of step n only
 
-  
   double  Psi_split; // Psi for strain split step
   Psi_split=2.0*shear*(1.0-shear/(shear+((1-beta)*Hn+beta*Ho)/3.0)); // Gang
   //Psi_split=2.0*shear/(1.0+3.0*shear*((1-beta)/Hn+beta/Ho)); // Borja
 
 
+  //
   // (4) check for loading/unloading
-
+  //
   load=0; temp6.Zero(); temp=0;
   for (int i = 0; i < 3; i++ ){
     for (int j = 0; j < 3; j++ ) {
@@ -942,19 +880,7 @@ MultiaxialCyclicPlasticity::plastic_integrator()
 
 
   if (load < tolforload*normde)  // unloading
-  {   
-    if (plasticflag_n == 1){
-      debugInfo(2)=1;
-      //opserr<<"MCP1091::unload checked!! from plastic, load="<<load<<" normde="<<normde<<endln;
-      //opserr<<"MCP1091::plasticflag_n="<<plasticflag_n<<endln;
-      //opserr<<"MCP1091::fn="<<fn<<" R="<<R<<" load="<<load<<endln;
-    } else {
-      debugInfo(2)=2;
-      //opserr<<"MCP1095::unload checked!! within B.S.,  load="<<load<<" normde="<<normde<<endln;
-      //opserr<<"MCP1095::plasticflag_n="<<plasticflag_n<<endln;
-      //opserr<<"MCP1095::fn="<<fn<<" R="<<R<<" load="<<load<<endln;
-    }
-    
+  {    
     kappa = infinity ;
     Psi   = 2*shear;
     so = s_n; 
@@ -968,37 +894,34 @@ MultiaxialCyclicPlasticity::plastic_integrator()
     //goto LABEL6;
   }
 
-
+  //
   // (5) set plasticflag
-
+  //
 
   // begin: check for plastic loading if LAST loading is plastic
-  if (plasticflag_n==1){    
+  if (plasticflag_n == 1){    
     strial = s_n + 2.0 * shear * de; 
     chitri = strial ;
     chitri-= backs_n;
 
     // check yield
-    normchi = 0 ;
-    for (int i = 0; i < 3; i++ ){
+    normchi = 0;
+    for (int i = 0; i < 3; i++ ) {
       for (int j = 0; j < 3; j++ ) {
         normchi += chitri(i,j)*chitri(i,j) ;
       }
     }
-      
-      // compute normchi
     if (normchi >= 0){
       normchi = sqrt(normchi);
     } else {
       opserr<<"MCP 1060::Problem, normchi<0"<<endln;
     }
 
-    ftrial = normchi-R;
+    ftrial = normchi - R;
     if (ftrial > 0){
       plasticflag=1;
-      debugInfo(3)=1;
-    } else {
-      debugInfo(3)=2;
+    }
+    else {
       opserr<<"MCP1419::unload from plastic" <<endln;
       // update plasticflag
       plasticflag = 0;
@@ -1013,8 +936,8 @@ MultiaxialCyclicPlasticity::plastic_integrator()
       //goto LABEL6;
     }
   } 
-  else {  // last loading is NOT plastic, assign plasticflag=0 or 2
-    debugInfo(3)=3;
+  else {
+    // last loading is NOT plastic, assign plasticflag=0 or 2
     chitri  = Psi*de;
     chitri += s_n;
     chitri -= backs_n;
@@ -1025,8 +948,8 @@ MultiaxialCyclicPlasticity::plastic_integrator()
         normchi += chitri(i,j)*chitri(i,j) ;
       }
     }
-      
-      // compute normchi
+
+    // compute normchi
     if (normchi >= 0){
       normchi =sqrt(normchi);
     } else {
@@ -1043,25 +966,23 @@ MultiaxialCyclicPlasticity::plastic_integrator()
       chitri -= backs_n;
       
       normchi=0;
-      for ( i = 0; i < 3; i++ ){
-        for ( j = 0; j < 3; j++ ) {  
+      for (int i = 0; i < 3; i++ ){
+        for (int j = 0; j < 3; j++ ) {  
           normchi += chitri(i,j)*chitri(i,j) ;
         }
       }
-
       // compute normchi
       if (normchi >= 0){
-        normchi =sqrt(normchi);
+        normchi = sqrt(normchi);
       } else {
         opserr<<"MCP 1111::Problem, normchi<0"<<endln;
       }   
 
-      ftrial=normchi-R;
-      if (ftrial>=0){            
-        debugInfo(3)=4;
-        plasticflag=2;
+      ftrial = normchi-R;
+      if (ftrial >= 0) {
+        plasticflag = 2;
       } else {
-        debugInfo(3)=5;  // it is really an awkward situation when it comes here....
+        // it is really an awkward situation when it comes here....
         plasticflag=0;   // diverge if it set to 1
       }
     } //end if ftrial>0
@@ -1073,18 +994,15 @@ MultiaxialCyclicPlasticity::plastic_integrator()
   // (6) if loading within B.S., solve  Psi_n+1, kappa_n+1 (i.e. X[1] and X[2])
  
 LABEL6:
-  if (plasticflag==0) {
+  if (plasticflag == 0) {
     // initialize
 
-      // converge better
+    // converge better
     X[1] = Psi  ;         // stiff at time n
     X[2] = kappa;         // kappa at time n
-
-
     //X[1] = 2*shear  ;        // stiff at time n
     //X[2] = infinity;         // kappa at time n
 
-    double aa, bb, cc, dd;  
 
     Hn  = h* pow(kappa, m) + Ho;
     Hn1 = h* pow(X[2],m) + Ho;
@@ -1095,17 +1013,17 @@ LABEL6:
     temp6.Zero();
 
     //temp6 = s-backs + X[1]*de + X[2]*(s+X[1]*de-so);  
-    for ( i = 0; i < 3; i++ ){
-      for ( j = 0; j < 3; j++ ) {
+    for (int i = 0; i < 3; i++ ){
+      for (int j = 0; j < 3; j++ ) {
         temp6(i,j) = s_n(i,j)-backs_n(i,j) + X[1]*de(i,j) + X[2]*(s_n(i,j)+X[1]*de(i,j)-so(i,j));  
       }
     }
 
 
     dottemp6=0;
-    for ( i = 0; i < 3; i++ ){
-      for ( j = 0; j < 3; j++ ) {
-          dottemp6 += temp6(i,j)*temp6(i,j);
+    for (int i = 0; i < 3; i++ ) {
+      for (int j = 0; j < 3; j++ ) {
+        dottemp6 += temp6(i,j)*temp6(i,j);
       }
     }
 
@@ -1120,10 +1038,10 @@ LABEL6:
     }
 
     
+    double aa, bb, cc, dd;
     icounter = 0;
-    // begin iterations to solve Psi_n+1, Kappa_n+1 !!!!   
+    // begin iterations to solve Psi_n+1, Kappa_n+1
     while ((norm>tolforX) && (icounter<60)&&(X[2]>0))
-    //while ((icounter<30))
     { 
       //   compute Jacobian 
       //   aa = dg1/dPsi    bb=dg1/dKappa
@@ -1179,42 +1097,41 @@ LABEL6:
       if (fabs(aa*dd-cc*bb)>=ZERO){
         X[1] += -1.0 /(aa*dd - cc*bb)*( dd*g1 - bb*g2);
         X[2] += -1.0 /(aa*dd - cc*bb)*(-cc*g1 + aa*g2);
-      } else {
+      }
+      else {
         opserr<<"MCP:: Fatal error: infinite Jacobian"  <<endln;
         // remarks: arrive here maybe simply X[2] < 0, s.t. pow() gives NaN -1.#IND
         // so we must exit the loop once X[2]<0 is found
-              opserr<<"MCP::pow()="<<pow(X[2],m)<<endln;
-        opserr<<"MCP::X[2]="<<X[2]<<endln;  // Gang
+        opserr<<"MCP::pow()=" << std::pow(X[2],m)<<"\n";
+        opserr<<"MCP::X[2]=" << X[2] << "\n";  // Gang
       }
   
       if (X[2]<=0) {
-          icounter = 100; // go out of the loop
         //  exit the loop
+        icounter = 100;
       }
 
-          // re-evaluate
+      // re-evaluate
       //Hn  = h* pow(kappa, m) + Ho;
       Hn1 = h* pow(X[2],m) + Ho;
 
 
       // update g1, g2
-          // g1= 2.0*shear-X[1]-3.0*shear*X[1]*((1.0-beta)/Hn + beta/Hn1);   // borja
-
+      // g1= 2.0*shear-X[1]-3.0*shear*X[1]*((1.0-beta)/Hn + beta/Hn1);   // borja
       g1=X[1]-2.0*shear*(1.0-shear/(shear+((1.0-beta)*Hn+beta*Hn1)/3.0));    // Gang
 
 
       temp6.Zero();
-  
-      for ( i = 0; i < 3; i++ ){
-        for ( j = 0; j < 3; j++ ) {
+      for (int i = 0; i < 3; i++ ){
+        for (int j = 0; j < 3; j++ ) {
           temp6(i,j) = s_n(i,j)-backs_n(i,j) + X[1]*de(i,j) + X[2]*(s_n(i,j)+X[1]*de(i,j)-so(i,j));  
         }
       }
 
 
       dottemp6 = 0;
-      for ( i = 0; i < 3; i++ ){
-        for ( j = 0; j < 3; j++ ) {
+      for (int i = 0; i < 3; i++ ){
+        for (int j = 0; j < 3; j++ ) {
           dottemp6 += temp6(i,j)*temp6(i,j);
         }
       }
@@ -1224,12 +1141,12 @@ LABEL6:
       }
       else {
         // remark: come here wrong because X[2]=0
-              opserr<<"MCP1353::aa="<<aa<<" bb="<<bb<<" cc="<<cc<<" dd="<<dd<<endln;
+        opserr<<"MCP1353::aa="<<aa<<" bb="<<bb<<" cc="<<cc<<" dd="<<dd<<endln;
         opserr<<"MCP1353::X[2]="<<X[2]<<endln;
         opserr<<"MCP1353::pow(X[2],m-1)"<<pow(X[2],m-1)<<endln;
         icounter=1353;
       }
-        norm = g1*g1+g2*g2;
+      norm = g1*g1 + g2*g2;
       if (norm > 0){
         norm = sqrt(norm);
       } else { 
@@ -1241,34 +1158,24 @@ LABEL6:
     } // end of while loop
   
     // begin: check kappa converged to a positive value
-    debugInfo(4)=1;
 
     if ((norm > tolforX) && (X[2]!=0)){
-      opserr<<endln<<endln<<"MCP::X[1] X[2] is not converged!! norm = "<<norm <<" icounter="<<icounter<<endln;
-      opserr<<"MCP::plasticflag_n= "<<plasticflag_n <<" plasticflag="<< plasticflag<<endln;
-      opserr<<"MCP::X[2] ="<< X[2]<<endln<<endln;
-      opserr<<"MCP::debugInfo= "<<debugInfo<<endln;
-      showdebugInfo=1;
+      opserr<<endln<<endln<<"MCP::X[1] X[2] is not converged!! norm = "<<norm <<" icounter="<<icounter<<"\n";
+      opserr<<"MCP::plasticflag_n= "<<plasticflag_n <<" plasticflag="<< plasticflag<<"\n";
+      opserr<<"MCP::X[2] ="<< X[2] << "\n";
     }
 
-    if (X[2]<=0.0)
-    {
-      debugInfo(4)=2;
-      
-      //opserr<< endln;
-      //opserr<<"MCP1299::WARNING!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!"<<endln;
-      //opserr<<"MCP1299::norm = "<<norm <<" icounter="<<icounter<<endln;
-      //opserr<<"MCP1299::kappa= "<<kappa<<" Psi ="<<Psi<<endln;
-      //opserr<<"MCP1299::Negative value for X[2] (kappa_n+1) "<< X[2]<<" set it to 0 "<<endln<<endln;
-        
+    if (X[2]<=0.0) {
 
-      X[2]=0.0;
-      
-      if (unloadflag == 1){
-        debugInfo(4)=3;
+      //opserr<<"MCP1299::WARNING! "<<endln;
+      //opserr<<"MCP1299::Negative value for X[2] (kappa_n+1) "<< X[2]<<" set it to 0 "<<endln<<endln;
+
+      X[2] = 0.0;
+      if (unloadflag == 1) {
         plasticflag=0;
         X[1] = 2*shear;
-      } else {
+      }
+      else {
         chitri = Psi_split*de;
         chitri += s_n;
         chitri -= backs_n;
@@ -1283,16 +1190,14 @@ LABEL6:
         if (normchi >= 0){
           normchi =sqrt(normchi);
         } else {
-          opserr<<"MCP 1111::Problem, normchi<0"<<endln;
+          opserr << "MCP 1111::Problem, normchi<0"<<"\n";
         }   
 
-        ftrial=normchi-R;
-        if (ftrial>=0){
-          debugInfo(4)=4;
+        ftrial = normchi - R;
+        if (ftrial >= 0){
           plasticflag=2;
           X[1]=Psi_split; //Psi_split=2.0*shear*(1-shear/(shear+((1-beta)*Hn+beta*Ho)/3.0)); // Gang
         } else {
-          debugInfo(4)=X[2];
           plasticflag=0;  // diverge if it set to 1
           // question: should plasticflag=0?? or 1?? for this case?
           X[1]=2.0*shear*(1.0-shear/(shear+((1.0-beta)*Hn+beta*Ho)/3.0));
@@ -1300,65 +1205,52 @@ LABEL6:
         }
       }
     } //end if X[2]<0
-  } //end if (plasticflag==0)
+  } // end if (plasticflag==0)
 
 
 
   // (7) if strain split, calculate ratio alp and secant modulus Psi_split
 
   if (plasticflag==2) {
-       // we are here when the loading is partially inside BS, partially on BS
-       // alp is defined as epstotal=eps(inside)*alp+eps(outside)*(1-alp)
-       // value of Psi between kappa (t=n) inside BS and kappa=0 on BS   
-      debugInfo(4)=6;
+    // we are here when the loading is partially inside BS, partially on BS
+    // alp is defined as epstotal=eps(inside)*alp+eps(outside)*(1-alp)
+    // value of Psi between kappa (t=n) inside BS and kappa=0 on BS
 
-      double chichi;
-      double chide ;
-      chichi=0; chide=0;
-      for ( i = 0; i < 3; i++ ){
-        for ( j = 0; j < 3; j++ ) {
-          chichi += (s_n(i,j)-backs_n(i,j))*(s_n(i,j)-backs_n(i,j));
-          chide  += (s_n(i,j)-backs_n(i,j))*de(i,j);
-        } // end for j
-      }
+    double chichi;
+    double chide ;
+    chichi=0; chide=0;
+    for ( i = 0; i < 3; i++ ){
+      for ( j = 0; j < 3; j++ ) {
+        chichi += (s_n(i,j)-backs_n(i,j))*(s_n(i,j)-backs_n(i,j));
+        chide  += (s_n(i,j)-backs_n(i,j))*de(i,j);
+      } // end for j
+    }
 
-      // compute strain splitter
-      alp = (-chide+sqrt(chide*chide+normde*normde*(R*R-chichi)));
-      alp = alp /(Psi_split *normde*normde); 
+    // compute strain splitter
+    alp = (-chide+sqrt(chide*chide+normde*normde*(R*R-chichi)));
+    alp = alp /(Psi_split *normde*normde); 
 
 
-      double insidesqrt;
-      insidesqrt = chide*chide+normde*normde*(R*R-chichi);
+    double insidesqrt;
+    insidesqrt = chide*chide+normde*normde*(R*R-chichi);
 
-      if ((alp > 1.0)||(insidesqrt<0)||(alp < 0.0) ){
-        debugInfo(4)=7;
-        opserr<<"MCP:1394::WRONG!!! alpha="<<alp<<" chichi-R*R="<<chichi-R*R<<endln;
-        opserr<<"MCP::debugInfo= "<<debugInfo<<endln;
-        // remark: will have problem if chichi>R*R
-        alp=0;
-        plasticflag=1;
-        showdebugInfo=1;
-      }
-
+    if ((alp > 1.0)||(insidesqrt<0)||(alp < 0.0) ) {
+      opserr<<"MCP:1394::WRONG!!! alpha="<<alp<<" chichi-R*R="<<chichi-R*R<<endln;
+      // remark: will have problem if chichi>R*R
+      alp=0;
+      plasticflag=1;
+    }
  }
 
-  
- //(8) Compute consistent tangent, consistency parameter, and update stresses
+
+  // (8) Compute consistent tangent, consistency parameter, and update stresses
 
 ////////////////////////////// TANGENT /////////////////////
 
 LABEL10:
 
-   debugInfo(0)=plasticflag_n;
-   debugInfo(6)=normde;
-   debugInfo(7)=plasticflag;
-   debugInfo(8)=X[1];
-   debugInfo(9)=X[2];
-
  if (plasticflag==0)  // bounding surface mapping rule
- {  
-
-      debugInfo(5)=1;
+ {
       // update cauchy stresses using incremental strain
       double twomu = X[1];
 
@@ -1371,35 +1263,33 @@ LABEL10:
       
       backs=backs_n;
       // check stress_n+1 is on the yield surface
-      
+
       temp6=s-backs;
       temp=0;
-      for ( i = 0; i < 3; i++ ){
-        for ( j = 0; j < 3; j++ ) {
+      for (int i = 0; i < 3; i++ ){
+        for (int j = 0; j < 3; j++ ) {
           temp += temp6(i,j)*temp6(i,j);
-        } // end for j
+        }
       }
 
-     
-      if (sqrt(temp)-R>=0) {
+      if (sqrt(temp)-R >= 0) {
         if (unloadflag!=1) {
           plasticflag=1;
         }
-
-      // Remark:
-      // a big problem for this update is, upon unload from plastic, the 
-      // predicted de is still very high, may cause this >=0. And if you
-      // just simply let plasticflag = 1, it is not unload at all. Continue
-      // to yield at plastic
+        // Remark:
+        // a big problem for this update is, upon unload from plastic, the 
+        // predicted de is still very high, may cause this >=0. And if you
+        // just simply let plasticflag = 1, it is not unload at all. Continue
+        // to yield at plastic
         // opserr<<"MCP1535::plasticflag=0: |S|-R = " << sqrt(temp)-R<<endln;
       }
 
 
       // a consistent tangent
 
-          // compute tangent again
-      for ( ii = 0; ii < 6; ii++ ) {
-        for ( jj = 0; jj < 6; jj++ )  {
+      // compute tangent again
+      for (int ii = 0; ii < 6; ii++ ) {
+        for (int jj = 0; jj < 6; jj++ )  {
           index_map( ii, i, j ) ;
           index_map( jj, k, l ) ;
           tangent[i][j][k][l]  = bulk * IbunI[i][j][k][l] ;
@@ -1412,36 +1302,31 @@ LABEL10:
       }
    } 
 
-   if (plasticflag > 0) // plasticflag = 1,2   plastic loading   pp.15
+   if (plasticflag > 0) // plasticflag = 1,2   plastic loading   pp.15 
    {
-    if ((X[1]==2.0*shear)&&(unloadflag!=1)&&(zeroloadflag!=1)){
-      opserr<<"MCP::warning...WHY X[1]=2G at plasticflag>0 and not unload?"<<endln;
-      opserr<<"MCP::debugInfo= "<<debugInfo<<endln;
-      showdebugInfo=1;
+    if ((X[1]==2.0*shear) && (unloadflag!=1)&&(zeroloadflag!=1)){
+      opserr<<"MCP::warning...WHY X[1]=2G at plasticflag>0 and not unload?"<<"\n";
     }
 
-
     double twomu   = 2.0 * shear;
-    if (plasticflag==1)
-    {
-      debugInfo(5)=2;
+    if (plasticflag==1) {
+      // loading on outer surface
       alp = 0.0;
       strial  = s_n ;
       strial += twomu*de;
       chitri  = strial;
       chitri -= backs_n;
       Psi_split = 0; // just give a number
-    }//end plasticfl=1
+    }
  
-    if (plasticflag==2)
-    {
-      debugInfo(5)=3;
+    if (plasticflag==2) {
+      // Increment crosses outer surface
       strial  = s_n ;
       strial += alp * Psi_split * de;
-        strial += (1-alp)*twomu*de;
+      strial += (1-alp)*twomu*de;
       chitri  = strial;
       chitri -= backs_n;
-    } // end if plasticflag=2
+    }
 
     normchi = 0.0;
     // double check yield
@@ -1462,22 +1347,19 @@ LABEL10:
     ftrial =  normchi - R; 
 
     if (ftrial < ZERO)
-    {   // Remark: come here, means, unload, but goes to wrong place
+    {
+      // Remark: come here, means, unload, but goes to wrong place
       opserr<<"MCP1472:: ftrial = " <<ftrial<<endln;
       opserr<<"MCP1472:: strange! set ftrial=0, plasticflag="<<plasticflag <<endln;
-      opserr<<"MCP1372:: plasticflag_n="<<plasticflag_n<<" fn="<<fn<<" normde="<<normde<<" Psi_split="<<Psi_split<<endln;
-      opserr<<"MCP1372:: load="<<load<<endln;
-      showdebugInfo=1;
     }
 
     // compute consistency parameter
-    double gamma;
-    gamma =  ftrial /(twomu + 2.0*Ho/3.0);
+    double gamma =  ftrial /(twomu + 2.0*Ho/3.0);
     // leave stress slightly outside yield surface
-        gamma *= (1.0 - 1e-08) ; // add July 2, 2004 !!!!!! very important add !!!!!
+    gamma *= (1.0 - 1e-08) ; // add July 2, 2004 !!!!!! very important add !!!!!
         
     // update plastic variable for backstresses
-    
+
     backs  = backs_n;
     backs +=  two3 * Ho * gamma * chitri/ normchi ;
 
@@ -1488,19 +1370,17 @@ LABEL10:
     // check stress_n+1 is on the yield surface
     temp6=s-backs;
     temp=0;
-    for ( i = 0; i < 3; i++ ){
-      for ( j = 0; j < 3; j++ ) {
+    for (int i = 0; i < 3; i++ ){
+      for (int j = 0; j < 3; j++ ) {
         temp += temp6(i,j)*temp6(i,j);
-        } // end for j
+      }
     }
 
      
-    if ((sqrt(temp)-R>(1.0e-3)*R)||(sqrt(temp)-R<0)){
-           opserr<<"MCP1690::plastic: alp   = " << alp <<endln;
-       opserr<<"MCP1690::plastic: |S|-R = " << sqrt(temp)-R<<endln;
-       opserr<<"MCP::debugInfo= "<<debugInfo<<endln;
-       showdebugInfo=1;
-       // Remark: dangerous if <0... 
+    if ((sqrt(temp)-R>(1.0e-3)*R) || (sqrt(temp)-R<0)) {
+      opserr<<"MCP1690::plastic: alp   = " << alp << "\n";
+      opserr<<"MCP1690::plastic: |S|-R = " << sqrt(temp)-R << "\n";
+      // Remark: dangerous if <0... 
     }
 
     //s  = s_n;
@@ -1528,20 +1408,18 @@ LABEL10:
     double theta1 = 1.0 - 2.0 *shear *gamma/normchi;
     double theta2 = 1.0/(1.0+Ho/3.0/shear) - (1.0-theta1);
 
-    double NbunN;
-
-    for ( ii = 0; ii < 6; ii++ ) {
-      for ( jj = 0; jj < 6; jj++ )  {
+    for (int ii = 0; ii < 6; ii++ ) {
+      for (int jj = 0; jj < 6; jj++ )  {
 
         index_map( ii, i, j ) ;
         index_map( jj, k, l ) ;
 
-        NbunN  = chitri(i,j)*chitri(k,l)/(normchi*normchi) ; 
+        double NbunN  = chitri(i,j)*chitri(k,l)/(normchi*normchi) ; 
 
         // elasto-plastic term  (1-alp) * C_ep
-          // ****** Elasto-plastic consistent modulus, from Simo & Hughes Box 3.2
+        // ****** Elasto-plastic consistent modulus, from Simo & Hughes Box 3.2
         // ---------------------------------------------------------------------
-        //        C_ep = K IbunI + 2 shear ( theta1* IIdev - theta2 * NbunN)
+        //    C_ep = K IbunI + 2 shear ( theta1* IIdev - theta2 * NbunN)
         // _____________________________________________________________________
 
         ///opserr<<"MCP tangent! changed July 18"<<endln;
@@ -1560,7 +1438,7 @@ LABEL10:
               
         // tangent = alp * C_bound + (1-alp) * C_ep;
 
-        //minor symmetries 
+        // minor symmetries 
         tangent[j][i][k][l] = tangent[i][j][k][l] ;
         tangent[i][j][l][k] = tangent[i][j][k][l] ;
         tangent[j][i][l][k] = tangent[i][j][k][l] ;
@@ -1569,11 +1447,6 @@ LABEL10:
     } // end for ii
    } // end if(plasticflag)
 
-
-
-  if (showdebugInfo==1) {
-    opserr<<"END OF INTEGRATOR::debugInfo= "<<debugInfo<<endln;   
-  }
   return 0;
 }
 
@@ -1680,3 +1553,38 @@ MultiaxialCyclicPlasticity::recvSelf(int commitTag, Channel &theChannel,
 }
 
 
+
+void
+MultiaxialCyclicPlasticity::Print( OPS_Stream &s, int flag )
+{
+  if (flag == OPS_PRINT_PRINTMODEL_JSON) {
+    s << OPS_PRINT_JSON_MATE_INDENT << "{";
+    s << "\"name\": " << this->getTag() << ", ";
+    s << "\"type\": \"" << this->getClassType() << "\", ";
+    s << "\"G\": " << shear << ", ";
+    s << "\"K\": " << bulk << ", ";
+    s << "\"Su\": " << std::sqrt(3.0/8.0)*R << ", ";
+    s << "\"density\": " << density << ", ";
+    s << "\"H\": " << h << ", ";
+    s << "\"m\": " << m << ", ";
+    s << "\"Ho\": " << Ho << ", ";
+    s << "\"eta\": " << eta << ", ";
+    s << "\"beta\": " << beta;
+    s << "}";
+  }
+  else {
+    s << "\n" ;
+    s << "MultiaxialCyclicPlasticity : " ; 
+    s << this->getType( )  << "\n" ;
+    s << "K    =   " << bulk        << "\n" ;
+    s << "Gmax =   " << shear       << "\n" ;
+    s << "Rho  =   " << density     << "\n" ;
+    s << "R    =   " << R           << "\n" ;
+    s << "Ho   =   " << Ho          << "\n" ;
+    s << "h    =   " << h           << "\n" ;
+    s << "m    =   " << m           << "\n" ;
+    s << "beta =   " << beta        << "\n" ;
+    s << "eta  =   " << eta         << "\n" ;
+    s << "\n" ;
+  }
+}

@@ -26,14 +26,13 @@
 //
 // Generic Plate Material from Plane Stress Material
 //
-/* Ref: Lu X, Lu XZ, Guan H, Ye LP, Collapse simulation of reinforced 
-concrete high-rise building induced by extreme earthquakes, 
-Earthquake Engineering & Structural Dynamics, 2013, 42(5): 705-723*/
-
-
-#include <stdio.h>
-#include <stdlib.h>
-#include <math.h>
+// References
+//
+// Lu X, Lu XZ, Guan H, Ye LP, Collapse simulation of reinforced 
+// concrete high-rise building induced by extreme earthquakes, 
+// Earthquake Engineering & Structural Dynamics, 2013, 42(5): 705-723
+//
+#pragma once
 
 #include <Vector.h>
 #include <Matrix.h>
@@ -41,7 +40,8 @@ Earthquake Engineering & Structural Dynamics, 2013, 42(5): 705-723*/
 #include <NDMaterial.h>
 
 
-class PlateFromPlaneStressMaterial : public NDMaterial {
+class PlateFromPlaneStressMaterial : public NDMaterial 
+{
 public:
   PlateFromPlaneStressMaterial();
   PlateFromPlaneStressMaterial(int tag, NDMaterial&, double G);
@@ -68,9 +68,6 @@ public:
   double getRho();
 
   void Print(OPS_Stream& s, int flag);
-
-  int sendSelf(int commitTag, Channel& theChannel);
-  int recvSelf(int commitTag, Channel& theChannel, FEM_ObjectBroker& theBroker);
 
   Response* setResponse(const char** argv, int argc, OPS_Stream& s);
 

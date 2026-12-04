@@ -229,10 +229,10 @@ ArrayOfTaggedObjects::removeComponent(int tag)
           theComponents[tag] = 0;
           if (positionLastEntry == tag) {
             for (int i = positionLastEntry; i>=0; i--)
-                if (theComponents[i] != 0) {
-                  positionLastEntry = i;
-                  i = -1; // break out of loop
-                }
+              if (theComponents[i] != 0) {
+                positionLastEntry = i;
+                i = -1; // break out of loop
+              }
           }
           positionLastNoFitEntry = 0;
           numComponents--;		    
@@ -251,11 +251,11 @@ ArrayOfTaggedObjects::removeComponent(int tag)
         removed = theComponents[i];
         theComponents[i] = 0;
         if (positionLastEntry == i) {
-            for (int j = positionLastEntry; j>=0; j--)
-          if (theComponents[j] != 0) {
+          for (int j = positionLastEntry; j>=0; j--)
+            if (theComponents[j] != 0) {
               positionLastEntry = j;
               j = -1; // break out of loop
-          }
+            }
         }		    		
         positionLastNoFitEntry = 0;
         numComponents--;

@@ -8,8 +8,7 @@
 // SoilFootingSection2d is a footing-soil interface contact material, a subclass 
 // of SectionForceDeformation, and should be used with a ZeroLengthSection 
 // element.
-
-
+//
 
 #ifndef SoilFootingSection2d_h
 #define SoilFootingSection2d_h
@@ -19,13 +18,7 @@
 #include <Vector.h>
 #include <ID.h>
 
-#include <fstream>
-#include <iostream>
 
-using namespace std;
-
-class Channel;
-class FEM_ObjectBroker;
 class Information;
 
 class SoilFootingSection2d: public SectionForceDeformation
@@ -35,7 +28,7 @@ class SoilFootingSection2d: public SectionForceDeformation
       // constructors and destructor
       SoilFootingSection2d (int tag, double fs, double vult, double l, double kv, 
                             double kh, double rv, double deltaL);
-      SoilFootingSection2d (void);    
+      SoilFootingSection2d ();    
       ~SoilFootingSection2d (void);
 
       // commit methods
@@ -53,16 +46,11 @@ class SoilFootingSection2d: public SectionForceDeformation
       const Matrix &getSectionFlexibility (void);
   
       // other get methods
-      const ID &getType (void);
-      int getOrder (void) const;
-      virtual SectionForceDeformation *getCopy (void);
+      const ID &getType();
+      int getOrder() const;
+      virtual SectionForceDeformation *getCopy();
   
-      // methods used by database/parallel programming
-      int sendSelf (int commitTag, Channel &theChannel);
-      int recvSelf (int commitTag, Channel &theChannel,
-		    FEM_ObjectBroker &theBroker);
-  
-      virtual void Print (OPS_Stream &s, int flag =0);
+      virtual void Print (OPS_Stream &s, int flag);
 
       const Matrix& getInitialTangent();
   
@@ -73,8 +61,8 @@ class SoilFootingSection2d: public SectionForceDeformation
       // used only by this class
       void initializeInternalVariables (void);
       void initializeBoundingSurface (void);
-      void tempFunction (void); 
-      int applyLoading (Vector);  
+      void tempFunction(void); 
+      int applyLoading(Vector);  
 
 
 

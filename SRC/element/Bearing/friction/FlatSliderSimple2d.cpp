@@ -29,8 +29,6 @@
 
 #include <Domain.h>
 #include <Node.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <Information.h>
 #include <ElementResponse.h>
 #include <FrictionModel.h>
@@ -39,7 +37,6 @@
 #include <float.h>
 #include <math.h>
 #include <stdlib.h>
-#include <string.h>
 #include <string.h>
 
 // initialize the class wide variables
@@ -125,13 +122,15 @@ int FlatSliderSimple2d::getNumExternalNodes() const
 }
 
 
-const ID& FlatSliderSimple2d::getExternalNodes() 
+const ID&
+FlatSliderSimple2d::getExternalNodes() 
 {
     return connectedExternalNodes;
 }
 
 
-Node** FlatSliderSimple2d::getNodePtrs() 
+Node**
+FlatSliderSimple2d::getNodePtrs() 
 {
     return theNodes;
 }
@@ -362,7 +361,8 @@ int FlatSliderSimple2d::update()
 }
 
 
-const Matrix& FlatSliderSimple2d::getTangentStiff()
+const Matrix&
+FlatSliderSimple2d::getTangentStiff()
 {
     // zero the matrix
     theMatrix.Zero();
@@ -401,7 +401,8 @@ const Matrix& FlatSliderSimple2d::getInitialStiff()
 }
 
 
-const Matrix& FlatSliderSimple2d::getDamp()
+const Matrix&
+FlatSliderSimple2d::getDamp()
 {
     // zero the matrix
     theMatrix.Zero();
@@ -519,7 +520,8 @@ const Vector& FlatSliderSimple2d::getResistingForce()
 }
 
 
-const Vector& FlatSliderSimple2d::getResistingForceIncInertia()
+const Vector&
+FlatSliderSimple2d::getResistingForceIncInertia()
 {
     // this already includes damping forces from materials
     theVector = this->getResistingForce();
@@ -549,150 +551,22 @@ const Vector& FlatSliderSimple2d::getResistingForceIncInertia()
 }
 
 
-int FlatSliderSimple2d::sendSelf(int commitTag, Channel &sChannel)
-{
-    // send element parameters
-    static Vector data(13);
-    data(0) = this->getTag();
-    data(1) = k0;
-    data(2) = shearDistI;
-    data(3) = addRayleigh;
-    data(4) = mass;
-    data(5) = maxIter;
-    data(6) = tol;
-    data(7) = x.Size();
-    data(8) = y.Size();
-    data(9) = alphaM;
-    data(10) = betaK;
-    data(11) = betaK0;
-    data(12) = betaKc;
-    sChannel.sendVector(0, commitTag, data);
-    
-    // send the two end nodes
-    sChannel.sendID(0, commitTag, connectedExternalNodes);
-    
-    // send the friction model class tag
-    ID frnClassTag(1);
-    frnClassTag(0) = theFrnMdl->getClassTag();
-    sChannel.sendID(0, commitTag, frnClassTag);
-    
-    // send the friction model
-    theFrnMdl->sendSelf(commitTag, sChannel);
-    
-    // send the material class tags
-    ID matClassTags(2);
-    for (int i=0; i<2; i++)
-        matClassTags(i) = theMaterials[i]->getClassTag();
-    sChannel.sendID(0, commitTag, matClassTags);
-    
-    // send the material models
-    for (int i=0; i<2; i++)
-        theMaterials[i]->sendSelf(commitTag, sChannel);
-    
-    // send remaining data
-    if (x.Size() == 3)
-        sChannel.sendVector(0, commitTag, x);
-    if (y.Size() == 3)
-        sChannel.sendVector(0, commitTag, y);
-    
-    return 0;
-}
-
-
-int FlatSliderSimple2d::recvSelf(int commitTag, Channel &rChannel,
-    FEM_ObjectBroker &theBroker)
-{
-    // delete material memory
-    for (int i=0; i<2; i++)
-        if (theMaterials[i] != 0)
-            delete theMaterials[i];
-    
-    // receive element parameters
-    static Vector data(13);
-    rChannel.recvVector(0, commitTag, data);
-    this->setTag((int)data(0));
-    k0 = data(1);
-    shearDistI = data(2);
-    addRayleigh = (int)data(3);
-    mass = data(4);
-    maxIter = (int)data(5);
-    tol = data(6);
-    alphaM = data(9);
-    betaK = data(10);
-    betaK0 = data(11);
-    betaKc = data(12);
-    
-    // receive the two end nodes
-    rChannel.recvID(0, commitTag, connectedExternalNodes);
-    
-    // receive the friction model class tag
-    ID frnClassTag(1);
-    rChannel.recvID(0, commitTag, frnClassTag);
-    
-    // receive the friction model
-    theFrnMdl = theBroker.getNewFrictionModel(frnClassTag(0));
-    if (theFrnMdl == 0) {
-        opserr << "FlatSliderSimple2d::recvSelf() - "
-            << "failed to get blank friction model.\n";
-        return -1;
-    }
-    theFrnMdl->recvSelf(commitTag, rChannel, theBroker);
-    
-    // receive the material class tags
-    ID matClassTags(2);
-    rChannel.recvID(0, commitTag, matClassTags);
-    
-    // receive the material models
-    for (int i=0; i<2; i++)  {
-        theMaterials[i] = theBroker.getNewUniaxialMaterial(matClassTags(i));
-        if (theMaterials[i] == 0) {
-            opserr << "FlatSliderSimple2d::recvSelf() - "
-                << "failed to get blank uniaxial material.\n";
-            return -2;
-        }
-        theMaterials[i]->recvSelf(commitTag, rChannel, theBroker);
-    }
-    
-    // receive remaining data
-    if ((int)data(7) == 3)  {
-        x.resize(3);
-        rChannel.recvVector(0, commitTag, x);
-    }
-    if ((int)data(8) == 3)  {
-        y.resize(3);
-        rChannel.recvVector(0, commitTag, y);
-    }
-    onP0 = false;
-    
-    // initialize initial stiffness matrix
-    kbInit.Zero();
-    kbInit(0,0) = theMaterials[0]->getInitialTangent();
-    kbInit(1,1) = k0;
-    kbInit(2,2) = theMaterials[1]->getInitialTangent();
-    
-    // initialize other variables
-    this->revertToStart();
-    
-    return 0;
-}
-
-
 void FlatSliderSimple2d::Print(OPS_Stream &s, int flag)
 {
     if (flag == OPS_PRINT_CURRENTSTATE) {
         // print everything
         s << "Element: " << this->getTag(); 
         s << "  type: FlatSliderSimple2d  iNode: " << connectedExternalNodes(0);
-        s << "  jNode: " << connectedExternalNodes(1) << endln;
-        s << "  FrictionModel: " << theFrnMdl->getTag() << endln;
-        s << "  kInit: " << k0 << endln;
-        s << "  Material ux: " << theMaterials[0]->getTag() << endln;
-        s << "  Material rz: " << theMaterials[1]->getTag() << endln;
+        s << "  jNode: " << connectedExternalNodes(1) << "\n";
+        s << "  FrictionModel: " << theFrnMdl->getTag() << "\n";
+        s << "  kInit: " << k0 << "\n";
+        s << "  Material ux: " << theMaterials[0]->getTag() << "\n";
+        s << "  Material rz: " << theMaterials[1]->getTag() << "\n";
         s << "  shearDistI: " << shearDistI << "  addRayleigh: "
-            << addRayleigh << "  mass: " << mass << endln;
-        s << "  maxIter: " << maxIter << "  tol: " << tol << endln;
+            << addRayleigh << "  mass: " << mass << "\n";
+        s << "  maxIter: " << maxIter << "  tol: " << tol << "\n";
         // determine resisting forces in global system
-        s << "  resisting force: " << this->getResistingForce() << endln;
+        s << "  resisting force: " << this->getResistingForce() << "\n";
     }
     
     if (flag == OPS_PRINT_PRINTMODEL_JSON) {
@@ -811,7 +685,8 @@ Response* FlatSliderSimple2d::setResponse(const char **argv, int argc,
 }
 
 
-int FlatSliderSimple2d::getResponse(int responseID, Information &eleInfo)
+int
+FlatSliderSimple2d::getResponse(int responseID, Information &eleInfo)
 {
     double MpDelta1, MpDelta2;
     
@@ -917,7 +792,8 @@ void FlatSliderSimple2d::setUp()
 }
 
 
-double FlatSliderSimple2d::sgn(double x)
+double
+FlatSliderSimple2d::sgn(double x)
 {
     if (x > 0)
         return 1.0;

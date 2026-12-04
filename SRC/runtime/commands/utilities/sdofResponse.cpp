@@ -44,7 +44,7 @@
 #  define opserr std::cerr
 #endif
 
-#ifdef _WIN32
+#if defined(_MSC_VER)
 const char *STDIN_FILE_NAME = "CON";
 #else
 const char *STDIN_FILE_NAME = "/dev/stdin";

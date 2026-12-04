@@ -47,6 +47,9 @@
 #include <ElementResponse.h>
 #include <elementAPI.h>
 #include <map>
+#include <VectorND.h>
+#include <MatrixND.h>
+using namespace OpenSees;
 
 namespace
 {
@@ -81,16 +84,11 @@ namespace
         static std::map<int, GlobalStorage> gsmap;
         return gsmap[N].resize(N);
     }
-
-    inline void cross(const Vector& A, const Vector& B, Vector& C) {
-
-        C(0) = A(1) * B(2) - A(2) * B(1);
-        C(1) = A(2) * B(0) - A(0) * B(2);
-        C(2) = A(0) * B(1) - A(1) * B(0);
-    }
 }
 
-void * OPS_ADD_RUNTIME_VPV(OPS_ZeroLengthContactASDimplex) {
+void * 
+OPS_ADD_RUNTIME_VPV(OPS_ZeroLengthContactASDimplex)
+{
 
     double SmallNumber = 1.0e-6;
     Element* theElement = nullptr;
@@ -98,7 +96,7 @@ void * OPS_ADD_RUNTIME_VPV(OPS_ZeroLengthContactASDimplex) {
     // some kudos
     static int counter = 0;
     if (++counter == 1)
-        opserr << "ZeroLengthContactASDimplex element - Implemented: Akan, OD., Petracca, M., Camata, G., Spacone, E. & Lai, CG. (2020)\n";
+        opslog << "ZeroLengthContactASDimplex element - Implemented: Akan, OD., Petracca, M., Camata, G., Spacone, E. & Lai, CG. (2020)\n";
 
     // model dimension
     int ndm = OPS_GetNDM();
@@ -192,6 +190,7 @@ void * OPS_ADD_RUNTIME_VPV(OPS_ZeroLengthContactASDimplex) {
 
     return theElement;
 }
+
 
 ZeroLengthContactASDimplex::ZeroLengthContactASDimplex(int tag, int Nd1, int Nd2,
     double Kn, double Kt, double fcoeff,
@@ -613,19 +612,23 @@ int ZeroLengthContactASDimplex::recvSelf(int commitTag, Channel& theChannel, FEM
 }
 
 
-void ZeroLengthContactASDimplex::Print(OPS_Stream& strm, int flag) {
+void
+ZeroLengthContactASDimplex::Print(OPS_Stream& strm, int flag) {
 
     if (flag == 0) {
         strm << "Element: " << this->getTag();
         strm << " type: ZeroLengthContactASDimplex  iNode: " << connectedExternalNodes(0);
-        strm << " jNode: " << connectedExternalNodes(1) << endln;
+        strm << " jNode: " << connectedExternalNodes(1) << "\n";
     }
     else if (flag == 1) {
-        strm << this->getTag() << endln;
+        strm << this->getTag() << "\n";
     }
+    else
+      this->Element::Print(strm, flag);
 }
 
-Response* ZeroLengthContactASDimplex::setResponse(const char** argv, int argc, OPS_Stream& output)
+Response*
+ZeroLengthContactASDimplex::setResponse(const char** argv, int argc, OPS_Stream& output)
 {
     Response* theResponse = nullptr;
 
@@ -840,7 +843,8 @@ int ZeroLengthContactASDimplex::getResponse(int responseID, Information& eleInfo
     }
 }
 
-int ZeroLengthContactASDimplex::updateParameter(int parameterID, double value)
+int
+ZeroLengthContactASDimplex::updateParameter(int parameterID, Information& info)
 {
     if (parameterID == 1) {
         // set user defined current time increment
@@ -849,7 +853,7 @@ int ZeroLengthContactASDimplex::updateParameter(int parameterID, double value)
         // is actually the load factor.
         // if when this variable is first set or when it is set before the first commit
         // we set the committed variable to the same value
-        sv.dtime_n = value;
+        sv.dtime_n = info.theDouble;
         if (!sv.dtime_first_set) {
             sv.dtime_n_commit = sv.dtime_n;
             sv.dtime_first_set = true;
@@ -860,38 +864,33 @@ int ZeroLengthContactASDimplex::updateParameter(int parameterID, double value)
     return 0;
 }
 
-const Matrix& ZeroLengthContactASDimplex::getRotationMatrix33()
+const Matrix& 
+ZeroLengthContactASDimplex::getRotationMatrix33()
 {
     static Matrix T(3, 3);
 
     // initialize orthogonal vectors to Xorient
-    static Vector rY(3);
-    static Vector rZ(3);
+    static VectorND<3> rY{};
+    static VectorND<3> rZ{};
 
     // create global Y and Z axes
-    // static and initialized only once
-    auto make3DVector = [](double x, double y, double z) {
-        Vector v(3);
-        v(0) = x;
-        v(1) = y;
-        v(2) = z;
-        return v;
-    };
-    static Vector gY = make3DVector(0.0, 1.0, 0.0);   // global Y axis
-    static Vector gZ = make3DVector(0.0, 0.0, 1.0);   // global Z axis
+    static VectorND<3> gY {0.0, 1.0, 0.0};   // global Y axis
+    static VectorND<3> gZ {0.0, 0.0, 1.0};   // global Z axis
+
+    const VectorND<3> ex {Xorient(0), Xorient(1), Xorient(2)};
 
     // compute two orthonal vectors to Xorient
-    if (fabs(Xorient ^ gY) < 0.99) { // assume X is not parallel to global Y
-        cross(Xorient, gY, rZ);
-        rZ.Normalize();
-        cross(rZ, Xorient, rY);
-        rY.Normalize();
+    if (fabs(ex.dot(gY)) < 0.99) { // assume X is not parallel to global Y
+        rZ = ex.cross(gY);
+        rZ.normalize();
+        rY = rZ.cross(ex);
+        rY.normalize();
     }
     else { // if not, assume X is not parallel to global Z
-        cross(Xorient, gZ, rY);
-        rY.Normalize();
-        cross(rY, Xorient, rZ);
-        rZ.Normalize();
+        rY = ex.cross(gZ);
+        rY.normalize();
+        rZ = rY.cross(ex);
+        rZ.normalize();
     }
 
     // fill the local 3x3 orientation matrix (transpoed of rotation matrix)
@@ -904,7 +903,8 @@ const Matrix& ZeroLengthContactASDimplex::getRotationMatrix33()
     return T;
 }
 
-const Matrix& ZeroLengthContactASDimplex::getRotationMatrix66()
+const Matrix&
+ZeroLengthContactASDimplex::getRotationMatrix66()
 {
     static Matrix T2(6, 6);
     T2.Zero();

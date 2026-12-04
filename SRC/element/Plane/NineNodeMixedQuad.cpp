@@ -63,7 +63,7 @@ connectedExternalNodes(9) , load(0), Ki(0)
 
   for (int i=0 ; i<9; i++ ) {
     materialPointers[i] = theMaterial.getCopy("AxiSymmetric2D") ;
-    
+
     if (materialPointers[i] == 0) {
       opserr << "NineNodeMixedQuad::constructor() - failed to get a material of type: AxiSymmetric2D\n";
     }   
@@ -652,16 +652,13 @@ NineNodeMixedQuad::formInertiaTerms( int tangFlag )
 
     
     count++ ;
-    }//end for q gauss loop
-  } //end for p gauss loop 
-
+    }
+  }
 }
 
-//*********************************************************************
-//form residual and tangent
 
 void  
-NineNodeMixedQuad::formResidAndTangent( int tang_flag ) 
+NineNodeMixedQuad::formResidAndTangent(int tang_flag ) 
 {
 
   // strains ordered : eps11, eps22, eps33, 2*eps12 

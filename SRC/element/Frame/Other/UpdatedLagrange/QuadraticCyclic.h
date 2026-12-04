@@ -1,6 +1,13 @@
-#ifndef QuadraticCyclic_H
-#define QuadraticCyclic_H
-
+//===----------------------------------------------------------------------===//
+//
+//        OpenSees - Open System for Earthquake Engineering Simulation
+//
+//===----------------------------------------------------------------------===//
+//
+//  Rohit Kaul       (rkaul@stanford.edu)
+//  Greg Deierlein   (ggd@stanford.edu)
+//
+#pragma once
 #include <CyclicModel.h>
 #include <Vector.h>
 #include <Matrix.h>
@@ -10,7 +17,7 @@ class QuadraticCyclic : public CyclicModel
 public:
 	QuadraticCyclic(int tag, double wt=0.9, double qy=0.33);
 	~QuadraticCyclic();
-	 void Print (OPS_Stream &, int = 0);
+	 void Print(OPS_Stream &, int);
 	 CyclicModel *getCopy();
 
 protected:
@@ -32,6 +39,3 @@ private:
 	static Matrix X;
 	static Vector Y, A;
 };
-
-#endif
-

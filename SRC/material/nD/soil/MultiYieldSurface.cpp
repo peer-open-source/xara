@@ -15,16 +15,31 @@ namespace OpenSees {
 
 // YieldSurface class methods
 MultiYieldSurface::MultiYieldSurface():
-theSize(0.0), theCenter(6), plastShearModulus(0.0)
+theSize(0.0), theCenter{}, plastShearModulus(0.0)
 {
+  center_wrapper.setData(theCenter);
+}
 
+
+MultiYieldSurface::MultiYieldSurface(const VectorND<6> &theCenter_init, 
+                                     double theSize_init, 
+                                     double plas_modul)
+: theSize(theSize_init)
+, plastShearModulus(plas_modul)
+{
+  for (int i=0; i<6; i++)
+    theCenter[i] = theCenter_init(i);
+  center_wrapper.setData(theCenter);
 }
 
 MultiYieldSurface::MultiYieldSurface(const Vector & theCenter_init, 
-                                     double theSize_init, double plas_modul):
-theSize(theSize_init), theCenter(theCenter_init), plastShearModulus(plas_modul)
+                                     double theSize_init, 
+                                     double plas_modul):
+theSize(theSize_init), plastShearModulus(plas_modul)
 {
-
+  for (int i=0; i<6; i++)
+    theCenter[i] = theCenter_init(i);
+  center_wrapper.setData(theCenter);
 }
 
 MultiYieldSurface::~MultiYieldSurface()
@@ -34,10 +49,11 @@ MultiYieldSurface::~MultiYieldSurface()
 
 void 
 MultiYieldSurface::setData(const Vector & theCenter_init, 
-                            double theSize_init, double plas_modul)
+                           double theSize_init, double plas_modul)
 {
   theSize = theSize_init;
-  theCenter = theCenter_init;
+  for (int i=0; i<6; i++)
+    theCenter[i] = theCenter_init(i);
   plastShearModulus = plas_modul;
 }
 
@@ -48,9 +64,7 @@ MultiYieldSurface::setData(const VectorND<6> & theCenter_init,
                             double plas_modul)
 {
   theSize = theSize_init;
-  for (int i=0; i<6; ++i)
-    theCenter(i) = theCenter_init[i];
-
+  theCenter = theCenter_init;
   plastShearModulus = plas_modul;
 }
 
@@ -59,7 +73,8 @@ void
 MultiYieldSurface::setCenter(const Vector & newCenter)
 {
   assert(newCenter.Size() == 6);
-  theCenter = newCenter;
+  for (int i=0; i<6; i++)
+    theCenter[i] = newCenter(i);
 }
 
 
@@ -108,21 +123,21 @@ secondOrderEqn(double A, double B, double C, int i)
   val2 = C / (A * val1);
 
   if (val1 < 0 && val2 < 0) {
-		if (fabs(val1) < LOW_LIMIT)
+		if (fabs(val1) < T2_LOW_LIMIT)
       val1 = 0.;
-		else if (fabs(val2) < LOW_LIMIT)
+		else if (fabs(val2) < T2_LOW_LIMIT)
       val2 = 0.;
   }
 
   if (val1 < 0 && val2 < 0){
     opserr << "FATAL:second_order_eqn: Negative roots.\n";
     if (i==0) 
-      opserr << " when finding reference point on outer surface." <<endln;
+      opserr << " when finding reference point on outer surface." << "\n";
     else 
-      opserr << " when moving active surface." <<endln;
+      opserr << " when moving active surface." << "\n";
 
     opserr << "A=" << A << " B=" << B << " C=" << C << " det=" << determ << 
-            " x1=" << val1 << " x2=" << val2 << endln;  
+            " x1=" << val1 << " x2=" << val2 << "\n";  
     exit(-1);   
   }
   

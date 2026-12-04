@@ -46,7 +46,7 @@
 
 int
 TclBasicBuilder_addBeamColumnJoint(ClientData clientData, Tcl_Interp *interp,
-                                   int argc, TCL_Char ** const argv)
+                                   ArgSize argc, TCL_Char ** const argv)
 {
   ModelRegistry* builder = (ModelRegistry*)clientData;
   Domain* domain = builder->getDomain();
@@ -353,7 +353,7 @@ TclBasicBuilder_addBeamColumnJoint(ClientData clientData, Tcl_Interp *interp,
 
 
 int
-TclBasicBuilder_addJoint2D(ClientData clientData, Tcl_Interp *interp, Tcl_Size argc,
+TclBasicBuilder_addJoint2D(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
                            TCL_Char ** const argv)
 {
   ModelRegistry* builder = (ModelRegistry*)clientData;
@@ -438,7 +438,9 @@ TclBasicBuilder_addJoint2D(ClientData clientData, Tcl_Interp *interp, Tcl_Size a
     if ((argc - argStart) == 8) {
       int PanelMatId;
       if (Tcl_GetInt(interp, argv[6 + argStart], &PanelMatId) != TCL_OK) {
-        opserr << "WARNING invalid matID" << OpenSees::SignalMessageEnd;
+        opserr << OpenSees::PromptValueError
+               << "invalid material tag" 
+               << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
 
@@ -452,7 +454,6 @@ TclBasicBuilder_addJoint2D(ClientData clientData, Tcl_Interp *interp, Tcl_Size a
         return TCL_ERROR;
 
     }
-
     else // if ( (argc-argStart) == 12  )
     {
       int MatIid;
@@ -538,8 +539,6 @@ TclBasicBuilder_addJoint2D(ClientData clientData, Tcl_Interp *interp, Tcl_Size a
       return TCL_ERROR;
     }
 
-    // if get here we have successfully created the element and added it to the
-    // domain
     return TCL_OK;
   }
 
@@ -767,7 +766,8 @@ TclBasicBuilder_addJoint2D(ClientData clientData, Tcl_Interp *interp, Tcl_Size a
 
 
 int
-TclBasicBuilder_addJoint3D(ClientData clientData, Tcl_Interp *interp, int argc,
+TclBasicBuilder_addJoint3D(ClientData clientData, 
+                           Tcl_Interp *interp, ArgSize argc,
                            TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
@@ -906,8 +906,6 @@ TclBasicBuilder_addJoint3D(ClientData clientData, Tcl_Interp *interp, int argc,
       return TCL_ERROR;
     }
 
-    // if get here we have successfully created the element and added it to the
-    // domain
     return TCL_OK;
   }
 

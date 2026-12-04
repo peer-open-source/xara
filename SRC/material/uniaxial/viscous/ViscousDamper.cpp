@@ -17,11 +17,7 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
-// $Revision: C $
-// $Date: May 2015 $
-// $Source: /usr/local/cvs/OpenSees/SRC/material/uniaxial/ViscousDamper.cpp,v $
-                                                                        
+//
 // Written: Sarven Akcelyan and Dimitrios G. Lignos, PhD, McGill University
 // Created: January 2013
 // Updated: May 2015
@@ -45,17 +41,16 @@
 
 
 #include <math.h>
-#include <elementAPI.h>
 #include "ViscousDamper.h"
 #include <Vector.h>
-#include <Channel.h>
 #include <OPS_Globals.h>
 #include <Parameter.h>
 
 
+#include <elementAPI.h>
 void * OPS_ADD_RUNTIME_VPV(OPS_ViscousDamper)
-
 {
+
   static int numViscousDamperMaterials = 0;
   if (numViscousDamperMaterials == 0) {
     numViscousDamperMaterials++;
@@ -341,10 +336,11 @@ ViscousDamper::revertToStart(void)
 }
 
 double
-ViscousDamper::sgn(double dVariable){ 
-  if (dVariable<0.0){
+ViscousDamper::sgn(double dVariable) const
+{ 
+  if (dVariable<0.0) {
     return -1.0;
-  }else{
+  } else {
     return 1.0;
   }
 }
@@ -373,61 +369,61 @@ ViscousDamper::DormandPrince(double vel0, double vel1, double y0, double h, doub
 
   eps = fabs(error/ yt);
 
-
  return 0;
 }
 
 int 
-ViscousDamper::ABM6(double vel0, double vel1, double y0, double h, double& y6, double& eps, double& error){
- double f0, f1, f2, f3, f4, f5, f6, y11, y2, y3, y4, y5, yp6;
+ViscousDamper::ABM6(double vel0, double vel1, double y0, double h, double& y6, double& eps, double& error)
+{
+  double f0, f1, f2, f3, f4, f5, f6, y11, y2, y3, y4, y5, yp6;
 
-    h = h/6.0;
+  h = h/6.0;
 
-    f0 = f((vel1 - vel0)*(0./6.) + vel0, y0);
+  f0 = f((vel1 - vel0)*(0./6.) + vel0, y0);
 
-    y11 = y0 + h*f0; //predictor
+  y11 = y0 + h*f0; //predictor
 
-    f1 = f((vel1 - vel0)*(1./6.) + vel0, y11);
+  f1 = f((vel1 - vel0)*(1./6.) + vel0, y11);
 
-    y11 = y0 + h*f1; //corrector
+  y11 = y0 + h*f1; //corrector
 
-    y2 = y11 + 0.5*h*(3.*f1 - 1.*f0); //predictor
+  y2 = y11 + 0.5*h*(3.*f1 - 1.*f0); //predictor
 
-    f2 = f((vel1 - vel0)*(2./6.) + vel0, y2);
+  f2 = f((vel1 - vel0)*(2./6.) + vel0, y2);
 
-    y2 = y11 + 0.5*h*(f2 + f1);  //corrector
+  y2 = y11 + 0.5*h*(f2 + f1);  //corrector
 
-    y3 = y2 + h/12.*(23.*f2 - 16.*f1 + 5.*f0); //predictor
+  y3 = y2 + h/12.*(23.*f2 - 16.*f1 + 5.*f0); //predictor
 
-    f3 = f((vel1 - vel0)*(3./6.) + vel0, y3);
+  f3 = f((vel1 - vel0)*(3./6.) + vel0, y3);
 
-    y3 = y2 + h/12.*(5.*f3 + 8.*f2 - 1.*f1); //corrector
+  y3 = y2 + h/12.*(5.*f3 + 8.*f2 - 1.*f1); //corrector
 
-    y4 = y3 + h/24.*(55.*f3 - 59.*f2 + 37.*f1 - 9.*f0); //predictor
+  y4 = y3 + h/24.*(55.*f3 - 59.*f2 + 37.*f1 - 9.*f0); //predictor
 
-    f4 = f((vel1 - vel0)*(4./6.) + vel0, y4);
+  f4 = f((vel1 - vel0)*(4./6.) + vel0, y4);
 
-    y4 = y3 + h/24.*(9.*f4 + 19.*f3 -5.*f2 + f1); // corrector
+  y4 = y3 + h/24.*(9.*f4 + 19.*f3 -5.*f2 + f1); // corrector
 
-    y5 = y4 + h/720.*(1901.*f4 - 2774.*f3 + 2616.*f2 - 1274.*f1 + 251.*f0); // predictor
+  y5 = y4 + h/720.*(1901.*f4 - 2774.*f3 + 2616.*f2 - 1274.*f1 + 251.*f0); // predictor
 
-    f5 = f((vel1 - vel0)*(5./6.) + vel0, y5);
+  f5 = f((vel1 - vel0)*(5./6.) + vel0, y5);
 
-    y5 = y4 + h/720.*(251.*f5 + 646.*f4 -264.*f3 + 106.*f2 -19.*f1); // corrector
+  y5 = y4 + h/720.*(251.*f5 + 646.*f4 -264.*f3 + 106.*f2 -19.*f1); // corrector
 
-    yp6 = y5 + h/1440.*(4277.*f5 -7923.*f4 +9982.*f3 -7298.*f2 + 2877.*f1 -475.*f0); // predictor
+  yp6 = y5 + h/1440.*(4277.*f5 -7923.*f4 +9982.*f3 -7298.*f2 + 2877.*f1 -475.*f0); // predictor
 
-    f6 = f((vel1 - vel0)*(6./6.) + vel0, yp6);
+  f6 = f((vel1 - vel0)*(6./6.) + vel0, yp6);
 
-    y6 = y5 + (h/1440.)*(475.*f6 +1427.*f5  -798.*f4 + 482.*f3 -173.*f2 + 27.*f1); // corrector
+  y6 = y5 + (h/1440.)*(475.*f6 +1427.*f5  -798.*f4 + 482.*f3 -173.*f2 + 27.*f1); // corrector
 
-	error = (yp6-y6);
+  error = (yp6-y6);
 
-    eps = fabs(error/y6);
-
+  eps = fabs(error/y6);
 
  return 0;
 }
+
 
 int
 ViscousDamper::ROS(double vel0, double vel1, double y0, double h, double& y2, double& eps, double& error){
@@ -479,75 +475,6 @@ ViscousDamper::getCopy(void)
     return theCopy;
 }
 
-int 
-ViscousDamper::sendSelf(int cTag, Channel &theChannel)
-{
-  int res = 0;
-  static Vector data(15);
-  data(0) = this->getTag();
-
-  // Material properties
-  data(1) = K;
-  data(2) = C;
-  data(3) = Alpha;
-  data(4) = LGap;
-  data(5) = NM;
-  data(6) = RelTol;
-  data(7) = AbsTol;
-  data(8) = MaxHalf;
-  
-  // State variables from last converged state
-  data(9) = Cstrain;
-  data(10) = Cstress;
-  data(11) = Ctangent;
-  data(12) = CVel;
-  data(13) = Cpugr;
-  data(14) = Cnugr;
-
-        
-  res = theChannel.sendVector(this->getDbTag(), cTag, data);
-  if (res < 0) 
-    opserr << "ViscousDamper::sendSelf() - failed to send data\n";
-
-  return res;
-}
-
-int 
-ViscousDamper::recvSelf(int cTag, Channel &theChannel, 
-                               FEM_ObjectBroker &theBroker)
-{
-  int res = 0;
-  static Vector data(15);
-  res = theChannel.recvVector(this->getDbTag(), cTag, data);
-  
-  if (res < 0) {
-    opserr << "ViscousDamper::recvSelf() - failed to receive data\n";
-    this->setTag(0);      
-  }
-  else {
-    this->setTag((int)data(0));
-        
-    // Material properties
-    K = data(1);
-    C = data(2);
-    Alpha = data(3);
-    LGap = data(4);
-    NM = data(5);
-    RelTol = data(6);
-    AbsTol = data(7);
-    MaxHalf = data(8);
-        
-    // State variables from last converged state 
-    Cstrain = data(9);
-    Cstress = data(10);
-    Ctangent = data(11);
-    CVel = data(12);
-    Cpugr = data(13);
-    Cnugr = data(14);
-  }
-    
-  return res;
-}
 
 int
 ViscousDamper::setParameter(const char **argv, int argc, Parameter &param)

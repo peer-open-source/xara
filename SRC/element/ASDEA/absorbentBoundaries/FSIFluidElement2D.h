@@ -86,10 +86,6 @@ public:
     const Vector& getResistingForce();
     const Vector& getResistingForceIncInertia();
 
-    // public methods for element output
-    int sendSelf(int commitTag, Channel& theChannel);
-    int recvSelf(int commitTag, Channel& theChannel, FEM_ObjectBroker& theBroker);
-
 private:
     const Vector& getU() const;
     const Vector& getV() const;

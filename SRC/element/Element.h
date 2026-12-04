@@ -43,7 +43,6 @@ class Response;
 class ElementalLoad;
 class Node;
 class FE_Element;
-class Renderer;
 
 class Element : public TaggedObject, public MovableObject
 {

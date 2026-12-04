@@ -5,10 +5,6 @@
 #
 #==============================================================================
 
-#add_library(OPS_Element_absorbentBoundaries OBJECT)
-
-#target_sources(OPS_Element_absorbentBoundaries
-
 target_sources(OPS_Element
   PRIVATE
     ASDAbsorbingBoundary2D.cpp
@@ -26,5 +22,8 @@ target_sources(OPS_Element
     FSIInterfaceElement2D.h
 )
 
+target_sources(XaraCmds_Modeling PRIVATE 
+  commands.cpp
+)
 target_include_directories(OPS_Element PUBLIC ${CMAKE_CURRENT_LIST_DIR})
 

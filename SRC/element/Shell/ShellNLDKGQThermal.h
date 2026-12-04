@@ -29,7 +29,7 @@
 //
 // Written: Lisha Wang, Xinzheng Lu, Linlin Xie, Song Cen & Quan Gu
 //
-#include <math.h> 
+#pragma once
 
 #include <ID.h> 
 #include <Vector.h>
@@ -44,7 +44,7 @@ class ShellNLDKGQThermal : public Element {
  public:
   
   //null constructor
-  ShellNLDKGQThermal( );
+  ShellNLDKGQThermal();
   
   //full constructor
   ShellNLDKGQThermal( int tag, 
@@ -70,16 +70,12 @@ class ShellNLDKGQThermal : public Element {
     //return number of dofs
     int getNumDOF( ) ;
 
-    //commit state
-    int commitState( ) ;
-    
-    //revert to last commit 
-    int revertToLastCommit( ) ;
-    
-    //revert to start 
+    // state
+    int commitState();
+    int revertToLastCommit( );
     int revertToStart( ) ;
 
-    //print out element data
+
     void Print( OPS_Stream &s, int flag ) ;
 	
     //return stiffness matrix 
@@ -108,9 +104,9 @@ class ShellNLDKGQThermal : public Element {
     int getResponse( int responseID, Information &eleInfo );
       
 
-  private : 
+private:
 
-    //static data
+    // static data
     static Matrix stiff ;
     static Vector resid ;
     static Matrix mass ;
@@ -138,7 +134,7 @@ class ShellNLDKGQThermal : public Element {
     //static double xl[][4] ; 
     double xl[2][4] ; 
 
-    //shell basis vectors
+    // shell basis vectors
     double g1[3] ;
     double g2[3] ;
     double g3[3] ;
@@ -199,4 +195,4 @@ class ShellNLDKGQThermal : public Element {
 	double *dataMix; //LMJ
 	int counterTemperature;//LMJ
 	double residThermal[8];//LMJ
-} ; 
+};

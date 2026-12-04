@@ -19,20 +19,18 @@
 // Written: cmp
 // Created: Spring 2025
 //
+#include <cstddef>
 #include <stdlib.h>
 #include <string.h>
 #include <cmath>
 #include <array>
-#include <Channel.h>
 #include <Vector.h>
 #include <VectorND.h>
 #include <Matrix.h>
 #include <MatrixND.h>
 #include <Matrix3D.h>
-#include <classTags.h>
 #include "FrameSolidSection3d.h"
 #include <ID.h>
-#include <FEM_ObjectBroker.h>
 #include <Information.h>
 #include <SensitiveResponse.h>
 typedef SensitiveResponse<FrameSection> SectionResponse;
@@ -45,7 +43,7 @@ using namespace OpenSees;
 
 ID FrameSolidSection3d::code(nsr);
 
-FrameSolidSection3d::FrameSolidSection3d(int tag, int num): 
+FrameSolidSection3d::FrameSolidSection3d(int tag, std::size_t num): 
     FrameSection(tag, SEC_TAG_FrameSolidSection3d),
     s(), e(),
     e_wrap(e), s_wrap(s),
@@ -146,9 +144,9 @@ FrameSolidSection3d::getIntegral(Field field, State state, double& value) const
         return 0;
 
       for (int i=0; i<nf; i++) {
-        double density;
+        double density = materials[i]->getRho();
         const double A  = (*fibers)[i].area;
-        if (materials[i]->getRho() != 0)
+        if (density != 0)
           value += A*density;
         else
           return -1;

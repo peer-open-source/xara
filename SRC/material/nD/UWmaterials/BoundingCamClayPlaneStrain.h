@@ -21,8 +21,6 @@
 // Written: Chris McGann
 //          February 2011
 
-#include <stdlib.h> 
-#include <math.h>
 
 #include <NDMaterial.h>
 #include <Vector.h>

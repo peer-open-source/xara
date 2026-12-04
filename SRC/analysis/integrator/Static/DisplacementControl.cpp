@@ -35,7 +35,6 @@
 #include <AnalysisModel.h>
 #include <LinearSOE.h>
 #include <Vector.h>
-#include <Channel.h>
 #include <cmath>
 #include <Domain.h>
 #include <Node.h>
@@ -48,7 +47,6 @@
 #include <ParameterIter.h>
 #include <EquiSolnAlgo.h>
 #include <Matrix.h>
-#include <TaggedObjectStorage.h>
 
 
 DisplacementControl::DisplacementControl(int node, int dof, 

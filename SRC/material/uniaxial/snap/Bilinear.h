@@ -53,24 +53,22 @@ class Bilinear : public UniaxialMaterial
 	Bilinear(int tag, Vector inputParam ,DamageModel *strength,DamageModel *stiffness,DamageModel *capping);
 	virtual ~Bilinear();
 	
-	const char *getClassType(void) const {return "Bilinear";};
+	const char *getClassType() const override {return "Bilinear";}
   
 	int setTrialStrain(double d, double strainRate = 0.0);
-	double getStrain(void);
+	double getStrain();
   
-	double getStress(void);
-	double getTangent(void);
-	double getInitialTangent(void);
-	int commitState(void);
-	int revertToLastCommit(void);    
-	int revertToStart(void);  
+	double getStress() override;
+	double getTangent() override;
+	double getInitialTangent() override;
+	int commitState();
+	int revertToLastCommit();    
+	int revertToStart();  
 
 	//virtual
-	UniaxialMaterial *getCopy(void);
+	UniaxialMaterial *getCopy();
   
-	int sendSelf(int commitTag, Channel &theChannel);  
-	int recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker);
-  
+
 	Response* setResponse(const char **argv, int argc, OPS_Stream &s);
 	int getResponse(int responseID, Information &matInfo);
 
@@ -109,8 +107,7 @@ class Bilinear : public UniaxialMaterial
 	
 	// Hystory data
 	double hsTrial[17], hsCommit[17], hsLastCommit[17];
-	
-	FILE *OutputFile;		// For debugging
+
 
 	// Sensitivity related variables
     int parameterID;

@@ -114,12 +114,14 @@ OrthotropicMaterial::~OrthotropicMaterial()
 		delete theIsotropicMaterial;
 }
 
-double OrthotropicMaterial::getRho()
+double
+OrthotropicMaterial::getRho()
 {
 	return theIsotropicMaterial->getRho();
 }
 
-int OrthotropicMaterial::setTrialStrain(const Vector & strain)
+int
+OrthotropicMaterial::setTrialStrain(const Vector & strain)
 {
 	// strain in orthotropic space
 	epsilon = strain;
@@ -131,18 +133,21 @@ int OrthotropicMaterial::setTrialStrain(const Vector & strain)
 	// call isotropic material
 	int res = theIsotropicMaterial->setTrialStrain(eps_iso);
 	if (res != 0) {
-		opserr << "nDMaterial Orthotropic Error: the isotropic material failed in setTrialStrain.\n";
+		// opserr << "nDMaterial Orthotropic Error: the isotropic material failed in setTrialStrain.\n";
 		return res;
 	}
 	return 0;
 }
 
-const Vector &OrthotropicMaterial::getStrain()
+const Vector &
+OrthotropicMaterial::getStrain()
 {
 	return epsilon;
 }
 
-const Vector &OrthotropicMaterial::getStress()
+
+const Vector &
+OrthotropicMaterial::getStress()
 {
 	// stress in isotropic space
 	const Vector& sigma_iso = theIsotropicMaterial->getStress();
@@ -154,7 +159,8 @@ const Vector &OrthotropicMaterial::getStress()
 	return sigma;
 }
 
-const Matrix &OrthotropicMaterial::getTangent(void)
+const Matrix &
+OrthotropicMaterial::getTangent()
 {
 	// tensor in isotropic space
 	const Matrix &C_iso = theIsotropicMaterial->getTangent();
@@ -171,7 +177,8 @@ const Matrix &OrthotropicMaterial::getTangent(void)
 	return C;
 }
 
-const Matrix &OrthotropicMaterial::getInitialTangent(void)
+const Matrix &
+OrthotropicMaterial::getInitialTangent()
 {
 	// tensor in isotropic space
 	const Matrix& C_iso = theIsotropicMaterial->getInitialTangent();
@@ -188,17 +195,21 @@ const Matrix &OrthotropicMaterial::getInitialTangent(void)
 	return C;;
 }
 
-int OrthotropicMaterial::commitState(void)
+
+int
+OrthotropicMaterial::commitState()
 {
 	return theIsotropicMaterial->commitState();
 }
 
-int OrthotropicMaterial::revertToLastCommit(void)
+int
+OrthotropicMaterial::revertToLastCommit()
 {
 	return theIsotropicMaterial->revertToLastCommit();
 }
 
-int OrthotropicMaterial::revertToStart(void)
+int
+OrthotropicMaterial::revertToStart()
 {
 	return theIsotropicMaterial->revertToStart();
 }
@@ -215,13 +226,16 @@ OrthotropicMaterial::getCopy()
 	return theCopy;
 }
 
+
 NDMaterial* 
 OrthotropicMaterial::getCopy(const char* code)
 {
 	if (std::strcmp(code, "ThreeDimensional") == 0)
 		return getCopy();
+
 	return NDMaterial::getCopy(code);
 }
+
 
 const char* 
 OrthotropicMaterial::getType() const
@@ -229,111 +243,33 @@ OrthotropicMaterial::getType() const
 	return "ThreeDimensional";
 }
 
+
 int
 OrthotropicMaterial::getOrder() const
 {
 	return 6;
 }
 
-void OrthotropicMaterial::Print(OPS_Stream &s, int flag)
+
+void
+OrthotropicMaterial::Print(OPS_Stream &s, int flag)
 {
+  if (flag == OPS_PRINT_PRINTMODEL_JSON) {
+    s << OPS_PRINT_JSON_MATE_INDENT << "{";
+    s << "\"name\": " << this->getTag() << ", ";
+    s << "\"type\": \"" << this->getClassType() << "\", ";
+    s << "\"material\": " << theIsotropicMaterial->getTag();
+    s << "}";
+	return;
+  }
+  else {
 	s << "Orthotropic Material, tag: " << this->getTag() << "\n";
+  }
 }
 
-int OrthotropicMaterial::sendSelf(int commitTag, Channel &theChannel)
-{
-	// result
-	int res = 0;
 
-	// data
-	static Vector data(48);
-	int counter = 0;
-	// store int values
-	data(counter++) = static_cast<double>(getTag());
-	data(counter++) = static_cast<double>(theIsotropicMaterial->getClassTag());
-	int matDbTag = theIsotropicMaterial->getDbTag();
-	if (matDbTag == 0) {
-		matDbTag = theChannel.getDbTag();
-		theIsotropicMaterial->setDbTag(matDbTag);
-	}
-	data(counter++) = static_cast<double>(matDbTag);
-	// store internal variables
-	for (int i = 0; i < 6; ++i)
-		data(counter++) = epsilon(i);
-	for (int i = 0; i < 6; ++i)
-		for (int j = 0; j < 6; ++j)
-			data(counter++) = Aepsilon(i, j);
-	for (int i = 0; i < 6; ++i)
-		data(counter++) = Asigma_inv(i);
-	// send data
-	res = theChannel.sendVector(getDbTag(), commitTag, data);
-	if (res < 0) {
-		opserr << "nDMaterial Orthotropic Error: failed to send vector data\n";
-		return res;
-	}
-
-	// now send the materials data
-	res = theIsotropicMaterial->sendSelf(commitTag, theChannel);
-	if (res < 0) {
-		opserr << "nDMaterial Orthotropic Error: failed to send the isotropic material\n";
-		return res;
-	}
-
-	// done
-	return res;
-}
-
-int OrthotropicMaterial::recvSelf(int commitTag, Channel & theChannel, FEM_ObjectBroker & theBroker)
-{
-	// result
-	int res = 0;
-
-	// data
-	static Vector data(48);
-	int counter = 0;
-
-	// receive data
-	res = theChannel.recvVector(getDbTag(), commitTag, data);
-	if (res < 0) {
-		opserr << "nDMaterial Orthotropic Error: failed to send vector data\n";
-		return res;
-	}
-	// get int values
-	setTag(static_cast<int>(data(counter++)));
-	int matClassTag = static_cast<int>(data(counter++));
-	// if the associated material has not yet been created or is of the wrong type
-	// create a new material for recvSelf later
-	if ((theIsotropicMaterial == nullptr) || (theIsotropicMaterial->getClassTag() != matClassTag)) {
-		if (theIsotropicMaterial)
-			delete theIsotropicMaterial;
-		theIsotropicMaterial = theBroker.getNewNDMaterial(matClassTag);
-		if (theIsotropicMaterial == nullptr) {
-			opserr << "nDMaterial Orthotropic Error: failed to get a material of type: " << matClassTag << endln;
-			return -1;
-		}
-	}
-	theIsotropicMaterial->setDbTag(static_cast<int>(data(counter++)));
-	// store internal variables
-	for (int i = 0; i < 6; ++i)
-		epsilon(i) = data(counter++);
-	for (int i = 0; i < 6; ++i)
-		for (int j = 0; j < 6; ++j)
-			Aepsilon(i, j) = data(counter++);
-	for (int i = 0; i < 6; ++i)
-		Asigma_inv(i) = data(counter++);
-
-	// now receive the associated materials data
-	res = theIsotropicMaterial->recvSelf(commitTag, theChannel, theBroker);
-	if (res < 0) {
-		opserr << "nDMaterial Orthotropic Error: failed to receive the isotropic material\n";
-		return res;
-	}
-
-	// done
-	return res;
-}
-
-int OrthotropicMaterial::setParameter(const char** argv, int argc, Parameter& param)
+int
+OrthotropicMaterial::setParameter(const char** argv, int argc, Parameter& param)
 {
 	// forward to the adapted (isotropic) material
 	return theIsotropicMaterial->setParameter(argv, argc, param);

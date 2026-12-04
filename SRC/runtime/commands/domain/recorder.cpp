@@ -24,14 +24,17 @@
 #include <assert.h>
 #include <stdlib.h>
 #include <string.h>
-#ifdef _MSC_VER 
+
+#if defined(_MSC_VER) && !defined(strcasecmp)
 #  include <string.h>
 #  define strcasecmp _stricmp
 #else
 #  include <strings.h>
 #endif
-#define strcmp strcasecmp
 
+// TODO
+// #define strcmp strcasecmp
+#include <ModelRegistry.h>
 #include <elementAPI.h>
 #include <Parsing.h>
 #include <Logging.h>
@@ -126,8 +129,12 @@ struct OutputOptions {
 
 
 static int
-createNodeRecorder(ClientData clientData, Tcl_Interp *interp, int argc,
-                  TCL_Char ** const argv, Recorder **theRecorder);
+createNodeRecorder(Tcl_Interp *interp, 
+                   ArgSize argc,
+                   TCL_Char ** const argv, 
+                   ModelRegistry*,
+                   Recorder **);
+
 
 static OPS_Stream *
 createOutputStream(OutputOptions &options)
@@ -143,37 +150,38 @@ createOutputStream(OutputOptions &options)
           options.closeOnWrite, 
           options.precision, 
           options.doScientific);
-
-    } else if (options.eMode == OutputOptions::DATA_STREAM_ADD) {
+    }
+    else if (options.eMode == OutputOptions::DATA_STREAM_ADD) {
       theOutputStream = new DataFileStreamAdd(
           options.filename, 
           openMode::OVERWRITE, 2, 0, 
           options.closeOnWrite, 
           options.precision, 
           options.doScientific);
-
-    } else if (options.eMode == OutputOptions::DATA_STREAM_CSV) {
+    }
+    else if (options.eMode == OutputOptions::DATA_STREAM_CSV) {
       theOutputStream = new DataFileStream(
           options.filename, 
           openMode::OVERWRITE, 2, 1, 
           options.closeOnWrite, 
           options.precision, 
           options.doScientific);
-
-    } else if (options.eMode == OutputOptions::XML_STREAM) {
+    }
+    else if (options.eMode == OutputOptions::XML_STREAM) {
       theOutputStream = new XmlFileStream(options.filename);
-
-    } else if (options.eMode == OutputOptions::BINARY_STREAM) {
+    }
+    else if (options.eMode == OutputOptions::BINARY_STREAM) {
       theOutputStream = new BinaryFileStream(options.filename);
     }
 
-  } else if (options.eMode == OutputOptions::TCP_STREAM && options.inetAddr != 0) {
+  }
+  else if (options.eMode == OutputOptions::TCP_STREAM && options.inetAddr != 0) {
     theOutputStream = new TCP_Stream(options.inetPort, options.inetAddr);
-
-  } else if (options.eMode == OutputOptions::DATABASE_STREAM && options.tableName != 0) {
+  }
+  else if (options.eMode == OutputOptions::DATABASE_STREAM && options.tableName != 0) {
     theOutputStream = new DatabaseStream(options.theDatabase, options.tableName);
-
-  } else {
+  }
+  else {
     theOutputStream = new StandardStream();
   }
 
@@ -276,7 +284,7 @@ getNodeDataFlag(const char *dataToStore, Domain& theDomain, int* dataIndex)
   } else {
     // TODO
     dataFlag = NodeData::Empty; // 10;
-    opserr << "NodeRecorder::NodeRecorder - dataToStore '" << dataToStore;
+    opserr << "dataToStore '" << dataToStore;
     opserr << "' not recognized (disp, vel, accel, incrDisp, incrDeltaDisp)\n";
   }
   return dataFlag;
@@ -284,103 +292,107 @@ getNodeDataFlag(const char *dataToStore, Domain& theDomain, int* dataIndex)
 
 
 static int
-parseOutputOption(OutputOptions *options, Tcl_Interp* interp, int argc, TCL_Char ** const argv)
+parseOutputOption(OutputOptions *options, Tcl_Interp* interp, ArgSize argc, TCL_Char ** const argv)
 {
-    OutputOptions::Mode eMode = OutputOptions::MODE_UNSPECIFIED;
+  OutputOptions::Mode eMode = OutputOptions::MODE_UNSPECIFIED;
 
-    int loc = 0;
-    if (strcmp(argv[loc], "-precision") == 0) {
-      if (++loc >= argc || Tcl_GetInt(interp, argv[loc], &options->precision) != TCL_OK)
+  int loc = 0;
+  if (strcmp(argv[loc], "-precision") == 0) {
+    if (++loc >= argc || Tcl_GetInt(interp, argv[loc], &options->precision) != TCL_OK)
+      return -1;
+    loc++;
+  }
+
+  else if (strcmp(argv[loc], "-scientific") == 0) {
+    options->doScientific = true;
+    loc++;
+  }
+
+  else if (strcmp(argv[loc], "-closeOnWrite") == 0) {
+    options->closeOnWrite = true;
+    loc++;
+  }
+
+  else if (strcmp(argv[loc], "-buffer") == 0 ||
+            strcmp(argv[loc], "-bufferSize") == 0) {
+    loc++;
+    if (loc >= argc || Tcl_GetInt(interp, argv[loc], &options->writeBufferSize) != TCL_OK)
+      return -1;
+    loc++;
+  }
+
+  else {
+    // pick out filename
+    if ((strcmp(argv[loc], "-file") == 0) ||
+        (strcmp(argv[loc], "-txt")  == 0))
+      eMode = OutputOptions::DATA_STREAM;
+
+    else if (strcmp(argv[loc], "-fileAdd") == 0)
+      eMode = OutputOptions::DATA_STREAM_ADD;
+
+    else if ((strcmp(argv[loc], "-fileCSV") == 0) ||
+              (strcmp(argv[loc], "-csv") == 0))
+      eMode = OutputOptions::DATA_STREAM_CSV;
+
+    else if ((strcmp(argv[loc], "-nees") == 0) ||
+              (strcmp(argv[loc], "-xml")  == 0)) {
+      eMode = OutputOptions::XML_STREAM;
+    } 
+    else if ((strcmp(argv[loc], "-binary") == 0)) {
+      eMode = OutputOptions::BINARY_STREAM;
+    }
+    else if ((strcmp(argv[loc], "-TCP") == 0) ||
+              (strcmp(argv[loc], "-tcp") == 0)) {
+      options->inetAddr = argv[loc + 1];
+      if (Tcl_GetInt(interp, argv[loc + 2], &options->inetPort) != TCL_OK) {
+        ;
+      }
+      eMode = OutputOptions::TCP_STREAM;
+      loc += 3;
+    } 
+    else if (strcmp(argv[loc], "-database") == 0) {
+      // TODO:
+      // theRecorderDatabase = theDatabase;
+      // if (theRecorderDatabase != 0) {
+      //   tableName = argv[loc + 1];
+      //   eMode = OutputOptions::DATABASE_STREAM;
+      // } else {
+      //   opserr << "WARNING recorder Node .. -database " << filename
+      //          << "  - NO CURRENT DATABASE, results to File instead\n";
+      //   filename = argv[loc + 1];
+      // }
+
+      // loc += 2;
+    }
+
+    // If one of these matched, move on to filename
+    if (eMode != OutputOptions::MODE_UNSPECIFIED) {
+      if (loc + 1 < argc) {
+        options->filename = argv[loc + 1];
+        options->eMode = eMode;
+      } else {
+        opserr << OpenSees::PromptValueError
+                << "expected file name after flag '" << argv[loc] << "\n";
         return -1;
-      loc++;
-    }
- 
-    else if (strcmp(argv[loc], "-scientific") == 0) {
-      options->doScientific = true;
-      loc++;
-    }
-
-    else if (strcmp(argv[loc], "-closeOnWrite") == 0) {
-      options->closeOnWrite = true;
-      loc++;
-    }
-
-    else if (strcmp(argv[loc], "-buffer") == 0 ||
-             strcmp(argv[loc], "-bufferSize") == 0) {
-      loc++;
-      if (loc >= argc || Tcl_GetInt(interp, argv[loc], &options->writeBufferSize) != TCL_OK)
-        return -1;
-      loc++;
-    }
- 
-    else {
-      // pick out filename
-      if ((strcmp(argv[loc], "-file") == 0) ||
-          (strcmp(argv[loc], "-txt")  == 0))
-        eMode = OutputOptions::DATA_STREAM;
-
-      else if (strcmp(argv[loc], "-fileAdd") == 0)
-        eMode = OutputOptions::DATA_STREAM_ADD;
-
-      else if ((strcmp(argv[loc], "-fileCSV") == 0) ||
-               (strcmp(argv[loc], "-csv") == 0))
-        eMode = OutputOptions::DATA_STREAM_CSV;
-
-      else if ((strcmp(argv[loc], "-nees") == 0) ||
-               (strcmp(argv[loc], "-xml")  == 0)) {
-        eMode = OutputOptions::XML_STREAM;
-      } 
-      else if ((strcmp(argv[loc], "-binary") == 0)) {
-        eMode = OutputOptions::BINARY_STREAM;
       }
-      else if ((strcmp(argv[loc], "-TCP") == 0) ||
-               (strcmp(argv[loc], "-tcp") == 0)) {
-        options->inetAddr = argv[loc + 1];
-        if (Tcl_GetInt(interp, argv[loc + 2], &options->inetPort) != TCL_OK) {
-          ;
-        }
-        eMode = OutputOptions::TCP_STREAM;
-        loc += 3;
-      } 
-      else if (strcmp(argv[loc], "-database") == 0) {
-        // TODO:
-        // theRecorderDatabase = theDatabase;
-        // if (theRecorderDatabase != 0) {
-        //   tableName = argv[loc + 1];
-        //   eMode = OutputOptions::DATABASE_STREAM;
-        // } else {
-        //   opserr << "WARNING recorder Node .. -database " << filename
-        //          << "  - NO CURRENT DATABASE, results to File instead\n";
-        //   filename = argv[loc + 1];
-        // }
-
-        // loc += 2;
-      }
-
-      // If one of these matched, move on to filename
-      if (eMode != OutputOptions::MODE_UNSPECIFIED) {
-        if (loc + 1 < argc) {
-          options->filename = argv[loc + 1];
-          options->eMode = eMode;
-        } else {
-          opserr << OpenSees::PromptValueError
-                 << "expected file name after flag '" << argv[loc] << "\n";
-          return -1;
-        }
-        loc += 2;
-      }
+      loc += 2;
     }
-    return loc;
+  }
+  return loc;
 }
 
 static int
-TclCreateRecorder(ClientData clientData, Tcl_Interp *interp, int argc,
-                  TCL_Char ** const argv, Domain &theDomain, Recorder **theRecorder)
+TclCreateRecorder(ClientData clientData, 
+                  Tcl_Interp *interp, 
+                  ArgSize argc,
+                  TCL_Char ** const argv,
+                  Recorder **theRecorder)
 {
   assert(clientData != nullptr);
-  Domain* domain = static_cast<Domain*>(clientData);
-  // ModelRegistry *builder = static_cast<ModelRegistry*>(clientData);
-  // Domain* domain = builder->getDomain();
+  // Domain* domain = static_cast<Domain*>(clientData);
+  ModelRegistry *builder = static_cast<ModelRegistry*>(clientData);
+  Domain* domain = builder->getDomain();
+
   G3_Runtime *rt = G3_getRuntime(interp);
   (*theRecorder) = nullptr;
 
@@ -397,10 +409,10 @@ TclCreateRecorder(ClientData clientData, Tcl_Interp *interp, int argc,
   OPS_Stream   *theOutputStream     = nullptr;
 
   // an Element Recorder or ElementEnvelope Recorder
-  if ((strcmp(argv[1], "Element") == 0) ||
-      (strcmp(argv[1], "EnvelopeElement") == 0) ||
-      (strcmp(argv[1], "NormElement") == 0) ||
-      (strcmp(argv[1], "NormEnvelopeElement") == 0)) {
+  if ((strcasecmp(argv[1], "Element") == 0) ||
+      (strcasecmp(argv[1], "EnvelopeElement") == 0) ||
+      (strcasecmp(argv[1], "NormElement") == 0) ||
+      (strcasecmp(argv[1], "NormEnvelopeElement") == 0)) {
 
     OutputOptions options;
     std::vector<int> unused;
@@ -466,7 +478,7 @@ TclCreateRecorder(ClientData clientData, Tcl_Interp *interp, int argc,
       } 
 
       else if ((strcmp(argv[loc], "-eleRange") == 0) ||
-                 (strcmp(argv[loc], "-range") == 0)) {
+               (strcmp(argv[loc], "-range") == 0)) {
 
         // ensure no segmentation fault if user messes up
         if (argc < loc + 3) {
@@ -519,8 +531,9 @@ TclCreateRecorder(ClientData clientData, Tcl_Interp *interp, int argc,
         }
         MeshRegion *theRegion = domain->getRegion(tag);
         if (theRegion == nullptr) {
-          opserr << "WARNING recorder Element -region " << tag
-                 << " - region does not exist" << "\n";
+          opserr << OpenSees::PromptValueError
+                 << "region " << tag << " does not exist"
+                 << "\n";
           return TCL_ERROR; // was TCL_OK
         }
         const ID &eleRegion = theRegion->getElements();
@@ -593,16 +606,16 @@ TclCreateRecorder(ClientData clientData, Tcl_Interp *interp, int argc,
     // construct the DataHandler
     theOutputStream = createOutputStream(options);
 
-    if (strcmp(argv[1], "Element") == 0)
+    if (strcasecmp(argv[1], "Element") == 0)
       (*theRecorder) = new ElementRecorder(eleIDs, data, unused.size(), echoTime, *domain,
                                            *theOutputStream, dT, rTolDt, specificIndices);
 
-    else if (strcmp(argv[1], "EnvelopeElement") == 0)
+    else if (strcasecmp(argv[1], "EnvelopeElement") == 0)
       (*theRecorder) = new EnvelopeElementRecorder(eleIDs, data, unused.size(),
                                                    *domain, *theOutputStream, dT, rTolDt,
                                                    echoTime, specificIndices);
 
-    else if (strcmp(argv[1], "NormElement") == 0)
+    else if (strcasecmp(argv[1], "NormElement") == 0)
       (*theRecorder) = new NormElementRecorder(eleIDs, data, unused.size(), 
                                                echoTime, *domain, *theOutputStream, 
                                                dT, rTolDt, specificIndices);
@@ -623,10 +636,10 @@ TclCreateRecorder(ClientData clientData, Tcl_Interp *interp, int argc,
     delete[] data;
   }
 
-  else if ((strcmp(argv[1], "Damage") == 0) ||
-           (strcmp(argv[1], "ElementDamage") == 0) ||
-           (strcmp(argv[1], "damage") == 0) ||
-           (strcmp(argv[1], "elementDamage") == 0)) {
+  else if ((strcasecmp(argv[1], "Damage") == 0) ||
+           (strcasecmp(argv[1], "ElementDamage") == 0) ||
+           (strcasecmp(argv[1], "damage") == 0) ||
+           (strcasecmp(argv[1], "elementDamage") == 0)) {
     //////////  By Arash Altoontash /////////////////
 #if 1
     opswrn << "WARNING recorder ElementDamage is currently not supported\n";
@@ -743,9 +756,9 @@ TclCreateRecorder(ClientData clientData, Tcl_Interp *interp, int argc,
   }
 
   else if (/* (strcmp(argv[1], "Remove") == 0) || */
-           (strcmp(argv[1], "ElementRemoval") == 0) ||
-           (strcmp(argv[1], "NodeRemoval") == 0) ||
-           (strcmp(argv[1], "Collapse") == 0)) {
+           (strcasecmp(argv[1], "ElementRemoval") == 0) ||
+           (strcasecmp(argv[1], "NodeRemoval") == 0) ||
+           (strcasecmp(argv[1], "Collapse") == 0)) {
 
     if (argc < 4) {
       opserr << "WARNING recorder Collapse -ele eleID <eleID2? ...>  -node "
@@ -864,8 +877,7 @@ TclCreateRecorder(ClientData clientData, Tcl_Interp *interp, int argc,
 
         // ensure no segmentation fault if user messes up
         if (argc < loc + 2) {
-          opserr << "WARNING recorder Collapse .. -ele tag1? .. - no ele tags "
-                    "specified\n";
+          opserr << "WARNING  no ele tags specified\n";
           return TCL_ERROR;
         }
 
@@ -899,8 +911,8 @@ TclCreateRecorder(ClientData clientData, Tcl_Interp *interp, int argc,
 
         // ensure no segmentation fault if user messes up
         if (argc < loc + 3) {
-          opserr << "WARNING recorder Element .. -eleRange start? end?  .. - "
-                    "no ele tags specified\n";
+          opserr << OpenSees::PromptParseError
+                 << "no ele tags specified\n";
           return TCL_ERROR;
         }
 
@@ -939,8 +951,7 @@ TclCreateRecorder(ClientData clientData, Tcl_Interp *interp, int argc,
       else if (strcmp(argv[loc], "-region") == 0) {
         // allow user to specif elements via a region
         if (argc < loc + 2) {
-          opserr << "WARNING recorder Element .. -region tag?  .. - no region "
-                    "specified\n";
+          opserr << "WARNING no region specified\n";
           return TCL_ERROR;
         }
         int tag;
@@ -950,9 +961,10 @@ TclCreateRecorder(ClientData clientData, Tcl_Interp *interp, int argc,
           return TCL_ERROR;
         }
         MeshRegion *theRegion = domain->getRegion(tag);
-        if (theRegion == 0) {
-          opserr << "WARNING recorder Element -region " << tag
-                 << " - region does not exist" << "\n";
+        if (theRegion == nullptr) {
+          opserr << "WARNING region " << tag
+                 << " does not exist" 
+                 << OpenSees::SignalMessageEnd;
           return TCL_OK;
         }
         const ID &eleRegion = theRegion->getElements();
@@ -1001,7 +1013,8 @@ TclCreateRecorder(ClientData clientData, Tcl_Interp *interp, int argc,
           for (int i = 0; i < numEle; ++i)
             eleMass(i) = eleM;
           loc++;
-        } else {
+        }
+        else {
           int i = 0;
           while (loc < argc && Tcl_GetDouble(interp, argv[loc], &eleM) == TCL_OK) {
             eleMass(i) = eleM;
@@ -1153,11 +1166,14 @@ TclCreateRecorder(ClientData clientData, Tcl_Interp *interp, int argc,
            (strcasecmp(argv[1], "NodeRMS") == 0) ||
            (strcasecmp(argv[1], "EnvelopeNode") == 0) ||
            (strcasecmp(argv[1], "NodeEnvelope") == 0)) {
-    return createNodeRecorder(clientData, interp, argc, argv, theRecorder);
+
+    return createNodeRecorder(interp, argc, argv, builder, theRecorder);
   }
 
-  else if (strcmp(argv[1], "Pattern") == 0) {
+  else if (strcasecmp(argv[1], "Pattern") == 0) {
+    //
     // recorder Pattern filename? <startFlag> patternTag?
+    //
     if (argc < 4) {
       opserr << "WARNING recorder Pattern filename? <startFlag> patternTag?";
       return TCL_ERROR;
@@ -1183,8 +1199,8 @@ TclCreateRecorder(ClientData clientData, Tcl_Interp *interp, int argc,
   }
 
   // Create a recorder to write nodal drifts to a file
-  else if ((strcmp(argv[1], "Drift") == 0) ||
-           (strcmp(argv[1], "EnvelopeDrift") == 0)) {
+  else if ((strcasecmp(argv[1], "Drift") == 0) ||
+           (strcasecmp(argv[1], "EnvelopeDrift") == 0)) {
 
     OutputOptions options;
 
@@ -1277,7 +1293,8 @@ TclCreateRecorder(ClientData clientData, Tcl_Interp *interp, int argc,
     if (iNodes.Size() != jNodes.Size()) {
       opserr << "WARNING recorder Drift - the number of iNodes and jNodes must "
                 "be the same "
-             << iNodes << " " << jNodes << "\n";
+             << iNodes << " " << jNodes 
+             << OpenSees::SignalMessageEnd;
       return TCL_ERROR;
     }
 
@@ -1286,7 +1303,7 @@ TclCreateRecorder(ClientData clientData, Tcl_Interp *interp, int argc,
 
 
     // Subtract one from dof and perpDirn for C indexing
-    if (strcmp(argv[1], "Drift") == 0)
+    if (strcasecmp(argv[1], "Drift") == 0)
       (*theRecorder) =
           new DriftRecorder(iNodes, jNodes, dof - 1, perpDirn - 1, *domain,
                             *theOutputStream, echoTimeFlag, dT);
@@ -1297,12 +1314,12 @@ TclCreateRecorder(ClientData clientData, Tcl_Interp *interp, int argc,
 
   }
 
-  else if (strcmp(argv[1], "display") == 0) {
+  else if (strcasecmp(argv[1], "display") == 0) {
     // TODO: Handle "recorder display"
     return TCL_OK;
   }
 
-  else if (strcmp(argv[1], "plot") == 0) {
+  else if (strcasecmp(argv[1], "plot") == 0) {
     // TODO: handle "recorder plot"
     return TCL_OK;
   }
@@ -1311,7 +1328,7 @@ TclCreateRecorder(ClientData clientData, Tcl_Interp *interp, int argc,
     OPS_ResetInputNoBuilder(clientData, interp, 2, argc, argv, nullptr);
     (*theRecorder) = (Recorder *)OPS_VTK_Recorder(rt, argc, argv);
   } 
-  else if (strcmp(argv[1], "ElementRMS") == 0) {
+  else if (strcasecmp(argv[1], "ElementRMS") == 0) {
     OPS_ResetInputNoBuilder(clientData, interp, 2, argc, argv, nullptr);
     (*theRecorder) = (Recorder *)OPS_ElementRecorderRMS(rt, argc, argv);
   }
@@ -1320,19 +1337,19 @@ TclCreateRecorder(ClientData clientData, Tcl_Interp *interp, int argc,
   //   (*theRecorder) = (Recorder *)OPS_PVDRecorder(rt, argc, argv);
   // } 
 
-  else if (strcmp(argv[1], "gmsh") == 0 || strcmp(argv[1], "GMSH") == 0) {
+  else if (strcasecmp(argv[1], "gmsh") == 0) {
     OPS_ResetInputNoBuilder(clientData, interp, 2, argc, argv, nullptr);
     (*theRecorder) = (Recorder *)OPS_GmshRecorder(rt, argc, argv);
   }
 
-  // else if (strcmp(argv[1],"gmshparallel") == 0 ||
+  // else if (strcasecmp(argv[1],"gmshparallel") == 0 ||
   // strcmp(argv[1],"GMSHPARALLEL") == 0) {
   //  OPS_ResetInputNoBuilder(clientData, interp, 2, argc, argv, &theDomain);
   //  (*theRecorder) = (Recorder*) OPS_GmshRecorderParallel();
   //  }
 
 #if 0
-  else if (strcmp(argv[1], "mpco") == 0) {
+  else if (strcasecmp(argv[1], "mpco") == 0) {
       OPS_ResetInputNoBuilder(clientData, interp, 2, argc, argv, &theDomain);
     (*theRecorder) = (Recorder*)OPS_MPCORecorder(rt, argc, argv);
     if (theRecorder == 0) {
@@ -1342,84 +1359,91 @@ TclCreateRecorder(ClientData clientData, Tcl_Interp *interp, int argc,
 #endif
 
 #if 0
-  else if (strcmp(argv[1],"GSA") == 0) {
-      if (argc < 3) {
-        opserr << argc;
-        opserr << "WARNING recorder GSA -file filename? -dT deltaT? - not enough arguments\n"; 
-        return TCL_ERROR;
-      }
-      TCL_Char *filename = 0;
-      TCL_Char *title1 =0;
-      TCL_Char *title2 =0;
-      TCL_Char *title3 =0;
-      TCL_Char *jobno  =0;
-      TCL_Char *initials =0;
-      TCL_Char *spec     =0;
-      TCL_Char *currency =0;
-      TCL_Char *length =0;
-      TCL_Char *force  =0;
-      TCL_Char *temp   =0;
-      double dT = 0.0;
-      int loc = 2;
+  else if (strcasecmp(argv[1],"GSA") == 0) {
+    if (argc < 3) {
+      opserr << argc;
+      opserr << "WARNING recorder GSA -file filename? -dT deltaT? - not enough arguments\n"; 
+      return TCL_ERROR;
+    }
+    TCL_Char *filename = 0;
+    TCL_Char *title1 =0;
+    TCL_Char *title2 =0;
+    TCL_Char *title3 =0;
+    TCL_Char *jobno  =0;
+    TCL_Char *initials =0;
+    TCL_Char *spec     =0;
+    TCL_Char *currency =0;
+    TCL_Char *length =0;
+    TCL_Char *force  =0;
+    TCL_Char *temp   =0;
+    double dT = 0.0;
+    ArgSize loc = 2;
 
-      while (loc < argc) {
-        if ((strcmp(argv[loc],"-file") == 0) ||
-            (strcmp(argv[loc],"-file") == 0)) {
-          filename = argv[loc+1];
-          loc += 2;
-        } else if ((strcmp(argv[loc],"-title1") == 0) ||
-            (strcmp(argv[loc],"-Title1e") == 0)) {
-          title1 = argv[loc+1];
-          loc += 2;
-        } else if ((strcmp(argv[loc],"-title2") == 0) ||
-            (strcmp(argv[loc],"-Title2e") == 0)) {
-          title2 = argv[loc+1];
-          loc += 2;
-        } else if ((strcmp(argv[loc],"-title3") == 0) ||
-            (strcmp(argv[loc],"-Title3e") == 0)) {
-          title3 = argv[loc+1];
-          loc += 2;
-        } else if ((strcmp(argv[loc],"-jobno") == 0) ||
-            (strcmp(argv[loc],"-JobNo") == 0)) {
-          jobno = argv[loc+1];
-          loc += 2;
-        } else if ((strcmp(argv[loc],"-initials") == 0) ||
-            (strcmp(argv[loc],"-Initials") == 0)) {
-          initials = argv[loc+1];
-          loc += 2;
-        } else if ((strcmp(argv[loc],"-spec") == 0) ||
-            (strcmp(argv[loc],"-Spec") == 0)) {
-          spec = argv[loc+1];
-          loc += 2;
-        } else if ((strcmp(argv[loc],"-currency") == 0) ||
-            (strcmp(argv[loc],"-Currency") == 0)) {
-          currency = argv[loc+1];
-          loc += 2;
-        } else if ((strcmp(argv[loc],"-length") == 0) ||
-            (strcmp(argv[loc],"-Length") == 0)) {
-          length = argv[loc+1];
-          loc += 2;
-        } else if ((strcmp(argv[loc],"-force") == 0) ||
-            (strcmp(argv[loc],"-Force") == 0)) {
-          force = argv[loc+1];
-          loc += 2;
-        } else if ((strcmp(argv[loc],"-temp") == 0) ||
-            (strcmp(argv[loc],"-Temp") == 0)) {
-          temp = argv[loc+1];
-          loc += 2;
-        }
-        else if (strcmp(argv[loc],"-dT") == 0) {
-          if (Tcl_GetDouble(interp, argv[loc+1], &dT) != TCL_OK)
-            return TCL_ERROR;
-          loc += 2;
-        }
-        else
-          loc++;
+    while (loc < argc) {
+      if ((strcmp(argv[loc],"-file") == 0) ||
+          (strcmp(argv[loc],"-file") == 0)) {
+        filename = argv[loc+1];
+        loc += 2;
+      } else if ((strcmp(argv[loc],"-title1") == 0) ||
+          (strcmp(argv[loc],"-Title1e") == 0)) {
+        title1 = argv[loc+1];
+        loc += 2;
+      } else if ((strcmp(argv[loc],"-title2") == 0) ||
+          (strcmp(argv[loc],"-Title2e") == 0)) {
+        title2 = argv[loc+1];
+        loc += 2;
+      } else if ((strcmp(argv[loc],"-title3") == 0) ||
+          (strcmp(argv[loc],"-Title3e") == 0)) {
+        title3 = argv[loc+1];
+        loc += 2;
       }
+      else if ((strcmp(argv[loc],"-jobno") == 0) ||
+          (strcmp(argv[loc],"-JobNo") == 0)) {
+        jobno = argv[loc+1];
+        loc += 2;
+      }
+      else if ((strcmp(argv[loc],"-initials") == 0) ||
+          (strcmp(argv[loc],"-Initials") == 0)) {
+        initials = argv[loc+1];
+        loc += 2;
+      }
+      else if ((strcmp(argv[loc],"-spec") == 0) ||
+          (strcmp(argv[loc],"-Spec") == 0)) {
+        spec = argv[loc+1];
+        loc += 2;
+      }
+      else if ((strcmp(argv[loc],"-currency") == 0) ||
+          (strcmp(argv[loc],"-Currency") == 0)) {
+        currency = argv[loc+1];
+        loc += 2;
+      }
+      else if ((strcmp(argv[loc],"-length") == 0) ||
+          (strcmp(argv[loc],"-Length") == 0)) {
+        length = argv[loc+1];
+        loc += 2;
+      }
+      else if ((strcmp(argv[loc],"-force") == 0) ||
+          (strcmp(argv[loc],"-Force") == 0)) {
+        force = argv[loc+1];
+        loc += 2;
+      }
+      else if ((strcmp(argv[loc],"-temp") == 0) ||
+          (strcmp(argv[loc],"-Temp") == 0)) {
+        temp = argv[loc+1];
+        loc += 2;
+      }
+      else if (strcmp(argv[loc],"-dT") == 0) {
+        if (Tcl_GetDouble(interp, argv[loc+1], &dT) != TCL_OK)
+          return TCL_ERROR;
+        loc += 2;
+      }
+      else
+        loc++;
+    }
 
-      GSA_Recorder *theR = new GSA_Recorder(theDomain, filename, title1, title2,
-              title3, jobno, initials, spec, currency, length, force, temp, dT);
-      (*theRecorder) = theR;
+    GSA_Recorder *theR = new GSA_Recorder(theDomain, filename, title1, title2,
+            title3, jobno, initials, spec, currency, length, force, temp, dT);
+    (*theRecorder) = theR;
   }
 #endif
 
@@ -1457,10 +1481,16 @@ TclCreateRecorder(ClientData clientData, Tcl_Interp *interp, int argc,
 }
 
 int
-TclAddRecorder(ClientData clientData, Tcl_Interp *interp, int argc, TCL_Char ** const argv)
+XaraCmd_recorder(ClientData clientData,
+                 Tcl_Interp *interp, 
+                 ArgSize  argc, 
+                 CharArgs argv)
 {
 
-  Domain* domain = (Domain*)clientData;
+  // Domain* domain = (Domain*)clientData;
+
+  ModelRegistry *builder = static_cast<ModelRegistry*>(clientData);
+  Domain* domain = builder->getDomain();
 
   Recorder *theRecorder = nullptr;
 
@@ -1469,7 +1499,7 @@ TclAddRecorder(ClientData clientData, Tcl_Interp *interp, int argc, TCL_Char ** 
     return TCL_OK;
   }
 
-  if (TclCreateRecorder(clientData, interp, argc, argv, *domain, &theRecorder) != TCL_OK)
+  if (TclCreateRecorder(clientData,interp,argc,argv,&theRecorder) != TCL_OK)
     return TCL_ERROR;
 
   else if (theRecorder == nullptr) {
@@ -1478,7 +1508,9 @@ TclAddRecorder(ClientData clientData, Tcl_Interp *interp, int argc, TCL_Char ** 
   }
 
   else if ((domain->addRecorder(*theRecorder)) < 0) {
-    opserr << OpenSees::PromptValueError << "Failed to add recorder to domain" << "\n";
+    opserr << OpenSees::PromptValueError 
+           << "Failed to add recorder to domain"
+           << "\n";
     delete theRecorder;
     Tcl_SetObjResult(interp, Tcl_NewIntObj(-1));
     return TCL_ERROR;
@@ -1489,8 +1521,12 @@ TclAddRecorder(ClientData clientData, Tcl_Interp *interp, int argc, TCL_Char ** 
   return TCL_OK;
 }
 
+
 int
-TclCommand_record(ClientData clientData, Tcl_Interp *interp, int argc, TCL_Char ** const argv)
+XaraCmd_record(ClientData clientData,
+               Tcl_Interp *interp, 
+               ArgSize  argc, 
+               CharArgs argv)
 {
   assert(clientData != nullptr);
   ((Domain*)clientData)->record(false);
@@ -1500,8 +1536,8 @@ TclCommand_record(ClientData clientData, Tcl_Interp *interp, int argc, TCL_Char 
 
 // by SAJalali
 int
-OPS_recorderValue(ClientData clientData, Tcl_Interp *interp, int argc,
-                  TCL_Char ** const argv)
+XaraCmd_recorderValue(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
+                      TCL_Char ** const argv)
 {
   Domain *domain = (Domain*)clientData;
 
@@ -1516,14 +1552,12 @@ OPS_recorderValue(ClientData clientData, Tcl_Interp *interp, int argc,
   int dof = -1;
 
   if (Tcl_GetInt(interp, argv[1], &tag) != TCL_OK) {
-    opserr << "WARNING recorderValue recorderTag? clmnID <rowOffset> <-reset> "
-              "could not read recorderTag\n";
+    opserr << "WARNING could not read recorderTag\n";
     return TCL_ERROR;
   }
 
   if (Tcl_GetInt(interp, argv[2], &dof) != TCL_OK) {
-    opserr << "WARNING recorderValue recorderTag? clmnID - could not read "
-              "clmnID \n";
+    opserr << "WARNING could not read clmnID \n";
     return TCL_ERROR;
   }
   dof--;
@@ -1531,8 +1565,7 @@ OPS_recorderValue(ClientData clientData, Tcl_Interp *interp, int argc,
   int curArg = 3;
   if (argc > curArg) {
     if (Tcl_GetInt(interp, argv[curArg], &rowOffset) != TCL_OK) {
-      opserr << "WARNING recorderValue recorderTag? clmnID <rowOffset> "
-                "<-reset> could not read rowOffset \n";
+      opserr << "WARNING could not read rowOffset \n";
       return TCL_ERROR;
     }
     curArg++;
@@ -1554,12 +1587,18 @@ OPS_recorderValue(ClientData clientData, Tcl_Interp *interp, int argc,
 }
 
 static int
-createNodeRecorder(ClientData clientData, Tcl_Interp *interp, int argc,
-                  TCL_Char ** const argv, Recorder **theRecorder)
+createNodeRecorder(Tcl_Interp *interp, 
+                   ArgSize argc,
+                   TCL_Char ** const argv, 
+                   ModelRegistry *builder, 
+                   Recorder **theRecorder)
 {
-  assert(clientData != nullptr);
-  Domain* domain = (Domain*)clientData;
-  G3_Runtime *rt = G3_getRuntime(interp);
+  // assert(clientData != nullptr);
+  // Domain* domain = (Domain*)clientData;
+  // G3_Runtime *rt = G3_getRuntime(interp);
+
+  // ModelRegistry *builder = static_cast<ModelRegistry*>(clientData);
+  Domain* domain = builder->getDomain();
 
   // make sure at least one other argument to contain integrator
   if (argc < 2) {
@@ -1609,7 +1648,7 @@ createNodeRecorder(ClientData clientData, Tcl_Interp *interp, int argc,
     }
 
     else if ((strcmp(argv[pos], "-time") == 0) ||
-        (strcmp(argv[pos], "-load") == 0)) {
+             (strcmp(argv[pos], "-load") == 0)) {
       echoTimeFlag = true;
       pos++;
     }
@@ -1618,7 +1657,8 @@ createNodeRecorder(ClientData clientData, Tcl_Interp *interp, int argc,
       // allow user to specify time step size for recording
       pos++;
       if (pos == argc) {
-        opserr << OpenSees::PromptValueError << "flag -dT is missing required argument\n";
+        opserr << OpenSees::PromptValueError 
+               << "flag -dT is missing required argument\n";
         return TCL_ERROR;
       }
       if (Tcl_GetDouble(interp, argv[pos], &dT) != TCL_OK)
@@ -1628,7 +1668,8 @@ createNodeRecorder(ClientData clientData, Tcl_Interp *interp, int argc,
     else if (strcmp(argv[pos], "-rTolDt") == 0) {
       pos++;
       if (pos == argc) {
-        opserr << OpenSees::PromptValueError << "flag -rTolDt is missing required argument\n";
+        opserr << OpenSees::PromptValueError 
+               << "flag -rTolDt is missing required argument\n";
         return TCL_ERROR;
       }
       if (Tcl_GetDouble(interp, argv[pos], &rTolDt) != TCL_OK)
@@ -1656,9 +1697,13 @@ createNodeRecorder(ClientData clientData, Tcl_Interp *interp, int argc,
       for (int j = 0; j < numTimeSeries; j++) {
         int timeSeriesTag = theTimeSeriesID(j);
         if (timeSeriesTag != 0 && timeSeriesTag != -1) {
-          theTimeSeries[j] = G3_getTimeSeries(rt, theTimeSeriesID(j));
-        } else {
-          theTimeSeries[j] = 0;
+          theTimeSeries[j] = builder->getTypedObject<TimeSeries>(theTimeSeriesID(j));
+          if (theTimeSeries[j] == nullptr)
+            return TCL_ERROR;
+          theTimeSeries[j] = theTimeSeries[j]->getCopy();
+        }
+        else {
+          theTimeSeries[j] = nullptr;
         }
       }
     }
@@ -1668,31 +1713,34 @@ createNodeRecorder(ClientData clientData, Tcl_Interp *interp, int argc,
              (strcmp(argv[pos], "-nodes") == 0)) {
       pos++;
 
-      // read in the node tags or 'all' can be used
+      // read in the node tags
       if (strcmp(argv[pos], "all") == 0) {
-        opserr << "recoder Node - error -all option has been removed, use "
-                  "-nodeRange instaed\n";
-        return TCL_ERROR;
-
-      } else {
+        opserr << "all option has been removed, use "
+                  "-nodeRange instead\n";
+        // return TCL_ERROR;
+        pos++;
+      }
+      else {
         theNodes = new ID(0, 16);
         int node;
-        for (int j = pos; j < argc; j++)
+        for (int j = pos; j < argc; j++) {
           if (Tcl_GetInt(interp, argv[pos], &node) != TCL_OK) {
             j = argc;
             Tcl_ResetResult(interp);
-
-          } else if (domain->getNode(node) == nullptr) {
+          }
+          else if (domain->getNode(node) == nullptr) {
             delete theNodes;
             theNodes = nullptr;
-            opserr << OpenSees::PromptValueError << "cannot find node with tag " << node << "\n";
+            opserr << OpenSees::PromptValueError 
+                   << "cannot find node with tag " << node << "\n";
             return TCL_ERROR;
-
-          } else {
+          }
+          else {
             (*theNodes)[numNodes] = node;
             numNodes++;
             pos++;
           }
+        }
       }
     }
 
@@ -1764,15 +1812,17 @@ createNodeRecorder(ClientData clientData, Tcl_Interp *interp, int argc,
       pos++;
       int numDOF = 0;
       int dof;
-      for (int j = pos; j < argc; j++)
+      for (int j = pos; j < argc; j++) {
         if (Tcl_GetInt(interp, argv[pos], &dof) != TCL_OK) {
           j = argc;
           Tcl_ResetResult(interp);
-        } else {
+        }
+        else {
           theDofs[numDOF] = dof - 1; // -1 for c indexing of the dof's
           numDOF++;
           pos++;
         }
+      }
     }
 
     else if (strcmp(argv[pos], "-sensitivity") == 0) {

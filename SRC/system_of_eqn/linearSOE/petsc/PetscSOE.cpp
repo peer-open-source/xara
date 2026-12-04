@@ -40,7 +40,6 @@
 
 
 #include <stdlib.h>
-#include <iostream>
 #include <fstream>
 #include <stdio.h>
 #include <string>
@@ -73,7 +72,6 @@ PetscSOE::getNumEqn(void) const
 
 PetscSOE::~PetscSOE()
 {
-  cout << "PetscSOE::~PetscSOE()\n";
   if (theChannels != 0)
   {
     delete [] theChannels;
@@ -131,7 +129,6 @@ PetscSOE::~PetscSOE()
 
   if (processID >= 0)
   {
-    cout << "Processor " << processID << " printing PETSc log\n";
     PetscViewer    viewer;
     
     PetscViewerASCIIGetStdout(PETSC_COMM_WORLD, &viewer);
@@ -162,7 +159,6 @@ PetscSOE::setSize(Graph &theGraph)
     if (FILE *file = fopen(PETSCSOE_PETSCOPTIONS_FILENAME, "r"))
     {
       fclose(file);
-      cout << "        + PetscSOE::setSize() [" << processID <<  "] : Found petsc_options.txt file. \n";
       PetscInitialize(0, PETSC_NULL, PETSCSOE_PETSCOPTIONS_FILENAME, "PetscSOE::setSize - Initialize with file");
       PetscPopSignalHandler();
     }

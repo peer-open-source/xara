@@ -88,9 +88,6 @@ class SSPbrickUP : public Element
 	const Vector &getResistingForce();
 	const Vector &getResistingForceIncInertia();
 
-	// public methods for element output
-	int sendSelf(int commitTag, Channel &);
-	int recvSelf(int commitTag, Channel &, FEM_ObjectBroker &);
 	void Print(OPS_Stream &s, int flag);
 
 	Response *setResponse(const char **argv, int argc, OPS_Stream &eleInfo);

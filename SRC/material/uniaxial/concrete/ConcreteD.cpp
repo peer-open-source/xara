@@ -9,10 +9,11 @@
 #include <float.h>
 
 
-static int numConcreteD = 0;
 
-void * OPS_ADD_RUNTIME_VPV(OPS_ConcreteD)
+void * 
+OPS_ADD_RUNTIME_VPV(OPS_ConcreteD)
 {
+  static int numConcreteD = 0;
   // print out some KUDO's
   if (numConcreteD == 0) {
    // opserr << "ConcreteD unaxial material - Written by Zenyong Wan Tongji University 2014.01\n";
@@ -107,7 +108,7 @@ TDt(0.0),TDcp(0.0),TEpp(0.0),TRc(0.0),TRt(0.0),CSecant(0.0),TSecant(0.0)
 {
 }
 
-//Destructor
+// Destructor
 ConcreteD::~ConcreteD()
 {
 }

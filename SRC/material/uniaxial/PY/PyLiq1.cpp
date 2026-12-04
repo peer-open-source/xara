@@ -54,7 +54,6 @@
 #include <PyLiq1.h>
 #include <NDMaterial.h>
 #include <Vector.h>
-#include <Channel.h>
 #include <math.h>
 #include <Parameter.h>
 #include <stdlib.h>
@@ -62,7 +61,6 @@
 #include <InitialStateAnalysisWrapper.h>
 #include <community/UWelements/SSPquadUP.h>
 #include <community/UWelements/SSPquad.h>
-#include <elementAPI.h>
 #include <TimeSeries.h>
 
 #include <Plane/FourNodeQuad.h>
@@ -76,75 +74,15 @@ int PyLiq1::loadStage = 0;
 int PyConstructorType = 1;
 Vector PyLiq1::stressV3(3);
 
-void * OPS_ADD_RUNTIME_VPV(OPS_PyLiq1)
-{
-    UniaxialMaterial* theMat = 0;
-    
-    int numdata = OPS_GetNumRemainingInputArgs();
-    if (numdata < 9) {
-	opserr << "WARNING insufficient arguments\n";
-	opserr << "Want: uniaxialMaterial PyLiq1 tag? soilType? pult? y50? drag? dashpot? pRes? solidElem1? solidElem2?\n";
-	opserr << "or: uniaxialMaterial PyLiq1 tag? soilType? pult? y50? drag? dashpot? -timeSeries seriesTag?\n";
-	return 0;
-    }
 
-    int idata[2];
-    numdata = 2;
-    if (OPS_GetIntInput(&numdata, idata) < 0) {
-	opserr << "WARNING invalid int inputs\n";
-	return 0;
-    }
-
-    double ddata[5];
-    numdata = 5;
-    if (OPS_GetDoubleInput(&numdata, ddata) < 0) {
-	opserr << "WARNING invalid double inputs\n";
-	return 0;
-    }
-
-    const char* arg = OPS_GetString();
-    Domain* theDomain = OPS_GetDomain();
-    if (theDomain == 0) return 0;
-    
-    if (strcmp(arg, "-timeSeries") == 0) {
-	int tsTag;
-	numdata = 1;
-	if (OPS_GetIntInput(&numdata, &tsTag) < 0) {
-	    opserr << "WARNING invalid time series tag\n";
-	    return 0;
-	}
-	TimeSeries* theSeries = OPS_getTimeSeries(tsTag);
-	theMat = new PyLiq1(idata[0], MAT_TAG_PyLiq1,idata[1], ddata[0], ddata[1], ddata[2],
-			    ddata[3], ddata[4],theDomain,theSeries);
-	
-				 
-    } else {
-
-	// back one arg
-	OPS_ResetCurrentInputArg(-1);
-	
-	int eleTags[2];
-	numdata = 2;
-	if (OPS_GetIntInput(&numdata, eleTags) < 0) {
-	    opserr << "WARNING invalid element tags\n";
-	    return 0;
-	}
-
-	theMat = new PyLiq1(idata[0], MAT_TAG_PyLiq1,idata[1], ddata[0], ddata[1], ddata[2],
-			    ddata[3], ddata[4],eleTags[0],eleTags[1],theDomain);
-    }
-
-    return theMat;
-}
-
-/////////////////////////////////////////////////////////////////////
 //	Constructor with data
 
 PyLiq1::PyLiq1(int tag, int classtag, int soil, double p_ult, double y_50,
 		double dragratio, double dash_pot, double p_res, 
 		int solid_elem1, int solid_elem2, Domain *the_Domain)
-:PySimple1(tag, classtag, soil, p_ult, y_50, dragratio, dash_pot),
-pRes(p_res), solidElem1(solid_elem1), solidElem2(solid_elem2), theDomain(the_Domain)
+: PySimple1(tag, classtag, soil, p_ult, y_50, dragratio, dash_pot),
+  pRes(p_res), solidElem1(solid_elem1), solidElem2(solid_elem2), 
+  theDomain(the_Domain)
 {
 	// Initialize PySimple variables and history variables
 	//
@@ -155,9 +93,10 @@ pRes(p_res), solidElem1(solid_elem1), solidElem2(solid_elem2), theDomain(the_Dom
 
 PyLiq1::PyLiq1(int tag, int classtag, int soil, double p_ult, double y_50,
 		double dragratio, double dash_pot, double p_res, 
-		Domain *the_Domain, TimeSeries *the_Series)
-:PySimple1(tag, classtag, soil, p_ult, y_50, dragratio, dash_pot),
-pRes(p_res), theDomain(the_Domain), theSeries(the_Series)
+		Domain &the_Domain, TimeSeries &the_Series)
+: PySimple1(tag, classtag, soil, p_ult, y_50, dragratio, dash_pot),
+  pRes(p_res), theDomain(&the_Domain),
+  theSeries(the_Series.getCopy())
 {
 	// Initialize PySimple variables and history variables
 	//
@@ -167,24 +106,29 @@ pRes(p_res), theDomain(the_Domain), theSeries(the_Series)
 }
 
 
-/////////////////////////////////////////////////////////////////////
+
 //	Default constructor
 
 PyLiq1::PyLiq1()
-  :PySimple1(0, MAT_TAG_PyLiq1), pRes(0.0), solidElem1(0), solidElem2(0), theDomain(0), theSeries(0)
+ : PySimple1(0, MAT_TAG_PyLiq1), 
+   pRes(0.0), solidElem1(0), solidElem2(0), theDomain(0), 
+   theSeries(nullptr)
 {
+
 }
 
-/////////////////////////////////////////////////////////////////////
+
 //	Default destructor
 PyLiq1::~PyLiq1()
 {
   // Call PySimple1 destructor even though it does nothing.
   //
   // PySimple1::~PySimple1();
+  if (theSeries != nullptr)
+    delete theSeries;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 int 
 PyLiq1::setTrialStrain (double newy, double yRate)
 {
@@ -284,7 +228,7 @@ PyLiq1::setTrialStrain (double newy, double yRate)
 
 	return 0;
 }
-/////////////////////////////////////////////////////////////////////
+
 double 
 PyLiq1::getStress(void)
 {
@@ -300,21 +244,21 @@ PyLiq1::getStress(void)
 	else return Tp + dashForce;
 
 }
-/////////////////////////////////////////////////////////////////////
+
 double 
 PyLiq1::getTangent(void)
 {
 	return this->Tangent;
 }
-/////////////////////////////////////////////////////////////////////
+
 double 
 PyLiq1::getInitialTangent(void)
 {
     return this->initialTangent;
 }
-/////////////////////////////////////////////////////////////////////
+
 double 
-PyLiq1::getDampTangent(void)
+PyLiq1::getDampTangent()
 {
 	// Call the base class PySimple1 to get basic p-y response,
 	//    and then scale by (1-ru).
@@ -322,21 +266,22 @@ PyLiq1::getDampTangent(void)
 	double dampTangent = PySimple1::getDampTangent();
 	return dampTangent*(1.0-Hru);
 }
-/////////////////////////////////////////////////////////////////////
+
+
 double 
-PyLiq1::getStrain(void)
+PyLiq1::getStrain()
 {
 	double strain = PySimple1::getStrain();
     return strain;
 }
-/////////////////////////////////////////////////////////////////////
+
 double 
 PyLiq1::getStrainRate(void)
 {
     double strainrate = PySimple1::getStrainRate();
 	return strainrate;
 }
-/////////////////////////////////////////////////////////////////////
+
 int 
 PyLiq1::commitState(void)
 {
@@ -350,7 +295,7 @@ PyLiq1::commitState(void)
     return 0;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 int 
 PyLiq1::revertToLastCommit(void)
 {
@@ -364,7 +309,7 @@ PyLiq1::revertToLastCommit(void)
 	return 0;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 int 
 PyLiq1::revertToStart(void)
 {
@@ -393,7 +338,7 @@ PyLiq1::revertToStart(void)
     return 0;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 double
 PyLiq1::getEffectiveStress(TimeSeries *theSeries)
 {
@@ -635,7 +580,7 @@ PyLiq1::getEffectiveStress()
 
 
 
-/////////////////////////////////////////////////////////////////////
+
 
 int PyLiq1::setParameter(const char **argv, int argc, Parameter &param)
 {	
@@ -647,7 +592,7 @@ int PyLiq1::setParameter(const char **argv, int argc, Parameter &param)
   return -1;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 int 
 PyLiq1::updateParameter(int snum,Information &eleInformation)
 {
@@ -671,7 +616,7 @@ PyLiq1::updateParameter(int snum,Information &eleInformation)
 	return 0;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 UniaxialMaterial *
 PyLiq1::getCopy(void)
 {
@@ -684,103 +629,12 @@ PyLiq1::getCopy(void)
 	return clone;
 }
 
-/////////////////////////////////////////////////////////////////////
-int 
-PyLiq1::sendSelf(int cTag, Channel &theChannel)
-{
-	// I'm following an example by Frank here.
-	//
-	int res =0;
 
-	static Vector data(16);
 
-	PySimple1::sendSelf(cTag, theChannel);
-
-	data(0)  = this->getTag();
-	data(1)  = Ty;
-	data(2)  = Cy;
-	data(3)  = Tp;
-	data(4)  = Cp;
-	data(5)  = Tangent;
-	data(6)  = maxTangent;
-	data(7)  = Tru;
-	data(8)  = Cru;
-	data(9)  = Hru;
-	if(PyConstructorType==1)
-	{
-		data(10) = (int)solidElem1;
-		data(11) = (int)solidElem2;
-	}
-	if(PyConstructorType==2)
-	{
-		data(10) = (int)theSeriesTag;
-	}
-	data(12) = meanConsolStress;
-	data(13) = (int)loadStage;
-	data(14) = (int)lastLoadStage;
-	data(15) = initialTangent;
-	
-  res = theChannel.sendVector(this->getDbTag(), cTag, data);
-  if (res < 0) 
-    opserr << "PyLiq1::sendSelf() - failed to send data\n";
-
-  return res;
-}
-
-/////////////////////////////////////////////////////////////////////
-int 
-PyLiq1::recvSelf(int cTag, Channel &theChannel, 
-			       FEM_ObjectBroker &theBroker)
-{
-  int res = 0;
-
-  static Vector data(16);
-  res = theChannel.recvVector(this->getDbTag(), cTag, data);
-  
-  if (res < 0) {
-      opserr << "PyLiq1::recvSelf() - failed to receive data\n";
-      this->setTag(0);      
-  }
-  else {
-    this->setTag((int)data(0));
-
-	PySimple1::recvSelf(cTag, theChannel, theBroker);
-
-	Ty    = data(1);
-	Cy    = data(2);
-	Tp    = data(3);
-	Cp    = data(4);
-	Tangent    = data(5);
-	maxTangent =data(6);
-	Tru        = data(7);
-	Cru        = data(8);
-	Hru        = data(9);
-	if(PyConstructorType==1)
-	{
-		solidElem1        = (int)data(10);
-		solidElem2        = (int)data(11);
-	}
-	if(PyConstructorType==2)
-	{
-		theSeriesTag = (int)data(10);
-	}
-	meanConsolStress  = data(12);
-	loadStage         = (int)data(13);
-	lastLoadStage     = (int)data(14);
-	initialTangent    = data(15);
-
-	// set the trial quantities
-	this->revertToLastCommit();
-  }
-
-  return res;
-}
-
-/////////////////////////////////////////////////////////////////////
 void 
 PyLiq1::Print(OPS_Stream &s, int flag)
 {
-  // TODO: impolement JSON
+  // TODO: implement JSON
   if (flag == OPS_PRINT_PRINTMODEL_JSON) {
 	s << OPS_PRINT_JSON_MATE_INDENT;
     s << "{";
@@ -822,7 +676,7 @@ PyLiq1::Print(OPS_Stream &s, int flag)
 	}
 }
 
-/////////////////////////////////////////////////////////////////////
+
 
 
 

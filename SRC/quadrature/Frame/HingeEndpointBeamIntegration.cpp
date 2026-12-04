@@ -36,8 +36,6 @@
 
 #include <Matrix.h>
 #include <Vector.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <Information.h>
 #include <Parameter.h>
 #include <math.h>
@@ -46,45 +44,45 @@
 
 void* OPS_HingeEndpointBeamIntegration(int& integrationTag, ID& secTags)
 {
-    if(OPS_GetNumRemainingInputArgs() < 6) {
-	opserr<<"insufficient arguments:integrationTag,secTagI,lpI,secTagJ,lpJ,secTagE\n";
-	return 0;
-    }
+  if(OPS_GetNumRemainingInputArgs() < 6) {
+    opserr<<"insufficient arguments:integrationTag,secTagI,lpI,secTagJ,lpJ,secTagE\n";
+    return 0;
+  }
 
-    // inputs: 
-    int iData[4];
-    double dData[2];
-    int numData = 2;
-    if(OPS_GetIntInput(&numData,&iData[0]) < 0) {
-	opserr << "WARNING: failed to get tag and secTagI\n";
-	return 0;
-    }
-    numData = 1;
-    if(OPS_GetDoubleInput(&numData,&dData[0]) < 0) {
-	opserr << "WARNING: failed to get lpI\n";
-	return 0;
-    }
-    if(OPS_GetIntInput(&numData,&iData[2]) < 0) {
-	opserr << "WARNING: failed to get secTagJ\n";
-	return 0;
-    }
-    if(OPS_GetDoubleInput(&numData,&dData[1]) < 0) {
-	opserr << "WARNING: failed to get lpJ\n";
-	return 0;
-    }
-    if(OPS_GetIntInput(&numData,&iData[3]) < 0) {
-	opserr << "WARNING: failed to get secTagE\n";
-	return 0;
-    }
+  // inputs: 
+  int iData[4];
+  double dData[2];
+  int numData = 2;
+  if(OPS_GetIntInput(&numData,&iData[0]) < 0) {
+    opserr << "WARNING: failed to get tag and secTagI\n";
+    return 0;
+  }
+  numData = 1;
+  if(OPS_GetDoubleInput(&numData,&dData[0]) < 0) {
+    opserr << "WARNING: failed to get lpI\n";
+    return 0;
+  }
+  if(OPS_GetIntInput(&numData,&iData[2]) < 0) {
+    opserr << "WARNING: failed to get secTagJ\n";
+    return 0;
+  }
+  if(OPS_GetDoubleInput(&numData,&dData[1]) < 0) {
+    opserr << "WARNING: failed to get lpJ\n";
+    return 0;
+  }
+  if(OPS_GetIntInput(&numData,&iData[3]) < 0) {
+    opserr << "WARNING: failed to get secTagE\n";
+    return 0;
+  }
 
-    integrationTag = iData[0];
-    secTags.resize(4);
-    secTags(0) = iData[1];
-    secTags(1) = iData[3];
-    secTags(2) = iData[3];
-    secTags(3) = iData[2];
+  integrationTag = iData[0];
+  secTags.resize(4);
+  secTags(0) = iData[1];
+  secTags(1) = iData[3];
+  secTags(2) = iData[3];
+  secTags(3) = iData[2];
 
-    return new HingeEndpointBeamIntegration(dData[0],dData[1]);
+  return new HingeEndpointBeamIntegration(dData[0],dData[1]);
 
 }
 
@@ -144,47 +142,11 @@ HingeEndpointBeamIntegration::getSectionWeights(int numSections, double L,
 }
 
 BeamIntegration*
-HingeEndpointBeamIntegration::getCopy(void)
+HingeEndpointBeamIntegration::getCopy()
 {
   return new HingeEndpointBeamIntegration(lpI, lpJ);
 }
 
-int
-HingeEndpointBeamIntegration::sendSelf(int cTag, Channel &theChannel)
-{
-  static Vector data(2);
-
-  data(0) = lpI;
-  data(1) = lpJ;
-
-  int dbTag = this->getDbTag();
-
-  if (theChannel.sendVector(dbTag, cTag, data) < 0) {
-    opserr << "HingeEndpointBeamIntegration::sendSelf() - failed to send Vector data\n";
-    return -1;
-  }    
-
-  return 0;
-}
-
-int
-HingeEndpointBeamIntegration::recvSelf(int cTag, Channel &theChannel,
-				       FEM_ObjectBroker &theBroker)
-{
-  static Vector data(2);
-
-  int dbTag = this->getDbTag();
-
-  if (theChannel.recvVector(dbTag, cTag, data) < 0)  {
-    opserr << "HingeEndpointBeamIntegration::recvSelf() - failed to receive Vector data\n";
-    return -1;
-  }
-  
-  lpI = data(0);
-  lpJ = data(1);
-
-  return 0;
-}
 
 int
 HingeEndpointBeamIntegration::setParameter(const char **argv, int argc, Parameter &param)

@@ -180,7 +180,7 @@ LayeredMembraneSection::LayeredMembraneSection(int tag,		                       
 			exit(-1);
 		}
 
-		The2DMaterials[i] = MaterialObjects[i]->getCopy("PlaneStress2D");
+		The2DMaterials[i] = MaterialObjects[i]->getCopy("PlaneStress");
 
 		if (The2DMaterials[i] == 0) {
 			opserr << "LayeredMembraneSection::LayeredMembraneSection() - Failed to copy ND material.\n";

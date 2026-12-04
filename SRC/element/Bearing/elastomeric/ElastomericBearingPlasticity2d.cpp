@@ -29,8 +29,6 @@
 
 #include <Domain.h>
 #include <Node.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <Information.h>
 #include <ElementResponse.h>
 #include <UniaxialMaterial.h>
@@ -274,7 +272,8 @@ int ElastomericBearingPlasticity2d::getNumExternalNodes() const
 }
 
 
-const ID& ElastomericBearingPlasticity2d::getExternalNodes()
+const ID& 
+ElastomericBearingPlasticity2d::getExternalNodes()
 {
     return connectedExternalNodes;
 }
@@ -466,7 +465,8 @@ int ElastomericBearingPlasticity2d::update()
 }
 
 
-const Matrix& ElastomericBearingPlasticity2d::getTangentStiff()
+const Matrix&
+ElastomericBearingPlasticity2d::getTangentStiff()
 {
     // zero the matrix
     theMatrix.Zero();
@@ -540,7 +540,8 @@ const Matrix& ElastomericBearingPlasticity2d::getDamp()
 }
 
 
-const Matrix& ElastomericBearingPlasticity2d::getMass()
+const Matrix&
+ElastomericBearingPlasticity2d::getMass()
 {
     // zero the matrix
     theMatrix.Zero();
@@ -663,117 +664,6 @@ const Vector& ElastomericBearingPlasticity2d::getResistingForceIncInertia()
 }
 
 
-int ElastomericBearingPlasticity2d::sendSelf(int commitTag, Channel &sChannel)
-{
-    // send element parameters
-    static Vector data(15);
-    data(0) = this->getTag();
-    data(1) = k0;
-    data(2) = qYield;
-    data(3) = k2;
-    data(4) = k3;
-    data(5) = mu;
-    data(6) = shearDistI;
-    data(7) = addRayleigh;
-    data(8) = mass;
-    data(9) = x.Size();
-    data(10) = y.Size();
-    data(11) = alphaM;
-    data(12) = betaK;
-    data(13) = betaK0;
-    data(14) = betaKc;
-    sChannel.sendVector(0, commitTag, data);
-    
-    // send the two end nodes
-    sChannel.sendID(0, commitTag, connectedExternalNodes);
-    
-    // send the material class tags
-    ID matClassTags(2);
-    for (int i=0; i<2; i++)
-        matClassTags(i) = theMaterials[i]->getClassTag();
-    sChannel.sendID(0, commitTag, matClassTags);
-    
-    // send the material models
-    for (int i=0; i<2; i++)
-        theMaterials[i]->sendSelf(commitTag, sChannel);
-    
-    // send remaining data
-    if (x.Size() == 3)
-        sChannel.sendVector(0, commitTag, x);
-    if (y.Size() == 3)
-        sChannel.sendVector(0, commitTag, y);
-    
-    return 0;
-}
-
-
-int ElastomericBearingPlasticity2d::recvSelf(int commitTag, Channel &rChannel,
-    FEM_ObjectBroker &theBroker)
-{
-    // delete material memory
-    for (int i=0; i<2; i++)
-        if (theMaterials[i] != 0)
-            delete theMaterials[i];
-    
-    // receive element parameters
-    static Vector data(15);
-    rChannel.recvVector(0, commitTag, data);
-    this->setTag((int)data(0));
-    k0 = data(1);
-    qYield = data(2);
-    k2 = data(3);
-    k3 = data(4);
-    mu = data(5);
-    shearDistI = data(6);
-    addRayleigh = (int)data(7);
-    mass = data(8);
-    alphaM = data(11);
-    betaK = data(12);
-    betaK0 = data(13);
-    betaKc = data(14);
-    
-    // receive the two end nodes
-    rChannel.recvID(0, commitTag, connectedExternalNodes);
-    
-    // receive the material class tags
-    ID matClassTags(2);
-    rChannel.recvID(0, commitTag, matClassTags);
-    
-    // receive the material models
-    for (int i=0; i<2; i++)  {
-        theMaterials[i] = theBroker.getNewUniaxialMaterial(matClassTags(i));
-        if (theMaterials[i] == 0) {
-            opserr << "ElastomericBearingPlasticity2d::recvSelf() - "
-                << "failed to get blank uniaxial material.\n";
-            return -2;
-        }
-        theMaterials[i]->recvSelf(commitTag, rChannel, theBroker);
-    }
-    
-    // receive remaining data
-    if ((int)data(9) == 3)  {
-        x.resize(3);
-        rChannel.recvVector(0, commitTag, x);
-    }
-    if ((int)data(10) == 3)  {
-        y.resize(3);
-        rChannel.recvVector(0, commitTag, y);
-    }
-    onP0 = false;
-    
-    // initialize initial stiffness matrix
-    kbInit.Zero();
-    kbInit(0,0) = theMaterials[0]->getInitialTangent();
-    kbInit(1,1) = k0 + k2;
-    kbInit(2,2) = theMaterials[1]->getInitialTangent();
-    
-    // initialize other variables
-    this->revertToStart();
-    
-    return 0;
-}
-
-
 
 void ElastomericBearingPlasticity2d::Print(OPS_Stream &s, int flag)
 {
@@ -813,7 +703,8 @@ void ElastomericBearingPlasticity2d::Print(OPS_Stream &s, int flag)
 }
 
 
-Response* ElastomericBearingPlasticity2d::setResponse(const char **argv, int argc,
+Response* 
+ElastomericBearingPlasticity2d::setResponse(const char **argv, int argc,
     OPS_Stream &output)
 {
     Response *theResponse = 0;

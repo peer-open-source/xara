@@ -18,10 +18,6 @@
 **                                                                    **
 ** ****************************************************************** */
 
-// $Revision$
-// $Date$
-// $URL$
-
 #ifndef HHTExplicit_TP_h
 #define HHTExplicit_TP_h
 

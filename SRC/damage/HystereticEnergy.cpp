@@ -17,11 +17,11 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
+//
 // $Revision: 1.3 $
 // $Date: 2008-04-14 22:38:26 $
 // $Source: /usr/local/cvs/OpenSees/SRC/damage/HystereticEnergy.cpp,v $
-
+//
 // Written: Arash Altoontash, Gregory Deierlein 
 // Created: 06/03
 // Revision: AA
@@ -97,42 +97,39 @@ HystereticEnergy::setTrial (const Vector & trialVector )
       TEnrgTot = CEnrgTot;
     } 
   else 
-    if ( CForce * TForce < 0.0 )
-      {
-	double ZeroForceDisp;
-	if ( fabs( CForce + TForce ) < 1.0e-6 )
-	  {
-	    ZeroForceDisp = 0.5 * ( TDisp + CDisp );
-	  }
-	else
-	  {
-	    ZeroForceDisp = ( CForce * TDisp + TForce * CDisp ) / (CForce + TForce );
-	  }
-	
-	// calculate the energies to the end of last cycle
-	TEnrgc = CEnrgc + 0.5 * CForce * ( ZeroForceDisp - CDisp );
-	TEnrgTot = CEnrgTot + 0.5 * CForce * ( ZeroForceDisp - CDisp );
-	TExcurDmg = pow( TEnrgc / ( Etotal - TEnrgTot) , Cpower );
-	TCyclicDmg = CCyclicDmg + TExcurDmg - TExcurDmg * CCyclicDmg;
-	
-	// then add the new cycle
-	TEnrgc = 0.5 * TForce * ( TDisp - ZeroForceDisp );
-	TEnrgTot = CEnrgTot + 0.5 * TForce * ( TDisp - ZeroForceDisp );
-	
-      } else {
-	TEnrgc = CEnrgc + 0.5 * ( TForce + CForce ) * ( TDisp - CDisp );
-	TEnrgTot = CEnrgTot + 0.5 * ( TForce + CForce ) * ( TDisp - CDisp );
-	TCyclicDmg = CCyclicDmg;
+    if ( CForce * TForce < 0.0 ) {
+      double ZeroForceDisp;
+      if ( fabs( CForce + TForce ) < 1.0e-6 ) {
+        ZeroForceDisp = 0.5 * ( TDisp + CDisp );
       }
+      else {
+        ZeroForceDisp = ( CForce * TDisp + TForce * CDisp ) / (CForce + TForce );
+      }
+      
+      // calculate the energies to the end of last cycle
+      TEnrgc = CEnrgc + 0.5 * CForce * ( ZeroForceDisp - CDisp );
+      TEnrgTot = CEnrgTot + 0.5 * CForce * ( ZeroForceDisp - CDisp );
+      TExcurDmg = pow( TEnrgc / ( Etotal - TEnrgTot) , Cpower );
+      TCyclicDmg = CCyclicDmg + TExcurDmg - TExcurDmg * CCyclicDmg;
+      
+      // then add the new cycle
+      TEnrgc = 0.5 * TForce * ( TDisp - ZeroForceDisp );
+      TEnrgTot = CEnrgTot + 0.5 * TForce * ( TDisp - ZeroForceDisp );
+
+    }
+    else {
+      TEnrgc = CEnrgc + 0.5 * ( TForce + CForce ) * ( TDisp - CDisp );
+      TEnrgTot = CEnrgTot + 0.5 * ( TForce + CForce ) * ( TDisp - CDisp );
+      TCyclicDmg = CCyclicDmg;
+    }
   
   double RSE = 0.0 ;
-  if ( TKunload != 0.0 )
-    {
-      // Calculate and deduct the elastic energy from the total energy
-      RSE =  0.5 * TForce * TForce / TKunload;	
-      if ( (TEnrgc - RSE) < 0.0 ) RSE = 0.0;
-      if ( (TEnrgTot -RSE) < 0.0 ) RSE = 0.0;
-    }
+  if ( TKunload != 0.0 ) {
+    // Calculate and deduct the elastic energy from the total energy
+    RSE =  0.5 * TForce * TForce / TKunload;	
+    if ( (TEnrgc - RSE) < 0.0 ) RSE = 0.0;
+    if ( (TEnrgTot -RSE) < 0.0 ) RSE = 0.0;
+  }
   
   TExcurDmg = pow( (TEnrgc -RSE) / ( (Etotal -RSE) - (TEnrgTot -RSE) ) , Cpower );
   
@@ -149,7 +146,7 @@ HystereticEnergy::setTrial (const Vector & trialVector )
 
 
 int
-HystereticEnergy::setTrial ()
+HystereticEnergy::setTrial()
 {
   opserr << "WARNING: HystereticEnergy::setTrial Wrong Method called" << endln;
   opserr << "HystereticEnergy Model uses vector based setTrial method" << endln;
@@ -158,7 +155,7 @@ HystereticEnergy::setTrial ()
 
 
 double
-HystereticEnergy::getDamage (void)
+HystereticEnergy::getDamage()
 {
   TrialInfo[7] =  CommitInfo[6] + TrialInfo[5] - TrialInfo[5] * CommitInfo[6];
   if ( TrialInfo[7] < CommitInfo[7] ) TrialInfo[7] = CommitInfo[7];
@@ -166,20 +163,20 @@ HystereticEnergy::getDamage (void)
 }
 
 
-double HystereticEnergy::getPosDamage (void)
+double HystereticEnergy::getPosDamage()
 {
   return this->getDamage();
 }
 
 
-double HystereticEnergy::getNegDamage (void)
+double HystereticEnergy::getNegDamage()
 {
 	return this->getDamage();
 }
 
 
 int
-HystereticEnergy::commitState (void)
+HystereticEnergy::commitState()
 {
 	for ( int i=0 ; i<8 ; i++ )
 	{
@@ -192,7 +189,7 @@ HystereticEnergy::commitState (void)
 
 
 int
-HystereticEnergy::revertToLastCommit (void)
+HystereticEnergy::revertToLastCommit()
 {
 	for ( int i=0 ; i<8 ; i++ )
 	{
@@ -204,7 +201,7 @@ HystereticEnergy::revertToLastCommit (void)
 
 
 int
-HystereticEnergy::revertToStart (void)
+HystereticEnergy::revertToStart()
 {
 	for ( int i = 0 ; i< 8 ; i++ ){
 		TrialInfo[i] = 0.0;
@@ -273,31 +270,18 @@ HystereticEnergy::getResponse(int responseID, Information &info)
 }
 
 
-int
-HystereticEnergy::sendSelf(int commitTag, Channel &theChannel)
-{
-  return -1;
-}
-
-
-int
-HystereticEnergy::recvSelf(int commitTag, Channel &theChannel,
-								FEM_ObjectBroker &theBroker)
-{
-  return -1;
-}
-
 
 void
-HystereticEnergy::Print(OPS_Stream &s, int flag )
+HystereticEnergy::Print(OPS_Stream &s, int flag)
 {
-    s << "HystereticEnergy tag: " << this->getTag() << endln;
-    s << "  Etotal: " << Etotal << " Cpower: " << Cpower << endln;
+  s << "HystereticEnergy tag: " << this->getTag() << "\n";
+  s << "  Etotal: " << Etotal << " Cpower: " << Cpower << "\n";
 }
 
 
 
-int HystereticEnergy::setInputResponse ( Element *elem , const char **argv , int argc, int ndof )
+int
+HystereticEnergy::setInputResponse( Element *elem , const char **argv , int argc, int ndof )
 {
 	return -1;
 }

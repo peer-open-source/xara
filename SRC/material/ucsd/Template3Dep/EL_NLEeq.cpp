@@ -97,7 +97,6 @@ EvolutionLaw_S* EvolutionLaw_NL_Eeq::newObj() {
 //    straintensor pstrain =  EPS->getPlasticStrain();
 //    double e_eq  = pstrain.equivalent();
 //    double e_eq2  = e_eq * e_eq;
-//    //cout << "e_eq = " << e_eq << endlnn;
 //
 //    double upper1 = getd()*getetaResidual()*e_eq2;
 //    double upper2 = (gete()*getetaPeak()+2.0*getd()*geteeqEtaPeak()*(-getetaResidual()+getetaPeak()))*e_eq;

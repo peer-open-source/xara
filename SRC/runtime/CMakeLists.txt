@@ -76,6 +76,7 @@ PRIVATE
   G3 
   # Xara::FastMath commented for git push
   Xara_InterpreterCore
+  Xara_Parsing
   ${TCL_STUB_LIBRARY}
 )
 
@@ -91,6 +92,7 @@ PUBLIC
   G3 
   # Xara::FastMath commented for git push
   Xara_InterpreterCore
+  Xara_Parsing
 )
 
 
@@ -107,10 +109,11 @@ PUBLIC
   G3 
   # Xara::FastMath commented for git push
   Xara_InterpreterCore
+  Xara_Parsing
 )
 
 target_link_libraries(XaraSharedMP
-PUBLIC 
+PUBLIC
   OPS_Renderer 
   OPS_Algorithm
   OPS_Parallel
@@ -122,8 +125,13 @@ PUBLIC
   G3
   # Xara::FastMath commented for git push
   Xara_InterpreterCore
+  Xara_Parsing
 )
 
+
+#
+# Python
+#
 # find_package(pybind11 CONFIG QUIET)
 
 # if(pybind11_FOUND)

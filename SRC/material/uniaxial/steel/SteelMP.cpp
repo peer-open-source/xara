@@ -27,7 +27,6 @@
 #include <SteelMP.h>
 #include <Vector.h>
 #include <Matrix.h>
-#include <Channel.h>
 #include <Information.h>
 #include <Parameter.h>
 #include <math.h>
@@ -41,17 +40,16 @@ void * OPS_ADD_RUNTIME_VPV(OPS_SteelMP)
 
     // Check that there is the minimum number of arguments
     if (argc < 4) {
-        opserr << "WARNING insufficient arguments\n";
-        opserr << "Want: uniaxialMaterial SteelMP tag? fy? E0? b? ";
-        opserr << " <coeffR1?  coeffR2? a1? a2?>\n";
-        return 0;
+      opserr << "WARNING insufficient arguments\n";
+      opserr << "Want: uniaxialMaterial SteelMP tag? fy? E0? b? <coeffR1?  coeffR2? a1? a2?>\n";
+      return 0;
     }
 
     int tag;
     int numdata = 1;
     if (OPS_GetIntInput(&numdata, &tag) < 0) {
-        opserr << "WARNING invalid uniaxialMaterial SteelMP tag\n";
-        return 0;
+      opserr << "WARNING invalid uniaxialMaterial SteelMP tag\n";
+      return 0;
     }
       
     // Read required Steel01 material parameters
@@ -59,14 +57,14 @@ void * OPS_ADD_RUNTIME_VPV(OPS_SteelMP)
     double data[3];
     numdata = 3;
     if (argc < 6) {
-	opserr << "WARNING insufficient number of hardening parameters\n";
-	opserr << "uniaxialMaterial Steel03: " << tag << "\n";
-	return 0;
+      opserr << "WARNING insufficient number of hardening parameters\n";
+      opserr << "uniaxialMaterial Steel03: " << tag << "\n";
+      return 0;
     }
     
     if (OPS_GetDoubleInput(&numdata, data) < 0) {
-        opserr << "WARNING invalid uniaxialMaterial SteelMP double inputs\n";
-        return 0;
+      opserr << "WARNING invalid uniaxialMaterial SteelMP double inputs\n";
+      return 0;
     }
 
     // Read optional Steel01 material parameters
@@ -74,49 +72,48 @@ void * OPS_ADD_RUNTIME_VPV(OPS_SteelMP)
     double opt[5] = {20.0, 18.5, 0.15, 0, 0};
     numdata = 5;
     if (argc >6) {
-	if (OPS_GetDoubleInput(&numdata, opt) < 0) {
-	    opserr << "WARNING invalid uniaxialMaterial SteelMP double inputs\n";
-	    return 0;
-	}
+      if (OPS_GetDoubleInput(&numdata, opt) < 0) {
+        opserr << "WARNING invalid uniaxialMaterial SteelMP double inputs\n";
+        return 0;
+      }
     } //if
 
     return new SteelMP (tag, data[0], data[1], data[2],
 			opt[0], opt[1], opt[2], opt[3], opt[4]);
 }
 
-SteelMP::SteelMP
-(int tag, double FY, double E, double B, double R,  double CR1, double CR2, double A1, double A2):
+SteelMP::SteelMP(int tag, double FY, double E, double B, double R,  double CR1, double CR2, double A1, double A2):
    UniaxialMaterial(tag,MAT_TAG_SteelMP),
    fy(FY), E0(E), b(B), r0(R),  coeffR1(CR1), coeffR2(CR2), a1(A1), a2(A2)
 {
-   // Sets all history and state variables to initial values
-   // History variables
-   CminStrain = -fy/E0;
-   CmaxStrain = fy/E0;
-   Cloading = 0;
-   CYieldStrain = 0.0;
-   CYieldStress = 0.0;
-   CReverStrain = 0.0;
-   CReverStress = 0.0;
-   CPlasticExcursion = 0.0;
+  // Sets all history and state variables to initial values
+  // History variables
+  CminStrain = -fy/E0;
+  CmaxStrain =  fy/E0;
+  Cloading = 0;
+  CYieldStrain = 0.0;
+  CYieldStress = 0.0;
+  CReverStrain = 0.0;
+  CReverStress = 0.0;
+  CPlasticExcursion = 0.0;
 
-   TminStrain = -fy/E0;
-   TmaxStrain = fy/E0;
-   Tloading = 0;
-   TYieldStrain = 0.0;
-   TYieldStress = 0.0;
-   TReverStrain = 0.0;
-   TReverStress = 0.0;
-   TPlasticExcursion = 0.0;
+  TminStrain = -fy/E0;
+  TmaxStrain = fy/E0;
+  Tloading = 0;
+  TYieldStrain = 0.0;
+  TYieldStress = 0.0;
+  TReverStrain = 0.0;
+  TReverStress = 0.0;
+  TPlasticExcursion = 0.0;
 
-   // State variables
-   Cstrain = 0.0;
-   Cstress = 0.0;
-   Ctangent = E0;
+  // State variables
+  Cstrain = 0.0;
+  Cstress = 0.0;
+  Ctangent = E0;
 
-   Tstrain = 0.0;
-   Tstress = 0.0;
-   Ttangent = E0;
+  Tstrain = 0.0;
+  Tstress = 0.0;
+  Ttangent = E0;
 // AddingSensitivity:BEGIN /////////////////////////////////////
 	parameterID = 0;
 	SHVs = 0;
@@ -126,236 +123,226 @@ SteelMP::SteelMP
 
 
 
-SteelMP::~SteelMP ()
+SteelMP::~SteelMP()
 {
-   if (SHVs != 0)  delete SHVs;
+  if (SHVs != 0)  delete SHVs;
 }
 
-int SteelMP::setTrialStrain (double strain, double strainRate)
+int
+SteelMP::setTrialStrain(double strain, double strainRate)
 {
-   // Reset history variables to last converged state
-   TminStrain = CminStrain;
-   TmaxStrain = CmaxStrain;
-   Tloading = Cloading;
-   TYieldStrain = CYieldStrain;
-   TYieldStress = CYieldStress;
-   TReverStrain = CReverStrain;
-   TReverStress = CReverStress;
-   TPlasticExcursion = CPlasticExcursion;
+  // Reset history variables to last converged state
+  TminStrain = CminStrain;
+  TmaxStrain = CmaxStrain;
+  Tloading = Cloading;
+  TYieldStrain = CYieldStrain;
+  TYieldStress = CYieldStress;
+  TReverStrain = CReverStrain;
+  TReverStress = CReverStress;
+  TPlasticExcursion = CPlasticExcursion;
 
 
-   // Set trial strain
-   Tstrain = strain;
+  // Set trial strain
+  Tstrain = strain;
 
-   // Determine change in strain from last converged state
-   double dStrain = Tstrain - Cstrain;
-
-   // Calculate the trial state given the trial strain
-   if (fabs(dStrain) > DBL_EPSILON)   
-     determineTrialState (dStrain);
-   
-  
-   return 0;
-}
-
-int SteelMP::setTrial (double strain, double &stress, double &tangent, double strainRate)
-{
-   // Reset history variables to last converged state
-   TminStrain = CminStrain;
-   TmaxStrain = CmaxStrain;
-   Tloading = Cloading;
-   TYieldStrain = CYieldStrain;
-   TYieldStress = CYieldStress;
-   TReverStrain = CReverStrain;
-   TReverStress = CReverStress;
-   TPlasticExcursion = CPlasticExcursion;
- 
-
-   // Set trial strain
-   Tstrain = strain;
-
-   // Determine change in strain from last converged state
-   double dStrain;
-   dStrain = Tstrain - Cstrain;
+  // Determine change in strain from last converged state
+  double dStrain = Tstrain - Cstrain;
 
   // Calculate the trial state given the trial strain
-   if (fabs(dStrain) > DBL_EPSILON) 
-     determineTrialState (dStrain);
+  if (fabs(dStrain) > DBL_EPSILON)   
+    determineTrialState (dStrain);
+
+  return 0;
+}
+
+int
+SteelMP::setTrial(double strain, double &stress, double &tangent, double strainRate)
+{
+  // Reset history variables to last converged state
+  TminStrain = CminStrain;
+  TmaxStrain = CmaxStrain;
+  Tloading = Cloading;
+  TYieldStrain = CYieldStrain;
+  TYieldStress = CYieldStress;
+  TReverStrain = CReverStrain;
+  TReverStress = CReverStress;
+  TPlasticExcursion = CPlasticExcursion;
+
+  // Set trial strain
+  Tstrain = strain;
+
+  // Determine change in strain from last converged state
+  double dStrain;
+  dStrain = Tstrain - Cstrain;
+
+// Calculate the trial state given the trial strain
+  if (fabs(dStrain) > DBL_EPSILON) 
+    determineTrialState (dStrain);
 
 
-   stress = Tstress;
-   tangent = Ttangent;
+  stress = Tstress;
+  tangent = Ttangent;
 
-   return 0;
+  return 0;
 }
 
 
-void SteelMP::determineTrialState (double dStrain)
+void 
+SteelMP::determineTrialState(double deps)
 {
 //      double fyOneMinusB = fy * (1.0 - b);
 
-
-      double Esh = b*E0;
-	  double epsy = fy/E0;
-
-
-      // Determine initial loading condition
-      if (Tloading == 0 && dStrain != 0.0) {
-		  if (dStrain > 0.0) {
-			Tloading = 1;
-				TYieldStrain = TmaxStrain;
-				TYieldStress = fy;
-				TPlasticExcursion = TmaxStrain;
-			  }
-		  else {
-			Tloading = -1;
-				TYieldStrain = TminStrain;
-				TYieldStress = -fy;
-				TPlasticExcursion = TminStrain;
-			  }
-
-		  	
-		  double epStar = Tstrain/TYieldStrain;
-		  double sigmaStar = b * epStar+(1-b)*epStar/pow((1+pow(fabs(epStar),r0)),1/r0);
-		  Tstress = sigmaStar * TYieldStress;
-
-		  double temp = b+(1-b)*(1-pow(fabs(epStar),r0)/(1+pow(fabs(epStar),r0)))/pow((1+pow(fabs(epStar),r0)),1/r0);
-		  Ttangent = temp*TYieldStress/TYieldStrain;
-		
-
-	
-	 }
-          
-      // Transition from loading to unloading, i.e. positive strain increment
-      // to negative strain increment
-      if (Tloading == 1 && dStrain < 0.0) {
-		  Tloading = -1;
-		  
-		  TReverStrain = Cstrain;
-		  TReverStress = Cstress;
-		  
-		  if (Cstrain > CmaxStrain)
-			TmaxStrain = Cstrain;
-
-		  
-		  double epMax;
-		  if (fabs(CminStrain)>fabs(TmaxStrain))
-			 epMax = fabs(CminStrain);
-		  else  epMax = fabs(TmaxStrain);
+  double Esh = b*E0;
+  double epsy = fy/E0;
+  double& epss0 = TYieldStrain;
+  double& epsr  = TReverStrain;
+  double& sigs0 = TYieldStress;
+  double& sigr  = TReverStress;
+  double& eps_pex = TPlasticExcursion;
 
 
-		  double sigmaShift = fy * a1 *(epMax/epsy-a2);
-		  if (sigmaShift <0) sigmaShift = 0;
-		
-		  TYieldStrain = (Cstress+fy+sigmaShift-(E0*Cstrain+Esh*epsy))/(Esh-E0);
-		  TYieldStress = Esh * (TYieldStrain+epsy)-fy-sigmaShift;
-		  TPlasticExcursion=CminStrain;
+  // Determine initial loading condition
+  if (Tloading == 0 && deps != 0.0) {
+    if (deps > 0.0) {
+      Tloading = 1;
+      TYieldStrain = TmaxStrain;
+      sigs0 = fy;
+      eps_pex = TmaxStrain;
+    }
+    else {
+      Tloading = -1;
+      TYieldStrain = TminStrain;
+      sigs0 = -fy;
+      eps_pex = TminStrain;
+    }
 
-      }
+    double epStar = Tstrain/TYieldStrain;
+    double sigmaStar = b * epStar+(1-b)*epStar/pow((1+pow(fabs(epStar),r0)),1/r0);
+    Tstress = sigmaStar * sigs0;
 
-      // Transition from unloading to loading, i.e. negative strain increment
-      // to positive strain increment
-      if (Tloading == -1 && dStrain > 0.0) {
-		  Tloading = 1;
+    double temp = b+(1-b)*(1-pow(fabs(epStar),r0)/(1+pow(fabs(epStar),r0)))/pow((1+pow(fabs(epStar),r0)),1/r0);
+    Ttangent = temp*sigs0/TYieldStrain;
+  }
 
-		  TReverStrain = Cstrain;
-		  TReverStress = Cstress;
+  // Transition from loading to unloading
+  if (Tloading == 1 && deps < 0.0) {
+    Tloading = -1;
+    epsr = Cstrain;
+    sigr = Cstress;
 
-		  if (Cstrain < CminStrain)
-			TminStrain = Cstrain;
-		  
-		  double epMax;
-		  if (fabs(TminStrain)>fabs(CmaxStrain))
-			 epMax = fabs(TminStrain);
-		  else  epMax = fabs(CmaxStrain);
+    if (Cstrain > CmaxStrain)
+    TmaxStrain = Cstrain;
 
+    double epMax;
+    if (fabs(CminStrain)>fabs(TmaxStrain))
+      epMax = fabs(CminStrain);
+    else
+      epMax = fabs(TmaxStrain);
 
-		  double sigmaShift = fy * a1 *(epMax/epsy-a2);
-		  if (sigmaShift <0) sigmaShift = 0;
-		
-		  TYieldStrain = (Cstress+Esh*epsy-(E0*Cstrain+fy+sigmaShift))/(Esh-E0);
-		  TYieldStress = Esh * (TYieldStrain-epsy)+fy+sigmaShift;
-		  TPlasticExcursion=CmaxStrain;
-
-		  
-	  }
-      
-      if (Tloading != 0) {
-
-		  double Xi = fabs((TPlasticExcursion-TYieldStrain)/epsy);
-		  double R  = r0-(coeffR1*Xi)/(coeffR2+Xi);
-		  double epStar = (Tstrain-TReverStrain)/(TYieldStrain-TReverStrain);
-		  double sigmaStar = b * epStar+(1-b)*epStar/pow((1+pow(fabs(epStar),R)),1/R);
-		  Tstress = sigmaStar * (TYieldStress-TReverStress)+TReverStress;
-		
-		  double temp = b+(1-b)*(1-pow(fabs(epStar),R)/(1+pow(fabs(epStar),R)))/pow((1+pow(fabs(epStar),R)),1/R);
-		  Ttangent = temp*(TYieldStress-TReverStress)/(TYieldStrain-TReverStrain);
-
-
-      }
-
-
+    double shft = fy * a1 *(epMax/epsy-a2);
+    if (shft <0) shft = 0;
   
-}
+    epss0 = (Cstress+fy+shft - (E0*Cstrain + Esh*epsy))/(Esh-E0);
+    sigs0 = Esh * (TYieldStrain+epsy)-fy-shft;
+    eps_pex = CminStrain;
+  }
+  // Transition from unloading to loading
+  if (Tloading == -1 && deps > 0.0) {
+    Tloading = 1;
 
-double SteelMP::getStrain ()
-{
-   return Tstrain;
-}
+    epsr = Cstrain;
+    sigr = Cstress;
 
-double SteelMP::getStress ()
-{
-   return Tstress;
-}
+    if (Cstrain < CminStrain)
+      TminStrain = Cstrain;
 
-double SteelMP::getTangent ()
-{
-   return Ttangent;
-}
-
-int SteelMP::commitState ()
-{
-   // History variables
-   CminStrain = TminStrain;
-   CmaxStrain = TmaxStrain;
-
-   Cloading = Tloading;
-   CYieldStrain = TYieldStrain;
-   CYieldStress = TYieldStress;
-   CReverStrain = TReverStrain;
-   CReverStress = TReverStress;
-   CPlasticExcursion = TPlasticExcursion;
+    double epMax;
+    if (fabs(TminStrain) > fabs(CmaxStrain))
+      epMax = fabs(TminStrain);
+    else  
+      epMax = fabs(CmaxStrain);
 
 
-   // State variables
-   Cstrain = Tstrain;
-   Cstress = Tstress;
-   Ctangent = Ttangent;
+    double shft = fy*a1*(epMax/epsy-a2);
+    if (shft <0) shft = 0;
   
+    epss0 = (Cstress + Esh*epsy - (E0*Cstrain+fy + shft))/(Esh-E0);
+    sigs0 = Esh * (epss0 - epsy)+fy + shft;
+    eps_pex = CmaxStrain;
+  }
 
-   return 0;
+  if (Tloading != 0) {
+    double Xi = fabs((eps_pex - epss0)/epsy);
+    double R  = r0 - (coeffR1*Xi)/(coeffR2+Xi);
+    double e = (Tstrain-TReverStrain)/(epss0 - epsr);
+    double s = b*e + (1-b)*e/pow((1 + pow(fabs(e),R)), 1/R);
+    Tstress = s*(sigs0 - sigr) + sigr;
+
+    double temp = b + (1-b)*(1-pow(fabs(e),R)/(1+pow(fabs(e),R)))/pow((1+pow(fabs(e),R)),1/R);
+    Ttangent = temp*(sigs0-sigr)/(epss0-epsr);
+  }
 }
 
-int SteelMP::revertToLastCommit ()
+double 
+SteelMP::getStrain()
 {
-   // Reset trial history variables to last committed state
-   TminStrain = CminStrain;
-   TmaxStrain = CmaxStrain;
+  return Tstrain;
+}
 
-   Tloading = Cloading;
-   TYieldStrain = CYieldStrain;
-   TYieldStress = CYieldStress;
-   TReverStrain = CReverStrain;
-   TReverStress = CReverStress;
-   TPlasticExcursion = CPlasticExcursion;
+double SteelMP::getStress()
+{
+  return Tstress;
+}
 
-   // Reset trial state variables to last committed state
-   Tstrain = Cstrain;
-   Tstress = Cstress;
-   Ttangent = Ctangent;
+double SteelMP::getTangent()
+{
+  return Ttangent;
+}
+
+int 
+SteelMP::commitState()
+{
+  // History variables
+  CminStrain = TminStrain;
+  CmaxStrain = TmaxStrain;
+
+  Cloading = Tloading;
+  CYieldStrain = TYieldStrain;
+  CYieldStress = TYieldStress;
+  CReverStrain = TReverStrain;
+  CReverStress = TReverStress;
+  CPlasticExcursion = TPlasticExcursion;
 
 
-   return 0;
+  // State variables
+  Cstrain = Tstrain;
+  Cstress = Tstress;
+  Ctangent = Ttangent;
+
+  return 0;
+}
+
+int 
+SteelMP::revertToLastCommit()
+{
+  // Reset trial history variables to last committed state
+  TminStrain = CminStrain;
+  TmaxStrain = CmaxStrain;
+
+  Tloading = Cloading;
+  TYieldStrain = CYieldStrain;
+  TYieldStress = CYieldStress;
+  TReverStrain = CReverStrain;
+  TReverStress = CReverStress;
+  TPlasticExcursion = CPlasticExcursion;
+
+  // Reset trial state variables to last committed state
+  Tstrain = Cstrain;
+  Tstress = Cstress;
+  Ttangent = Ctangent;
+
+
+  return 0;
 }
 
 int SteelMP::revertToStart ()
@@ -397,7 +384,7 @@ int SteelMP::revertToStart ()
 	if (SHVs !=0) (*SHVs).Zero();
 
 
-   return 0;
+  return 0;
 }
 
   
@@ -442,108 +429,6 @@ UniaxialMaterial* SteelMP::getCopy ()
    return theCopy;
 }
 
-int SteelMP::sendSelf (int commitTag, Channel& theChannel)
-{
-   int res = 0;
-   static Vector data(20);
-   data(0) = this->getTag();
-
-   // Material properties
-   data(1) = fy;
-   data(2) = E0;
-   data(3) = b;
-   data(4) = r0;
-   data(5) = coeffR1;
-   data(6) = coeffR2;
-   data(7) = a1;
-   data(8) = a2;
-
-   // History variables from last converged state
-   data(9) = CminStrain;
-   data(10) = CmaxStrain;
-   data(11) = Cloading;
-   data(12) = CYieldStrain;
-   data(13) = CYieldStress;
-   data(14) = CReverStrain;
-   data(15) = CReverStress;
-   data(16) = CPlasticExcursion;
-
-   // State variables from last converged state
-   data(17) = Cstrain;
-   data(18) = Cstress;
-   data(19) = Ctangent;
-   
-
-   // Data is only sent after convergence, so no trial variables
-   // need to be sent through data vector
-
-   res = theChannel.sendVector(this->getDbTag(), commitTag, data);
-   if (res < 0) 
-      opserr << "SteelMP::sendSelf() - failed to send data\n";
-
-   return res;
-}
-
-int SteelMP::recvSelf (int commitTag, Channel& theChannel,
-                                FEM_ObjectBroker& theBroker)
-{
-   int res = 0;
-   static Vector data(20);
-   res = theChannel.recvVector(this->getDbTag(), commitTag, data);
-  
-   if (res < 0) {
-      opserr << "SteelMP::recvSelf() - failed to receive data\n";
-      this->setTag(0);      
-   }
-   else {
-      this->setTag(int(data(0)));
-
-      // Material properties
-      fy = data(1);
-      E0 = data(2);
-      b = data(3);
-      r0 = data(4);
-	  coeffR1=data(5);
-	  coeffR2=data(6);
-      a1 = data(7);
-      a2 = data(8);
-      
-      // History variables from last converged state
-      CminStrain = data(9);
-      CmaxStrain = data(10);
-      Cloading = int(data(11));
-      CYieldStrain = data(12);
-      CYieldStress = data(13);
-      CReverStrain = data(14);
-      CReverStress = data(15);
-      CPlasticExcursion = data(16);
-
-      // Copy converged history values into trial values since data is only
-      // sent (received) after convergence
-      TminStrain = CminStrain;
-      TmaxStrain = CmaxStrain;
-      Tloading = Cloading;
-      TYieldStrain = CYieldStrain;
-      TYieldStress = CYieldStress;
-      TReverStrain = CReverStrain;
-      TReverStress = CReverStress;
-      TPlasticExcursion = CPlasticExcursion;
-
-      // State variables from last converged state
-      Cstrain = data(17);
-      Cstress = data(18);
-      Ctangent = data(19);
-      
-
-      // Copy converged state values into trial values
-      Tstrain = Cstrain;
-      Tstress = Cstress;
-      Ttangent = Ctangent;
-   
-   }
-    
-   return res;
-}
 
 void SteelMP::Print (OPS_Stream& s, int flag)
 {
@@ -558,8 +443,8 @@ void SteelMP::Print (OPS_Stream& s, int flag)
    s << "  a2: " << a2 << " ";
 
 }
- 
-// AddingSensitivity:BEGIN ///////////////////////////////////
+
+
 int
 SteelMP::setParameter(const char **argv, int argc, Parameter &param)
 {
@@ -632,9 +517,8 @@ double SteelMP::getStrainSensitivity(int gradNumber){
 }
 
 double
-SteelMP::getStressSensitivity(int gradNumber, bool conditional){
-
-
+SteelMP::getStressSensitivity(int gradNumber, bool conditional)
+{
 
 /*	if (conditional==false)     {
 		if (SHVs ==0) {
@@ -729,26 +613,26 @@ SteelMP::getStressSensitivity(int gradNumber, bool conditional){
 	  double plasticExcursion=CPlasticExcursion;
 
 
-      // Determine initial loading condition
-      if (Cloading == 0 && dStrain != 0.0) {
-		
-		minStrainSensitivity = -epsySensitivity;
-		maxStrainSensitivity =  epsySensitivity;
-		epMaxSensitivity = epsySensitivity;
+    // Determine initial loading condition
+    if (Cloading == 0 && dStrain != 0.0) {
+      
+      minStrainSensitivity = -epsySensitivity;
+      maxStrainSensitivity =  epsySensitivity;
+      epMaxSensitivity = epsySensitivity;
 
 			
 			
 
 
-		if (dStrain > 0.0) {
-				//Tloading = 1;
-				yieldStrain = epMax;
-				yieldStrainSensitivity = epMaxSensitivity;
-				yieldStress = fy;
-				yieldStressSensitivity = fySensitivity;
-				plasticExcursion = epMax;
-				plasticExcursionSensitivity = epMaxSensitivity;
-			  }
+      if (dStrain > 0.0) {
+        //Tloading = 1;
+        yieldStrain = epMax;
+        yieldStrainSensitivity = epMaxSensitivity;
+        yieldStress = fy;
+        yieldStressSensitivity = fySensitivity;
+        plasticExcursion = epMax;
+        plasticExcursionSensitivity = epMaxSensitivity;
+      }
 		  else {
 				yieldStrain = -epMax;
 				yieldStrainSensitivity = -epMaxSensitivity;
@@ -756,7 +640,7 @@ SteelMP::getStressSensitivity(int gradNumber, bool conditional){
 				yieldStressSensitivity = -fySensitivity;
 				plasticExcursion = -epMax;
 				plasticExcursionSensitivity = -epMaxSensitivity;
-			  }
+      }
 
 		  double epStar = strain/yieldStrain;
 		  double epStarSensitivity = -strain *yieldStrainSensitivity/pow(yieldStrain,2);
@@ -777,18 +661,12 @@ SteelMP::getStressSensitivity(int gradNumber, bool conditional){
 	
 	 }
 
+    // Transition from loading to unloading, i.e. positive strain increment
+    // to negative strain increment
 
 
 
-          
-      // Transition from loading to unloading, i.e. positive strain increment
-      // to negative strain increment
-
-
-	
-      if (Cloading == 1 && dStrain < 0.0) {
-	
-		  
+    if (Cloading == 1 && dStrain < 0.0) {
 		  reverStrain = Cstrain;
 		  reverStress = Cstress;
 		  reverStrainSensitivity = strainSensitivity;
@@ -800,14 +678,14 @@ SteelMP::getStressSensitivity(int gradNumber, bool conditional){
 			  maxStrainSensitivity = reverStrainSensitivity;
 		  }
 
-		
-	  	  if (fabs(CminStrain)>fabs(maxStrain)){
-			double sign;
-			if (CminStrain>=0) sign =1;
-			else sign=-1;
+  
+      if (fabs(CminStrain)>fabs(maxStrain)) {
+        double sign;
+        if (CminStrain>=0) sign =1;
+        else sign=-1;
 
-			epMax = fabs(CminStrain);
-			epMaxSensitivity = sign*minStrainSensitivity;
+        epMax = fabs(CminStrain);
+        epMaxSensitivity = sign*minStrainSensitivity;
 		  }
 		  else {
 			  double sign;
@@ -818,27 +696,26 @@ SteelMP::getStressSensitivity(int gradNumber, bool conditional){
 			  epMaxSensitivity = sign*maxStrainSensitivity;
 		  }
 
-
-		  double sigmaShift = fy * a1 *(epMax/epsy-a2);
-		  double sigmaShiftSensitivity;
-		  if (sigmaShift <=0) {
-			  sigmaShift = 0;
-			  sigmaShiftSensitivity =0.0;
+		  double shft = fy * a1 *(epMax/epsy-a2);
+		  double shftSensitivity;
+		  if (shft <=0) {
+			  shft = 0;
+			  shftSensitivity =0.0;
 		  }
 
 		  else{
-			sigmaShiftSensitivity = fySensitivity * a1 *(epMax/epsy-a2) +fy * a1 *epMaxSensitivity/epsy - fy * a1 *epMax*epsySensitivity/pow(epsy,2);
+			shftSensitivity = fySensitivity * a1 *(epMax/epsy-a2) +fy * a1 *epMaxSensitivity/epsy - fy * a1 *epMax*epsySensitivity/pow(epsy,2);
 		  }
 		  
-		  yieldStrain = (reverStress+fy+sigmaShift-(E0*reverStrain+Esh*epsy))/(Esh-E0);
-		  yieldStress = Esh * (yieldStrain+epsy)-fy-sigmaShift;
+		  yieldStrain = (reverStress+fy+shft-(E0*reverStrain+Esh*epsy))/(Esh-E0);
+		  yieldStress = Esh * (yieldStrain+epsy)-fy-shft;
 		  plasticExcursion=CminStrain;
 
-		  yieldStrainSensitivity = (reverStressSensitivity+fySensitivity+sigmaShiftSensitivity-(E0Sensitivity*reverStrain
+		  yieldStrainSensitivity = (reverStressSensitivity+fySensitivity+shftSensitivity-(E0Sensitivity*reverStrain
 			  +E0*reverStrainSensitivity +EshSensitivity*epsy+Esh*epsySensitivity))
 			  /(Esh-E0)-(EshSensitivity-E0Sensitivity)*yieldStrain/(Esh-E0);
 
-		  yieldStressSensitivity=EshSensitivity*(yieldStrain+epsy)+Esh*(yieldStrainSensitivity+epsySensitivity)-fySensitivity-sigmaShiftSensitivity;
+		  yieldStressSensitivity=EshSensitivity*(yieldStrain+epsy)+Esh*(yieldStrainSensitivity+epsySensitivity)-fySensitivity-shftSensitivity;
 
 		  plasticExcursionSensitivity=minStrainSensitivity;
 		  
@@ -878,26 +755,26 @@ SteelMP::getStressSensitivity(int gradNumber, bool conditional){
 			  epMaxSensitivity = sign*maxStrainSensitivity;
 		  }
 
-		  double sigmaShift = fy * a1 *(epMax/epsy-a2);
-		  double sigmaShiftSensitivity;
-		  if (sigmaShift <=0) {
-			  sigmaShift = 0;
-			  sigmaShiftSensitivity =0.0;
+		  double shft = fy * a1 *(epMax/epsy-a2);
+		  double shftSensitivity;
+		  if (shft <=0) {
+			  shft = 0;
+			  shftSensitivity =0.0;
 		  }
 
 		  else{
-			sigmaShiftSensitivity = fySensitivity * a1 *(epMax/epsy-a2) +fy * a1 *epMaxSensitivity/epsy - fy * a1 *epMax*epsySensitivity/pow(epsy,2);
+			shftSensitivity = fySensitivity * a1 *(epMax/epsy-a2) +fy * a1 *epMaxSensitivity/epsy - fy * a1 *epMax*epsySensitivity/pow(epsy,2);
 		  }
 		  
-		  yieldStrain = (reverStress+Esh*epsy-(E0*reverStrain+fy+sigmaShift))/(Esh-E0);
-		  yieldStress = Esh * (yieldStrain-epsy)+fy+sigmaShift;
+		  yieldStrain = (reverStress+Esh*epsy-(E0*reverStrain+fy+shft))/(Esh-E0);
+		  yieldStress = Esh * (yieldStrain-epsy)+fy+shft;
 		  plasticExcursion=CmaxStrain;
 
 		  yieldStrainSensitivity = (reverStressSensitivity+EshSensitivity*epsy+Esh*epsySensitivity-
-			  (E0Sensitivity*reverStrain +E0*reverStrainSensitivity + fySensitivity+sigmaShiftSensitivity))/ (Esh-E0)
+			  (E0Sensitivity*reverStrain +E0*reverStrainSensitivity + fySensitivity+shftSensitivity))/ (Esh-E0)
 			  -(EshSensitivity-E0Sensitivity)*yieldStrain/(Esh-E0);
 
-		  yieldStressSensitivity=EshSensitivity*(yieldStrain-epsy)+Esh*(yieldStrainSensitivity-epsySensitivity)+fySensitivity+sigmaShiftSensitivity;
+		  yieldStressSensitivity=EshSensitivity*(yieldStrain-epsy)+Esh*(yieldStrainSensitivity-epsySensitivity)+fySensitivity+shftSensitivity;
 
 		  plasticExcursionSensitivity=maxStrainSensitivity;
 
@@ -1151,26 +1028,26 @@ SteelMP::commitSensitivity(double TstrainSensitivity, int gradNumber, int numGra
 		  }
 
 
-		  double sigmaShift = fy * a1 *(epMax/epsy-a2);
-		  double sigmaShiftSensitivity;
-		  if (sigmaShift <=0) {
-			  sigmaShift = 0;
-			  sigmaShiftSensitivity =0.0;
+		  double shft = fy * a1 *(epMax/epsy-a2);
+		  double shftSensitivity;
+		  if (shft <=0) {
+			  shft = 0;
+			  shftSensitivity =0.0;
 		  }
 
 		  else{
-			sigmaShiftSensitivity = fySensitivity * a1 *(epMax/epsy-a2) +fy * a1 *epMaxSensitivity/epsy - fy * a1 *epMax*epsySensitivity/pow(epsy,2);
+			shftSensitivity = fySensitivity * a1 *(epMax/epsy-a2) +fy * a1 *epMaxSensitivity/epsy - fy * a1 *epMax*epsySensitivity/pow(epsy,2);
 		  }
 		  
-		  yieldStrain = (reverStress+fy+sigmaShift-(E0*reverStrain+Esh*epsy))/(Esh-E0);
-		  yieldStress = Esh * (yieldStrain+epsy)-fy-sigmaShift;
+		  yieldStrain = (reverStress+fy+shft-(E0*reverStrain+Esh*epsy))/(Esh-E0);
+		  yieldStress = Esh * (yieldStrain+epsy)-fy-shft;
 		  plasticExcursion=CminStrain;
 
-		  yieldStrainSensitivity = (reverStressSensitivity+fySensitivity+sigmaShiftSensitivity-(E0Sensitivity*reverStrain
+		  yieldStrainSensitivity = (reverStressSensitivity+fySensitivity+shftSensitivity-(E0Sensitivity*reverStrain
 			  +E0*reverStrainSensitivity +EshSensitivity*epsy+Esh*epsySensitivity))
 			  /(Esh-E0)-(EshSensitivity-E0Sensitivity)*yieldStrain/(Esh-E0);
 
-		  yieldStressSensitivity=EshSensitivity*(yieldStrain+epsy)+Esh*(yieldStrainSensitivity+epsySensitivity)-fySensitivity-sigmaShiftSensitivity;
+		  yieldStressSensitivity=EshSensitivity*(yieldStrain+epsy)+Esh*(yieldStrainSensitivity+epsySensitivity)-fySensitivity-shftSensitivity;
 
 		  plasticExcursionSensitivity=minStrainSensitivity;
 		  
@@ -1210,26 +1087,26 @@ SteelMP::commitSensitivity(double TstrainSensitivity, int gradNumber, int numGra
 			  epMaxSensitivity = sign*maxStrainSensitivity;
 		  }
 
-		  double sigmaShift = fy * a1 *(epMax/epsy-a2);
-		  double sigmaShiftSensitivity;
-		  if (sigmaShift <=0) {
-			  sigmaShift = 0;
-			  sigmaShiftSensitivity =0.0;
+		  double shft = fy * a1 *(epMax/epsy-a2);
+		  double shftSensitivity;
+		  if (shft <=0) {
+			  shft = 0;
+			  shftSensitivity =0.0;
 		  }
 
 		  else{
-			sigmaShiftSensitivity = fySensitivity * a1 *(epMax/epsy-a2) +fy * a1 *epMaxSensitivity/epsy - fy * a1 *epMax*epsySensitivity/pow(epsy,2);
+			shftSensitivity = fySensitivity * a1 *(epMax/epsy-a2) +fy * a1 *epMaxSensitivity/epsy - fy * a1 *epMax*epsySensitivity/pow(epsy,2);
 		  }
 		  
-		  yieldStrain = (reverStress+Esh*epsy-(E0*reverStrain+fy+sigmaShift))/(Esh-E0);
-		  yieldStress = Esh * (yieldStrain-epsy)+fy+sigmaShift;
+		  yieldStrain = (reverStress+Esh*epsy-(E0*reverStrain+fy+shft))/(Esh-E0);
+		  yieldStress = Esh * (yieldStrain-epsy)+fy+shft;
 		  plasticExcursion=CmaxStrain;
 
 		  yieldStrainSensitivity = (reverStressSensitivity+EshSensitivity*epsy+Esh*epsySensitivity-
-			  (E0Sensitivity*reverStrain +E0*reverStrainSensitivity + fySensitivity+sigmaShiftSensitivity))/ (Esh-E0)
+			  (E0Sensitivity*reverStrain +E0*reverStrainSensitivity + fySensitivity+shftSensitivity))/ (Esh-E0)
 			  -(EshSensitivity-E0Sensitivity)*yieldStrain/(Esh-E0);
 
-		  yieldStressSensitivity=EshSensitivity*(yieldStrain-epsy)+Esh*(yieldStrainSensitivity-epsySensitivity)+fySensitivity+sigmaShiftSensitivity;
+		  yieldStressSensitivity=EshSensitivity*(yieldStrain-epsy)+Esh*(yieldStrainSensitivity-epsySensitivity)+fySensitivity+shftSensitivity;
 
 		  plasticExcursionSensitivity=maxStrainSensitivity;
 

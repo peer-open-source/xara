@@ -25,13 +25,7 @@
 //
 //
 
-#ifndef CycLiqCP_h
-#define CycLiqCP_h
-
-
-#include <stdlib.h> 
-#include <math.h> 
-#include <cassert>
+#pragma once
 #include <Vector.h>
 #include <Matrix.h>
 #include <NDMaterial.h>
@@ -43,7 +37,6 @@ public:
 
   CycLiqCP();
 
-  //full constructor
   CycLiqCP(int tag,
 	   int classTag,
 	   double G01,
@@ -57,20 +50,20 @@ public:
 	   double eta1,
 	   double dir1,
 	   double ein1,      //initial void ratio
-	   double rho1=0.0) ;
+	   double rho1=0.0);
   
 
   ~CycLiqCP();
   
-  virtual const char *getClassType() const {return "CycLiqCP";}
+  const char *getClassType() const override {return "CycLiqCP";}
   
-  //make a clone of this material
-  virtual NDMaterial *getCopy(const char *type);
-  virtual NDMaterial* getCopy();
+  // make a clone of this material
+  NDMaterial *getCopy(const char *type) override;
+  NDMaterial* getCopy() override;
 
-  virtual const char* getType() const;
+  const char* getType() const override;
 
-  virtual int getOrder() const;
+  int getOrder() const override;
 
   int commitState();
   int revertToLastCommit();
@@ -80,19 +73,15 @@ public:
     return -1;
   }
 
-  //sending and receiving
-  int sendSelf(int commitTag, Channel &theChannel) ;  
-  int recvSelf(int commitTag, Channel &theChannel, 
-	       FEM_ObjectBroker &theBroker ) ;
   
   //print out material data
-  void Print(OPS_Stream &s, int flag = 0) ;
+  void Print(OPS_Stream &s, int flag);
   
   
   int setParameter(const char **argv, int argc, Parameter &param);
   int updateParameter(int responseID, Information &eleInformation);
   
-  double getRho(void) {return rho;}
+  double getRho() override {return rho;}
   
 protected :
 
@@ -214,6 +203,4 @@ private:
   static Vector stress_vec ;     //stress in vector notation
   static Matrix tangent_matrix ; //material tangent in matrix notation
 
-} ; //end of CycLiqCP declarations
-
-#endif
+};

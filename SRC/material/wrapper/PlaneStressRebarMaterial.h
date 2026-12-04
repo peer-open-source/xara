@@ -22,8 +22,7 @@
 // written: fmk derived from code in PlateRebarMaterial from
 // Yuli Huang (yulihuang@gmail.com) & Xinzheng Lu (luxz@tsinghua.edu.cn)
 
-
-#include <stdio.h> 
+#pragma once
 #include <stdlib.h> 
 #include <math.h> 
 
@@ -33,49 +32,39 @@
 #include <UniaxialMaterial.h>
 #include <NDMaterial.h>
 
-class PlaneStressRebarMaterial: public NDMaterial{
-  public : 
+class PlaneStressRebarMaterial: public NDMaterial {
+public:
     PlaneStressRebarMaterial();
-    PlaneStressRebarMaterial(int tag,
-		       UniaxialMaterial &uniMat,
-		       double ang );
+    PlaneStressRebarMaterial(int tag, UniaxialMaterial &uniMat, double ang);
 
-    virtual ~PlaneStressRebarMaterial( );
+    virtual ~PlaneStressRebarMaterial();
 
-        NDMaterial *getCopy( );
-    NDMaterial *getCopy( const char *type );
+    NDMaterial *getCopy();
+    NDMaterial *getCopy(const char *type);
 
-    int getOrder( ) const ;
-    const char *getType( ) const ;
+    int getOrder() const override;
+    const char *getType() const override;
 
-    int commitState( ); 
-    int revertToLastCommit( );
-    int revertToStart( );
+    int commitState() override;
+    int revertToLastCommit();
+    int revertToStart();
 
-    int setTrialStrain( const Vector &strainFromElement );
+    int setTrialStrain(const Vector &strainFromElement);
 
-    const Vector& getStrain( );
-    const Vector& getStress( );
-    const Matrix& getTangent( );
-    const Matrix& getInitialTangent( );
+    const Vector& getStrain();
+    const Vector& getStress();
+    const Matrix& getTangent();
+    const Matrix& getInitialTangent();
 
-    double getRho( );
+    double getRho();
 
-    void Print( OPS_Stream &s, int flag );
-    int sendSelf(int commitTag, Channel &theChannel);
-    int recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker);
+    void Print(OPS_Stream &s, int flag);
 
-private :
+private:
     UniaxialMaterial *theMat ;
     double angle, c, s;
 
-    Vector strain ;
-    static Vector stress ;
-    static Matrix tangent ;
-
-} ;
-
-
-
-
-
+    Vector strain;
+    static Vector stress;
+    static Matrix tangent;
+};

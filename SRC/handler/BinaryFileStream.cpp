@@ -559,23 +559,17 @@ BinaryFileStream::recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker 
     if (fileName != 0)
       delete [] fileName;
     fileName = new char[fileNameLength+5];
-    if (fileName == 0) {
-      opserr << "BinaryFileStream::recvSelf() - out of memory\n";
-      return -1;
-    }
 
     Message theMessage(fileName, fileNameLength);
     if (theChannel.recvMsg(0, commitTag, theMessage) < 0) {
-      opserr << "BinaryFileStream::recvSelf() - failed to recv message\n";
       return -1;
     }
 
     int tag = idData(2);
 
-    sprintf(&fileName[fileNameLength],".%d",tag);
+    sprintf(&fileName[fileNameLength], ".%d", tag);
 
     if (this->setFile(fileName, theOpenMode) < 0) {
-      opserr << "BinaryFileStream::BinaryFileStream() - setFile() failed\n";
       if (fileName != 0) {
         delete [] fileName;
         fileName = 0;
@@ -593,7 +587,6 @@ binaryToText(const char *inputFilename, const char *outputFilename)
   //
   // open the files
   //
-
   ifstream input(inputFilename, ios::in | ios::binary);
   ofstream output(outputFilename, ios::out);
   if (input.bad()) {
@@ -616,21 +609,6 @@ binaryToText(const char *inputFilename, const char *outputFilename)
 
   double data;
   char *c = (char *)&data;
-  /* ORIGINAL
-  int numNumbers = 0;
-  while ( !input.eof()) {
-    input.read(c, 1);
-    if (*c != '\n') {
-      input.read(&c[1],7);
-      output << data << " ";
-      numNumbers++;
-    } else {
-      if (numNumbers != 0)
-        output << "\n";
-      numNumbers = 0;
-    }
-  }
-  REPLACED WITH: */
 
   int nLF = 0;
   int intervalLF = 0;
@@ -674,7 +652,6 @@ binaryToText(const char *inputFilename, const char *outputFilename)
     output << "\n";
 
   }
-  /* END REPLACEMENT BLOCK */
 
   // 
   // close the files
@@ -801,7 +778,6 @@ BinaryFileStream::setOrder(const ID &orderData)
     for (int i=0; i<sendSelfCount; i++) { 
       static ID numColumnID(1);
       if (theChannels[i]->recvID(0, 0, numColumnID) < 0) {
-        opserr << "BinaryFileStream::setOrder - failed to recv column size for process: " << i+1 << endln;
         return -1;
       }
 
@@ -811,7 +787,6 @@ BinaryFileStream::setOrder(const ID &orderData)
       if (numColumns != 0) {
         theColumns[i+1] = new ID(numColumns);
         if (theChannels[i]->recvID(0, 0, *theColumns[i+1]) < 0) {
-          opserr << "BinaryFileStream::setOrder - failed to recv column data for process: " << i+1 << endln;
           return -1;
         }
     
@@ -820,7 +795,8 @@ BinaryFileStream::setOrder(const ID &orderData)
 
         theData[i+1] = new double [numColumns];
         theRemoteData[i+1] = new Vector(theData[i+1], numColumns);
-      } else {
+      }
+      else {
         theColumns[i+1] = 0;
         theData[i+1] = 0;
         theRemoteData[i+1] = 0;
@@ -874,10 +850,7 @@ BinaryFileStream::setOrder(const ID &orderData)
       }
       count++;
     }
-    
-    //opserr << printMapping;
   }
-
   return 0;
 }
 

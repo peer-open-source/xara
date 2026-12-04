@@ -199,12 +199,11 @@ void* OPS_WFSection2d()
     }
     // Uniaxial, 2D
     else {
-      UniaxialMaterial *theSteel = OPS_getUniaxialMaterial(matTag);
+      UniaxialMaterial *theSteel = OPS_GetUniaxialMaterial(matTag);
       if (theSteel == 0) {
-	opserr << "WARNING material does not exist\n";
-	opserr << "material: " << matTag;
-	opserr << "\nWFSection section: " << tag << endln;
-	return 0;
+        opserr << "WARNING material does not exist\n";
+        opserr << "material: " << matTag;
+        return 0;
       }
       
       UniaxialMaterial **theMats = new UniaxialMaterial *[numFibers];
@@ -218,12 +217,12 @@ void* OPS_WFSection2d()
   if (ndm == 3) {
     // Uniaxial, 3D
     if (haveGJ && !haveND) {
-      UniaxialMaterial *theSteel = OPS_getUniaxialMaterial(matTag);
+      UniaxialMaterial *theSteel = OPS_GetUniaxialMaterial(matTag);
       if (theSteel == 0) {
-	opserr << "WARNING material does not exist\n";
-	opserr << "material: " << matTag;
-	opserr << "\nWFSection section: " << tag << endln;
-	return 0;
+        opserr << "WARNING material does not exist\n";
+        opserr << "material: " << matTag;
+        opserr << "\nWFSection section: " << tag << endln;
+        return 0;
       }
       
       UniaxialMaterial **theMats = new UniaxialMaterial *[numFibers];

@@ -2,12 +2,10 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#if !defined YS_EVOLUTION_H
-#define YS_EVOLUTION_H
-
+#pragma once
 #include <Vector.h>
 #include <Matrix.h>
-#include <DomainComponent.h>
+#include <TaggedObject.h>
 #include <MovableObject.h>
 
 // min_, max_ provide functions for getting min/max of 2 quantities
@@ -26,7 +24,7 @@ public:
 				 int _dimension, double shr_iso=0.5, double shr_kin=0.5);
 	virtual ~YS_Evolution();
 
-//  Methods inherited
+	//  Methods inherited
     virtual void Print(OPS_Stream &s, int flag);
 
 	virtual int	update(int flag=0);
@@ -37,7 +35,7 @@ public:
 	virtual Response *setResponse(char **argv, int argc, OPS_Stream &output)=0;
 	virtual int 	getResponse(int responseID, Information &info)=0;
 
-// Public methods called by the yield surface
+	// Public methods called by the yield surface
 	virtual int 	evolveSurface(YieldSurface_BC *ys, double magPlasticDefo, Vector &G, 
 								  Vector &F_Surface, int flag=0)=0;
 
@@ -61,9 +59,10 @@ public:
 	void	toDeformedCoord(double &x, double &y);
 	void	toDeformedCoord(double &x, double &y, double &z);
 
-	 void	toOriginalCoord(double &x);
-	 void	toOriginalCoord(double &x, double &y);
-	 void	toOriginalCoord(double &x, double &y, double &z);
+	void	toOriginalCoord(double &x);
+	void	toOriginalCoord(double &x, double &y);
+	void	toOriginalCoord(double &x, double &y, double &z);
+
 public:
 	bool  freezeEvolution;
 
@@ -73,6 +72,7 @@ private:
 	void	checkDimension(int dir);
 	void    toDeformedCoord(Vector &coord);
 	void    toOriginalCoord(Vector &coord);
+
 protected:
 	//double  isotropicFactor_hist, isotropicFactor; // Effective magnification
 	bool   deformable;
@@ -82,7 +82,5 @@ protected:
 	double	isotropicRatio_orig,  isotropicRatio, isotropicRatio_shrink;
 	double	kinematicRatio_orig,  kinematicRatio, kinematicRatio_shrink;
 	int    dimension;
-static Vector crd1, crd2, crd3;
+	static Vector crd1, crd2, crd3;
 };
-
-#endif

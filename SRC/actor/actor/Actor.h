@@ -21,8 +21,7 @@
 // $Revision: 1.4 $
 // $Date: 2005-11-23 18:24:30 $
 // $Source: /usr/local/cvs/OpenSees/SRC/actor/actor/Actor.h,v $
-                                                                        
-                                                                        
+//
 #ifndef Actor_h
 #define Actor_h
 
@@ -55,13 +54,11 @@ class ActorMethod
 class Actor
 {
   public:
-    Actor(Channel &theChannel, 
-	  FEM_ObjectBroker &theBroker,
-	  int numActorMethods =0);
+    Actor(Channel&,  FEM_ObjectBroker&, int numActorMethods =0);
     
     virtual ~Actor();
     
-    virtual int  run(void) = 0;
+    virtual int  run() = 0;
 
     virtual int  addMethod(int tag, int (*fp)());
     virtual int  getMethod();
@@ -87,14 +84,12 @@ class Actor
     virtual int recvVector(Vector &theVector, 
 			   ChannelAddress *theAddress =0);  
     
-    virtual int sendID(const ID &theID, 
-		       ChannelAddress *theAddress =0);   
-    virtual int recvID(ID &theID, 
-		       ChannelAddress *theAddress =0);  
+    virtual int sendID(const ID &theID,  ChannelAddress *theAddress =0);   
+    virtual int recvID(ID &theID, ChannelAddress *theAddress =0);  
 
-    Channel 		*getChannelPtr(void) const;
-    FEM_ObjectBroker 	*getObjectBrokerPtr(void) const;    
-    ChannelAddress  	*getShadowsAddressPtr(void) const;            
+    Channel 		*getChannelPtr() const;
+    FEM_ObjectBroker 	*getObjectBrokerPtr() const;    
+    ChannelAddress  	*getShadowsAddressPtr() const;            
 
     virtual int barrierCheck(int result);
     void setCommitTag(int commitTag);

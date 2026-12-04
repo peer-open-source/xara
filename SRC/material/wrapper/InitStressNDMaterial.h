@@ -17,21 +17,14 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
-// $Revision$
-// $Date$
-// $Source$
-
+//
 // Written: MHS
 // Created: Dec 2012
 //
 // Description: This file contains the class definition for 
 // InitStressNDMaterial.  InitStressNDMaterial wraps a UniaxialMaterial
 // and imposes an initial strain
-
-
-#ifndef InitStressNDMaterial_h
-#define InitStressNDMaterial_h
+#pragma once
 
 #include <NDMaterial.h>
 #include <Vector.h>
@@ -43,37 +36,36 @@ class InitStressNDMaterial : public NDMaterial
     InitStressNDMaterial();
     ~InitStressNDMaterial();
     
-    const char *getClassType(void) const {return "InitStressNDMaterial";};
+    const char *getClassType() const {return "InitStressNDMaterial";};
 
     int setTrialStrain(const Vector &strain); 
     int setTrialStrain(const Vector &strain, const Vector &rate); 
     int setTrialStrainIncr(const Vector &strain); 
     int setTrialStrainIncr(const Vector &strain, const Vector &rate); 
 
-    const Vector &getStress(void);
-    const Vector &getStrain(void);          
+    const Vector &getStress();
+    const Vector &getStrain();          
 
-    const Matrix &getTangent(void);
-    const Matrix &getInitialTangent(void);
+    const Matrix &getTangent();
+    const Matrix &getInitialTangent();
 
-    int commitState(void);
-    int revertToLastCommit(void);    
-    int revertToStart(void);        
+    int commitState();
+    int revertToLastCommit();    
+    int revertToStart();        
 
-    NDMaterial *getCopy(void);
+    NDMaterial *getCopy();
     NDMaterial *getCopy(const char *type);
-    const char *getType(void) const;
+    const char *getType() const;
 
-    int sendSelf(int commitTag, Channel &theChannel);  
-    int recvSelf(int commitTag, Channel &theChannel, 
-		 FEM_ObjectBroker &theBroker);    
+    int sendSelf(int commitTag, Channel &);  
+    int recvSelf(int commitTag, Channel &, FEM_ObjectBroker &);    
     
     void Print(OPS_Stream &, int flag) final;
     
     int setParameter(const char **argv, int argc, Parameter &param);
 
     // send mass density to element in dynamic analysis
-	double getRho(void);
+    double getRho(void);
 
     // AddingSensitivity:BEGIN //////////////////////////////////////////
     const Vector &getStressSensitivity(int gradIndex, bool conditional);
@@ -86,7 +78,3 @@ class InitStressNDMaterial : public NDMaterial
     Vector sigInit;
     int numDim;
 };
-
-
-#endif
-

@@ -92,11 +92,6 @@ void * OPS_ADD_RUNTIME_VPV(OPS_ManzariDafaliasMaterialRO)
 						 dData[14], dData[15], dData[16], dData[17], dData[18], dData[19], dData[20], 
 					     oData[0],(int)oData[1], (int)oData[2], (int)oData[3], oData[4], oData[5]);
 
-  
-  if (theMaterial == 0) {
-    opserr << "WARNING ran out of memory for nDMaterial ManzariDafaliasRO material with tag: " << tag << endln;
-  }
-
   return theMaterial;
 }
 

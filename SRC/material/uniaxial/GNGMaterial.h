@@ -63,7 +63,7 @@ class GNGMaterial : public UniaxialMaterial
 	//destructor
     ~GNGMaterial();
 
-    const char *getClassType(void) const {return "GNGMaterial";};
+    const char *getClassType(void) const {return "GNGMaterial";}
 
     int setTrialStrain(double strain, double strainRate = 0.0); 
     double getStrain(void);          
@@ -76,12 +76,9 @@ class GNGMaterial : public UniaxialMaterial
     int revertToStart(void);    
 
     UniaxialMaterial *getCopy(void);
+
     
-    int sendSelf(int commitTag, Channel &theChannel);  
-    int recvSelf(int commitTag, Channel &theChannel, 
-		 FEM_ObjectBroker &theBroker);    
-    
-    void Print(OPS_Stream &s, int flag =0);
+    void Print(OPS_Stream &s, int flag);
     
 	Response* setResponse (const char **argv, int argc, OPS_Stream &theOutput);
 	int getResponse (int responseID, Information &matInfo);

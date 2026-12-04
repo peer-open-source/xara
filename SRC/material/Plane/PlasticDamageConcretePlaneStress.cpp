@@ -18,21 +18,19 @@
  **                                                                    **
  ** ****************************************************************** */
 
- // Written in Matlab: Thanh Do
- // Created: 07/16
+// Written in Matlab: Thanh Do
+// Created: 07/16
 
- #include <PlasticDamageConcretePlaneStress.h>           
- #include <Channel.h>
- #include <cmath>
- #include <elementAPI.h>
+#include <PlasticDamageConcretePlaneStress.h>
+#include <cmath>
+#include <elementAPI.h>
 
-//#define _DEBUG_PDC_PlaneStress 1
 
- static Vector Iv6(6); 
- static Matrix Ivp(6,6); 
- static Matrix Idp(6,6); 
- static Matrix I(6,6);
- static Matrix Id(6,6); 
+static Vector Iv6(6);
+static Matrix Ivp(6,6);
+static Matrix Idp(6,6);
+static Matrix I(6,6);
+static Matrix Id(6,6);
 
 static const signed char b_A[3] = { -1, 1, 0 };
 static const signed char c_a[9] = { 1, 0, 0, 0, 1, 0, 0, 0, 1 };
@@ -257,14 +255,6 @@ void * OPS_ADD_RUNTIME_VPV(OPS_NewPlasticDamageConcretePlaneStress)
      sigpepos[i0]=(sigpe[i0]+fabs(sigpe[i0]))/2.;
    }
 
-#ifdef _DEBUG_PDC_PlaneStress
-   Vector sigPE(sigpe,2);
-   opserr << "sigpe: " << sigPE;   
-   Vector sigpeNEG(sigpeneg, 2);
-   opserr << "sigpeneg: " << sigpeNEG;
-   Vector sigpePOS(sigpepos, 2);
-   opserr << "sigpepos: " << sigpePOS;
-#endif
 
    //  octahedral stresses for negative part of effective stresses
    double sigoct = (sigpeneg[0] + sigpeneg[1])/3.0;
@@ -1124,35 +1114,6 @@ PlasticDamageConcretePlaneStress::getOrder (void) const
 }
 
 
-int 
-PlasticDamageConcretePlaneStress::sendSelf(int commitTag, Channel &theChannel)
-{
-  static Vector data(10);
-
-  int res = theChannel.sendVector(this->getDbTag(), commitTag, data);
-  if (res < 0) {
-    opserr << "PlasticDamageConcretePlaneStress::sendSelf -- could not send Vector\n";
-    return res;
-  }
-  
-  return res;
-}
-
-int 
-PlasticDamageConcretePlaneStress::recvSelf(int commitTag, Channel &theChannel, 
-					FEM_ObjectBroker &theBroker)
-{
-  static Vector data(10);
-  
-  int res = theChannel.recvVector(this->getDbTag(), commitTag, data);
-  if (res < 0) {
-    opserr << "PlasticDamageConcretePlaneStress::sendSelf -- could not send Vector\n";
-    return res;
-  }
-
-  return res;
-}
-
 void 
 PlasticDamageConcretePlaneStress::Print(OPS_Stream &s, int flag) {
   if (flag == OPS_PRINT_CURRENTSTATE) {
@@ -1163,7 +1124,7 @@ PlasticDamageConcretePlaneStress::Print(OPS_Stream &s, int flag) {
   }
 
   if (flag == OPS_PRINT_PRINTMODEL_JSON) {
-    s << "\t\t\t{";
+    s << OPS_PRINT_JSON_MATE_INDENT << "{";
     s << "\"name\": \"" << this->getTag() << "\", ";
     s << "\"type\": \"PlasticDamageConcretePlaneStress\", "; 
     s << " \"E\":" << E << ","; 

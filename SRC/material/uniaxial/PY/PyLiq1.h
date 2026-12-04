@@ -45,16 +45,13 @@
 // $Revision: 1.0
 // $Date: 2002/5/15
 // $Source: /OpenSees/SRC/material/uniaxial/PyLiq1.h
-
-#ifndef PYLIQ1_H
-#define PYLIQ1_H
-
+//
 // Written: RWB
 // Created: May 2002
 //
 // Description: This file contains the class definition for PyLiq1.
 // 
-
+#pragma once
 #include <UniaxialMaterial.h>
 #include <Domain.h>
 //#include <InitialStateAnalysisWrapper.h>
@@ -71,36 +68,32 @@ class PyLiq1 : public PySimple1
   PyLiq1(int tag, int classtag, int soilType, double pult, double y50, double drag,
 	 double dashpot, double pRes, int solidElem1, int solidElem2, Domain *theDomain);
   PyLiq1(int tag, int classtag, int soilType, double pult, double y50, double drag,
-	 double dashpot, double pRes, Domain *theDomain, TimeSeries *theSeries);
+	 double dashpot, double pRes, Domain &theDomain, TimeSeries &theSeries);
   PyLiq1();
   ~PyLiq1();
 
-  const char *getClassType(void) const {return "PyLiq1";};
+  const char *getClassType() const {return "PyLiq1";}
   
   int setTrialStrain(double y, double yRate); 
-  double getStrain(void);          
-  double getStress(void);
-  double getTangent(void);
-  double getStrainRate(void);
-  double getDampTangent(void);
-  double getInitialTangent(void);
+  double getStrain();          
+  double getStress();
+  double getTangent();
+  double getStrainRate();
+  double getDampTangent();
+  double getInitialTangent();
   
-  int commitState(void);
-  int revertToLastCommit(void);    
-  int revertToStart(void);        
+  int commitState();
+  int revertToLastCommit();    
+  int revertToStart();        
   
-  UniaxialMaterial *getCopy(void);
-  
-  int sendSelf(int commitTag, Channel &theChannel);  
-  int recvSelf(int commitTag, Channel &theChannel, 
-	       FEM_ObjectBroker &theBroker);
+  UniaxialMaterial *getCopy();
   
   //  Command for initiating vertConsolStress from TclUpdateMaterialStageCommand
-  int updateParameter(int snum, Information &eleInformation);
-  int setParameter(const char **argv, int argc, Parameter &param);
+  int updateParameter(int snum, Information &);
+  int setParameter(const char **argv, int argc, Parameter &);
   
   
-  void Print(OPS_Stream &s, int flag =0);
+  void Print(OPS_Stream &s, int flag);
   
   private:
   // Residual p (other parameters in PySimple1 base class)
@@ -131,12 +124,8 @@ class PyLiq1 : public PySimple1
   double initialTangent;
   
   // Function for obtaining effective stresses from adjoining solid soil elements
-  double getEffectiveStress(void);
+  double getEffectiveStress();
   double getEffectiveStress(TimeSeries *theSeries);
   static Vector stressV3;
 };
 }
-#endif // PYLIQ1_H
-
-
-

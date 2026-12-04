@@ -23,6 +23,7 @@
 
 namespace OpenSees {
 
+namespace {
 template <typename T> 
 class SortEigenstuff {
 public:
@@ -97,6 +98,7 @@ public:
     }
   }
 };
+} // namespace
 
 
 template <typename T, int32_t sortType> 
@@ -144,7 +146,7 @@ public:
       // In the PDF mentioned previously, B = (A - q*I)/p, where
       // q = tr(A)/3 with tr(A) the trace of A (sum of the diagonal
       // entries of A) and where p = sqrt(tr((A - q*I)^2)/6).
-      T q = (a00 + a11 + a22) / (T)3;
+      T q = (a00 + a11 + a22) / ((T)3);
 
       // The matrix A - q*I is represented by the following, where
       // b00, b11 and b22 are computed after these comments,
@@ -158,7 +160,7 @@ public:
       T b22 = a22 - q;
 
       // The is the variable p mentioned in the PDF.
-      T p = std::sqrt((b00 * b00 + b11 * b11 + b22 * b22 + norm * (T)2) / (T)6);
+      T p = std::sqrt((b00*b00 + b11*b11 + b22*b22 + norm*((T)2)) / ((T)6));
 
       // We need det(B) = det((A - q*I)/p) = det(A - q*I)/p^3.  The
       // value det(A - q*I) is computed using a cofactor expansion
@@ -177,14 +179,14 @@ public:
       // To avoid this problem due to rounding errors, the halfDet
       // value is clamped to [-1,1].
       T halfDet = det * (T)0.5;
-      halfDet   = std::min(std::max(halfDet, (T)-1), (T)1);
+      halfDet   = std::min(std::max(halfDet, (T)-1.0), (T)1);
 
       // The eigenvalues of B are ordered as
       // beta0 <= beta1 <= beta2.  The number of digits in
       // twoThirdsPi is chosen so that, whether float or double,
       // the floating-point number is the closest to theoretical
       // 2*pi/3.
-      T angle             = std::acos(halfDet) / (T)3;
+      T angle             = std::acos(halfDet) / ((T)3);
       T const twoThirdsPi = (T)2.09439510239319549;
       T beta2             = std::cos(angle) * (T)2;
       T beta0             = std::cos(angle + twoThirdsPi) * (T)2;
@@ -231,37 +233,30 @@ private:
   static Vector3D
   Multiply(T s, Vector3D const& U)
   {
-    Vector3D product = {s * U[0], s * U[1], s * U[2]};
-    return product;
+    return Vector3D {s * U[0], s * U[1], s * U[2]};
   }
 
   static Vector3D
   Subtract(Vector3D const& U, Vector3D const& V)
   {
-    Vector3D difference = {U[0] - V[0], U[1] - V[1], U[2] - V[2]};
+    Vector3D difference {U[0] - V[0], U[1] - V[1], U[2] - V[2]};
     return difference;
   }
 
   static Vector3D
   Divide(Vector3D const& U, T s)
   {
-    T invS                    = (T)1 / s;
+    T invS                    = ((T)1) / s;
     Vector3D division = {U[0] * invS, U[1] * invS, U[2] * invS};
     return division;
-  }
-
-  static T
-  Dot(Vector3D const& U, Vector3D const& V)
-  {
-    T dot = U[0] * V[0] + U[1] * V[1] + U[2] * V[2];
-    return dot;
   }
 
   static Vector3D
   Cross(Vector3D const& U, Vector3D const& V)
   {
-    Vector3D cross = {U[1] * V[2] - U[2] * V[1], U[2] * V[0] - U[0] * V[2],
-                              U[0] * V[1] - U[1] * V[0]};
+    Vector3D cross = {U[1] * V[2] - U[2] * V[1], 
+                      U[2] * V[0] - U[0] * V[2],
+                      U[0] * V[1] - U[1] * V[0]};
     return cross;
   }
 
@@ -273,17 +268,16 @@ private:
     // The vector W is guaranteed to be unit-length, in which case
     // there is no need to worry about a division by zero when
     // computing invLength.
-    T invLength;
     if (std::fabs(W[0]) > std::fabs(W[1])) {
       // The component of maximum absolute value is either W[0]
       // or W[2].
-      invLength = (T)1 / std::sqrt(W[0] * W[0] + W[2] * W[2]);
-      U         = {-W[2] * invLength, (T)0, +W[0] * invLength};
+      T invLength = ((T)1) / std::sqrt(W[0] * W[0] + W[2] * W[2]);
+      U           = {-W[2] * invLength, (T)0, +W[0] * invLength};
     } else {
       // The component of maximum absolute value is either W[1]
       // or W[2].
-      invLength = (T)1 / std::sqrt(W[1] * W[1] + W[2] * W[2]);
-      U         = {(T)0, +W[2] * invLength, -W[1] * invLength};
+      T invLength = ((T)1) / std::sqrt(W[1] * W[1] + W[2] * W[2]);
+      U           = {(T)0, +W[2] * invLength, -W[1] * invLength};
     }
     V = Cross(W, U);
   }
@@ -297,12 +291,12 @@ private:
     // For a robust computation of the eigenvector, select the two
     // rows whose cross product has largest length of all pairs of
     // rows.
-    Vector3D row0 {{a00 - eval0, a01, a02}};
-    Vector3D row1 {{a01, a11 - eval0, a12}};
-    Vector3D row2 {{a02, a12, a22 - eval0}};
-    Vector3D r0xr1 = row0.cross(row1);
-    Vector3D r0xr2 = row0.cross(row2);
-    Vector3D r1xr2 = row1.cross(row2);
+    const Vector3D row0 {{a00 - eval0, a01, a02}};
+    const Vector3D row1 {{a01, a11 - eval0, a12}};
+    const Vector3D row2 {{a02, a12, a22 - eval0}};
+    const Vector3D r0xr1 = row0.cross(row1);
+    const Vector3D r0xr2 = row0.cross(row2);
+    const Vector3D r1xr2 = row1.cross(row2);
     double d0      = r0xr1.dot(r0xr1);
     double d1      = r0xr2.dot(r0xr2);
     double d2      = r1xr2.dot(r1xr2);
@@ -327,7 +321,8 @@ private:
   }
 
   void
-  ComputeEigenvector1(T a00, T a01, T a02, T a11, T a12, T a22, Vector3D const& evec0,
+  ComputeEigenvector1(T a00, T a01, T a02, T a11, T a12, T a22,
+                      Vector3D const& evec0,
                       T eval1, Vector3D& evec1) const
   {
     // Robustly compute a right-handed orthonormal set
@@ -354,12 +349,12 @@ private:
     // where X has row entries x0 and x1.
 
     Vector3D AU = {a00 * U[0] + a01 * U[1] + a02 * U[2],
-                           a01 * U[0] + a11 * U[1] + a12 * U[2],
-                           a02 * U[0] + a12 * U[1] + a22 * U[2]};
+                   a01 * U[0] + a11 * U[1] + a12 * U[2],
+                   a02 * U[0] + a12 * U[1] + a22 * U[2]};
 
-    Vector3D AV = {a00 * V[0] + a01 * V[1] + a02 * V[2],
-                           a01 * V[0] + a11 * V[1] + a12 * V[2],
-                           a02 * V[0] + a12 * V[1] + a22 * V[2]};
+    Vector3D AV = { a00 * V[0] + a01 * V[1] + a02 * V[2],
+                    a01 * V[0] + a11 * V[1] + a12 * V[2],
+                    a02 * V[0] + a12 * V[1] + a22 * V[2]};
 
     T m00 = U[0] * AU[0] + U[1] * AU[1] + U[2] * AU[2] - eval1;
     T m01 = U[0] * AV[0] + U[1] * AV[1] + U[2] * AV[2];
@@ -379,11 +374,11 @@ private:
       if (maxAbsComp > (T)0) {
         if (absM00 >= absM01) {
           m01 /= m00;
-          m00 = (T)1 / std::sqrt((T)1 + m01 * m01);
+          m00 = (T)1 / std::sqrt((T)1 + m01*m01);
           m01 *= m00;
         } else {
           m00 /= m01;
-          m01 = (T)1 / std::sqrt((T)1 + m00 * m00);
+          m01 = (T)1 / std::sqrt((T)1 + m00*m00);
           m00 *= m01;
         }
         evec1 = Subtract(Multiply(m01, U), Multiply(m00, V));

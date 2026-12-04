@@ -41,7 +41,8 @@ class RadauBeamIntegration : public BeamIntegration
   void getSectionLocations(int nIP, double L, double *xi) const;
   void getSectionWeights(int nIP, double L, double *wt) const;
 
-  BeamIntegration *getCopy(void);
+  BeamIntegration *getCopy();
+  const char *getClassType() const override {return "Radau";}
 
   // These two methods do nothing
   int sendSelf(int cTag, Channel &theChannel) {return 0;}

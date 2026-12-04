@@ -17,16 +17,7 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-  
-
-                                                                        
-// $Revision: 1.3 $
-// $Date: 2008-04-14 22:38:26 $
-// $Source: /usr/local/cvs/OpenSees/SRC/damage/Kratzig.h,v $
-                                                                        
-#ifndef Kratzig_h
-#define Kratzig_h         
-                                                               
+//                                               
 // Written: AA,GGD
 // Created: 08/02
 // Revision: AA
@@ -36,8 +27,7 @@
 // thus no objects of it's type can be instantiated. It has pure virtual 
 // functions which must be implemented in it's derived classes. 
 
-
-#include <ErrorHandler.h>
+#pragma once
 #include <DamageModel.h>
 
 class DamageResponse;
@@ -45,41 +35,39 @@ class Element;
 
 class Kratzig : public DamageModel
 {
-  public:
-    Kratzig(int tag, double ultimatePosVal ,  double ultimateNegVal);
+public:
+  Kratzig(int tag, double ultimatePosVal ,  double ultimateNegVal);
 
 	Kratzig();  
     
 	~Kratzig();
+  const char *getClassType() const override {return "Kratzig";}
 
 	int setTrial (const Vector &trialVector );
 	int setTrial () { return -1; } 
 
-	int setInputResponse ( Element *elem , const char **argv , int argc, int ndof );
+	int setInputResponse(Element *elem , const char **argv , int argc, int ndof );
 
-    double getDamage(void);
-	double getPosDamage (void);
-	double getNegDamage (void);
-    
-    int commitState(void);
-    int revertToLastCommit (void);
-    int revertToStart (void);
+  double getDamage();
+  double getPosDamage();
+  double getNegDamage();
+  
+  int commitState();
+  int revertToLastCommit();
+  int revertToStart();
 
-    DamageModel *getCopy (void);
+  DamageModel *getCopy();
 
-    Response *setResponse(const char **argv, int argc, OPS_Stream &info);
-    int getResponse(int responseID, Information &info);
+  Response *setResponse(const char **argv, int argc, OPS_Stream &info);
+  int getResponse(int responseID, Information &info);
 
-    int sendSelf(int commitTag, Channel &theChannel);  
-    int recvSelf(int commitTag, Channel &theChannel, 
-		 FEM_ObjectBroker &theBroker);
 
-    void Print(OPS_Stream &s, int flag =0);    
+  void Print(OPS_Stream &s, int flag);
 
-    // method for this damage model to update itself according to its new parameters
-    void update(void) {return;}
+  // method for this damage model to update itself according to its new parameters
+  void update() {return;}
 
-  private:
+private:
 	
 	// Model parameters
 	double UltimatePosValue , UltimateNegValue;
@@ -89,6 +77,3 @@ class Kratzig : public DamageModel
 	double LastCommitInfo[10];
 	
 };
-
-
-#endif

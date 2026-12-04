@@ -15,8 +15,6 @@
 #include <Domain.h>
 #include <string.h>
 #include <Information.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <ElementResponse.h>
 #include <ElementalLoad.h>
 #include <LegendreBeamIntegration.h>
@@ -136,7 +134,6 @@ OPS_ADD_RUNTIME_VPV(OPS_DispBeamColumn2dInt)
     if (theTransf == 0) {
       opserr << "WARNING transformation not found\n";
       opserr << "transformation: " << transfTag;
-      opserr << "\ndispBeamColumn element: " << eleTag << endln;
       return 0;
     }
     // now create the DispBeamColumn and add it to the Domain
@@ -144,7 +141,7 @@ OPS_ADD_RUNTIME_VPV(OPS_DispBeamColumn2dInt)
                                          C1, massDens);
     delete[] sections;
   }
-  // if get here we have successfully created the element and added it to the domain
+
   return theElement;
 }
 
@@ -167,7 +164,7 @@ DispBeamColumn2dInt::DispBeamColumn2dInt(int tag, int nd1, int nd2, int numSec,
     // Get copies of the material model for each integration point
     SectionForceDeformation *theSection = s[i]->getCopy();
     if (theSections == 0 || theSection->getClassTag() != SEC_TAG_FiberSection2dInt) {
-      opserr << "DispBeamColumn2dInt::DispBeamColumn2dInt -- failed to get a copy of "
+      opserr << "failed to get a copy of "
                 "section model\n";
       exit(-1);
     } else
@@ -177,8 +174,7 @@ DispBeamColumn2dInt::DispBeamColumn2dInt(int tag, int nd1, int nd2, int numSec,
 
   CrdTransf *theCoord = coordTransf.getCopy2d();
   if (theCoord == 0 || theCoord->getClassTag() != CRDTR_TAG_LinearCrdTransf2dInt) {
-    opserr << "DispBeamColumn2dInt::DispBeamColumn2dInt -- failed to get a copy of "
-              "coordinate transformation\n";
+    opserr << "failed to get a copy of coordinate transformation\n";
     if (theCoord == 0)
       opserr << "COPY ZERO\n";
     else
@@ -866,222 +862,6 @@ DispBeamColumn2dInt::getResistingForceIncInertia()
   return P;
 }
 
-int
-DispBeamColumn2dInt::sendSelf(int commitTag, Channel &theChannel)
-{
-  // place the integer data into an ID
-
-  int dbTag = this->getDbTag();
-  int i, j;
-  int loc = 0;
-
-  static ID idData(7); // one bigger than needed so no clash later
-  idData(0)          = this->getTag();
-  idData(1)          = connectedExternalNodes(0);
-  idData(2)          = connectedExternalNodes(1);
-  idData(3)          = numSections;
-  idData(4)          = crdTransf->getClassTag();
-  int crdTransfDbTag = crdTransf->getDbTag();
-  if (crdTransfDbTag == 0) {
-    crdTransfDbTag = theChannel.getDbTag();
-    if (crdTransfDbTag != 0)
-      crdTransf->setDbTag(crdTransfDbTag);
-  }
-  idData(5) = crdTransfDbTag;
-
-  if (theChannel.sendID(dbTag, commitTag, idData) < 0) {
-    opserr << "DispBeamColumn2dInt::sendSelf() - failed to send ID data\n";
-    return -1;
-  }
-
-  // send the coordinate transformation
-
-  if (crdTransf->sendSelf(commitTag, theChannel) < 0) {
-    opserr << "DispBeamColumn2dInt::sendSelf() - failed to send crdTranf\n";
-    return -1;
-  }
-
-  //
-  // send an ID for the sections containing each sections dbTag and classTag
-  // if section ha no dbTag get one and assign it
-  //
-
-  ID idSections(2 * numSections);
-  loc = 0;
-  for (i = 0; i < numSections; i++) {
-    int sectClassTag = theSections[i]->getClassTag();
-    int sectDbTag    = theSections[i]->getDbTag();
-    if (sectDbTag == 0) {
-      sectDbTag = theChannel.getDbTag();
-      theSections[i]->setDbTag(sectDbTag);
-    }
-
-    idSections(loc)     = sectClassTag;
-    idSections(loc + 1) = sectDbTag;
-    loc += 2;
-  }
-
-  if (theChannel.sendID(dbTag, commitTag, idSections) < 0) {
-    opserr << "DispBeamColumn2d::sendSelf() - failed to send ID data\n";
-    return -1;
-  }
-
-  // send the sections
-
-  for (j = 0; j < numSections; j++) {
-    if (theSections[j]->sendSelf(commitTag, theChannel) < 0) {
-      opserr << "DispBeamColumn2dInt::sendSelf() - section " << j
-             << "failed to send itself\n";
-      return -1;
-    }
-  }
-
-  return 0;
-}
-
-int
-DispBeamColumn2dInt::recvSelf(int commitTag, Channel &theChannel,
-                              FEM_ObjectBroker &theBroker)
-{
-  // receive the integer data containing tag, numSections and coord transformation info
-
-  int dbTag = this->getDbTag();
-  int i;
-
-  static ID idData(7); // one bigger than needed so no clash with section ID
-
-  if (theChannel.recvID(dbTag, commitTag, idData) < 0) {
-    opserr << "DispBeamColumn2dInt::recvSelf() - failed to recv ID data\n";
-    return -1;
-  }
-
-  this->setTag(idData(0));
-  connectedExternalNodes(0) = idData(1);
-  connectedExternalNodes(1) = idData(2);
-
-  int crdTransfClassTag = idData(4);
-  int crdTransfDbTag    = idData(5);
-
-  // create a new crdTransf object if one needed
-  if (crdTransf == 0 || crdTransf->getClassTag() != crdTransfClassTag) {
-    if (crdTransf != 0)
-      delete crdTransf;
-
-    crdTransf = new LinearCrdTransf2dInt();
-
-    if (crdTransf == 0) {
-      opserr << "DispBeamColumn2d::recvSelf() - failed to obtain a CrdTrans object with "
-                "classTag "
-             << crdTransfClassTag << endln;
-      return -2;
-    }
-  }
-
-  crdTransf->setDbTag(crdTransfDbTag);
-
-  // invoke recvSelf on the crdTransf object
-  if (crdTransf->recvSelf(commitTag, theChannel, theBroker) < 0) {
-    opserr << "DispBeamColumn2dInt::sendSelf() - failed to recv crdTranf\n";
-    return -3;
-  }
-
-  //
-  // recv an ID for the sections containing each sections dbTag and classTag
-  //
-
-  ID idSections(2 * idData(3));
-  int loc = 0;
-
-  if (theChannel.recvID(dbTag, commitTag, idSections) < 0) {
-    opserr << "DispBeamColumn2dInt::recvSelf() - failed to recv ID data\n";
-    return -1;
-  }
-
-  // now receive the sections
-
-  if (numSections != idData(3)) {
-
-    //
-    // we do not have correct number of sections, must delete the old and create
-    // new ones before can recvSelf on the sections
-    //
-
-    // delete the old
-    if (numSections != 0) {
-      for (int i = 0; i < numSections; i++)
-        delete theSections[i];
-      delete[] theSections;
-    }
-
-    // create a new array to hold pointers
-    theSections = new FiberSection2dInt *[idData(3)];
-    if (theSections == 0) {
-      opserr << "DispBeamColumn2dInt::recvSelf() - out of memory creating sections array "
-                "of size "
-             << idData(3) << endln;
-      return -1;
-    }
-
-    // create a section and recvSelf on it
-    numSections = idData(3);
-    loc         = 0;
-
-    for (i = 0; i < numSections; i++) {
-      int sectClassTag = idSections(loc);
-      int sectDbTag    = idSections(loc + 1);
-      loc += 2;
-      theSections[i] = new FiberSection2dInt();
-      if (theSections[i] == 0) {
-        opserr << "DispBeamColumn2dInt::recvSelf() - Broker could not create Section of "
-                  "class type "
-               << sectClassTag << endln;
-        exit(-1);
-      }
-      theSections[i]->setDbTag(sectDbTag);
-      if (theSections[i]->recvSelf(commitTag, theChannel, theBroker) < 0) {
-        opserr << "DispBeamColumn2dInt::recvSelf() - section " << i
-               << " failed to recv itself\n";
-        return -1;
-      }
-    }
-
-  } else {
-
-    // for each existing section, check it is of correct type
-    // (if not delete old & create a new one) then recvSelf on it
-
-    loc = 0;
-    for (i = 0; i < numSections; i++) {
-      int sectClassTag = idSections(loc);
-      int sectDbTag    = idSections(loc + 1);
-      loc += 2;
-
-      // check of correct type
-      if (theSections[i]->getClassTag() != sectClassTag) {
-        // delete the old section[i] and create a new one
-        delete theSections[i];
-        theSections[i] = new FiberSection2dInt();
-        ;
-        if (theSections[i] == 0) {
-          opserr << "DispBeamColumn2dInt::recvSelf() - Broker could not create Section "
-                    "of class type "
-                 << sectClassTag << endln;
-          exit(-1);
-        }
-      }
-
-      // recvSelf on it
-      theSections[i]->setDbTag(sectDbTag);
-      if (theSections[i]->recvSelf(commitTag, theChannel, theBroker) < 0) {
-        opserr << "DispBeamColumn2dInt::recvSelf() - section " << i
-               << " failed to recv itself\n";
-        return -1;
-      }
-    }
-  }
-
-  return 0;
-}
 
 void
 DispBeamColumn2dInt::Print(OPS_Stream &s, int flag)

@@ -66,9 +66,9 @@ class SimpleContact2D : public Element
     ~SimpleContact2D();
 
     // public methods to obtain information about dof & connectivity    
-    int getNumExternalNodes(void) const;
-    const ID &getExternalNodes(void);
-    Node **getNodePtrs(void);
+    int getNumExternalNodes() const;
+    const ID &getExternalNodes();
+    Node **getNodePtrs();
     int getNumDOF(void);	
     void setDomain(Domain *theDomain);
 

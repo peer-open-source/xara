@@ -198,12 +198,6 @@ OPS_Export void * OPS_ADD_RUNTIME_VPV(OPS_FSAMMaterial)
 		theUniaxialMaterial7, theUniaxialMaterial8,
 		dData[0], dData[1], dData[2], dData[3]);
 
-	if (theMaterial == 0) {
-		opserr << "WARNING ran out of memory creating material\n";
-		opserr << "FSAM: " << tag << endln;
-		return 0;
-	}
-
 	return theMaterial;
 }
 

@@ -18,10 +18,7 @@
 **                                                                    **
 ** ****************************************************************** */
 //
-// Description: This file contains the implementation for ProfileSPDLinSOESolver
-// Description: This file contains the class definition for 
-// ProfileSPDLinDirectSolver. ProfileSPDLinDirectSolver is a subclass 
-// of LinearSOESOlver. 
+// Description: This file contains the implementation for ProfileSPDLinSOESolver. 
 // It solves a ProfileSPDLinSOE object using
 // the LDL^t factorization.
 //
@@ -35,13 +32,10 @@
 #include <stdlib.h>
 #include <assert.h>
 
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
-
 
 SProfileSPDLinSolver::SProfileSPDLinSolver(double tol)
-:LinearSOESolver(SOLVER_TAGS_SProfileSPDLinSolver),
- theSOE(nullptr), minDiagTol(tol), size(0), RowTop(0), topRowPtr(0), invD(0)
+ : LinearSOESolver(SOLVER_TAGS_SProfileSPDLinSolver),
+   theSOE(nullptr), minDiagTol(tol), size(0), RowTop(0), topRowPtr(0), invD(0)
 {
 
 }
@@ -49,9 +43,9 @@ SProfileSPDLinSolver::SProfileSPDLinSolver(double tol)
     
 SProfileSPDLinSolver::~SProfileSPDLinSolver()
 {
-    if (RowTop != 0) delete [] RowTop;
-    if (topRowPtr != 0) free((void *)topRowPtr);
-    if (invD != 0) delete [] invD;
+  if (RowTop != 0) delete [] RowTop;
+  if (topRowPtr != 0) free((void *)topRowPtr);
+  if (invD != 0) delete [] invD;
 }
 
 int
@@ -282,55 +276,55 @@ SProfileSPDLinSolver::setLinearSOE(SProfileSPDLinSOE &theNewSOE)
 int 
 SProfileSPDLinSolver::factor(int n)
 {
-    assert(theSOE != nullptr);
+  assert(theSOE != nullptr);
 
-    int theSize = theSOE->size;    
-    assert(!(n > theSize));
+  int theSize = theSOE->size;    
+  assert(!(n > theSize));
 
-    // check for quick returns
-    if (theSize == 0 || n == 0)
-	return 0;
+  // check for quick returns
+  if (theSize == 0 || n == 0)
+    return 0;
 
 
-    // set some pointers
-    if (theSOE->isAfactored == false)  {
+  // set some pointers
+  if (theSOE->isAfactored == false)  {
 
-	// FACTOR & SOLVE
-	float *ajiPtr, *akjPtr, *akiPtr;    
-	
-	// if the matrix has not been factored already factor it into U^t D U
-	// storing D^-1 in invD as we go
+    // FACTOR & SOLVE
+    float *ajiPtr, *akjPtr, *akiPtr;    
     
-	invD[0] = 1.0/theSOE->A[0];	
-	
-	// for every col across 
-	for (int i=1; i<n; i++) {
+    // if the matrix has not been factored already factor it into U^t D U
+    // storing D^-1 in invD as we go
+      
+    invD[0] = 1.0/theSOE->A[0];	
+    
+    // for every col across 
+    for (int i=1; i<n; i++) {
 
 	    int rowitop = RowTop[i];
 	    ajiPtr = topRowPtr[i];
 
 	    for (int j=rowitop; j<i; j++) {
-		float tmp = *ajiPtr;
-		int rowjtop = RowTop[j];
+        float tmp = *ajiPtr;
+        int rowjtop = RowTop[j];
 
-		if (rowitop > rowjtop) {
-		    akjPtr = topRowPtr[j] + (rowitop-rowjtop);
-		    akiPtr = topRowPtr[i];
+        if (rowitop > rowjtop) {
+          akjPtr = topRowPtr[j] + (rowitop-rowjtop);
+          akiPtr = topRowPtr[i];
 
-		    for (int k=rowitop; k<j; k++) 
-			tmp -= *akjPtr++ * *akiPtr++ ;
+          for (int k=rowitop; k<j; k++) 
+            tmp -= *akjPtr++ * *akiPtr++ ;
 
-		    *ajiPtr++ = tmp;
-		}
-		else {
-		    akjPtr = topRowPtr[j];
-		    akiPtr = topRowPtr[i] + (rowjtop-rowitop);
+          *ajiPtr++ = tmp;
+        }
+        else {
+          akjPtr = topRowPtr[j];
+          akiPtr = topRowPtr[i] + (rowjtop-rowitop);
 
-		    for (int k=rowjtop; k<j; k++) 
-			tmp -= *akjPtr++ * *akiPtr++ ;
+          for (int k=rowjtop; k<j; k++) 
+            tmp -= *akjPtr++ * *akiPtr++ ;
 
-		    *ajiPtr++ = tmp;
-		}
+          *ajiPtr++ = tmp;
+        }
 	    }
 
 	    /* now form i'th col of [U] and determine [dii] */
@@ -339,34 +333,33 @@ SProfileSPDLinSolver::factor(int n)
 	    ajiPtr = topRowPtr[i];
 	    
 	    for (int jj=rowitop; jj<i; jj++) {
-		float aji = *ajiPtr;
-		float lij = aji * invD[jj];
-		*ajiPtr++ = lij;
-		aii = aii - lij*aji;
+        float aji = *ajiPtr;
+        float lij = aji * invD[jj];
+        *ajiPtr++ = lij;
+        aii = aii - lij*aji;
 	    }
-	    
+
 	    // check that the diag > the tolerance specified
 	    if (aii <= 0.0) {
-		// opserr << "SProfileSPDLinSolver::solve() - ";
-		// opserr << " aii < 0 (i, aii): (" << i << ", " << aii << ")\n"; 
-		return -2;
+        // opserr << "SProfileSPDLinSolver::solve() - ";
+        // opserr << " aii < 0 (i, aii): (" << i << ", " << aii << ")\n"; 
+        return -2;
 	    }
 	    if (aii <= minDiagTol) {
-		// opserr << "SProfileSPDLinSolver::solve() - ";
-		// opserr << " aii < minDiagTol (i, aii): (" << i;
-		// opserr << ", " << aii << ")\n"; 
-		return -2;
+        // opserr << "SProfileSPDLinSolver::solve() - ";
+        // opserr << " aii < minDiagTol (i, aii): (" << i;
+        // opserr << ", " << aii << ")\n"; 
+        return -2;
 	    }		
-	    
 
 	    invD[i] = 1.0/aii; 
-	}
+    }
 
-	theSOE->isAfactored = true;
-	theSOE->numInt = n;
-	
-    }	
-    return 0;
+    theSOE->isAfactored = true;
+    theSOE->numInt = n;
+
+  }
+  return 0;
 }
 
 
@@ -377,7 +370,7 @@ SProfileSPDLinSolver::factor(int n)
     // storing D^-1 in invD as we go
     
     if (theSOE->isAfactored == false) {
-	
+
 	invD[0] = 1.0/theSOE->A[0];	
 	
 	// for every col across 
@@ -417,25 +410,25 @@ SProfileSPDLinSolver::factor(int n)
 	    ajiPtr = topRowPtr[i];
 	    
 	    for (int jj=rowitop; jj<i; jj++) {
-		float aji = *ajiPtr;
-		float lij = aji * invD[jj];
-		*ajiPtr++ = lij;
-		aii = aii - lij*aji;
+        float aji = *ajiPtr;
+        float lij = aji * invD[jj];
+        *ajiPtr++ = lij;
+        aii = aii - lij*aji;
 	    }
 	    
 	    // check that the diag > the tolerance specified
 	    if (aii <= 0.0)     return(-2);
 	    if (aii <= minDiagTol) return(-1);
 	    invD[i] = 1.0/aii; 
-	}
     }
-    
-    theSOE->isAfactored = true;
-    if (n == theSize)
-	theSOE->numInt = 0;
-    else
-	theSOE->numInt = n;
-    
-    return 0;
+    }
+  
+  theSOE->isAfactored = true;
+  if (n == theSize)
+    theSOE->numInt = 0;
+  else
+    theSOE->numInt = n;
+  
+  return 0;
 }
 */

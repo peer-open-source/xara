@@ -21,7 +21,7 @@ Init_Communication(Tcl_Interp* interp, MachineBroker* theMachineBroker)
 
 
 static int
-opsSend(ClientData clientData, Tcl_Interp *interp, int argc, TCL_Char ** const argv)
+opsSend(ClientData clientData, Tcl_Interp *interp, ArgSize argc, TCL_Char ** const argv)
 {
   if (argc < 2)
     return TCL_OK;

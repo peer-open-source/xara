@@ -60,11 +60,13 @@ enum Action : int {
   Bubnov      = 1u << 6, // for conservative loads in force formulation
   Adjoint     = 1u << 7,
   Tangent     = 1u << 8,
+  NodeRotation = 1u << 9,
   Total  = (1u<<0) // Logarithm
          | (1u<<1) // 
          | (1u<<2) | (1u<<3) | (1u<<4) | (1u<<5) 
          | (1u<<6)| (1u<<7)
          | (1u<<8)
+         | (1u<<9)
 };
 }
 
@@ -79,6 +81,8 @@ public:
   virtual const char *getClassType() const =0;
 
 
+  // \bar{x}
+  virtual Vector3D  getNodeLocation(int tag) {return Vector3D{};} // TODO
   virtual Vector3D  getNodePosition(int tag) =0;
   virtual Vector3D  getNodeRotationLogarithm(int tag) =0;
   virtual Vector3D  getNodeRotationUpdateLogarithm(int tag) {
@@ -93,14 +97,10 @@ public:
   virtual VectorND<ndf>  getNodeVariation(int tag) =0;
   virtual VectorND<ndf>  getNodeVelocity(int tag);
 #endif
-  // \bar{x}
-  virtual Vector3D  getNodeLocation(int tag) {return Vector3D{};}
 
   virtual int initialize(std::array<Node*, nn>& nodes)=0;
   virtual int update() noexcept =0;
   virtual int commit() =0;
-  virtual int restart() {return 0;} // TODO
-  virtual int recover() {return 0;} // TODO
 
   virtual int revertToLastCommit() =0;
   virtual int revertToStart() =0;
@@ -216,10 +216,6 @@ protected:
     }
     return 0;
   }
-#if 0
-  VectorND<nn*ndf>    pushConstant(const VectorND<nn*ndf>&pl);
-  MatrixND<nn*ndf,nn*ndf> pushConstant(const MatrixND<nn*ndf,nn*ndf>& kl);
-#endif
 
   void pushRotationOffset(VectorND<nn*ndf>&pl, const Matrix3D& R);
 };

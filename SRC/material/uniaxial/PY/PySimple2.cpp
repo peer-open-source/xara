@@ -39,12 +39,7 @@
 ** SUPPORT, UPDATES, ENHANCEMENTS, OR MODIFICATIONS.
 **
 ** ****************************************************************** */
-
-// $Revision: 1.1 $
-// $Date: 2009-01-07 22:43:24 $
-// $Source: /usr/local/cvs/OpenSees/SRC/material/uniaxial/PY/PySimple2.cpp,v $
-
-
+//
 // Written: RWB
 // Created: Dec 2001
 //
@@ -52,49 +47,15 @@
 
 #include <stdlib.h>
 #include <math.h>
-
+#include <Logging.h>
 #include "PySimple2.h"
 #include <Vector.h>
-#include <Channel.h>
-#include <elementAPI.h>
+
 
 // Controls on internal iteration between spring components
-const int PYmaxIterations = 20;
-const double PYtolerance = 1.0e-12;
+constexpr static int PYmaxIterations = 20;
+constexpr static double PYtolerance = 1.0e-12;
 
-void * OPS_ADD_RUNTIME_VPV(OPS_PySimple2)
-{
-    int numdata = OPS_GetNumRemainingInputArgs();
-    if (numdata < 5) {
-	opserr << "WARNING insufficient arguments\n";
-	opserr << "Want: uniaxialMaterial PySimple2 tag? soilType? pult? y50? drag? dashpot?\n";
-	return 0;
-    }
-    
-    int idata[2];
-    numdata = 2;
-    if (OPS_GetIntInput(&numdata, idata) < 0) {
-	opserr << "WARNING invalid int inputs\n";
-	return 0;
-    }
-    
-    double ddata[4] = {0,0,0,0};
-    numdata = OPS_GetNumRemainingInputArgs();
-    if (numdata > 4) numdata = 4;
-    if (OPS_GetDoubleInput(&numdata, ddata) < 0) {
-	opserr << "WARNING invalid double inputs\n";
-	return 0;
-    }
-    
-    UniaxialMaterial *theMaterial = 0;
-    theMaterial = new PySimple2(idata[0], MAT_TAG_PySimple1, idata[1], ddata[0], ddata[1],
-    				ddata[2], ddata[3]);
-    
-    return theMaterial;
-}
-
-
-/////////////////////////////////////////////////////////////////////
 //	Constructor with data
 
 PySimple2::PySimple2(int tag, int classtag, int soil, double p_ult, double y_50,
@@ -108,7 +69,7 @@ PySimple2::PySimple2(int tag, int classtag, int soil, double p_ult, double y_50,
   initialTangent = Ttangent;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 //	Default constructor
 
 PySimple2::PySimple2()
@@ -117,14 +78,14 @@ PySimple2::PySimple2()
 {
 }
 
-/////////////////////////////////////////////////////////////////////
+
 //	Default destructor
 PySimple2::~PySimple2()
 {
     // Does nothing
 }
 
-/////////////////////////////////////////////////////////////////////
+
 void PySimple2::getGap(double ylast, double dy, double dy_old)
 {
 	// For stability in Closure spring, may limit "dy" step size to avoid
@@ -154,8 +115,9 @@ void PySimple2::getGap(double ylast, double dy, double dy_old)
 	return;
 }
 
-/////////////////////////////////////////////////////////////////////
-void PySimple2::getFarField(double y)
+
+void
+PySimple2::getFarField(double y)
 {
 	TFar_y   = y;
 	
@@ -164,7 +126,7 @@ void PySimple2::getFarField(double y)
 	return;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 void PySimple2::getClosure(double ylast, double dy)
 {
 	// Reset the history terms to the last Committed values, and let them
@@ -196,7 +158,7 @@ void PySimple2::getClosure(double ylast, double dy)
 	return;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 void PySimple2::getDrag(double ylast, double dy)
 {
 	TDrag_y = ylast + dy;
@@ -237,7 +199,7 @@ void PySimple2::getDrag(double ylast, double dy)
 	
 	// Positive loading
 	//
-	if(dyTotal >= 0.0)
+	if (dyTotal >= 0.0)
 	{
 		TDrag_p=pmax-(pmax-TDrag_pin)*pow(y50/2.0,nd)
 					*pow(y50/2.0 + TDrag_y - TDrag_yin,-nd);
@@ -246,7 +208,7 @@ void PySimple2::getDrag(double ylast, double dy)
 	}
 	// Negative loading
 	//
-	if(dyTotal < 0.0)
+	if (dyTotal < 0.0)
 	{
 		TDrag_p=-pmax+(pmax+TDrag_pin)*pow(y50/2.0,nd)
 					*pow(y50/2.0 - TDrag_y + TDrag_yin,-nd);
@@ -262,8 +224,9 @@ void PySimple2::getDrag(double ylast, double dy)
 	return;
 }
 
-/////////////////////////////////////////////////////////////////////
-void PySimple2::getNearField(double ylast, double dy, double dy_old)
+
+void
+PySimple2::getNearField(double ylast, double dy, double dy_old)
 {
 	// Limit "dy" step size if it is oscillating in sign and not shrinking
 	//
@@ -281,10 +244,10 @@ void PySimple2::getNearField(double ylast, double dy, double dy_old)
 
 	// Treat as elastic if NFdy is below PYtolerance
 	//
-	if(fabs(NFdy*TNF_tang/pult) < 10.0*PYtolerance) 
+	if (fabs(NFdy*TNF_tang/pult) < 10.0*PYtolerance) 
 	{
 		TNF_p = TNF_p + dy*TNF_tang;
-		if(fabs(TNF_p) >=pult) TNF_p=(TNF_p/fabs(TNF_p))*(1.0-PYtolerance)*pult;
+		if (fabs(TNF_p) >=pult) TNF_p=(TNF_p/fabs(TNF_p))*(1.0-PYtolerance)*pult;
 		return;
 	}
 
@@ -373,7 +336,7 @@ void PySimple2::getNearField(double ylast, double dy, double dy_old)
     return;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 int 
 PySimple2::setTrialStrain (double newy, double yRate)
 {
@@ -462,7 +425,7 @@ PySimple2::setTrialStrain (double newy, double yRate)
 
 	return 0;
 }
-/////////////////////////////////////////////////////////////////////
+
 double 
 PySimple2::getStress(void)
 {
@@ -484,21 +447,24 @@ PySimple2::getStress(void)
 		return (1.0-PYtolerance)*pult*(Tp+dashForce)/fabs(Tp+dashForce);
 	else return Tp + dashForce;
 }
-/////////////////////////////////////////////////////////////////////
+
+
 double 
-PySimple2::getTangent(void)
+PySimple2::getTangent()
 {
     return this->Ttangent;
 }
-/////////////////////////////////////////////////////////////////////
+
+
 double 
-PySimple2::getInitialTangent(void)
+PySimple2::getInitialTangent()
 {
     return this->initialTangent;
 }
-/////////////////////////////////////////////////////////////////////
+
+
 double 
-PySimple2::getDampTangent(void)
+PySimple2::getDampTangent()
 {
 	// Damping tangent is produced only by the far field component.
 	// If converged, proportion by Tangents.
@@ -524,19 +490,19 @@ PySimple2::getDampTangent(void)
 
 	return DampTangent;
 }
-/////////////////////////////////////////////////////////////////////
+
 double 
 PySimple2::getStrain(void)
 {
     return this->Ty;
 }
-/////////////////////////////////////////////////////////////////////
+
 double 
 PySimple2::getStrainRate(void)
 {
     return this->TyRate;
 }
-/////////////////////////////////////////////////////////////////////
+
 int 
 PySimple2::commitState(void)
 {
@@ -581,7 +547,7 @@ PySimple2::commitState(void)
     return 0;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 int 
 PySimple2::revertToLastCommit(void)
 {
@@ -623,7 +589,7 @@ PySimple2::revertToLastCommit(void)
   return 0;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 int 
 PySimple2::revertToStart(void)
 {
@@ -739,9 +705,9 @@ PySimple2::revertToStart(void)
     return 0;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 UniaxialMaterial *
-PySimple2::getCopy(void)
+PySimple2::getCopy()
 {
     PySimple2 *theCopy;			// pointer to a PySimple2 class
 	theCopy = new PySimple2();	// new instance of this class
@@ -749,139 +715,8 @@ PySimple2::getCopy(void)
 	return theCopy;
 }
 
-/////////////////////////////////////////////////////////////////////
-int 
-PySimple2::sendSelf(int cTag, Channel &theChannel)
-{
-  int res = 0;
-  
-  static Vector data(39);
-  
-  data(0) = this->getTag();
-  data(1) = soilType;
-  data(2) = pult;
-  data(3) = y50;
-  data(4) = drag;
-  data(5) = dashpot;
-  data(6) = yref;
-  data(7) = np;
-  data(8) = Elast;
-  data(9) = nd;
-  data(10)= NFkrig;
 
-  data(11) = CNFpinr;
-  data(12) = CNFpinl;
-  data(13) = CNFyinr;
-  data(14) = CNFyinl;
-  data(15) = CNF_p;
-  data(16) = CNF_y;
-  data(17) = CNF_tang;
 
-  data(18) = CDrag_pin;
-  data(19) = CDrag_yin;
-  data(20) = CDrag_p;
-  data(21) = CDrag_y;
-  data(22) = CDrag_tang;
-
-  data(23) = CClose_yleft;
-  data(24) = CClose_yright;
-  data(25) = CClose_p;
-  data(26) = CClose_y;
-  data(27) = CClose_tang;
-
-  data(28) = CGap_y;
-  data(29) = CGap_p;
-  data(30) = CGap_tang;
-
-  data(31) = CFar_y;
-  data(32) = CFar_p;
-  data(33) = CFar_tang;
-
-  data(34) = Cy;
-  data(35) = Cp;
-  data(36) = Ctangent;
-  data(37) = TyRate;
-
-  data(38) = initialTangent;
-
-  res = theChannel.sendVector(this->getDbTag(), cTag, data);
-  if (res < 0) 
-    opserr << "PySimple2::sendSelf() - failed to send data\n";
-
-  return res;
-}
-
-/////////////////////////////////////////////////////////////////////
-int 
-PySimple2::recvSelf(int cTag, Channel &theChannel, 
-			       FEM_ObjectBroker &theBroker)
-{
-  int res = 0;
-  
-  static Vector data(39);
-  res = theChannel.recvVector(this->getDbTag(), cTag, data);
-  
-  if (res < 0) {
-      opserr << "PySimple2::recvSelf() - failed to receive data\n";
-      CNF_tang = 0; 
-      this->setTag(0);      
-  }
-  else {
-    this->setTag((int)data(0));
-	soilType = (int)data(1);
-	pult     = data(2);
-	y50      = data(3);
-	drag     = data(4);
-	dashpot  = data(5);
-	yref     = data(6);
-	np       = data(7);
-	Elast    = data(8);
-	nd       = data(9);
-	NFkrig   = data(10);
-
-	CNFpinr  = data(11);
-	CNFpinl  = data(12);
-	CNFyinr  = data(13);
-	CNFyinl  = data(14);
-	CNF_p    = data(15);
-	CNF_y    = data(16);
-	CNF_tang = data(17);
-
-	CDrag_pin = data(18);
-	CDrag_yin = data(19);
-	CDrag_p   = data(20);
-	CDrag_y   = data(21);
-	CDrag_tang= data(22);
-
-	CClose_yleft = data(23);
-	CClose_yright= data(24);
-	CClose_p     = data(25);
-	CClose_y     = data(26);
-	CClose_tang  = data(27);
-
-	CGap_y    = data(28);
-	CGap_p    = data(29);
-	CGap_tang = data(30);
-
-	CFar_y    = data(31);
-	CFar_p    = data(32);
-	CFar_tang = data(33);
-
-	Cy        = data(34);
-	Cp        = data(35);
-	Ctangent  = data(36);
-	TyRate    = data(37);
-	
-	initialTangent = data(38);
-
-	// set the trial quantities
-	this->revertToLastCommit();
-  }
-
-  return res;
-}
-
-/////////////////////////////////////////////////////////////////////
 void 
 PySimple2::Print(OPS_Stream &s, int flag)
 {
@@ -893,5 +728,5 @@ PySimple2::Print(OPS_Stream &s, int flag)
 	s << "  dashpot: " << dashpot << endln;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 

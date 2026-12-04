@@ -78,7 +78,6 @@ extern "C" int  OPS_SetDoubleListsOutput(std::vector<std::vector<double>>& data)
 extern "C" int  OPS_SetDoubleDictOutput(std::map<const char*, double>& data);
 extern "C" int  OPS_SetDoubleDictListOutput(std::map<const char*, std::vector<double>>& data);
 
-extern NDMaterial* OPS_GetNDMaterial(int matTag);
 extern SectionForceDeformation* OPS_GetSectionForceDeformation(int secTag);
 extern CrdTransf* OPS_GetCrdTransf(int crdTag);
 

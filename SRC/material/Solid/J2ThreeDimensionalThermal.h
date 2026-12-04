@@ -123,6 +123,5 @@ class J2ThreeDimensionalThermal : public J2PlasticityThermal {
   static Vector stress_vec ;     //stress in vector notation
   static Matrix tangent_matrix ; //material tangent in matrix notation
 
-} ; //end of J2ThreeDimensionalThermal declarations
-
+};
 

@@ -22,7 +22,7 @@
 // $Date: 2011/03/10 22:51:21 $
 // $Source: /usr/local/cvs/OpenSees/SRC/element/shell/ShellMITC4.h,v $
 
-// Written: Leopoldo Tesser, Diego A. Talledo, Véronique Le Corvec
+// Written: Leopoldo Tesser, Diego A. Talledo, Vï¿½ronique Le Corvec
 //
 // Bathe MITC 4 four node shell element with membrane and drill
 // Ref: Dvorkin,Bathe, A continuum mechanics based four node shell
@@ -45,10 +45,10 @@ class ShellMITC4 : public Element {
 
  public:
   
-  //null constructor
-  ShellMITC4( );
-  
-  //full constructor
+  // null constructor
+  ShellMITC4();
+
+  // full constructor
   ShellMITC4( int tag, 
 	          int node1,
 	          int node2,
@@ -67,18 +67,14 @@ class ShellMITC4 : public Element {
     
     //return connected external nodes
     const ID &getExternalNodes( ) ;
-    Node **getNodePtrs( );
+    Node **getNodePtrs();
 
     //return number of dofs
-    int getNumDOF( ) ;
+    int getNumDOF();
 
     //commit state
-    int commitState( ) ;
-    
-    //revert to last commit 
-    int revertToLastCommit( ) ;
-    
-    //revert to start 
+    int commitState() ;
+    int revertToLastCommit() ;
     int revertToStart( ) ;
 
     //print out element data
@@ -108,9 +104,6 @@ class ShellMITC4 : public Element {
 
     Response* setResponse( const char **argv, int argc, OPS_Stream &output );
     int getResponse( int responseID, Information &eleInfo );
-      
-    //plotting 
-    int displaySelf( Renderer &theViewer, int displayMode, float fact );
 
   private : 
 

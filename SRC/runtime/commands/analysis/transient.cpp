@@ -27,7 +27,7 @@
 TransientIntegrator*
 TclCommand_newNewmarkIntegrator(ClientData clientData,
                                 Tcl_Interp* interp, 
-                                Tcl_Size argc, G3_Char ** const argv)
+                                ArgSize argc, G3_Char ** const argv)
 {
 
   if (argc < 4) {
@@ -182,7 +182,7 @@ TclCommand_newNewmarkIntegrator(ClientData clientData,
 }
 
 TransientIntegrator*
-G3Parse_newNewmark1Integrator(ClientData clientData, Tcl_Interp *interp, int argc, TCL_Char ** const argv)
+G3Parse_newNewmark1Integrator(ClientData clientData, Tcl_Interp *interp, ArgSize argc, TCL_Char ** const argv)
 {
   double gamma;
   double beta;

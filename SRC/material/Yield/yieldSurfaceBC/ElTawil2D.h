@@ -1,10 +1,7 @@
 // ElTawil2D.h: interface for the ElTawil class.
 //
 //////////////////////////////////////////////////////////////////////
-
-#if !defined ELTAWIL2D_H
-#define ELTAWIL2D_H
-
+#pragma once
 #include "YieldSurface_BC2D.h"
 
 class ElTawil2D : public YieldSurface_BC2D
@@ -36,5 +33,3 @@ protected:
 	double qy;
 
 };
-
-#endif

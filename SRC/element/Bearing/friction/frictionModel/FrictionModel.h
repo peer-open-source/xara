@@ -29,7 +29,6 @@
 // can be instantiated. It has pure virtual functions which must be
 // implemented in it's derived classes. 
 
-#include <DomainComponent.h>
 #include <MovableObject.h>
 #include <TaggedObject.h>
 #include <Vector.h>
@@ -59,11 +58,8 @@ public:
     
     virtual Response *setResponse(const char **argv, int argc, OPS_Stream &);
     virtual int getResponse(int responseID, Information &);
-    
-    virtual int sendSelf(int commitTag, Channel &) = 0;
-    virtual int recvSelf(int commitTag, Channel &, FEM_ObjectBroker &) = 0;
-    
-    virtual void Print(OPS_Stream &s, int flag = 0) = 0;
+
+    virtual void Print(OPS_Stream &s, int flag) = 0;
     
 protected:
     double trialN;      // trial normal contact force

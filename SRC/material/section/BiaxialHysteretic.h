@@ -69,15 +69,14 @@ public:
  
     SectionForceDeformation *getCopy(void);
     const ID &getType(void);
-    int getOrder (void) const;
+    int getOrder () const;
 
     int sendSelf(int cTag, Channel &theChannel);
-    int recvSelf(int cTag, Channel &theChannel, 
-		 FEM_ObjectBroker &theBroker);
+    int recvSelf(int cTag, Channel &theChannel,  FEM_ObjectBroker &theBroker);
 
     void Print(OPS_Stream &, int flag) final;
 
-    // AddingSensitivity:BEGIN //////////////////////////////////////////
+
     int setParameter(const char **argv, int argc, Parameter &param);
     const Vector & getStressResultantSensitivity(int gradIndex, bool conditional);
     const Vector & getSectionDeformationSensitivity(int gradIndex);

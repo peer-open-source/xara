@@ -34,8 +34,7 @@
 //	Co-Developer: REZA SEPASDAR,
 //	Supervisor: Dr. Mo. R. Banan,
 //-----------------------------------------------------------------------
- 
-#include <elementAPI.h>
+
 #include "RambergOsgoodSteel.h"
 
 
@@ -46,6 +45,7 @@
 
 
 
+#include <elementAPI.h>
 void * OPS_ADD_RUNTIME_VPV(OPS_RambergOsgoodSteel)
 {
   static int numRambergOsgoodSteel = 0;
@@ -73,7 +73,6 @@ void * OPS_ADD_RUNTIME_VPV(OPS_RambergOsgoodSteel)
   }
  
   return new RambergOsgoodSteel(iData[0], dData[0], dData[1], dData[2], dData[3]);
-
 }
 
 

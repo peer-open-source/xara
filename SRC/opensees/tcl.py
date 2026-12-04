@@ -14,7 +14,6 @@
 #===----------------------------------------------------------------------===//
 import os
 import sys
-import uuid
 import json
 import atexit
 import pathlib
@@ -149,7 +148,7 @@ class Interpreter:
                  enable_tk=False):
 
         if echo_error is None:
-            echo_error = os.environ.get("XARA_ECHO_ERROR", False)
+            echo_error = os.environ.get("XARA_ECHO_ERROR", True)
         self._echo_error = echo_error
         self._tcl = _create_interp(verbose=verbose,
                                    preload=preload,
@@ -177,7 +176,7 @@ class Interpreter:
         self._err_file = error_file
         echo_flag = "" if self._echo_error else "-noEcho"
         try:
-            if self._err_file is not None and echo:
+            if self._err_file is not None and echo_error:
                 # Note: The extra braces are needed to escape backslashes on Windows
                 self.eval(f"logFile {{{self._err_file}}} {echo_flag}")
         except:
@@ -196,6 +195,7 @@ class Interpreter:
 
     def __del__(self):
         self.cleanup()
+
 
     def eval(self, string)->str:
         try:
@@ -408,25 +408,50 @@ class ModelRuntime:
 
 @contextmanager
 def _build_extension_env():
+    if os.name != "nt":
+        yield
+        return
+
+    from importlib import metadata
+
+    original_path = os.environ.get("PATH")
     cookies = []
 
-    # Windows and Python >= 3.8
-    if hasattr(os, "add_dll_directory"):
-        for path in os.environ.get("PATH", "").split(os.pathsep):
-
-            if path and pathlib.Path(path).is_absolute() and pathlib.Path(path).is_dir():
-                cookies.append(os.add_dll_directory(path))
     try:
+        try:
+            openmp = metadata.distribution("intel-openmp")
+        except metadata.PackageNotFoundError:
+            # Conda and system installations may already provide the runtime.
+            pass
+        else:
+            for entry in openmp.files or ():
+                if entry.name.lower() == "libiomp5md.dll":
+                    dll = pathlib.Path(openmp.locate_file(entry)).resolve()
+                    if dll.is_file():
+                        os.environ["PATH"] = str(dll.parent)
+                        if original_path:
+                            os.environ["PATH"] += os.pathsep + original_path
+                        break
+
+        if hasattr(os, "add_dll_directory"):
+            for path in os.environ.get("PATH", "").split(os.pathsep):
+                if path and pathlib.Path(path).is_absolute() and pathlib.Path(path).is_dir():
+                    cookies.append(os.add_dll_directory(path))
         yield
 
     finally:
+        if original_path is None:
+            os.environ.pop("PATH", None)
+        else:
+            os.environ["PATH"] = original_path
         for cookie in cookies:
             cookie.close()
 
-def _find_openseesrt():
-    if "OPENSEESRT_LIB" in os.environ and len(os.environ["OPENSEESRT_LIB"]):
-        libOpenSeesRT_path = pathlib.Path(os.environ["OPENSEESRT_LIB"])
-        return libOpenSeesRT_path.parents[0], libOpenSeesRT_path
+def _find_xara_rt():
+    for evar in "XARA_RT", "OPENSEESRT_LIB":
+        if evar in os.environ and len(os.environ[evar]):
+            libOpenSeesRT_path = pathlib.Path(os.environ[evar])
+            return libOpenSeesRT_path.parents[0], libOpenSeesRT_path
 
     op_sys = platform.system()
     ext = {
@@ -444,11 +469,11 @@ def _find_openseesrt():
 
     return libOpenSeesRT_path.parents[0], libOpenSeesRT_path
 
-resolve_library = _find_openseesrt
+resolve_library = _find_xara_rt
 
 def _create_interp(verbose=False, tcl_lib=None, preload=True, enable_tk=False):
 
-    install_dir, libOpenSeesRT_path = _find_openseesrt()
+    install_dir, libOpenSeesRT_path = _find_xara_rt()
 
     if verbose:
         print(f"OpenSeesRT: {libOpenSeesRT_path}", file=sys.stderr)

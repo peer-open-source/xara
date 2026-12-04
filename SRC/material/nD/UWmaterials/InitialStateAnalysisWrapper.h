@@ -26,10 +26,6 @@
 
 // Description: This file contains the class definition for InitialStateAnalysisWrapper.
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <math.h>
-
 #include <NDMaterial.h>
 #include <Matrix.h>
 #include <Vector.h>
@@ -39,69 +35,66 @@ namespace OpenSees {
 
 class InitialStateAnalysisWrapper : public NDMaterial
 {
-	public:
+public:
 
-		// full constructor
-		InitialStateAnalysisWrapper(int tag, NDMaterial &mainMat, int ndim);
+	// full constructor
+	InitialStateAnalysisWrapper(int tag, NDMaterial &mainMat, int ndim);
 
-		// null constructor
-		InitialStateAnalysisWrapper();
+	// null constructor
+	InitialStateAnalysisWrapper();
 
-		// destructor
-		~InitialStateAnalysisWrapper();
+	// destructor
+	~InitialStateAnalysisWrapper();
 
-		int commitState(void);
-		int revertToLastCommit(void);
-		int revertToStart(void);
-		
-		// set the strain to be sent to the main material
-		int setTrialStrain(const Vector &strain_from_element);
+	int commitState();
+	int revertToLastCommit();
+	int revertToStart();
+	
+	// set the strain to be sent to the main material
+	int setTrialStrain(const Vector &strain_from_element);
 
-		// get mass density from main material
-		double getRho(void);
+	// get mass density from main material
+	double getRho();
 
-		// send back strain
-		const Vector& getStrain();
-		// send back stress
-		const Vector& getStress();
-		// send back the tangent
-		const Matrix& getTangent();
-		const Matrix& getInitialTangent();
+	// send back strain
+	const Vector& getStrain();
+	// send back stress
+	const Vector& getStress();
+	// send back the tangent
+	const Matrix& getTangent();
+	const Matrix& getInitialTangent();
 
-		NDMaterial *getCopy(const char *type);
-		NDMaterial *getCopy(void);
-		const char *getType(void) const;
-		int getOrder(void) const;
+	NDMaterial *getCopy(const char *type);
+	NDMaterial *getCopy();
+	const char *getType() const;
+	int getOrder() const;
 
-		Response *setResponse (const char **argv, int argc, OPS_Stream &output);
-    	int getResponse (int responseID, Information &matInformation);
+	Response *setResponse (const char **argv, int argc, OPS_Stream &output);
+	int getResponse (int responseID, Information &matInformation);
 
-    	int sendSelf(int commitTag, Channel &theChannel);  
-    	int recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker); 
-
-    	void Print(OPS_Stream &s, int flag =0);
+	void Print(OPS_Stream &s, int flag);
 
 	int setParameter(const char **argv, int argc, Parameter &param);
 	int updateParameter(int responseID, Information &eleInformation);
 	
 	friend class PyLiq1;
 	friend class TzLiq1;
-	friend class QzLiq1; // Sumeet
+	friend class QzLiq1;
 
 	int getMainClassTag();           // sends class tag of main material object
 	
- protected:
-	
+protected:
+
 	NDMaterial *theMainMaterial;     // pointer to main material object
 
-		//int getMainClassTag();           // sends class tag of main material object
+	//int getMainClassTag();           // sends class tag of main material object
 
-		// input variables
-		int mDIM;                        // number of dimensions in problem
-		
-		// member variables
-		Vector mEpsilon_o;               // initial strain stored here
-		Vector mStrain;                  // strain sent to the main material
+	// input variables
+	int mDIM;                        // number of dimensions in problem
+	
+	// member variables
+	Vector mEpsilon_o;               // initial strain stored here
+	Vector mStrain;                  // strain sent to the main material
 };
 
 } // namespace OpenSees

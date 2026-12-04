@@ -78,8 +78,7 @@ class FourNodeQuadWithSensitivity : public Element
     int recvSelf(int commitTag, Channel &, FEM_ObjectBroker &);
     void Print(OPS_Stream &, int flag) final;
 
-    Response *setResponse(const char **argv, int argc,
-			  OPS_Stream &s);
+    Response *setResponse(const char **argv, int argc,OPS_Stream &s);
     int getResponse(int responseID, Information &eleInformation);
 
 // AddingSensitivity:BEGIN //////////////////////////////////////////
@@ -96,7 +95,7 @@ class FourNodeQuadWithSensitivity : public Element
     // RWB; PyLiq1 & TzLiq1 need to see the excess pore pressure and initial stresses.
     friend class PyLiq1;
     friend class TzLiq1;
-    friend class QzLiq1; // Sumeet
+    friend class QzLiq1;
 
   private:
     // private attributes - a copy for each object of the class

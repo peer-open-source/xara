@@ -17,73 +17,61 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
-// $Revision$
-// $Date$
-// $Source$
-
+//
 // Description: This file contains the class definition for 
 // MinMaxNDMaterial.  MinMaxNDMaterial wraps an NDMaterial
 // and imposes an initial strain
 //
 // MHS
-
-
-#ifndef MinMaxNDMaterial_h
-#define MinMaxNDMaterial_h
-
+//
+#pragma once
 #include <NDMaterial.h>
 #include <Vector.h>
 
 class MinMaxNDMaterial : public NDMaterial
 {
   public:
-  MinMaxNDMaterial(int tag, NDMaterial &material, double epsmin, double epsmax);
+    MinMaxNDMaterial(int tag, NDMaterial &material, double epsmin, double epsmax);
     MinMaxNDMaterial();
     ~MinMaxNDMaterial();
-    
-    const char *getClassType(void) const { return "MinMaxNDMaterial"; }
+
+    const char *getClassType() const override { return "MinMaxNDMaterial"; }
 
     int setTrialStrain(const Vector &strain); 
     int setTrialStrain(const Vector &strain, const Vector &rate); 
     int setTrialStrainIncr(const Vector &strain); 
     int setTrialStrainIncr(const Vector &strain, const Vector &rate); 
 
-    const Vector &getStress(void);
-    const Vector &getStrain(void);          
+    const Vector &getStress() override;
+    const Vector &getStrain() override; 
 
-    const Matrix &getTangent(void);
-    const Matrix &getInitialTangent(void);
+    const Matrix &getTangent() override;
+    const Matrix &getInitialTangent();
 
-    int commitState(void);
-    int revertToLastCommit(void);
-    int revertToStart(void);
+    int commitState() override;
+    int revertToLastCommit() override;
+    int revertToStart() override;
 
-    // send mass density to element in dynamic analysis
-    double getRho(void);
+    double getRho() override;
 
-    NDMaterial *getCopy(void);
+    NDMaterial *getCopy();
     NDMaterial *getCopy(const char *type);
-    const char *getType(void) const;
-    int getOrder(void) const;
+    const char *getType() const;
+    int getOrder() const;
 
-    int sendSelf(int commitTag, Channel &theChannel);
-    int recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker);    
-    
-    void Print(OPS_Stream &s, int flag =0);
+    void Print(OPS_Stream &s, int flag);
     
     int setParameter(const char **argv, int argc, Parameter &param);
     int updateParameter(int parameterID, Information& info);
 
     Response* setResponse(const char** argv, int argc, OPS_Stream& output);
 
-    // AddingSensitivity:BEGIN //////////////////////////////////////////
+    // AddingSensitivity
     const Vector &getStressSensitivity(int gradIndex, bool conditional);
     int commitSensitivity(const Vector &depsdh, int gradIndex, int numGrads);
-    // AddingSensitivity:END ///////////////////////////////////////////
 
-  private:
-    NDMaterial *theMaterial;
+private:
+  NDMaterial *theMaterial;
 
   double minStrain;
   double maxStrain;
@@ -94,7 +82,3 @@ class MinMaxNDMaterial : public NDMaterial
   enum type {PlaneStress2d = 1, BeamFiber = 2, BeamFiber2d = 3, BeamFiber2dPS = 4, PlateFiber = 5, ThreeDimensional = 6};
   type myType;
 };
-
-
-#endif
-

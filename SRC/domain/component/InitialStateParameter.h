@@ -32,10 +32,7 @@ class InitialStateParameter : public Parameter
 
   virtual ~InitialStateParameter();
 
-  virtual void Print(OPS_Stream &s, int flag =0);
-  
-  virtual int sendSelf(int commitTag, Channel &theChannel);  
-  virtual int recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker);
+  virtual void Print(OPS_Stream &s, int flag);
 
   virtual void setDomain(Domain *theDomain);
 

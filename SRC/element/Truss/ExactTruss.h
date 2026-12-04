@@ -26,7 +26,8 @@
 #include <Node.h>
 
 
-class ExactTruss : public Element {
+class ExactTruss : public Element 
+{
 public:
   ExactTruss(int tag, int dim, 
              int Nd1, int Nd2, 
@@ -39,15 +40,14 @@ public:
   ~ExactTruss();
 
   const char*
-  getClassType() const
-  {
+  getClassType() const final {
     return "ExactTruss";
   }
 
   // public methods to obtain information about dof & connectivity
-  int getNumExternalNodes() const override;
-  const ID& getExternalNodes();
-  Node** getNodePtrs();
+  int getNumExternalNodes() const final;
+  const ID& getExternalNodes() final;
+  Node** getNodePtrs() final;
 
   int getNumDOF() override;
   void setDomain(Domain* theDomain);

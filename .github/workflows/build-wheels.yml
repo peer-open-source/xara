@@ -1,0 +1,284 @@
+name: Build wheels
+
+# To fix only the build recipe, select its branch in Run workflow and supply
+# the SAME source_ref printed by the original build's summary.
+on:
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: "Package commit/tag/branch (blank = selected workflow commit; reuse its resolved SHA for retries)"
+        type: string
+        default: ""
+      platform:
+        description: "Platform to build"
+        type: choice
+        default: all
+        options:
+          - all
+          - linux-x86_64
+          - macos-arm64
+          - macos-x86_64
+          - windows-x86_64
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    name: Resolve source and targets
+    runs-on: ubuntu-24.04
+    outputs:
+      source_sha: ${{ steps.plan.outputs.source_sha }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.source_ref || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Resolve immutable source and build matrix
+        id: plan
+        shell: python
+        env:
+          SELECTED_PLATFORM: ${{ inputs.platform }}
+        run: |
+          import json
+          import os
+          import subprocess
+          import tomllib
+          from pathlib import Path
+
+          platforms = {
+              "linux-x86_64": ("ubuntu-24.04", "x86_64"),
+              "macos-arm64": ("macos-15", "arm64"),
+              "macos-x86_64": ("macos-15-intel", "x86_64"),
+              "windows-x86_64": ("windows-2022", "AMD64"),
+          }
+          platform = os.environ["SELECTED_PLATFORM"]
+          assert platform == "all" or platform in platforms, platform
+          matrix = [
+              {"platform": target, "os": runner, "arch": arch}
+              for target, (runner, arch) in platforms.items()
+              if platform in ("all", target)
+          ]
+          sha = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+          project = tomllib.loads(Path("pyproject.toml").read_text())["project"]
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              output.write(f"source_sha={sha}\n")
+              output.write("matrix=" + json.dumps({"include": matrix}) + "\n")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+              summary.write(f"Package: **{project['name']} {project['version']}**\n\n")
+              summary.write(f"Source commit: `{sha}` — reuse this as `source_ref` when rebuilding.\n\n")
+              summary.write(f"Build run ID: `{os.environ['GITHUB_RUN_ID']}`\n\n")
+              summary.write(f"Selected targets: {len(matrix)}.\n")
+
+  build-wheels:
+    name: Wheel (${{ matrix.platform }})
+    needs: prepare
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+    env:
+      # Build once per platform using Python 3.13.
+      CIBW_BUILD: "cp313-*"
+      CIBW_SKIP: "*-musllinux*"
+      CIBW_TEST_SKIP: "*"
+      CIBW_ARCHS: ${{ matrix.arch }}
+      CIBW_BUILD_FRONTEND: build
+      CIBW_CONFIG_SETTINGS: '--build-option=build_ext --build-option=--parallel=3'
+      CIBW_BEFORE_BUILD: 'python -m pip install "cmake>=3.24,<4"'
+      XARA_BUILD: local
+      CMAKE_GENERATOR: Ninja
+      MACOSX_DEPLOYMENT_TARGET: "15.0"
+      CIBW_ENVIRONMENT_LINUX: 'XARA_BUILD=local CMAKE_GENERATOR=Ninja'
+      CIBW_BEFORE_BUILD_LINUX: 'python -m pip install "cmake>=3.24,<4" ninja && ninja --version'
+      CIBW_CONFIG_SETTINGS_LINUX: >-
+        --build-option=build_ext --build-option=--parallel=3
+        --build-option=-DTCL_INCLUDE_DIRS=/usr/include
+      CIBW_BEFORE_ALL_LINUX: >-
+        yum install -y epel-release &&
+        yum install -y tcl-devel mysql-devel openblas-devel openblas-static
+      CIBW_REPAIR_WHEEL_COMMAND_LINUX: 'auditwheel repair -w {dest_dir} {wheel}'
+      CIBW_BEFORE_BUILD_WINDOWS: 'python -m pip install "cmake>=3.24,<4"'
+      # CIBW_REPAIR_WHEEL_COMMAND_WINDOWS: >-
+      #   delvewheel repair --analyze-existing -w {dest_dir} {wheel}
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.prepare.outputs.source_sha }}
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Set up build driver Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: Install macOS libraries and Fortran compiler
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          brew install gcc openblas tcl-tk@8 libomp ninja
+          export WHEEL_GCC_PREFIX="$(brew --prefix gcc)"
+          export WHEEL_TCL_PREFIX="$(brew --prefix tcl-tk@8)"
+          export WHEEL_BLAS_PREFIX="$(brew --prefix openblas)"
+          python - <<'PY'
+          import os
+          from pathlib import Path
+
+          gcc = Path(os.environ["WHEEL_GCC_PREFIX"])
+          tcl = Path(os.environ["WHEEL_TCL_PREFIX"])
+          blas = Path(os.environ["WHEEL_BLAS_PREFIX"])
+          fc = sorted((gcc / "bin").glob("gfortran-[0-9]*"))[-1]
+          tcl_include = min((tcl / "include").rglob("tcl.h"), key=lambda p: len(str(p))).parent
+          defines = ";".join([
+              f"TCL_INCLUDE_DIRS={tcl_include}",
+              f"TCL_INCLUDE_PATH={tcl_include}",
+              f"TCL_LIBRARY={tcl}/lib/libtcl8.6.dylib",
+              f"TCL_STUB_LIBRARY={tcl}/lib/libtclstub8.6.a",
+              f"BLAS_LIBRARIES={blas}/lib/libopenblas.dylib",
+              f"LAPACK_LIBRARIES={blas}/lib/libopenblas.dylib",
+          ])
+          with open(os.environ["GITHUB_ENV"], "a") as env:
+              env.write(f"FC={fc}\n")
+              env.write('CIBW_CONFIG_SETTINGS_MACOS=--build-option=build_ext '
+                        f'--build-option=--parallel=3 --build-option="-D{defines}"\n')
+          PY
+
+      - name: Set up MSVC
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: amd64
+
+      - name: Set up Windows build environment
+        if: runner.os == 'Windows'
+        uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          use-mamba: true
+          activate-environment: ifx
+          python-version: "3.13"
+          # auto-activate-base: false
+
+      - name: Install Intel Fortran, MKL, and Tcl
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: |
+          call "%CONDA%\condabin\conda.bat" activate ifx
+          if errorlevel 1 exit /b 1
+          rem CALL also returns if mamba is provided through a batch wrapper.
+          call mamba --version
+          if errorlevel 1 exit /b 1
+          call "%CONDA%\condabin\conda.bat" config --show channels channel_priority pinned_packages
+          if errorlevel 1 exit /b 1
+          call mamba install -y -c https://software.repos.intel.com/python/conda/ -c conda-forge "cmake<4" ninja tk=8.6 ifx_win-64 mkl-devel mkl-static
+          if errorlevel 1 exit /b 1
+          call "%CONDA%\condabin\conda.bat" list --show-channel-urls
+          if errorlevel 1 exit /b 1
+          ifx /QV
+          if errorlevel 1 exit /b 1
+          echo CONDA_PREFIX=%CONDA_PREFIX%>> "%GITHUB_ENV%"
+          echo CMAKE_TOOLCHAIN_FILE=%GITHUB_WORKSPACE%\ifx_static_toolchain.cmake>> "%GITHUB_ENV%"
+          echo MKLROOT=%CONDA_PREFIX%\Library>> "%GITHUB_ENV%"
+          echo INCLUDE=%CONDA_PREFIX%\opt\compiler\include\intel64;%INCLUDE%>> "%GITHUB_ENV%"
+          echo LIB=%CONDA_PREFIX%\Library\lib;%LIB%>> "%GITHUB_ENV%"
+          echo %CONDA_PREFIX%\Library\bin>> "%GITHUB_PATH%"
+          echo %CONDA_PREFIX%\opt\compiler\bin>> "%GITHUB_PATH%"
+
+      - name: Configure Windows CMake
+        if: runner.os == 'Windows'
+        shell: python
+        run: |
+          import os
+          from pathlib import Path
+
+          prefix = Path(os.environ["CONDA_PREFIX"]).as_posix()
+          defines = ";".join([
+              f"MKL_ROOT={prefix}/Library",
+              f"TCL_INCLUDE_DIRS={prefix}/Library/include",
+              f"TCL_INCLUDE_PATH={prefix}/Library/include",
+              f"TCL_LIBRARY={prefix}/Library/lib/tcl86t.lib",
+              f"TCL_STUB_LIBRARY={prefix}/Library/lib/tclstub86.lib",
+              f"CMAKE_REQUIRED_INCLUDES={prefix}/opt/compiler/include/intel64",
+          ])
+          with open(os.environ["GITHUB_ENV"], "a") as env:
+              jobs = os.cpu_count() or 1
+              print(f"Building with {jobs} parallel jobs on this Windows runner")
+              env.write('CIBW_CONFIG_SETTINGS_WINDOWS=--build-option=build_ext '
+                        f'--build-option=--parallel={jobs} --build-option="-D{defines}"\n')
+
+      - name: Build and repair wheels
+        uses: pypa/cibuildwheel@v3.3.0
+        with:
+          output-dir: wheelhouse
+
+      - name: Retag the wheel for supported CPython versions
+        shell: python
+        run: |
+          import subprocess
+          import sys
+          import zipfile
+          from pathlib import Path
+
+          wheels = list(Path("wheelhouse").glob("*.whl"))
+          assert len(wheels) == 1, f"Expected one repaired wheel: {wheels}"
+          with zipfile.ZipFile(wheels[0]) as archive:
+              # Explicit extension filenames indicate a Python ABI-dependent wheel.
+              extensions = [n for n in archive.namelist()
+                            if n.endswith(".pyd") or ".cpython-" in n or ".abi3." in n]
+              if extensions:
+                  raise RuntimeError(f"Cannot use ABI-independent tags: {extensions}")
+          subprocess.run([sys.executable, "-m", "pip", "install", "wheel"], check=True)
+          subprocess.run([sys.executable, "-m", "wheel", "tags", "--remove",
+                          "--python-tag=cp310.cp311.cp312.cp313", "--abi-tag=none",
+                          str(wheels[0])], check=True)
+
+      - name: Record wheel provenance
+        shell: python
+        env:
+          WHEEL_PLATFORM: ${{ matrix.platform }}
+          SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
+        run: |
+          import hashlib
+          import json
+          import os
+          import tomllib
+          from pathlib import Path
+
+          wheels = list(Path("wheelhouse").glob("*.whl"))
+          assert len(wheels) == 1, f"Expected one wheel, found {wheels}"
+          wheel = wheels[0]
+          project = tomllib.loads(Path("pyproject.toml").read_text())["project"]
+          manifest = {
+              "schema": 3,
+              "repository": os.environ["GITHUB_REPOSITORY"],
+              "source_sha": os.environ["SOURCE_SHA"],
+              "project": project["name"],
+              "version": project["version"],
+              "platform": os.environ["WHEEL_PLATFORM"],
+              "python_tags": ["cp310", "cp311", "cp312", "cp313"],
+              "filename": wheel.name,
+              "sha256": hashlib.sha256(wheel.read_bytes()).hexdigest(),
+              "run_id": int(os.environ["GITHUB_RUN_ID"]),
+              "run_attempt": int(os.environ["GITHUB_RUN_ATTEMPT"]),
+              "workflow_sha": os.environ["GITHUB_SHA"],
+          }
+          Path("wheelhouse/manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+              summary.write(f"Built `{wheel.name}` from `{manifest['source_sha']}`.\n\n")
+              summary.write(f"Use build run ID `{manifest['run_id']}` in Test wheels.\n")
+
+      # Attempt-qualified names preserve previous successes on partial reruns.
+      - name: Upload candidate wheel and manifest
+        uses: actions/upload-artifact@v7
+        with:
+          name: wheels-${{ matrix.platform }}-attempt-${{ github.run_attempt }}
+          path: wheelhouse/
+          if-no-files-found: error
+          retention-days: 90

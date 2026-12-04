@@ -2,17 +2,15 @@
 #include <iostream>
 #include <string>
 #include <vector>
-#include <stdio.h> 
 #include <stdlib.h> 
 #include <math.h> 
 #include <algorithm>
 #include <cstdlib>
-
+#include <Constants.h>
 #include "MultiSurfCrack2D.h"
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <MaterialResponse.h>
 #define ND_TAG_MultiSurfCrack2D 2020
+
 #include <elementAPI.h>
 
 
@@ -37,7 +35,6 @@ void* OPS_ADD_RUNTIME_VPV(OPS_MultiSurfCrack2D)
 	numdata = 21;
 	if (OPS_GetDoubleInput(&numdata, data) < 0) {
 		opserr << "WARNING invalid double inputs" << endln;
-		opserr << "MultiSurfCrack2D: " << tag << endln;
 		return 0;
 	}
 
@@ -47,7 +44,6 @@ void* OPS_ADD_RUNTIME_VPV(OPS_MultiSurfCrack2D)
 		numdata = 1;
 		if (OPS_GetIntInput(&numdata, &path) < 0) {
 			opserr << "WARNING invalid int input" << endln;
-			opserr << "MultiSurfCrack2D: " << tag << endln;
 			return 0;
 		}
 	}
@@ -667,17 +663,19 @@ void MultiSurfCrack2D::setvcimax()
 }
 
 
-double MultiSurfCrack2D::get_w_tilde()
+double 
+MultiSurfCrack2D::get_w_tilde()
 {
-	double w = strain_current[0] + w_res;													// total crack width
-	double pi = 2 * std::acos(0.0);
+	using Xara::Constants::pi;
+	double w = strain_current[0] + w_res;
 	double w_tilde = std::max(0.0, w) + 8 / (3 * pi) * std::sin(theta_tilde) * sDAM;		// effective crack width, including sliding damage
 
 	return w_tilde;
 }
 
 
-double MultiSurfCrack2D::get_postPeakCompressionSoftening()
+double 
+MultiSurfCrack2D::get_postPeakCompressionSoftening()
 {
 	// Softening Modulus (MPa/mm) -- positive valued
 	double Ecp = 100.0;				
@@ -1177,7 +1175,8 @@ const Vector& MultiSurfCrack2D::getStrain()
 }
 
 
-const Vector& MultiSurfCrack2D::getStress()
+const Vector& 
+MultiSurfCrack2D::getStress()
 {
 	if (verbose)
 	{
@@ -1192,7 +1191,8 @@ const Vector& MultiSurfCrack2D::getStress()
 }
 
 
-const Matrix& MultiSurfCrack2D::getTangent()
+const Matrix& 
+MultiSurfCrack2D::getTangent()
 {
 	if (verbose)
 		opserr << "MultiSurfCrack2D::getTangent()" << endln;
@@ -1200,13 +1200,12 @@ const Matrix& MultiSurfCrack2D::getTangent()
 	// want units of Force/Disp for zLND element tangent, so multiply by this crack element's area
 	tangentF = tangent_current * Acr;
 
-	//opserr << " matTangent: [[" << tangentF(0, 0) << ", " << tangentF(0, 1) << "],[" << tangentF(1, 0) << ", " << tangentF(1, 1) << "]]" << endln;
-	
 	return tangentF;
 }
 
 
-const Matrix& MultiSurfCrack2D::getInitialTangent()
+const Matrix& 
+MultiSurfCrack2D::getInitialTangent()
 {
 	// multiply by this crack element's area to get units of Force/Disp
 	tangentF = tangent_elastic_loading_initial * Acr;
@@ -1215,7 +1214,8 @@ const Matrix& MultiSurfCrack2D::getInitialTangent()
 }
 
 
-int MultiSurfCrack2D::revertToStart()
+int 
+MultiSurfCrack2D::revertToStart()
 {
 	// ToDo: update to handle built-in stresses
 	stress_current.Zero();
@@ -1239,7 +1239,9 @@ int MultiSurfCrack2D::revertToStart()
 }
 
 
-NDMaterial* MultiSurfCrack2D::getCopy() {
+NDMaterial* 
+MultiSurfCrack2D::getCopy() 
+{
 
 	MultiSurfCrack2D* theCrackMaterial = new MultiSurfCrack2D(this->getTag(),
 										tangent_elastic_loading_initial,
@@ -1248,16 +1250,16 @@ NDMaterial* MultiSurfCrack2D::getCopy() {
 										rho_act,mu,chi_act,zeta,kappa,theta_tilde,
 										strain_committed[0]+w_res,criticalPath);
 	return theCrackMaterial;
-};
+}
 
 
 NDMaterial* MultiSurfCrack2D::getCopy(const char* type) {
 
-	// This crack model is limited to 2D and meant for use with zLND element -- warn users if type != "PlaneStrain2D", which comes from zeroLengthND element parsing
+	// This crack model is limited to 2D and meant for use with zLND element;
+	// warn users if type != "PlaneStrain2D", which comes from zeroLengthND element parsing
 
-	if (strcmp(type, "PlaneStrain2D") != 0)
-	{
-		opserr << "WARNING: element must be of type PlaneStrain2D to handle crack material " << endln;
+	if (strcmp(type, "PlaneStrain") != 0) {
+		opserr << "WARNING: element must be of type PlaneStrain to handle crack material " << "\n";
 	}
 
 	MultiSurfCrack2D* theCrackMaterial = new MultiSurfCrack2D(this->getTag(),
@@ -1267,136 +1269,16 @@ NDMaterial* MultiSurfCrack2D::getCopy(const char* type) {
 										rho_act,mu,chi_act,zeta,kappa,theta_tilde,
 										strain_committed[0]+w_res,criticalPath);
 	return theCrackMaterial;
-};
-
-
-int MultiSurfCrack2D::sendSelf(int commitTag, Channel& theChannel)
-{
-	int res = 0;
-
-	static Vector data(16+2+2+2+4+1);
-
-	data(0) = this->getTag();
-
-	// package up elastic stiffness components in both loading and unloading
-	//data(1) = tangent_elastic_loading_initial(0, 0);
-	//data(2) = tangent_elastic_loading_initial(0, 1);
-	//data(3) = tangent_elastic_loading_initial(1, 0);
-	//data(4) = tangent_elastic_loading_initial(1, 1);
-	//data(5) = tangent_elastic_unloading_initial(0, 0);
-	//data(6) = tangent_elastic_unloading_initial(0, 1);
-	//data(7) = tangent_elastic_unloading_initial(1, 0);
-	//data(8) = tangent_elastic_unloading_initial(1, 1);
-	// 
-	// package up concrete properties to be able to define size of yield surface
-	data(1) = fc;
-	data(2) = ag;
-	data(3) = fcl;
-	// package up crack area to convert stress --> force for use with zLND ele
-	data(4) = Acr;
-	// package up model parameters
-	data(5) = rho_lok;
-	data(6) = chi_lok;
-	data(7) = rho_act;
-	data(8) = mu;
-	data(9) = chi_act;
-	data(10) = zeta;
-	data(11) = kappa;
-	data(12) = theta_tilde;
-	// package up slip history variables
-	data(13) = sMAX;
-	data(14) = sMIN;
-	data(15) = sDAM;
-
-	// need to also recreate current stress and strain state
-	for (int i = 0; i < 2; i++) {
-		data(16 +     i) = strain_committed[i];
-		data(16 + 2 + i) = strain_plastic_committed[i];
-		data(16 + 4 + i) = stress_committed[i];
-	}
-	
-	// package up current tangent
-	data(16+6) = tangent_committed(0, 0);
-	data(16+6+1) = tangent_committed(0, 1);
-	data(16+6+2) = tangent_committed(1, 0);
-	data(16+6+3) = tangent_committed(1, 1);
-
-	data(16+6+4) = criticalPath;
-
-	res = theChannel.sendVector(this->getDbTag(), commitTag, data);
-	if (res < 0)
-		opserr << "Crack::sendSelf() - failed to send data" << endln;
-
-	return res;
 }
 
 
-int MultiSurfCrack2D::recvSelf(int commitTag, Channel& theChannel, FEM_ObjectBroker& theBroker)
+void
+MultiSurfCrack2D::Print(OPS_Stream& s, int flag)
 {
-	static Vector data(16+2+2+2+4+1);
-	if (theChannel.recvVector(this->getDbTag(), commitTag, data) < 0) {
-		opserr << "Crack::recvSelf - failed to recv vector from channel\n";
-		return -1;
+	if (flag == OPS_PRINT_PRINTMODEL_JSON) {
+		this->NDMaterial::Print(s, flag);
+		return;
 	}
-
-	this->setTag((int)data(0));
-	 
-	//tangent_elastic_loading_initial(0, 0) = data(1);
-	//tangent_elastic_loading_initial(0, 1) = data(2);
-	//tangent_elastic_loading_initial(1, 0) = data(3);
-	//tangent_elastic_loading_initial(1, 1) = data(4);
-	//tangent_elastic_unloading_initial(0, 0) = data(5);
-	//tangent_elastic_unloading_initial(0, 1) = data(6);
-	//tangent_elastic_unloading_initial(1, 0) = data(7);
-	//tangent_elastic_unloading_initial(1, 1) = data(8);
-
-	fc = data(1);
-	ag = data(2);
-	fcl = data(3);
-	Acr = data(4);
-	rho_lok = data(5);
-	chi_lok = data(6);
-	rho_act = data(7);
-	mu = data(8);
-	chi_act = data(9);
-	zeta = data(10);
-	kappa = data(11);
-	theta_tilde = data(12);
-	sMAX = data(13);
-	sMIN = data(14);
-	sDAM = data(15);
-
-	for (int i = 0; i < 2; i++) {
-		strain_committed[i] = data(16 + i);
-		strain_plastic_committed[i] = data(16 + 2 + i);
-		stress_committed[i] = data(16 + 4 + i);
-	}
-
-	tangent_committed(0, 0) = data(16 + 6);
-	tangent_committed(0, 1) = data(16 + 6 + 1);
-	tangent_committed(1, 0) = data(16 + 6 + 2);
-	tangent_committed(1, 1) = data(16 + 6 + 3);
-
-	criticalPath = (int)data(16+6+4);
-
-	// set trial values to committed values
-	strain_current = strain_committed;
-	strain_plastic_current = strain_plastic_committed;
-	stress_current = stress_committed;
-	tangent_current = tangent_committed;
-
-	// also set current value of cohesion
-	this->setvcimax();
-
-	// re-initialize flow direction
-	this->updateFlowDir();
-
-	return 0;
-}
-
-
-void MultiSurfCrack2D::Print(OPS_Stream& s, int flag)
-{
 	s << "MultiSurfCrack2D Material tag: " << this->getTag() << endln;
 	s << " ...printout not yet implemented ";
 }

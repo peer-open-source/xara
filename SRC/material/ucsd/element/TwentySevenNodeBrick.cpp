@@ -29,8 +29,6 @@
 #include <Domain.h>
 #include <string.h>
 #include <Information.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <ElementResponse.h>
 
 #include <TwentySevenNodeBrick.h>
@@ -47,6 +45,7 @@ Vector InfoPlastic(FixedOrder*FixedOrder*FixedOrder*4+1); //Plastic info
 Vector InfoStress(FixedOrder*FixedOrder*FixedOrder*6+1); //Stress info
 Vector GaussCoord(FixedOrder*FixedOrder*FixedOrder*3+1); //Gauss point coordinates
 Vector Info_pq2(2); //p and q of count/2
+
 //====================================================================
 // Constructor
 //====================================================================
@@ -1252,70 +1251,66 @@ TwentySevenNodeBrick::getMassTensor()
 ////#############################################################################
 
 tensor TwentySevenNodeBrick::stiffness_matrix(const tensor & K)
-  {
+{
 //    int K_dim[] = {20,3,3,20};
 //    tensor K(4,K_dim,0.0);
-    BJmatrix Kmatrix(81,81,0.0);
+  BJmatrix Kmatrix(81,81,0.0);
 
-    int Ki=0;
-    int Kj=0;
+  int Ki=0;
+  int Kj=0;
 
-    for ( int i=1 ; i<=27 ; i++ )
+  for (int i=1 ; i<=27 ; i++ ) {
+    for ( int j=1 ; j<=27 ; j++ )
+    {
+      for ( int k=1 ; k<=3 ; k++ )
       {
-        for ( int j=1 ; j<=27 ; j++ )
-          {
-            for ( int k=1 ; k<=3 ; k++ )
-              {
-                for ( int l=1 ; l<=3 ; l++ )
-                  {
-                    Ki = k+3*(i-1);
-                    Kj = l+3*(j-1);
-                    //::printf("i=%d k=%d  Ki=%d       j=%d l=%d  Kj=%d\n",i,k,Ki,j,l,Kj);
+        for ( int l=1 ; l<=3 ; l++ )
+        {
+          Ki = k+3*(i-1);
+          Kj = l+3*(j-1);
 
-                    Kmatrix.val( Ki , Kj ) = K.cval(i,k,l,j);
-                  }
-              }
-          }
+          Kmatrix.val( Ki , Kj ) = K.cval(i,k,l,j);
+        }
       }
-    return Kmatrix;
+    }
   }
+  return Kmatrix;
+}
 
-//#############################################################################
 
-////#############################################################################
 tensor TwentySevenNodeBrick::mass_matrix(const tensor & M)
-  {
-    //    int K_dim[] = {20,3,3,20};
-    //    tensor K(4,K_dim,0.0);
-    BJmatrix Mmatrix(81,81,0.0);
+{
+  //    int K_dim[] = {20,3,3,20};
+  //    tensor K(4,K_dim,0.0);
+  BJmatrix Mmatrix(81,81,0.0);
 
-    for ( int i=1 ; i<=81 ; i++ )
-      {
-        for ( int j=1 ; j<=81 ; j++ )
-          {
-             Mmatrix.val( i , j ) = M.cval(i,j);
-             //  ::printf("Mi Mj %d %d %+6.2e ",Mi,Mj,Mmatrix.val( Mi , Mj ) );
-          }
-      }
-    return Mmatrix;
-  }
+  for ( int i=1 ; i<=81 ; i++ )
+    {
+      for ( int j=1 ; j<=81 ; j++ )
+        {
+            Mmatrix.val( i , j ) = M.cval(i,j);
+            //  ::printf("Mi Mj %d %d %+6.2e ",Mi,Mj,Mmatrix.val( Mi , Mj ) );
+        }
+    }
+  return Mmatrix;
+}
 ////#############################################################################
 
 ////#############################################################################
 tensor TwentySevenNodeBrick::Jacobian_3D(tensor dh)
-  {
-     tensor N_C = Nodal_Coordinates();
-     tensor Jacobian_3D = dh("ij") * N_C("ik");
-     return Jacobian_3D;
-  }
+{
+    tensor N_C = Nodal_Coordinates();
+    tensor Jacobian_3D = dh("ij") * N_C("ik");
+    return Jacobian_3D;
+}
 
 //#############################################################################
 tensor TwentySevenNodeBrick::Jacobian_3Dinv(tensor dh)
-  {
-     tensor N_C = Nodal_Coordinates();
-     tensor Jacobian_3Dinv = (dh("ij") * N_C("ik")).inverse();
-     return Jacobian_3Dinv;
-  }
+{
+    tensor N_C = Nodal_Coordinates();
+    tensor Jacobian_3Dinv = (dh("ij") * N_C("ik")).inverse();
+    return Jacobian_3Dinv;
+}
 
 
 ////#############################################################################
@@ -3749,29 +3744,26 @@ const Vector TwentySevenNodeBrick::FormEquiBodyForce(void)
 
 
 //=============================================================================
-const Vector &TwentySevenNodeBrick::getResistingForce ()
+const Vector &
+TwentySevenNodeBrick::getResistingForce()
 {
-    int force_dim[] = {27,3};
-    tensor nodalforces(2,force_dim,0.0);
+  int force_dim[] = {27,3};
+  tensor nodalforces(2,force_dim,0.0);
 
-    nodalforces = nodal_forces();
+  nodalforces = nodal_forces();
 
-    //converting nodalforce tensor to vector
-    for (int i = 0; i< nodes_in_brick; i++)
-      for (int j = 0; j < 3; j++)
+  //converting nodalforce tensor to vector
+  for (int i = 0; i< nodes_in_brick; i++)
+    for (int j = 0; j < 3; j++)
   P(i *3 + j) = nodalforces.cval(i+1, j+1);
 
-    //opserr << "P" << P;
-    //opserr << "Q" << Q;
-
-    P = P - Q;
-
-    //opserr << "P-Q" << P;
-    return P;
+  P = P - Q;
+  return P;
 }
 
 //=============================================================================
-const Vector &TwentySevenNodeBrick::getResistingForceIncInertia ()
+const Vector &
+TwentySevenNodeBrick::getResistingForceIncInertia ()
 {
 
   this->getResistingForce();
@@ -3916,20 +3908,6 @@ const Vector &TwentySevenNodeBrick::getResistingForceIncInertia ()
   }
 
   return P;
-}
-
-//=============================================================================
-int TwentySevenNodeBrick::sendSelf (int commitTag, Channel &theChannel)
-{
-     // Not implemtented yet
-     return 0;
-}
-
-//=============================================================================
-int TwentySevenNodeBrick::recvSelf (int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker)
-{
-     // Not implemtented yet
-     return 0;
 }
 
 
@@ -4430,11 +4408,6 @@ Vector TwentySevenNodeBrick::getWeightofGP()
 //  return K;
 //}
 
-//const Matrix&
-//TwentySevenNodeBrick::getSecantStiff ()
-//{
-//  return K;
-//}
 
 //Commented by Xiaoyan     Use the form like Brick3d
 //const Matrix & TwentySevenNodeBrick::getDamp ()
@@ -4569,90 +4542,9 @@ Vector TwentySevenNodeBrick::getWeightofGP()
 //
 //  return P;
 //}
-//
-//const Vector&
-//TwentySevenNodeBrick::getResistingForceIncInertia ()
-//{
-//  // Yet to implement
-//  return P;
-//}
-//
-//
-//
-//void
-//TwentySevenNodeBrick::Print (OPS_Stream &s, int flag)
-//{
-//  s << "TwentySevenNodeBrick, element id:  " << this->getTag() << endln;
-//  s << "Connected external nodes:  " << connectedExternalNodes;
-//  s << "Material model:  " << theMaterial[0][0]->getType() << endln;
-//  s << "Element thickness:  " << thickness << endln;
-//  s << "Element mass density:  " << rho << endln << endln;
-//}
-//
-//
-//int
-//TwentySevenNodeBrick::displaySelf (Renderer &theViewer, int displayMode, float fact)
-//{
-    // first determine the end points of the quad based on
-    // the display factor (a measure of the distorted image)
-    // store this information in 2 3d vectors v1 and v2
-//        const Vector &end1Crd = theNodes[0]->getCrds();
-//        const Vector &end2Crd = theNodes[1]->getCrds();
-//  const Vector &end3Crd = theNodes[2]->getCrds();
-//  const Vector &end4Crd = theNodes[3]->getCrds();
-//  // 5-8 were added by Xiaoyan
-//        const Vector &end5Crd = theNodes[4]->getCrds();
-//        const Vector &end6Crd = theNodes[5]->getCrds();
-//  const Vector &end7Crd = theNodes[6]->getCrds();
-//  const Vector &end8Crd = theNodes[7]->getCrds();
-////---------------------------------------------------------------
-//      const Vector &end1Disp = theNodes[0]->getDisp();
-//  const Vector &end2Disp = theNodes[1]->getDisp();
-//  const Vector &end3Disp = theNodes[2]->getDisp();
-//  const Vector &end4Disp = theNodes[3]->getDisp();
-//
-  // 5-8 were added by Xiaoyan
-//        const Vector &end5Disp = theNodes[4]->getDisp();
-//  const Vector &end6Disp = theNodes[5]->getDisp();
-//  const Vector &end7Disp = theNodes[6]->getDisp();
-//  const Vector &end8Disp = theNodes[7]->getDisp();
-//
-//  Vector v1(3);
-//  Vector v2(3);
-//  Vector v3(3);
-//  Vector v4(3);
-//  //5-8 added by Xiaoyan 07/06/00
-//  Vector v5(3);
-//  Vector v6(3);
-//  Vector v7(3);
-//  Vector v8(3);
-//
-//  for (int i = 0; i < 3; i++)      //Changed from i<2 to i<3, Xiaonyan 07/06/00
-//  {
-//    v1(i) = end1Crd(i) + end1Disp(i)*fact;
-//    v2(i) = end2Crd(i) + end2Disp(i)*fact;
-//    v3(i) = end3Crd(i) + end3Disp(i)*fact;
-//    v4(i) = end4Crd(i) + end4Disp(i)*fact;
-//
-//    //5-8 added by Xiaoyan 07/06/00
-//       v5(i) = end5Crd(i) + end1Disp(i)*fact;
-//    v6(i) = end6Crd(i) + end2Disp(i)*fact;
-//    v7(i) = end7Crd(i) + end3Disp(i)*fact;
-//    v8(i) = end8Crd(i) + end4Disp(i)*fact;
-//  }
-//  int error = 0;
-//
-//  error += theViewer.drawLine (v1, v2, 1.0, 1.0);
-//  error += theViewer.drawLine (v2, v3, 1.0, 1.0);
-//  error += theViewer.drawLine (v3, v4, 1.0, 1.0);
-//  error += theViewer.drawLine (v4, v5, 1.0, 1.0);   // 5-8 added by Xiaoyan 07/06/00
-//  error += theViewer.drawLine (v5, v6, 1.0, 1.0);
-//  error += theViewer.drawLine (v6, v7, 1.0, 1.0);
-//  error += theViewer.drawLine (v7, v8, 1.0, 1.0);
-//  error += theViewer.drawLine (v8, v1, 1.0, 1.0);
-//
-//  return error;
-//}
+
+
+
 // The following are all commented by  Xiaoyan. We use the Brick3D to form these
 
 //

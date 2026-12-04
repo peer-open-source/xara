@@ -44,7 +44,8 @@ Earthquake Engineering & Structural Dynamics, 2013, 42(5): 705-723*/
 class PlateRebarMaterial : public NDMaterial {
 public:
   PlateRebarMaterial();
-  PlateRebarMaterial(int tag, UniaxialMaterial& uniMat, double ang);
+  PlateRebarMaterial(int tag, 
+                     UniaxialMaterial& uniMat, double ang);
 
   virtual ~PlateRebarMaterial();
 
@@ -55,35 +56,23 @@ public:
 
   const char* getType() const;
 
-  //swap history variables
+  // Manage history variables
   int commitState();
-
   int revertToLastCommit();
-
   int revertToStart();
 
-  //get the strain
-  int setTrialStrain(const Vector& strainFromElement);
+  int setTrialStrain(const Vector&);
 
-  //send back the strain
-  const Vector& getStrain();
-
-  //send back the stress
-  const Vector& getStress();
-
-  //send back the tangent
-  const Matrix& getTangent();
+  const Vector& getStrain() override;
+  const Vector& getStress() override;
+  const Matrix& getTangent() override;
 
   const Matrix& getInitialTangent(); // AV Not Sure if it works
 
-  //density
-  double getRho();
 
-  //print out data
+  double getRho() override;
+
   void Print(OPS_Stream& s, int flag);
-
-  int sendSelf(int commitTag, Channel& theChannel);
-  int recvSelf(int commitTag, Channel& theChannel, FEM_ObjectBroker& theBroker);
 
 private:
   UniaxialMaterial* theMat;

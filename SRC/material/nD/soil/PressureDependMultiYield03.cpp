@@ -20,7 +20,6 @@
 #include <MaterialResponse.h>
 #include <Parameter.h>
 #include <string.h>
-#include <elementAPI.h>
 
 int PressureDependMultiYield03::matCount=0;
 int* PressureDependMultiYield03::loadStagex = 0;  //=0 if elastic; =1 if plastic
@@ -65,125 +64,6 @@ Vector PressureDependMultiYield03::workV6(6);
 T2Vector PressureDependMultiYield03::workT2V;
 const	double pi = 3.14159265358979;
 
-void * OPS_ADD_RUNTIME_VPV(OPS_PressureDependMultiYield03)
-{
-    const int numParam = 18;
-    const int totParam = 23;
-    int tag;
-    double param[totParam];
-    param[numParam] = 20;
-    param[numParam + 1] = 1.0;
-    param[numParam + 2] = 0.;
-    param[numParam + 3] = 101.;
-    param[numParam + 4] = 1.73;
-
-    const char* arg[] = {"nd", "rho", "refShearModul", "refBulkModul", "frictionAng",
-                         "peakShearStra", "refPress", "pressDependCoe", "phaseTransformAngle",
-                         "mType", "ca", "cb", "cc", "cd", "ce", "da", "db", "dc",
-                         "numberOfYieldSurf (=20)", "liquefactionParam1=1.0", "liquefactionParam2=0.0",
-                         "Atmospheric pressure (=101)", "cohesi (=1.73)"};
-
-    int argc = OPS_GetNumRemainingInputArgs() + 2;
-    if (argc < (3 + numParam)) {  
-      // 3 refers to "nDMaterial PressureDependMultiYield03  $tag"
-        opserr << "WARNING insufficient arguments\n";
-        opserr << "Want: nDMaterial PressureDependMultiYield03 tag? " << arg[0];
-        opserr << "? "
-               << "\n";
-        opserr << arg[1] << "? " << arg[2] << "? " << arg[3] << "? "
-               << "\n";
-        opserr << arg[4] << "? " << arg[5] << "? " << arg[6] << "? "
-               << "\n";
-        opserr << arg[7] << "? " << arg[8] << "? " << arg[9] << "? "
-               << "\n";
-        opserr << arg[10] << "? " << arg[11] << "? " << arg[12] << "? "
-               << "\n";
-        opserr << arg[13] << "? " << arg[14] << "? " << arg[15] << "? "
-               << "\n";
-        opserr << arg[16] << "? " << arg[17] << "? " << arg[18] << "? "
-               << "\n";
-        opserr << arg[19] << "? " << arg[20] << "? " << arg[21] << "? "
-               << "\n";
-        opserr << arg[22] << "? "
-               << "\n";
-        return 0;
-    }
-
-    int numdata = 1;
-    if (OPS_GetIntInput(&numdata, &tag) < 0) {
-        opserr << "WARNING invalid PressureDependMultiYield03 tag"
-               << "\n";
-        return 0;
-    }
-
-    int in = 22;
-    for (int i = 3; (i < argc && i < in); i++) {
-        if (OPS_GetDoubleInput(&numdata, &param[i - 3]) < 0) {
-            opserr << "WARNING invalid " << arg[i - 3] << "\n";
-            opserr << "nDMaterial PressureDependMultiYield03: " << tag << "\n";
-            return 0;
-        }
-    }
-
-    static double* gredu = 0;
-
-    // user defined yield surfaces
-    if (param[numParam] < 0 && param[numParam] > -100) {
-        param[numParam] = -int(param[numParam]);
-        gredu = new double[int(2 * param[numParam])];
-
-        for (int i = 0; i < 2 * param[numParam]; i++) {
-            if (OPS_GetDoubleInput(&numdata, &gredu[i]) < 0) {
-                opserr << "WARNING invalid " << arg[i - 3]
-                       << "\n";
-                opserr << "nDMaterial PressureIndependMultiYield03: "
-                       << tag << "\n";
-                return 0;
-            }
-        }
-    }
-
-    if (gredu != 0) {
-        for (int i = in + int(2 * param[numParam]); i < argc; i++) {
-          if (OPS_GetDoubleInput(&numdata, &param[i - 3 - int(2 * param[numParam])]) < 0) {
-              opserr << "WARNING invalid "
-                      << arg[i - 3 - int(2 * param[numParam])]
-                      << "\n";
-              opserr << "nDMaterial PressureDependMultiYield03: " << tag << "\n";
-              return 0;
-          }
-        }
-    } else {
-        for (int i = in; i < argc; i++) {
-          if (OPS_GetDoubleInput(&numdata, &param[i - 3]) < 0) {
-            opserr << "WARNING invalid "
-                    << arg[i - 3 - int(2 * param[numParam])]
-                    << "\n";
-            opserr << "nDMaterial PressureDependMultiYield03: " << tag << "\n";
-            return 0;
-          }
-        }
-    }
-
-    PressureDependMultiYield03* temp =
-        new PressureDependMultiYield03(tag,
-                                       param[0], param[1], param[2],
-                                       param[3], param[4], param[5],
-                                       param[6], param[7], param[8],
-                                       param[9], param[10], param[11],
-                                       param[12], param[13], param[14],
-                                       param[15], param[16], param[17],
-                                       param[18], gredu,
-                                       param[19], param[20], param[21],
-                                       param[22]);
-
-    if (gredu != 0) {
-        delete[] gredu;
-        gredu = 0;
-    }
-
-    return temp;
-}
 
 PressureDependMultiYield03::PressureDependMultiYield03 (int tag, int nd,
 						    double r, double refShearModul,
@@ -211,65 +91,65 @@ PressureDependMultiYield03::PressureDependMultiYield03 (int tag, int nd,
    PivotStrainRate(6), PivotStrainRateCommitted(6), check(0)
 {
   if (nd !=2 && nd !=3) {
-    opserr << "FATAL:PressureDependMultiYield03:: dimension error" << endln;
-    opserr << "Dimension has to be 2 or 3, you give nd= " << nd << endln;
+    opserr << "FATAL:PressureDependMultiYield03:: dimension error" << "\n";
+    opserr << "Dimension has to be 2 or 3, you give nd= " << nd << "\n";
    exit(-1);
   }
   if (refShearModul <= 0) {
-    opserr << "FATAL:PressureDependMultiYield03:: refShearModulus <= 0" << endln;
+    opserr << "FATAL:PressureDependMultiYield03:: refShearModulus <= 0" << "\n";
    exit(-1);
   }
   if (refBulkModul <= 0) {
-    opserr << "FATAL:PressureDependMultiYield03:: refBulkModulus <= 0" << endln;
+    opserr << "FATAL:PressureDependMultiYield03:: refBulkModulus <= 0" << "\n";
    exit(-1);
   }
   if (frictionAng <= 0.) {
-    opserr << "FATAL:PressureDependMultiYield03:: frictionAngle <= 0" << endln;
+    opserr << "FATAL:PressureDependMultiYield03:: frictionAngle <= 0" << "\n";
    exit(-1);
   }
   if (frictionAng >= 90.) {
-    opserr << "FATAL:PressureDependMultiYield03:: frictionAngle >= 90" << endln;
+    opserr << "FATAL:PressureDependMultiYield03:: frictionAngle >= 90" << "\n";
    exit(-1);
   }
   if (phaseTransformAng <= 0.) {
-    opserr << "FATAL:PressureDependMultiYield03:: phaseTransformAng "<< phaseTransformAng << "<= 0" << endln;
+    opserr << "FATAL:PressureDependMultiYield03:: phaseTransformAng "<< phaseTransformAng << "<= 0" << "\n";
    exit(-1);
   }
   /*if (phaseTransformAng > frictionAng) {
-    opserr << "WARNING:PressureDependMultiYield03:: phaseTransformAng > frictionAng" << endln;
-    opserr << "Will set phaseTransformAng = frictionAng." <<endln;
+    opserr << "WARNING:PressureDependMultiYield03:: phaseTransformAng > frictionAng" << "\n";
+    opserr << "Will set phaseTransformAng = frictionAng." <<"\n";
     phaseTransformAng = frictionAng+0.1;
   }*/
   if (cohesi < 0) {
-    opserr << "WARNING:PressureDependMultiYield03:: cohesion < 0" << endln;
-    opserr << "Will reset cohesion to 0.3." << endln;
+    opserr << "WARNING:PressureDependMultiYield03:: cohesion < 0" << "\n";
+    opserr << "Will reset cohesion to 0.3." << "\n";
     cohesi = 0.3;
   }
   if (peakShearStra <= 0) {
-    opserr << "FATAL:PressureDependMultiYield03:: peakShearStra <= 0" << endln;
+    opserr << "FATAL:PressureDependMultiYield03:: peakShearStra <= 0" << "\n";
    exit(-1);
   }
   if (refPress <= 0) {
-    opserr << "FATAL:PressureDependMultiYield03:: refPress <= 0" << endln;
+    opserr << "FATAL:PressureDependMultiYield03:: refPress <= 0" << "\n";
    exit(-1);
   }
   if (pressDependCoe < 0) {
-    opserr << "WARNING:PressureDependMultiYield03:: pressDependCoe < 0" << endln;
-    opserr << "Will reset pressDependCoe to 0.5." << endln;
+    opserr << "WARNING:PressureDependMultiYield03:: pressDependCoe < 0" << "\n";
+    opserr << "Will reset pressDependCoe to 0.5." << "\n";
     pressDependCoe = 0.5;
   }
   if (numberOfYieldSurf <= 0) {
-    opserr << "WARNING:PressureDependMultiYield03:: numberOfSurfaces " <<numberOfYieldSurf << "<= 0" << endln;
-    opserr << "Will use 10 yield surfaces." << endln;
+    opserr << "WARNING:PressureDependMultiYield03:: numberOfSurfaces " <<numberOfYieldSurf << "<= 0" << "\n";
+    opserr << "Will use 10 yield surfaces." << "\n";
     numberOfYieldSurf = 10;
   }
   if (numberOfYieldSurf > 100) {
-    opserr << "WARNING:PressureDependMultiYield03::PressureDependMultiYield03: numberOfSurfaces > 100" << endln;
-    //opserr << "Will use 100 yield surfaces." << endln;
+    opserr << "WARNING:PressureDependMultiYield03::PressureDependMultiYield03: numberOfSurfaces > 100" << "\n";
+    //opserr << "Will use 100 yield surfaces." << "\n";
     //numberOfYieldSurf = 100;
   }
   if (r < 0) {
-    opserr << "FATAL:PressureDependMultiYield03:: rho <= 0" << endln;
+    opserr << "FATAL:PressureDependMultiYield03:: rho <= 0" << "\n";
    exit(-1);
   }
 
@@ -537,7 +417,7 @@ void PressureDependMultiYield03::elast2Plast(void)
   e2p = 1;
 
   if (currentStress.volume() > 0.) {
-    //opserr << "WARNING:PressureDependMultiYield03::elast2Plast(): material in tension." << endln;
+    //opserr << "WARNING:PressureDependMultiYield03::elast2Plast(): material in tension." << "\n";
     currentStress.setData(currentStress.deviator(),0);
   }
 
@@ -549,7 +429,7 @@ void PressureDependMultiYield03::elast2Plast(void)
   // Find active surface
   while (yieldFunc(currentStress, committedSurfaces, ++committedActiveSurf) > 0) {
     if (committedActiveSurf == numOfSurfaces) {
-      //opserr <<"WARNING:PressureDependMultiYield03::elast2Plast(): stress out of failure surface"<<endln;
+      //opserr <<"WARNING:PressureDependMultiYield03::elast2Plast(): stress out of failure surface"<<"\n";
       deviatorScaling(currentStress, committedSurfaces, numOfSurfaces);
       initSurfaceUpdate();
       return;
@@ -578,7 +458,7 @@ PressureDependMultiYield03::setTrialStrain(const Vector &strain)
     workV6[5] = 0.0;
   }
   else {
-    opserr << "Fatal:PressureDependMultiYield03:: Material dimension is: " << ndm << endln;
+    opserr << "Fatal:PressureDependMultiYield03:: Material dimension is: " << ndm << "\n";
     opserr << "But strain vector size is: " << strain.Size() << "\n";
    exit(-1);
   }
@@ -841,7 +721,8 @@ const Matrix & PressureDependMultiYield03::getInitialTangent (void)
 }
 
 
-const Vector & PressureDependMultiYield03::getStress (void)
+const Vector &
+PressureDependMultiYield03::getStress()
 {
 //	opserr << "PDMY03-getStress() -1\n";
   int loadStage = loadStagex[matN];
@@ -851,19 +732,19 @@ const Vector & PressureDependMultiYield03::getStress (void)
 
   int i, is;
   if (loadStage == 1 && e2p == 0) {
-      initPress = currentStress.volume();
-      elast2Plast();
+    initPress = currentStress.volume();
+    elast2Plast();
   }
 
   if (loadStage!=1) {  //linear elastic
     //trialStrain.setData(currentStrain.t2Vector() + strainRate.t2Vector());
     getTangent();
     workV6 = currentStress.t2Vector();
-	workV6.addMatrixVector(1.0, theTangent, strainRate.t2Vector(1), 1.0);
+    workV6.addMatrixVector(1.0, theTangent, strainRate.t2Vector(1), 1.0);
     trialStress.setData(workV6);
   }
   else {
-    for (i=1; i<=numOfSurfaces; i++) theSurfaces[i] = committedSurfaces[i];
+    for (int i=1; i<=numOfSurfaces; i++) theSurfaces[i] = committedSurfaces[i];
     activeSurfaceNum = committedActiveSurf;
     pressureD = pressureDCommitted;
     onPPZ = onPPZCommitted;
@@ -888,8 +769,8 @@ const Vector & PressureDependMultiYield03::getStress (void)
  	    workV6 = currentStrain.t2Vector();
 	    workV6.addVector(1.0, strainRate.t2Vector(), 1.0);
 	    trialStrain.setData(workV6);
-	}
-	else {
+    }
+    else {
       int numSubIncre = setSubStrainRate();
 
       for (i=0; i<numSubIncre; i++) {
@@ -899,38 +780,37 @@ const Vector & PressureDependMultiYield03::getStress (void)
 	      workV6.addVector(1.0, subStrainRate.t2Vector(), (i+1));
 	      trialStrain.setData(workV6);
 
-		if (i==0)  {
-			  updatedTrialStress = currentStress;
-			  setTrialStress(currentStress);
-              is = isLoadReversal(currentStress);
-		}
-		else {
-            updatedTrialStress = trialStress;
-			workT2V.setData(trialStress.t2Vector());
-			setTrialStress(trialStress);
-            is = isLoadReversal(workT2V);
-		}
+        if (i==0)  {
+          updatedTrialStress = currentStress;
+          setTrialStress(currentStress);
+                is = isLoadReversal(currentStress);
+        }
+        else {
+          updatedTrialStress = trialStress;
+          workT2V.setData(trialStress.t2Vector());
+          setTrialStress(trialStress);
+          is = isLoadReversal(workT2V);
+        }
 
         if (activeSurfaceNum>0 && is) {
           updateInnerSurface();
           activeSurfaceNum = 0;
-		}
+        }
         if (activeSurfaceNum==0 && !isCrossingNextSurface()) continue;
         if (activeSurfaceNum==0) activeSurfaceNum++;
         stressCorrection(0);
         updateActiveSurface();
 
 	    double refBulkModulus = refBulkModulusx[matN];
-		//modulusFactor was calculated in setTrialStress
-        double B = refBulkModulus*modulusFactor;
-		//double deltaD = 3.*subStrainRate.volume()
-		//	         - (trialStress.volume()-updatedTrialStress.volume())/B;
-		//if (deltaD<0) deltaD /=2 ;
-        //pressureD += deltaD;
-		pressureD += 3.*subStrainRate.volume()
-			         - (trialStress.volume()-updatedTrialStress.volume())/B;
-		if (pressureD < 0.) pressureD = 0.;
-		//opserr<<i<<" "<<activeSurfaceNum<<" "<<is<<" "<<subStrainRate.t2Vector()[3]<<endln;
+      //modulusFactor was calculated in setTrialStress
+          double B = refBulkModulus*modulusFactor;
+      //double deltaD = 3.*subStrainRate.volume()
+      //	         - (trialStress.volume()-updatedTrialStress.volume())/B;
+      //if (deltaD<0) deltaD /=2 ;
+          //pressureD += deltaD;
+      pressureD += 3.*subStrainRate.volume()
+                - (trialStress.volume()-updatedTrialStress.volume())/B;
+      if (pressureD < 0.) pressureD = 0.;
 	  }
 	}
   }
@@ -947,13 +827,14 @@ const Vector & PressureDependMultiYield03::getStress (void)
 }
 
 
-const Vector & PressureDependMultiYield03::getStrain (void)
+const Vector & 
+PressureDependMultiYield03::getStrain()
 {
   return getCommittedStrain();
 }
 
 
-int PressureDependMultiYield03::commitState (void)
+int PressureDependMultiYield03::commitState()
 {
   int loadStage = loadStagex[matN];
   int numOfSurfaces = numOfSurfacesx[matN];
@@ -994,14 +875,16 @@ int PressureDependMultiYield03::revertToLastCommit (void)
 }
 
 
-NDMaterial * PressureDependMultiYield03::getCopy (void)
+NDMaterial * 
+PressureDependMultiYield03::getCopy (void)
 {
   PressureDependMultiYield03 * copy = new PressureDependMultiYield03(*this);
   return copy;
 }
 
 
-NDMaterial * PressureDependMultiYield03::getCopy (const char *code)
+NDMaterial * 
+PressureDependMultiYield03::getCopy (const char *code)
 {
   if (strcmp(code,"PressureDependMultiYield03") == 0 || strcmp(code,"PlaneStrain") == 0
       || strcmp(code,"ThreeDimensional") == 0) {
@@ -1013,7 +896,8 @@ NDMaterial * PressureDependMultiYield03::getCopy (const char *code)
 }
 
 
-const char * PressureDependMultiYield03::getType() const
+const char * 
+PressureDependMultiYield03::getType() const
 {
   int ndm = ndmx[matN];
   if (ndmx[matN] == 0) ndm = 2;
@@ -1107,404 +991,8 @@ int PressureDependMultiYield03::updateParameter(int responseID, Information &inf
 }
 
 
-int PressureDependMultiYield03::sendSelf(int commitTag, Channel &theChannel)
-{
-    int loadStage = loadStagex[matN];
-    int ndm = ndmx[matN];
-	double rho = rhox[matN];
-    double residualPress = residualPressx[matN];
-    int numOfSurfaces = numOfSurfacesx[matN];
-    double refPressure = refPressurex[matN];
-    double pressDependCoeff =pressDependCoeffx[matN];
-    double refShearModulus = refShearModulusx[matN];
-	double refBulkModulus = refBulkModulusx[matN];
-    double frictionAngle = frictionAnglex[matN];
-	double cohesion = cohesionx[matN];
-    double peakShearStrain = peakShearStrainx[matN];
-    double phaseTransfAngle = phaseTransfAnglex[matN];
-	double stressRatioPT = stressRatioPTx[matN];
-	double contractParam1 = contractParam1x[matN];
-	double contractParam2 = contractParam2x[matN];
-    double dilateParam1 = dilateParam1x[matN];
-    double dilateParam2 = dilateParam2x[matN];
-	double liquefyParam1 = liquefyParam1x[matN];
-	double liquefyParam2 = liquefyParam2x[matN];
-	double dilateParam3 = dilateParam3x[matN];
-	double einit = einitx[matN];
-	double volLimit1 = volLimit1x[matN];
-	double volLimit2 = volLimit2x[matN];
-	double volLimit3 = volLimit3x[matN];
-
-     double contractionParam3 = contractParam3x[matN];
-     double hv = Hvx[matN];
-     double Pv = Pvx[matN];
-
-  int i, res = 0;
-
-  static ID idData(6);
-  idData(0) = this->getTag();
-  idData(1) = numOfSurfaces;
-  idData(2) = loadStage;
-  idData(3) = ndm;
-  idData(4) = matN;
-  idData(5) = matCount;
-
-  res += theChannel.sendID(this->getDbTag(), commitTag, idData);
-  if (res < 0) {
-    opserr << "PressureDependMultiYield03::sendSelf -- could not send ID\n";
-    return res;
-  }
-
-  Vector data(72+numOfSurfaces*8);
-  data(0) = rho;
-  data(1) = einit;
-  data(2) = refShearModulus;
-  data(3) = refBulkModulus;
-  data(4) = frictionAngle;
-  data(5) = peakShearStrain;
-  data(6) = refPressure;
-  data(7) = cohesion;
-  data(8) = pressDependCoeff;
-  data(9) = phaseTransfAngle;
-  data(10) = contractParam1;
-  data(11) = dilateParam1;
-  data(12) = dilateParam2;
-  data(13) = volLimit1;
-  data(14) = volLimit2;
-  data(15) = volLimit3;
-  data(16) = pAtm;
-  data(17) = liquefyParam1;
-  data(18) = liquefyParam2;
-  data(19) = dilateParam3;
-  data(20) = residualPress;
-  data(21) = stressRatioPT;
-  data(22) = e2p;
-  data(23) = committedActiveSurf;
-  data(24) = strainPTOcta;
-  data(25) = pressureDCommitted;
-  data(26) = onPPZCommitted;
-  data(27) = PPZSizeCommitted;
-  data(28) = cumuDilateStrainOctaCommitted;
-  data(29) = maxCumuDilateStrainOctaCommitted;
-  data(30) = cumuTranslateStrainOctaCommitted;
-  data(31) = prePPZStrainOctaCommitted;
-  data(32) = oppoPrePPZStrainOctaCommitted;
-
-  data(33) = initPress;
-  data(34) = contractParam2;
-  data(35) = contractionParam3;// = contractParam3x[matN];
-  data(36) =  hv; //  = Hvx[matN];
-  data(37) = Pv; //  = Pvx[matN];
-
-  workV6 = currentStress.t2Vector();
-  for(i = 0; i < 6; i++) data(i+38) = workV6[i];
-
-  workV6 = currentStrain.t2Vector();
-  for(i = 0; i < 6; i++) data(i+44) = workV6[i];
-
-  workV6 = PPZPivotCommitted.t2Vector();
-  for(i = 0; i < 6; i++) data(i+50) = workV6[i];
-
-  workV6 = PPZCenterCommitted.t2Vector();
-  for(i = 0; i < 6; i++) data(i+56) = workV6[i];
-
-  for(i = 0; i < numOfSurfaces; i++) {
-    int k = 62 + i*8;
-    data(k) = committedSurfaces[i+1].size();
-    data(k+1) = committedSurfaces[i+1].modulus();
-    workV6 = committedSurfaces[i+1].center();
-    data(k+2) = workV6(0);
-    data(k+3) = workV6(1);
-    data(k+4) = workV6(2);
-    data(k+5) = workV6(3);
-    data(k+6) = workV6(4);
-    data(k+7) = workV6(5);
-  }
-
-  i = 69 + numOfSurfaces * 8;
-  data(i+1) = mTypex[matN];
-  data(i+2) = contractParam4x[matN];
-  data(i+3) = contractParam5x[matN];
-
-  res += theChannel.sendVector(this->getDbTag(), commitTag, data);
-  if (res < 0) {
-    opserr << "PressureDependMultiYield03::sendSelf -- could not send Vector\n";
-    return res;
-  }
-
-  return res;
-}
-
-
-int PressureDependMultiYield03::recvSelf(int commitTag, Channel &theChannel,
-				       FEM_ObjectBroker &theBroker)
-{
-  int i, res = 0;
-
-  static ID idData(6);
-  res += theChannel.recvID(this->getDbTag(), commitTag, idData);
-  if (res < 0) {
-    opserr << "PressureDependMultiYield03::recvelf -- could not recv ID\n";
-
-    return res;
-  }
-
-  this->setTag(idData(0));
-  int numOfSurfaces = idData(1);
-  int loadStage = idData(2);
-  int ndm = idData(3);
-  matN = idData(4);
-
-  int otherMatCount = idData(5);
-
-  Vector data(72+idData(1)*8);
-  res += theChannel.recvVector(this->getDbTag(), commitTag, data);
-  if (res < 0) {
-    opserr << "PressureDependMultiYield03::recvSelf -- could not recv Vector\n";
-    return res;
-  }
-
-  double rho = data(0);
-  double einit = data(1);
-  double refShearModulus = data(2);
-  double refBulkModulus = data(3);
-  double frictionAngle = data(4);
-  double peakShearStrain = data(5);
-  double refPressure = data(6);
-  double cohesion = data(7);
-  double pressDependCoeff = data(8);
-  double phaseTransfAngle = data(9);
-  double contractParam1 = data(10);
-  double dilateParam1 = data(11);
-  double dilateParam2 = data(12);
-  double volLimit1 = data(13);
-  double volLimit2 = data(14);
-  double volLimit3 = data(15);
-  pAtm = data(16);
-  double liquefyParam1 = data(17);
-  double liquefyParam2 = data(18);
-  double dilateParam3 = data(19);
-  double residualPress = data(20);
-  double stressRatioPT = data(21);
-  e2p = data(22);
-  committedActiveSurf = data(23);
-  strainPTOcta = data(24);
-  pressureDCommitted = data(25);
-  onPPZCommitted = data(26);
-  PPZSizeCommitted = data(27);
-  cumuDilateStrainOctaCommitted = data(28);
-  maxCumuDilateStrainOctaCommitted = data(29);
-  cumuTranslateStrainOctaCommitted = data(30);
-  prePPZStrainOctaCommitted = data(31);
-  oppoPrePPZStrainOctaCommitted = data(32);
-
-  initPress = data(33);
-  double contractParam2 = data(34);
-  double contractParam3 =  data(35); //  = contractionParam3;// = contractParam3x[matN];
-  double hv = data(36); // =  hv; //  = Hvx[matN];
-  double Pv = data(37); // = Pv; //  = Pvx[matN];
-
-
-  for(i = 0; i < 6; i++) workV6[i] = data(i+38);
-  currentStress.setData(workV6);
-
-  for(i = 0; i < 6; i++) workV6[i] = data(i+44);
-  currentStrain.setData(workV6);
-
-  for(i = 0; i < 6; i++) workV6[i] = data(i+50);
-  PPZPivotCommitted.setData(workV6);
-
-  for(i = 0; i < 6; i++) workV6[i] = data(i+56);
-  PPZCenterCommitted.setData(workV6);
-
-  if (committedSurfaces != 0) {
-      delete [] committedSurfaces;
-      delete [] theSurfaces;
-  }
-
-  theSurfaces = new MultiYieldSurface[numOfSurfaces+1]; //first surface not used
-  committedSurfaces = new MultiYieldSurface[numOfSurfaces+1];
-
-  for(i = 0; i < numOfSurfaces; i++) {
-    int k = 62 + i*8;
-    workV6(0) = data(k+2);
-    workV6(1) = data(k+3);
-    workV6(2) = data(k+4);
-    workV6(3) = data(k+5);
-    workV6(4) = data(k+6);
-    workV6(5) = data(k+7);
-    committedSurfaces[i+1].setData(workV6, data(k), data(k+1));
-  }
-
-  i = 69 + numOfSurfaces * 8;
-  int mType = data(i+1);
-  double contractParam4 = data(i+2);
-  double contractParam5 = data(i+3);
-  
-  
-  int *temp1, *temp2, *temp11;
-  double *temp3, *temp4, *temp5, *temp6, *temp7, *temp8, *temp9, *temp10, *temp12;
-  double *temp13, *temp14, *temp15, *temp16, *temp17, *temp18, *temp19, *temp20;
-  double *temp14a, *temp14b;
-  double *temp21, *temp22, *temp23, *temp24, *temp25, *temp26;
-  int *temp27;
-  double *temp28, *temp29, *temp30, *temp31;
-
-  if (matCount < otherMatCount) {  // allocate memory if not enough
-
-     temp1 = loadStagex;
-	 temp2 = ndmx;
-	 temp3 = rhox;
-     temp4 = refShearModulusx;
-     temp5 = refBulkModulusx;
-     temp6 = frictionAnglex;
-     temp7 = peakShearStrainx;
-     temp8 = refPressurex;
-     temp9 = cohesionx;
-     temp10 = pressDependCoeffx;
-	 temp11 = numOfSurfacesx;
-     temp12 = residualPressx;
-     temp13 = phaseTransfAnglex;
-     temp14 = contractParam1x;
-     temp14a = contractParam2x;
-	 temp14b = contractParam3x;
-     temp15 = dilateParam1x;
-     temp16 = dilateParam2x;
-     temp17 = liquefyParam1x;
-     temp18 = liquefyParam2x;
-     temp19 = dilateParam3x;
-     temp20 = einitx;    //initial void ratio
-     temp21 = volLimit1x;
-     temp22 = volLimit2x;
-     temp23 = volLimit3x;
-     temp24 = stressRatioPTx;
-	 temp25 = Hvx;
-	 temp26 = Pvx;
-
-	 temp27 = mTypex;
-	 temp28 = contractParam4x;
-	 temp29 = contractParam5x;
-	 
-     loadStagex = new int[otherMatCount];
-     ndmx = new int[otherMatCount];
-     rhox = new double[otherMatCount];
-     refShearModulusx = new double[otherMatCount];
-     refBulkModulusx = new double[otherMatCount];
-     frictionAnglex = new double[otherMatCount];
-     peakShearStrainx = new double[otherMatCount];
-     refPressurex = new double[otherMatCount];
-	 cohesionx = new double[otherMatCount];
-     pressDependCoeffx = new double[otherMatCount];
-     numOfSurfacesx = new int[otherMatCount];
-     residualPressx = new double[otherMatCount];
-     phaseTransfAnglex = new double[otherMatCount];
-     contractParam1x = new double[otherMatCount];
-     contractParam2x = new double[otherMatCount];
-	 contractParam3x = new double[otherMatCount];
-     dilateParam1x = new double[otherMatCount];
-     dilateParam2x = new double[otherMatCount];
-     liquefyParam1x = new double[otherMatCount];
-     liquefyParam2x = new double[otherMatCount];
-     dilateParam3x = new double[otherMatCount];
-     einitx = new double[otherMatCount];    //initial void ratio
-     volLimit1x = new double[otherMatCount];
-     volLimit2x = new double[otherMatCount];
-     volLimit3x = new double[otherMatCount];
-     stressRatioPTx = new double[otherMatCount];
-	 Hvx = new double[otherMatCount];
-	 Pvx = new double[otherMatCount];
-
-	 mTypex = new int[otherMatCount];
-	 contractParam4x = new double[otherMatCount];
-	 contractParam5x = new double[otherMatCount];
-	 
-     if( matCount > 0 ) {
-		 for (int i=0; i<matCount; i++) {
-			 loadStagex[i] = temp1[i];
-			 ndmx[i] = temp2[i];
-			 rhox[i] = temp3[i];
-			 refShearModulusx[i] = temp4[i];
-			 refBulkModulusx[i] = temp5[i];
-			 frictionAnglex[i] = temp6[i];
-			 peakShearStrainx[i] = temp7[i];
-			 refPressurex[i] = temp8[i];
-			 cohesionx[i] = temp9[i];
-			 pressDependCoeffx[i] = temp10[i];
-			 numOfSurfacesx[i] = temp11[i];
-			 residualPressx[i] = temp12[i];
-			 phaseTransfAnglex[i] = temp13[i];
-			 contractParam1x[i] = temp14[i];
-	         contractParam2x[i] = temp14a[i];
-			 contractParam3x[i] = temp14b[i];
-			 dilateParam1x[i] = temp15[i];
-			 dilateParam2x[i] = temp16[i];
-			 liquefyParam1x[i] = temp17[i];
-			 liquefyParam2x[i] = temp18[i];
-	         dilateParam3x[i] = temp19[i];
-			 einitx[i] = temp20[i];    //initial void ratio
-			 volLimit1x[i] = temp21[i];
-			 volLimit2x[i] = temp22[i];
-			 volLimit3x[i] = temp23[i];
-			 stressRatioPTx[i] = temp24[i];
-			 Hvx[i] = temp25[i];
-			 Pvx[i] = temp26[i];
-			 
-			 mTypex[i] = temp27[i];
-			 contractParam4x[i] = temp28[i];
-			 contractParam5x[i] = temp29[i];
-			 
-		 }
-
-	     delete [] temp1; delete [] temp2; delete [] temp3; delete [] temp4;
-	     delete [] temp5; delete [] temp6; delete [] temp7; delete [] temp8;
-	     delete [] temp9; delete [] temp10; delete [] temp11; delete [] temp12;
-	     delete [] temp13; delete [] temp14; delete [] temp15; delete [] temp16;
-	     delete [] temp14a;
-	     delete [] temp17; delete [] temp18; delete [] temp19; delete [] temp20;
-	     delete [] temp21; delete [] temp22; delete [] temp23; delete [] temp24;
-         delete [] temp25; delete [] temp26;
-		 delete[] temp27; delete[] temp28; delete[] temp29; delete[] temp30; delete[] temp31;
-     }
-	 matCount = otherMatCount;
-  }
-
-    loadStagex[matN] = loadStage;
-    ndmx[matN] = ndm;
-	rhox[matN] = rho;
-    residualPressx[matN] = residualPress;
-    numOfSurfacesx[matN] = numOfSurfaces;
-    refPressurex[matN] = refPressure;
-    pressDependCoeffx[matN] =pressDependCoeff;
-    refShearModulusx[matN] = refShearModulus;
-	refBulkModulusx[matN] = refBulkModulus;
-    frictionAnglex[matN] = frictionAngle;
-	cohesionx[matN] = cohesion;
-    peakShearStrainx[matN] = peakShearStrain;
-    phaseTransfAnglex[matN] = phaseTransfAngle;
-	stressRatioPTx[matN] = stressRatioPT;
-	contractParam1x[matN] = contractParam1;
-	contractParam2x[matN] = contractParam2;
-	contractParam3x[matN] = contractParam3;
-    dilateParam1x[matN] = dilateParam1;
-    dilateParam2x[matN] = dilateParam2;
-	liquefyParam1x[matN] = liquefyParam1;
-	liquefyParam2x[matN] = liquefyParam2;
-	dilateParam3x[matN] = dilateParam3;
-	einitx[matN] = einit;
-	volLimit1x[matN] = volLimit1;
-	volLimit2x[matN] = volLimit2;
-	volLimit3x[matN] = volLimit3;
-
-	mTypex[matN] = mType;
-	contractParam4x[matN] = contractParam4;
-	contractParam5x[matN] = contractParam5;
-
-  return res;
-}
-
-
 Response*
-PressureDependMultiYield03::setResponse (const char **argv, int argc, OPS_Stream &s)
+PressureDependMultiYield03::setResponse(const char **argv, int argc, OPS_Stream &s)
 {
   // begin change by Alborz Ghofrani - UW --- get only 6 components of stress
   if (strcmp(argv[0],"stress") == 0 || strcmp(argv[0],"stresses") == 0)
@@ -1547,7 +1035,7 @@ void PressureDependMultiYield03::getBackbone (Matrix & bb)
 		vol = bb(0,k*2);
 		if (vol<=0.) {
 			opserr <<k<< "\nNDMaterial " <<this->getTag()
-			  <<": invalid confinement for backbone recorder, " << vol << endln;
+			  <<": invalid confinement for backbone recorder, " << vol << "\n";
 			continue;
 		}
 		conHeig = vol + residualPress;
@@ -1699,7 +1187,7 @@ PressureDependMultiYield03::getStressToRecord (int numOutput)
 	{
 		return temp7;
 	} else {
-		opserr << "Wrong number of stress components to record!" << endln;
+		opserr << "Wrong number of stress components to record!" << "\n";
 		return temp7;
 	}
   }
@@ -1726,7 +1214,7 @@ PressureDependMultiYield03::getStressToRecord (int numOutput)
 	{
 		return temp5;
 	} else {
-		opserr << "Wrong number of stress components to record!" << endln;
+		opserr << "Wrong number of stress components to record!" << "\n";
 		return temp5;
 	}
   }
@@ -1752,7 +1240,7 @@ const Vector & PressureDependMultiYield03::getCommittedStrain (void)
 
 
 // NOTE: surfaces[0] is not used
-void PressureDependMultiYield03::setUpSurfaces (double * gredu)
+void PressureDependMultiYield03::setUpSurfaces(double * gredu)
 {
     double residualPress = residualPressx[matN];
     double refPressure = refPressurex[matN];
@@ -1775,7 +1263,7 @@ void PressureDependMultiYield03::setUpSurfaces (double * gredu)
 	double Mnys = 6.*sinPhi/(3.-sinPhi); // Triaxial Compression (default)
     double sinPhiPT = sin(phaseTransfAngle * pi/180.);
     stressRatioPT = 6.*sinPhiPT/(3.-sinPhiPT);
-	
+
 	if (mType == 1) {
 		// Triaxial Extension
 		//opserr << "Triaxial Extension" << endln;
@@ -1843,17 +1331,17 @@ void PressureDependMultiYield03::setUpSurfaces (double * gredu)
         double sinPhi = 3*Mnys /(6+Mnys);
         if (sinPhi<0. || sinPhi>1.) {
           opserr << "\nNDMaterial "
-                 << this->getTag()<< ": Invalid friction angle, please modify ref. pressure or G/Gmax curve."<<endln;
+                 << this->getTag()<< ": Invalid friction angle, please modify ref. pressure or G/Gmax curve."<<"\n";
           exit(-1);
         }
 
         frictionAngle = asin(sinPhi)*180/pi;
-        opserr << "\nNDMaterial " <<this->getTag()<<": Friction angle is "<<frictionAngle<<"\n"<<endln;
+        opserr << "\nNDMaterial " <<this->getTag()<<": Friction angle is "<<frictionAngle<<"\n"<<"\n";
         if (phaseTransfAngle > frictionAngle) {
           opserr << "\nNDMaterial " <<this->getTag()
                   << ": phase Transformation Angle > friction Angle,"
                   << "will set phase Transformation Angle = friction Angle.\n" 
-                  << endln;
+                  << "\n";
           phaseTransfAngle = frictionAngle;
         }
         double sinPhiPT = sin(phaseTransfAngle * pi/180.);
@@ -1884,14 +1372,13 @@ void PressureDependMultiYield03::setUpSurfaces (double * gredu)
                           (2.*refShearModulus - elasto_plast_modul);
           if (plast_modul <= 0) {
             opserr << "\nNDMaterial " <<this->getTag()<<": Surface " << i
-                    << " has plastic modulus < 0.\n Please modify G/Gmax curve.\n"<<endln;
+                    << " has plastic modulus < 0.\n Please modify G/Gmax curve.\n"<<"\n";
             exit(-1);
           }
           if (plast_modul > UP_LIMIT) 
             plast_modul = UP_LIMIT;
 
           workV6.Zero();
-          //opserr<<size<<" "<<i<<" "<<plast_modul<<" "<<gredu[ii]<<" "<<gredu[ii+1]<<endln;
           committedSurfaces[i] = MultiYieldSurface(workV6,size,plast_modul);
 
           if (i==(numOfSurfaces-1)) {
@@ -1952,7 +1439,7 @@ void PressureDependMultiYield03::deviatorScaling(T2Vector & stress,
     deviatorScaling(stress, surfaces, surfaceNum);  // recursive call
   }
 
-  if (surfaceNum==numOfSurfaces && fabs(diff) > LOW_LIMIT) {
+  if (surfaceNum==numOfSurfaces && fabs(diff) > T2_LOW_LIMIT) {
     double sz = -surfaces[surfaceNum].size()*coneHeight;
     //workV6 = stress.deviator() * sz/sqrt(diff+sz*sz);
     workV6 = stress.deviator();
@@ -2020,7 +1507,7 @@ void PressureDependMultiYield03::initStrainUpdate(void)
   currentStrain.setData(workV6, currentStress.volume()*bulkCoeff);
 
   double octalStrain = currentStrain.octahedralShear(1);
-  if (octalStrain <= LOW_LIMIT) octalStrain = LOW_LIMIT;
+  if (octalStrain <= T2_LOW_LIMIT) octalStrain = T2_LOW_LIMIT;
 
   // plastic strain state (scaled from elastic strain)
   double scale, PPZLimit;
@@ -2218,7 +1705,7 @@ double PressureDependMultiYield03::getPlasticPotential(const T2Vector & contactS
 		  if (plasticPotential>5.0e4) plasticPotential = 5.0e4;
       }
 	  else {
-          opserr << "FATAL: Wrong onPPZ value: " << onPPZ << endln;
+          opserr << "FATAL: Wrong onPPZ value: " << onPPZ << "\n";
           exit(-1);
 	  }
   } else {  //contraction
@@ -2503,7 +1990,7 @@ double PressureDependMultiYield03::getPPZLimits(int which, const T2Vector & cont
   else if (which==2)
     return dilateParam3 * PPZLimit;
   else {
-    opserr << "FATAL:PressureDependMultiYield03::getPPZLimits: unknown argument value" << endln;
+    opserr << "FATAL:PressureDependMultiYield03::getPPZLimits: unknown argument value" << "\n";
    exit(-1);
     return 0.0;
   }
@@ -2632,7 +2119,7 @@ void PressureDependMultiYield03::updateActiveSurface(void)
   B = 2. * (t1 && t2);
   C = (t2 && t2) - 2./3.* outsize * outsize * conHeig * conHeig;
   X = secondOrderEqn(A,B,C,0);
-  if ( fabs(X-1.) < LOW_LIMIT ) X = 1.;
+  if ( fabs(X-1.) < T2_LOW_LIMIT ) X = 1.;
   if (X < 1.) return;
 
   if (X < 1.){
@@ -2642,9 +2129,9 @@ void PressureDependMultiYield03::updateActiveSurface(void)
 
     double xx1 = (t2 && t2) - 2./3.* outsize * outsize * conHeig * conHeig;
     double xx2 = (t1 && t1) - 2./3.* size * size * conHeig * conHeig;
-    opserr << "FATAL:PressureDependMultiYield03::updateActiveSurface(): error in Direction of surface motion." << endln;
-    opserr << "X-1= " << X-1 <<" A= "<<A<<" B= "<<B<<" C= "<<C <<" M= "<<activeSurfaceNum<<" low_limit="<<LOW_LIMIT<< endln;
-    opserr << "diff1= "<<xx1 <<" diff2= "<<xx2 <<" p= "<<conHeig<<" size= "<<size<<" outs= "<<outsize<<endln;
+    opserr << "FATAL:PressureDependMultiYield03::updateActiveSurface(): error in Direction of surface motion." << "\n";
+    opserr << "X-1= " << X-1 <<" A= "<<A<<" B= "<<B<<" C= "<<C <<" M= "<<activeSurfaceNum<<" low_limit="<<T2_LOW_LIMIT<< "\n";
+    opserr << "diff1= "<<xx1 <<" diff2= "<<xx2 <<" p= "<<conHeig<<" size= "<<size<<" outs= "<<outsize<<"\n";
    exit(-1);
   }
 
@@ -2660,17 +2147,17 @@ void PressureDependMultiYield03::updateActiveSurface(void)
   workV6 -= t2;
 
   workT2V.setData(workV6);
-  if (workT2V.deviatorLength() < LOW_LIMIT) return;
+  if (workT2V.deviatorLength() < T2_LOW_LIMIT) return;
 
   workV6 = workT2V.deviator();
   A = conHeig * conHeig * (workV6 && workV6);
   B = 2 * conHeig * (t1 && workV6);
-  if (fabs(B) < LOW_LIMIT) B = 0.;
+  if (fabs(B) < T2_LOW_LIMIT) B = 0.;
   C = (t1 && t1) - 2./3.* size * size * conHeig * conHeig;
-  if ( fabs(C) < LOW_LIMIT || fabs(C)/(t1 && t1) < LOW_LIMIT ) return;
+  if ( fabs(C) < T2_LOW_LIMIT || fabs(C)/(t1 && t1) < T2_LOW_LIMIT ) return;
   if (B > 0. || C < 0.) {
     opserr << "FATAL:PressureDependMultiYield03::updateActiveSurface(): error in surface motion.\n"
-	 << "A= " <<A <<" B= " <<B <<" C= "<<C <<" (t1&&t1)= "<<(t1&&t1) <<endln;
+	 << "A= " <<A <<" B= " <<B <<" C= "<<C <<" (t1&&t1)= "<<(t1&&t1) <<"\n";
    exit(-1);
   }
   X = secondOrderEqn(A,B,C,1);

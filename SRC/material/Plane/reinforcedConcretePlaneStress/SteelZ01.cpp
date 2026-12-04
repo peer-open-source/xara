@@ -492,20 +492,6 @@ SteelZ01::determineTrialState(double dStrain)
       TloadingState = 3;
       compressionEnvelope();
     } else {
-      //opserr << " reverseTopStrain[reverseTopNum] = " << reverseTopStrain[reverseTopNum] << endln;
-      // temp add
-      //if ( Tstrain > TreverseTopStrain[TreverseTopNum] )
-      //{
-      //opserr << " steelZ01 : determinTrialState \n";
-      //opserr << " Tstrain = " << Tstrain << endln;
-      //opserr << " reverseTopNum = " << reverseTopNum << endln;
-      //opserr << " reverseTopStrain[0] = " << reverseTopStrain[0] << endln;
-      //opserr << " reverseTopStrain[reverseTopNum] = " << reverseTopStrain[reverseTopNum] << endln;
-      //opserr << " reverseTopStress[reverseTopNum] = " << reverseTopStress[reverseTopNum] << endln;
-      //opserr << " reverseFromTenEnvelopeStrain = " << reverseFromTenEnvelopeStrain << endln;
-      //}
-      // temp add finish
-
       determineTrialLoop(dStrain); // Still in TloadingState = 4
     }
   }
@@ -536,7 +522,7 @@ SteelZ01::determineTrialState(double dStrain)
     TmaxStrain = Tstrain;
   if (TminStrain > Tstrain)
     TminStrain = Tstrain;
-} //end of determineTrialState( )
+}
 
 
 void

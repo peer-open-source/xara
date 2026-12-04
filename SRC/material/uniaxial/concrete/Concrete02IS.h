@@ -33,11 +33,10 @@
 !       by MOHD YASSIN (1993)
 ! adapted to FEDEAS material library
 ! by D. Sze and Filip C. Filippou in 1994
+//
 ! Modified by Nasser A. Marafi (2018) so that the concrete intiial stiffness
 ! can be specified. 
 -----------------------------------------------------------------------*/
-
-
 
 #ifndef Concrete02IS_h
 #define Concrete02IS_h
@@ -56,7 +55,7 @@ class Concrete02IS : public UniaxialMaterial
 
     virtual ~Concrete02IS();
 
-    const char *getClassType(void) const {return "Concrete02IS";};    
+    const char *getClassType() const {return "Concrete02IS";}
     double getInitialTangent(void);
     UniaxialMaterial *getCopy(void);
 

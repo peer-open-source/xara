@@ -25,7 +25,6 @@
 #include <QzLiq1.h>
 #include <NDMaterial.h>
 #include <Vector.h>
-#include <Channel.h>
 #include <math.h>
 #include <Parameter.h>
 #include <stdlib.h>
@@ -33,7 +32,6 @@
 #include <InitialStateAnalysisWrapper.h>
 #include <community/UWelements/SSPquadUP.h>
 #include <community/UWelements/SSPquad.h>
-#include <elementAPI.h>
 #include <Plane/FourNodeQuad.h>
 #include <Plane/FourNodeQuadUP.h>
 using namespace OpenSees;
@@ -44,69 +42,6 @@ int QzLiq1::loadStage = 0;
 Vector QzLiq1::stressV3(3);
 int QzConstructorType = 0;
 
-void * OPS_ADD_RUNTIME_VPV(OPS_QzLiq1)
-{
-    UniaxialMaterial* theMat = 0;
-    
-    int numdata = OPS_GetNumRemainingInputArgs();
-    if (numdata < 8) {
-	opserr << "WARNING insufficient arguments\n";
-	opserr << "Want: uniaxialMaterial QzLiq1 tag? qzType? qult? z50? suction? dashpot? alpha? solidElem1? solidElem2?\n";
-	opserr << "or: uniaxialMaterial QzLiq1 tag? qzType? qult? z50? suction? dashpot? alpha? -timeSeries seriesTag?\n";
-	return 0;
-    }
-
-    int idata[2];
-    numdata = 2;
-    if (OPS_GetIntInput(&numdata, idata) < 0) {
-	opserr << "WARNING invalid int inputs\n";
-	return 0;
-    }
-
-    double ddata[5];
-    numdata = 5;
-    if (OPS_GetDoubleInput(&numdata, ddata) < 0) {
-	opserr << "WARNING invalid double inputs\n";
-	return 0;
-    }
-
-    const char* arg = OPS_GetString();
-    Domain* theDomain = OPS_GetDomain();
-    if (theDomain == 0) return 0;
-    
-    if (strcmp(arg, "-timeSeries") == 0) {
-	int tsTag;
-	numdata = 1;
-	if (OPS_GetIntInput(&numdata, &tsTag) < 0) {
-	    opserr << "WARNING invalid time series tag\n";
-	    return 0;
-	}
-	TimeSeries* theSeries = OPS_getTimeSeries(tsTag);
-	theMat = new QzLiq1(idata[0], idata[1], ddata[0], ddata[1], ddata[2], ddata[3], ddata[4],
-			    theDomain,theSeries);
-	
-				 
-    } else {
-
-	// back one arg
-	OPS_ResetCurrentInputArg(-1);
-	
-	int eleTags[2];
-	numdata = 2;
-	if (OPS_GetIntInput(&numdata, eleTags) < 0) {
-	    opserr << "WARNING invalid element tags\n";
-	    return 0;
-	}
-
-	theMat = new QzLiq1(idata[0], idata[1], ddata[0], ddata[1], ddata[2], ddata[3], ddata[4],
-			    eleTags[0],eleTags[1],theDomain);
-    }
-
-    return theMat;
-}
-
-/////////////////////////////////////////////////////////////////////
-//	Constructor with data
 
 QzLiq1::QzLiq1(int tag, int qz_type, double q_ult, double z_50, double suction,
 		double dash_pot, double alpha, int solid_elem1, int solid_elem2, Domain *the_Domain)
@@ -121,9 +56,9 @@ solidElem1(solid_elem1), solidElem2(solid_elem2), theDomain(the_Domain)
 }
 
 QzLiq1::QzLiq1(int tag, int qz_type, double q_ult, double z_50, double suction,
-		double dash_pot, double alpha, Domain *the_Domain, TimeSeries *the_Series)
-:QzSimple1(tag, qz_type, q_ult, z_50, suction, dash_pot),alpha(alpha),
-theDomain(the_Domain), theSeries(the_Series)
+		double dash_pot, double alpha, Domain &the_Domain, TimeSeries &the_Series)
+: QzSimple1(tag, qz_type, q_ult, z_50, suction, dash_pot),alpha(alpha),
+  theDomain(&the_Domain), theSeries(the_Series.getCopy())
 {
 	// Initialize QzSimple variables and history variables
 	//
@@ -132,23 +67,24 @@ theDomain(the_Domain), theSeries(the_Series)
 	QzConstructorType = 2;
 }
 
-/////////////////////////////////////////////////////////////////////
-//	Default constructor
 
 QzLiq1::QzLiq1()
 :QzSimple1(), solidElem1(0), solidElem2(0), theDomain(0)
 {
+
 }
-/////////////////////////////////////////////////////////////////////
-//	Default destructor
+
+
 QzLiq1::~QzLiq1()
 {
   // Call QzSimple1 destructor even though it does nothing.
   //
   // QzSimple1::~QzSimple1();
+  if (theSeries != nullptr)
+    delete theSeries;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 int 
 QzLiq1::setTrialStrain (double newz, double zRate)
 {
@@ -252,9 +188,10 @@ QzLiq1::setTrialStrain (double newz, double zRate)
 
 	return 0;
 }
-/////////////////////////////////////////////////////////////////////
+
+
 double 
-QzLiq1::getStress(void)
+QzLiq1::getStress()
 {
   const double QZtolerance = 1.0e-12;
 
@@ -268,22 +205,24 @@ QzLiq1::getStress(void)
 	else return Tt + dashForce;
 
 }
-/////////////////////////////////////////////////////////////////////
+
+
 double 
-QzLiq1::getTangent(void)
+QzLiq1::getTangent()
 {
 	return this->Tangent;
-
 }
-/////////////////////////////////////////////////////////////////////
+
+
 double 
-QzLiq1::getInitialTangent(void)
+QzLiq1::getInitialTangent()
 {
     return this->initialTangent;
 }
-/////////////////////////////////////////////////////////////////////
+
+
 double 
-QzLiq1::getDampTangent(void)
+QzLiq1::getDampTangent()
 {
 	// Call the base class QzSimple1 to get basic q-z response,
 	//    and then scale by (1-ru).
@@ -291,23 +230,26 @@ QzLiq1::getDampTangent(void)
 	double dampTangent = QzSimple1::getDampTangent();
 	return dampTangent*pow(1.0-Hru,alpha);
 }
-/////////////////////////////////////////////////////////////////////
+
+
 double 
-QzLiq1::getStrain(void)
+QzLiq1::getStrain()
 {
 	double strain = QzSimple1::getStrain();
     return strain;
 }
-/////////////////////////////////////////////////////////////////////
+
+
 double 
-QzLiq1::getStrainRate(void)
+QzLiq1::getStrainRate()
 {
     double strainrate = QzSimple1::getStrainRate();
 	return strainrate;
 }
-/////////////////////////////////////////////////////////////////////
+
+
 int 
-QzLiq1::commitState(void)
+QzLiq1::commitState()
 {
 	// Call the QzSimple1 base function to take care of details.
 	//
@@ -319,9 +261,9 @@ QzLiq1::commitState(void)
     return 0;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 int 
-QzLiq1::revertToLastCommit(void)
+QzLiq1::revertToLastCommit()
 {
 	// reset to committed values
     //
@@ -333,7 +275,7 @@ QzLiq1::revertToLastCommit(void)
 	return 0;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 int 
 QzLiq1::revertToStart(void)
 {
@@ -360,7 +302,7 @@ QzLiq1::revertToStart(void)
     return 0;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 double
 QzLiq1::getEffectiveStress(TimeSeries *theSeries)
 {
@@ -484,7 +426,7 @@ QzLiq1::getEffectiveStress(void)
 		}
 
 		// get mean stress from element1 if it is a 9_4_QuadUP object
-		if(theElement1->getClassTag()==ELE_TAG_Nine_Four_Node_QuadUP) {
+		if (theElement1->getClassTag()==ELE_TAG_Nine_Four_Node_QuadUP) {
 			// It's safe to cast *theElement1 onto the 9_4_QuadUP class because we already checked the class tags.
 			NineFourNodeQuadUP *theElement1 = (NineFourNodeQuadUP *)(theDomain->getElement(solidElem1));
 			meanStress=0.0;
@@ -579,7 +521,7 @@ QzLiq1::getEffectiveStress(void)
 			meanStress += 1.0/2.0*(2.0/3.0*(NDM->getStress())[0] + 1.0/3.0*(NDM->getStress())[1] - theFSPM->trialExcessPressure);
 		}
 		// get mean stress from element2 if it is a SSPquad object
-		if(theElement2->getClassTag()==ELE_TAG_SSPquad) {
+		if (theElement2->getClassTag()==ELE_TAG_SSPquad) {
 			// It's safe to cast *theElement2 onto the SSPquad class because we already checked the class tags.
 			SSPquad *theElement2 = (SSPquad *)(theDomain->getElement(solidElem2));
 			
@@ -598,7 +540,8 @@ QzLiq1::getEffectiveStress(void)
 	return meanStress;
 }
 
-int QzLiq1::setParameter(const char **argv, int argc, Parameter &param)
+int 
+QzLiq1::setParameter(const char **argv, int argc, Parameter &param)
 {
   if (argc >= 2)
     if (strcmp(argv[0],"updateMaterialStage") == 0 && atoi(argv[1]) == this->getTag()) {
@@ -608,9 +551,9 @@ int QzLiq1::setParameter(const char **argv, int argc, Parameter &param)
   return -1;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 int 
-QzLiq1::updateParameter(int snum,Information &eleInformation)
+QzLiq1::updateParameter(int snum, Information &info)
 {
     // TclUpdateMaterialStageCommand will call this routine with the
     // command:
@@ -632,9 +575,9 @@ QzLiq1::updateParameter(int snum,Information &eleInformation)
   return 0;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 UniaxialMaterial *
-QzLiq1::getCopy(void)
+QzLiq1::getCopy()
 {
 	// Make a new instance of this class and then assign it "this" to make a copy.
 	//
@@ -645,121 +588,28 @@ QzLiq1::getCopy(void)
 	return clone;
 }
 
-/////////////////////////////////////////////////////////////////////
-int 
-QzLiq1::sendSelf(int cTag, Channel &theChannel)
-{
-	// I'm following an example by Frank here.
-	//
-	int res =0;
 
-	static Vector data(17);
-
-	QzSimple1::sendSelf(cTag, theChannel);
-
-	data(0)  = this->getTag();
-	data(1)  = Tz;
-	data(2)  = Cz;
-	data(3)  = Tt;
-	data(4)  = Ct;
-	data(5)  = Tangent;
-	data(6)  = maxTangent;
-	data(7)  = Tru;
-	data(8)  = Cru;
-	data(9)  = Hru;
-	data(10)  = alpha;
-	if(QzConstructorType==2)
-	{
-		data(11) = theSeriesTag;
-		data(12) = 0.0;
-	}
-	if(QzConstructorType==1)
-	{
-		data(11) = solidElem1;
-		data(12) = solidElem2;
-	}
-	data(13) = meanConsolStress;
-	data(14) = loadStage;
-	data(15) = lastLoadStage;
-	data(16) = initialTangent;
-	
-  res = theChannel.sendVector(this->getDbTag(), cTag, data);
-  if (res < 0) 
-    opserr << "QzLiq1::sendSelf() - failed to send data\n";
-
-  return res;
-}
-
-/////////////////////////////////////////////////////////////////////
-int 
-QzLiq1::recvSelf(int cTag, Channel &theChannel, 
-			       FEM_ObjectBroker &theBroker)
-{
-  int res = 0;
-
-  static Vector data(17);
-  res = theChannel.recvVector(this->getDbTag(), cTag, data);
-  
-  if (res < 0) {
-      opserr << "QzLiq1::recvSelf() - failed to receive data\n";
-      this->setTag(0);      
-  }
-  else {
-    this->setTag((int)data(0));
-
-	QzSimple1::recvSelf(cTag, theChannel, theBroker);
-
-	Tz    = data(1);
-	Cz    = data(2);
-	Tt    = data(3);
-	Ct    = data(4);
-	Tangent    = data(5);
-	maxTangent =data(6);
-	Tru        = data(7);
-	Cru        = data(8);
-	Hru        = data(9);
-	alpha      = data(10);
-	if(QzConstructorType==1)
-	{
-		solidElem1        = (int)data(11);
-		solidElem2        = (int)data(12);
-	}
-	if(QzConstructorType==2)
-	{
-		theSeriesTag = (int)data(11);
-	}
-	meanConsolStress  = data(13);
-	loadStage         = (int)data(14);
-	lastLoadStage     = (int)data(15);
-	initialTangent    = data(16);
-
-	// set the trial quantities
-	this->revertToLastCommit();
-  }
- 
-  return res;
-}
-
-/////////////////////////////////////////////////////////////////////
 void 
 QzLiq1::Print(OPS_Stream &s, int flag)
 {
-    s << "QzLiq1, tag: " << this->getTag() << endln;
-    s << "  QzType: " << QzType << endln;
-    s << "  Qult: " << Qult << endln;
-    s << "  z50: " << z50 << endln;
-	s << "  dashpot: " << dashpot << endln;
-	s << "  alpha: " << alpha << endln;
-	if(QzConstructorType==1)
-	{
-		s << "  solidElem1: " << solidElem1 << endln;
-		s << "  solidElem2: " << solidElem2 << endln;
+	if (flag == OPS_PRINT_PRINTMODEL_JSON) {
+		this->UniaxialMaterial::Print(s, flag);
 	}
-	if(QzConstructorType==2)
-	{
-		s << "  Time Series Tag: " << theSeries->getTag() << endln;
+	else {
+		s << "QzLiq1, tag: " << this->getTag() << endln;
+		s << "  QzType: " << QzType << endln;
+		s << "  Qult: " << Qult << endln;
+		s << "  z50: " << z50 << endln;
+		s << "  dashpot: " << dashpot << endln;
+		s << "  alpha: " << alpha << endln;
+		if (QzConstructorType==1) {
+			s << "  solidElem1: " << solidElem1 << endln;
+			s << "  solidElem2: " << solidElem2 << endln;
+		}
+		if (QzConstructorType==2) {
+			s << "  Time Series Tag: " << theSeries->getTag() << endln;
+		}
 	}
-
 }
 
 

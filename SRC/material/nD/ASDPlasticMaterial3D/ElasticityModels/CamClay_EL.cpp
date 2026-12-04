@@ -40,7 +40,8 @@ CamClay_EL::CamClay_EL(double e0_, double kappa_, double nu_) : ElasticityBase<C
 }
 
 
-VoigtMatrix& CamClay_EL::operator()(const VoigtVector& stress) //See note on base class
+VoigtMatrix&
+CamClay_EL::operator()(const VoigtVector& stress) //See note on base class
 {
     using namespace ASDPlasticMaterialGlobals;
 

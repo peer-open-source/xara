@@ -36,13 +36,13 @@ class PlaneStressSimplifiedJ2 : public NDMaterial
   
   // Calculates current tangent stiffness.
   const Matrix &getTangent (void);
-  const Matrix &getInitialTangent (void);
+  const Matrix &getInitialTangent();
   
   // Calculates the corresponding stress increment (rate), for a given strain increment. 
-  const Vector &getStress (void);
-  const Vector &getStrain (void);
-  const Vector &getCommittedStress (void);
-  const Vector &getCommittedStrain (void);
+  const Vector &getStress ();
+  const Vector &getStrain ();
+  const Vector &getCommittedStress();
+  const Vector &getCommittedStrain();
   
   /*
     int setTrialStrain (const Tensor &v) {return 0;}
@@ -51,18 +51,14 @@ class PlaneStressSimplifiedJ2 : public NDMaterial
     int setTrialStrainIncr (const Tensor &v, const Tensor &r) {return 0;}
   */
   
-  int commitState (void);
-  int revertToLastCommit (void);
+  int commitState ();
+  int revertToLastCommit ();
   int revertToStart(void);
   
   NDMaterial *getCopy();
   NDMaterial *getCopy(const char *type);
   
   int plastIntegrator();
-
-  int sendSelf(int commitTag, Channel &theChannel);  
-  int recvSelf(int commitTag, Channel &theChannel, 
-	       FEM_ObjectBroker &theBroker);    
   
   Response *setResponse (const char **argv, int argc, OPS_Stream &s);
   int getResponse (int responseID, Information &matInformation);

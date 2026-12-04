@@ -3,7 +3,6 @@
 #include <iostream>
 #include <Vector.h>
 #include <float.h>
-#include <Channel.h>
 #include <math.h>
 
 
@@ -70,26 +69,26 @@ APDMD::APDMD(int tag,double _Fy1, double _E1,double _ad2,double _Fy2, double _E2
 } 
 
 
-APDMD::APDMD(void):
+APDMD::APDMD():
   UniaxialMaterial(0, MAT_TAG_APDMD)
 {
   konP = 0;
 }
 
-APDMD::~APDMD(void)
+APDMD::~APDMD()
 {
   // Does nothing
 }
 
 UniaxialMaterial*
-APDMD::getCopy(void)
+APDMD::getCopy()
 {
   APDMD *theCopy = new APDMD(this->getTag(), Fy1, E1,ad2, Fy2, E2,b1,b2, rezaAA1, rezaNN1, rezaAA2, rezaNN2);
   return theCopy;
 }
 
 double
-APDMD::getInitialTangent(void)
+APDMD::getInitialTangent()
 {
   return E1;
 }
@@ -331,7 +330,9 @@ APDMD::setTrialStrain(double strain, double strainRate)
     return 0;
 }
 
-double APDMD::findstress1(double targetStrain, double K, double mq, double yi, double rezaAA, double rezaNN)
+
+double 
+APDMD::findstress1(double targetStrain, double K, double mq, double yi, double rezaAA, double rezaNN)
 {
     double low = -1000.0;
     double high = 1000.0;
@@ -349,7 +350,9 @@ double APDMD::findstress1(double targetStrain, double K, double mq, double yi, d
     }
     return (low + high) / 2;
 }
-double APDMD::findstressp(double targetStrain, double mz, double K, double  mq, double rezaAA, double rezaNN)
+
+double 
+APDMD::findstressp(double targetStrain, double mz, double K, double  mq, double rezaAA, double rezaNN)
 {
     double low = -1000.0;
     double high = 1000.0;
@@ -472,76 +475,6 @@ APDMD::revertToStart(void)
   return 0;
 }
 
-int
-APDMD::sendSelf(int commitTag, Channel &theChannel)
-{
-  static Vector data(20);
-  data(0) = Fy1;
-  data(1) = E1;
-  data(2) = Fy2;
-  data(3) = E2;
-  data(4) = epsminP1;
-  data(5) = epsmaxP1;
-  data(6) = epsminP2;
-  data(7) = epsmaxP2;
-  data(8) = epsplP;
-  data(9) = epssAP;
-  data(10) = sigsAP;
-  data(11) = epssAP;
-  data(12) = sigsCP;
-  data(13) = epssCP;
-  data(14) = sigsrP;
-  data(15) = konP;  
-  data(16) = epsP;  
-  data(17) = sigP;  
-  data(18) = this->getTag();
-  data(19) = sigini;
-
-  if (theChannel.sendVector(this->getDbTag(), commitTag, data) < 0) {
-    opserr << "APDMD::sendSelf() - failed to sendSelf\n";
-    return -1;
-  }
-  return 0;
-}
-
-int
-APDMD::recvSelf(int commitTag, Channel &theChannel,
-             FEM_ObjectBroker &theBroker)
-{
-  static Vector data(20);
-
-  if (theChannel.recvVector(this->getDbTag(), commitTag, data) < 0) {
-    opserr << "APDMD::recvSelf() - failed to recvSelf\n";
-    return -1;
-  }
-
-  Fy1 = data(0);
-  E1 = data(1);
-  Fy2 = data(2);
-  E2 =data(3)  ;
-  epsminP1 = data(4);
-  epsmaxP1 = data(5);
-  epsminP2 = data(6);
-  epsmaxP2 = data(7);
-  epsplP = data(8);
-  epssAP = data(9);
-  sigsAP = data(10);
-  epssAP = data(11);
-  sigsCP = data(12);
-  epssCP = data(13);
-  sigsrP = data(14);
-  konP = data(15);  
-  epsP = data(16);  
-  sigP = data(17);  
-  this->setTag(data(18));
-  sigini = data(19);
-
-
-  sig = sigP;
-  eps = epsP;
- 
-  return 0;
-}
 
 void
 APDMD::Print(OPS_Stream &s, int flag)

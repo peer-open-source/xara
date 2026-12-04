@@ -17,15 +17,12 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                  
-#ifndef PinchingLimitStateMaterial_h
-#define PinchingLimitStateMaterial_h
-
+//
 // Written: MRL 
 //
 // Description: This file contains the class implementation for PinchingLimitStateMaterial.
 //
-// What: "@(#) PinchingLimitStateMaterial.h, revN/C"
+#pragma once
 
 #include <UniaxialMaterial.h>
 #include <LimitCurve.h>
@@ -58,29 +55,26 @@ class PinchingLimitStateMaterial : public UniaxialMaterial
 		~PinchingLimitStateMaterial();
 		
 		int setTrialStrain(double strain, double strainRate = 0.0); 
-		double getStrain(void);          
-		double getStress(void);
-		double getTangent(void);
-		double getInitialTangent(void) {return E1;};
+		double getStrain();          
+		double getStress();
+		double getTangent();
+		double getInitialTangent() {return E1;}
 
-		int commitState(void);
-		int revertToLastCommit(void);  
-		int revertToStart(void);	
+		int commitState();
+		int revertToLastCommit();  
+		int revertToStart();
 
-		UniaxialMaterial *getCopy(void);
-    
-		int sendSelf(int commitTag, Channel &theChannel);  
-		int recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker);    
-    
-		void Print(OPS_Stream &s, int flag =0);
+		UniaxialMaterial *getCopy();
+
+		void Print(OPS_Stream &s, int flag);
 
 	protected:
     
 	private:
 
-		//Added Member Functions
-		void updateDamageE(void);	
-		void updateDamageS(void);	
+		// Member Functions
+		void updateDamageE();	
+		void updateDamageS();	
 		void updateDamageR(void);	
 		void updateEnergy(void);					
 		void defineBackbone(void);	
@@ -233,8 +227,3 @@ class PinchingLimitStateMaterial : public UniaxialMaterial
 		double strainFlexRevDmg;
 		int countGlobalEnv;	//used to allow the stiffness to stabalize before calculating envelope
 };
-
-#endif
-
-
-

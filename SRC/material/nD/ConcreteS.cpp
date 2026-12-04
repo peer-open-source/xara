@@ -29,6 +29,9 @@
 // 
 
 
+#include <stdio.h> 
+#include <stdlib.h> 
+#include <math.h> 
 #include <ConcreteS.h>
 #include <Channel.h>
 #include <FEM_ObjectBroker.h>
@@ -88,7 +91,7 @@ E(rE), nu(rnu), fc(fabs(rfc)), ft(rft), Es(fabs(rEs))
 
 
 //destructor
-ConcreteS::~ConcreteS( ) 
+ConcreteS::~ConcreteS() 
 { 
 
 } 
@@ -118,7 +121,7 @@ void ConcreteS::setInitials()
 }
 
 NDMaterial*
-ConcreteS::getCopy( ) 
+ConcreteS::getCopy() 
 {
   ConcreteS *clone ;   //new instance of this class
 

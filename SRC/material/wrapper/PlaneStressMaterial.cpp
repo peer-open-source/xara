@@ -17,58 +17,54 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
-// $Revision: 1.3 $
-// $Date: 2003-02-14 23:01:25 $
-// $Source: /usr/local/cvs/OpenSees/SRC/material/nD/PlaneStressMaterial.cpp,v $
-
 //
 // Ed "C++" Love
 //
 // Generic Plane Stress Material
 //
+#include <stdlib.h> 
+#include <math.h> 
 #include <PlaneStressMaterial.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <Vector.h>
 #include <Vector3D.h>
 #include <Matrix3D.h>
+
 using namespace OpenSees;
 
 // static vector and matrices
-Vector  PlaneStressMaterial::stress(3) ;
-Matrix  PlaneStressMaterial::tangent(3,3) ;
+Vector  PlaneStressMaterial::stress(3);
+Matrix  PlaneStressMaterial::tangent(3,3);
 
 //      0  1  2  3  4  5
 // ND: 11 22 33 12 23 31
 // PS: 11 22 12 33 23 31
 
 
-PlaneStressMaterial::PlaneStressMaterial( ) : 
-NDMaterial(0, ND_TAG_PlaneStressMaterial ), 
-strain(3) 
-{ }
-
-
-PlaneStressMaterial::PlaneStressMaterial(    
-				   int tag, 
-                                   NDMaterial &the3DMaterial ) :
-NDMaterial( tag, ND_TAG_PlaneStressMaterial ),
-strain(3)
+PlaneStressMaterial::PlaneStressMaterial()
+ : NDMaterial(0, ND_TAG_PlaneStressMaterial)
+ , strain(3) 
 {
-  theMaterial = the3DMaterial.getCopy("ThreeDimensional") ;
+
+}
+
+
+PlaneStressMaterial::PlaneStressMaterial(int tag, NDMaterial &the3DMaterial)
+ : NDMaterial(tag, ND_TAG_PlaneStressMaterial)
+ , strain(3)
+{
+  theMaterial = the3DMaterial.getCopy("ThreeDimensional");
 
   Tstrain22 = 0.0 ;
-  Tgamma02 = 0.0 ;
-  Tgamma12 = 0.0 ;
-  Cstrain22 = 0.0 ;
-  Cgamma02 = 0.0 ;
-  Cgamma12 = 0.0 ;
+  Tgamma02  = 0.0 ;
+  Tgamma12  = 0.0 ;
+  Cstrain22 = 0.0;
+  Cgamma02  = 0.0;
+  Cgamma12  = 0.0;
 }
 
 
 
-PlaneStressMaterial::~PlaneStressMaterial( ) 
+PlaneStressMaterial::~PlaneStressMaterial()
 { 
   delete theMaterial ;
 } 
@@ -76,12 +72,9 @@ PlaneStressMaterial::~PlaneStressMaterial( )
 
 
 NDMaterial*
-PlaneStressMaterial::getCopy( ) 
+PlaneStressMaterial::getCopy()
 {
-  PlaneStressMaterial *clone ;   //new instance of this class
-
-  clone = new PlaneStressMaterial( this->getTag(), 
-                                   *theMaterial ) ; //make the copy
+  PlaneStressMaterial *clone = new PlaneStressMaterial(this->getTag(), *theMaterial );
 
   clone->Tstrain22 = this->Tstrain22 ;
   clone->Tgamma02  = this->Tgamma02 ;
@@ -95,83 +88,83 @@ PlaneStressMaterial::getCopy( )
 
 
 NDMaterial* 
-PlaneStressMaterial::getCopy( const char *type ) 
+PlaneStressMaterial::getCopy(const char *type)
 {
-  return this->getCopy( ) ;
+  return this->getCopy();
 }
+
 
 int
 PlaneStressMaterial::getOrder() const
 {
-  return 3 ;
+  return 3;
 }
 
 
 const char*
-PlaneStressMaterial::getType( ) const 
+PlaneStressMaterial::getType() const 
 {
-  return "PlaneStress" ; 
+  return "PlaneStress";
 }
 
 
 
 int 
-PlaneStressMaterial::commitState( ) 
+PlaneStressMaterial::commitState()
 {
   Cstrain22 = Tstrain22;
   Cgamma02 = Tgamma02;
   Cgamma12 = Tgamma12;
 
-  return theMaterial->commitState( ) ;
+  return theMaterial->commitState();
 }
 
 
 
 int 
-PlaneStressMaterial::revertToLastCommit( )
+PlaneStressMaterial::revertToLastCommit()
 {
   Tstrain22 = Cstrain22;
   Tgamma02 = Cgamma02;
   Tgamma12 = Cgamma12;
 
-  return theMaterial->revertToLastCommit( )  ;
+  return theMaterial->revertToLastCommit();
 }
 
 
 int
-PlaneStressMaterial::revertToStart( )
+PlaneStressMaterial::revertToStart()
 {
-  this->Tstrain22 = 0.0 ;
-  this->Tgamma12  = 0.0 ;
-  this->Tgamma02  = 0.0 ;
-  this->Cstrain22 = 0.0 ;
-  this->Cgamma12  = 0.0 ;
-  this->Cgamma02  = 0.0 ;
+  this->Tstrain22 = 0.0;
+  this->Tgamma12  = 0.0;
+  this->Tgamma02  = 0.0;
+  this->Cstrain22 = 0.0;
+  this->Cgamma12  = 0.0;
+  this->Cgamma02  = 0.0;
   
   strain.Zero();
 
-  return theMaterial->revertToStart( ) ;
+  return theMaterial->revertToStart();
 }
 
 
-//mass per unit volume
+// mass per unit volume
 double
-PlaneStressMaterial::getRho( )
+PlaneStressMaterial::getRho()
 {
-  return theMaterial->getRho( ) ;
+  return theMaterial->getRho();
 }
 
 
-int 
-PlaneStressMaterial::setTrialStrain(const Vector &strainFromElement )
+int
+PlaneStressMaterial::setTrialStrain(const Vector &strainFromElement)
 {
-  static const double tolerance = 1.0e-08 ;
+  static const double tolerance = 1.0e-08;
 
-  this->strain(0) = strainFromElement(0) ;
-  this->strain(1) = strainFromElement(1) ;
-  this->strain(2) = strainFromElement(2) ;
+  this->strain(0) = strainFromElement(0);
+  this->strain(1) = strainFromElement(1);
+  this->strain(2) = strainFromElement(2);
 
-  double norm ;
   Vector3D condensedStress;
   Vector3D strainIncrement;
   Vector threeDstrain(6);
@@ -180,24 +173,26 @@ PlaneStressMaterial::setTrialStrain(const Vector &strainFromElement )
   int count = 0;
   const int maxCount = 20;
   double norm0;
+  double norm;
 
-  // newton loop to solve for out-of-plane strains
+  // Newton loop to solve for out-of-plane strains
   do {
 
-    //set three dimensional strain
-    threeDstrain(0) = this->strain(0) ;
-    threeDstrain(1) = this->strain(1) ;
-    threeDstrain(2) = this->Tstrain22 ;
-    threeDstrain(3) = this->strain(2) ; 
-    threeDstrain(4) = this->Tgamma12 ;
-    threeDstrain(5) = this->Tgamma02 ;
-
-    if (theMaterial->setTrialStrain( threeDstrain ) < 0) {
-      opserr << "PlaneStressMaterial::setTrialStrain() - setTrialStrain in material failed with strain " << threeDstrain;
-      return -1;
+    // set three dimensional strain
+    threeDstrain(0) = this->strain(0);
+    threeDstrain(1) = this->strain(1);
+    threeDstrain(2) = this->Tstrain22;
+    threeDstrain(3) = this->strain(2); 
+    threeDstrain(4) = this->Tgamma12;
+    threeDstrain(5) = this->Tgamma02;
+    
+    int local_status = theMaterial->setTrialStrain(threeDstrain);
+    if (local_status < 0) {
+      // opserr << "PlaneStressMaterial - setTrialStrain failed with strain " << threeDstrain;
+      return local_status;
     }
 
-    const Vector &threeDstress = theMaterial->getStress();
+    const Vector &threeDstress  = theMaterial->getStress();
     const Matrix &threeDtangent = theMaterial->getTangent();
 
     // NDmaterial strain order          = 11, 22, 33, 12, 23, 31 
@@ -219,7 +214,7 @@ PlaneStressMaterial::setTrialStrain(const Vector &strainFromElement )
     dd22(1,2) = threeDtangent(4,5);
     dd22(2,2) = threeDtangent(5,5);
 
-    //set norm
+    // set norm
     norm = condensedStress.norm();
     if (count == 0)
       norm0 = norm;
@@ -311,8 +306,9 @@ PlaneStressMaterial::getStressSensitivity(int gradIndex,  bool conditional)
   return stress;
 }
 
+
 const Matrix&  
-PlaneStressMaterial::getTangent( )
+PlaneStressMaterial::getTangent()
 {
   const Matrix &C = theMaterial->getTangent();
 
@@ -471,117 +467,23 @@ PlaneStressMaterial::Print( OPS_Stream &s, int flag )
 {
   if (flag ==  OPS_PRINT_PRINTMODEL_JSON) {
     s << OPS_PRINT_JSON_MATE_INDENT << "{";
-    s << "\"name\": \"" << this->getTag() << "\", ";
-    s << "\"type\": \"PlaneStressMaterial\", ";
-    s << "\"material\": \"" << theMaterial->getTag() << "\"";
+    s << "\"name\": " << this->getTag() << ", ";
+    s << "\"type\": \"" << this->getClassType() << "\", ";
+    s << "\"material\": " << theMaterial->getTag();
     s << "}";
-
-  } else if (flag == OPS_PRINT_PRINTMODEL_MATERIAL) {
+  }
+  else if (flag == OPS_PRINT_PRINTMODEL_MATERIAL) {
     s << "General Plane Stress Material \n" ;
     s << " Tag: " << this->getTag() << "\n" ; 
     s << "using the 3D material : \n" ;
 
-    theMaterial->Print( s, flag ) ;
+    theMaterial->Print(s, flag);
   }
 
   return ;
 }
 
 
-int 
-PlaneStressMaterial::sendSelf(int commitTag, Channel &theChannel) 
-{
-  int res = 0;
-
-  // put tag and associated materials class and database tags into an id and send it
-  static ID idData(3);
-  idData(0) = this->getTag();
-  idData(1) = theMaterial->getClassTag();
-  int matDbTag = theMaterial->getDbTag();
-  if (matDbTag == 0) {
-    matDbTag = theChannel.getDbTag();
-    theMaterial->setDbTag(matDbTag);
-  }
-  idData(2) = matDbTag;
-
-  res = theChannel.sendID(this->getDbTag(), commitTag, idData);
-  if (res < 0) {
-    opserr << "PlaneStressMaterial::sendSelf() - failed to send id data\n";
-    return res;
-  }
-
-  // put the strains in a vector and send it
-  static Vector vecData(3);
-  vecData(0) = Cstrain22;
-  vecData(1) = Cgamma02;
-  vecData(2) = Cgamma12;
-
-  res = theChannel.sendVector(this->getDbTag(), commitTag, vecData);
-  if (res < 0) {
-    opserr << "PlaneStressMaterial::sendSelf() - failed to send vector data\n";
-    return res;
-  }
-
-  // now send the materials data
-  res = theMaterial->sendSelf(commitTag, theChannel);
-  if (res < 0) 
-    opserr << "PlaneStressMaterial::sendSelf() - failed to send vector material\n";
-
-  return res;
-}
-
-int 
-PlaneStressMaterial::recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker)
-{
-  int res = 0;
-
-  // recv an id containing the tag and associated materials class and db tags
-  static ID idData(3);
-  res = theChannel.recvID(this->getDbTag(), commitTag, idData);
-  if (res < 0) {
-    opserr << "PlaneStressMaterial::sendSelf() - failed to send id data\n";
-    return res;
-  }
-
-  this->setTag(idData(0));
-  int matClassTag = idData(1);
-  
-  // if the associated material has not yet been created or is of the wrong type
-  // create a new material for recvSelf later
-  if (theMaterial == 0 || theMaterial->getClassTag() != matClassTag) {
-    if (theMaterial != 0)
-      delete theMaterial;
-    theMaterial = theBroker.getNewNDMaterial(matClassTag);
-    if (theMaterial == 0) {
-      opserr << "PlaneStressMaterial::recvSelf() - failed to get a material of type: " << matClassTag << endln;
-      return -1;
-    }
-  }
-  theMaterial->setDbTag(idData(2));
-
-  // recv a vector containing strains and set the strains
-  static Vector vecData(3);
-  res = theChannel.recvVector(this->getDbTag(), commitTag, vecData);
-  if (res < 0) {
-    opserr << "PlaneStressMaterial::sendSelf() - failed to send vector data\n";
-    return res;
-  }
-
-  Cstrain22 = vecData(0);
-  Cgamma02 = vecData(1);
-  Cgamma12  = vecData(2);
-
-  Tstrain22 = Cstrain22;
-  Tgamma02 = Cgamma02;
-  Tgamma12  = Cgamma12;
-
-  // now receive the materials data
-  res = theMaterial->recvSelf(commitTag, theChannel, theBroker);
-  if (res < 0) 
-    opserr << "PlaneStressMaterial::sendSelf() - failed to send vector material\n";
-  
-  return res;
-}
  
 int
 PlaneStressMaterial::setParameter(const char **argv, int argc,

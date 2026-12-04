@@ -18,30 +18,103 @@
 **                                                                    **
 ** ****************************************************************** */
 
-#include <math.h>
+//////////////////////////// Variables Definitions /////////////////////////////
+/*
+Ke 					Initial elastic stiffness
+posUp_0 		Initial pre-capping plastic rotation in the +ve loading direction
+posUpc_0   	Initial post-capping plastic rotation in the +ve loading direction
+posUu_0 		Ultimate rotation in the +ve loading direction
+posFy_0 			Initial effective plastic moment in the +ve loading direction
+posFcapFy_0 		Initial maximum-to-effective plastic moment ratio in the +ve loading direction
+posFresFy_0 			Residual moment in the +ve loading direction
+negUp_0 		Initial pre-capping plastic rotation in the -ve loading direction
+negUpc_0   	Initial post-capping plastic rotation in the -ve loading direction
+negUu_0    	Ultimate rotation in the -ve loading direction
+negFy_0        	Initial effective plastic moment in the -ve loading direction
+negFcapFy_0    	Initial maximum-to-effective plastic moment ratio in the -ve loading direction
+negFresFy_0       	Residual moment in the -ve loading direction
+LAMBDA_S 			Cyclic deterioration parameter for strength deterioration 
+LAMBDA_C 			Cyclic deterioration parameter for post-capping strength deterioration
+LAMBDA_K 			Cyclic deterioration parameter for unloading stiffness deterioration 
+c_S 				Rate of strength deterioration.
+c_C 				Rate of post-capping strength deterioration.
+c_K 				Rate of unloading stiffness deterioration.
+D_pos 				Rate of cyclic deterioration in the +ve loading direction
+D_neg 				Rate of cyclic deterioration in the -ve loading direction
+n					Parameter identifying the offset rotation on the unloading side
+Roffset				Offset rotation identifying the Smooth Transition region
+LAMBDA_F			Cyclic deterioration parameter for Smooth Transition deterioration 
+c_F					Cyclic deterioration parameter for Smooth Transition deterioration
+Ui 					Rotation at current step
+Fi 					Moment at current step 
+Di 					Rotation Direction at current step 
+Ui_1  				Rotation at previous step
+Fi_1            	Moment at previous step 
+Di_1            	Rotation Direction at previous step
+Ulocal 			Rotation at direction reversal points
+Flocal 			Moment at direction reversal points
+Ktangent 			Tangent stiffness
+Kunload 				Unloading stiffness in the previous excursion
+posUy 	Yielding rotation in the previous +ve excursion
+posUcap 	Capping point rotation in the previous +ve excursion
+posKp 	Pre-capping slope in the previous +ve excursion
+posKpc 	Post-capping slope in the previous +ve excursion
+posFy 		Effective plastic moment in the previous +ve excursion
+posFyProj  Projed effective plastic moment in the previous +ve excursion
+posFcap        Maximum moment in the previous +ve excursion
+posFcapProj Projed maximum  moment in the previous +ve excursion
+negUy     Yielding rotation in the previous -ve excursion
+negUcap   Capping point rotation in the previous -ve excursion
+negKp     Pre-capping slope in the previous -ve excursion
+negKpc    Post-capping slope in the previous -ve excursion
+negFy         Effective plastic moment in the previous -ve excursion
+negFyProj  Projed effective plastic moment in the previous -ve 
+negFcap        Maximum moment in the previous -ve excursion
+negFcapProj Projed maximum  moment in the previous -ve excursion
+betaS    
+betaC    
+betaK    
+betaF 	  
+engRefS    	Refernence energy for strength deterioration
+engRefC    	Refernence energy for post-capping strength deterioration
+engRefK    	Refernence energy for unloading stiffness deterioration
+engRefF    	Refernence energy for Smooth Transition deterioration
+Excursion_Flag 		Flag for Excursion occurrence (i.e.,	crossing the x-axis)
+Reversal_Flag 		Flag for Loading direction reversal occurrence
+Yield_Flag 			Flag for Yielding occurrence
+posFail_State 		Flag for reaching the ultimate rotation in the +ve loading direction
+negFail_State 		Flag for reaching the ultimate rotation in the -ve loading direction
+Mrpos_Flag 			Flag for reaching the residual moment in the +ve loading direction
+Mrneg_Flag 			Flag for reaching the residual moment in the -ve loading direction
+Failure_State 		Flag for reaching the reference energy
+engDspt	Dissipated energy in previous excursion
+Ei 		Dissipated energy in current excursion
+engRvrs 			Total dissipated energy till previous load reversal point
+engAcml 		Total dissipated energy till current step
+*/
+
+#include <cmath>
 #include <IMKBilin.h>
-#include <elementAPI.h>
 #include <Vector.h>
-#include <Channel.h>
-#include <OPS_Globals.h>
+#include <Logging.h>
 #include <algorithm>
 
 #include <cstdlib>
 #include <iomanip>
-#include <iostream>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string>
 using namespace std;
 
-static int numIMKBilinMaterials = 0;
 
+#include <elementAPI.h>
 void *
 OPS_ADD_RUNTIME_VPV(OPS_IMKBilin)
 {
+    static int numIMKBilinMaterials = 0;
     if (numIMKBilinMaterials == 0) {
         numIMKBilinMaterials++;
-        opserr << "IMK with Bilinear Response - Code by AE_KI (Nov22)\n";
+        opslog << "IMK with Bilinear Response - Code by AE_KI (Nov22)\n";
     }
 
     // Pointer to a uniaxial material that will be returned
@@ -130,9 +203,7 @@ int IMKBilin::setTrialStrain(double strain, double strainRate)
     Ui          = U;
     double dU   = Ui - Ui_1;    // Incremental deformation at current step
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ////////////////////////////////////////////////////////  MAIN CODE //////////////////////////////////////////////////////////
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     if (Failure_State==5) {     // When a failure has already occured
         Fi  = 0;
@@ -337,33 +408,33 @@ int IMKBilin::setTrialStrain(double strain, double strainRate)
     return 0;
 }
 
-double IMKBilin::getStress(void)
+double
+IMKBilin::getStress()
 {
-    //cout << " getStress" << endln;
-    return (Fi);
+    return Fi;
 }
 
-double IMKBilin::getTangent(void)
+double
+IMKBilin::getTangent()
 {
-    //cout << " getTangent" << endln;
-    return (KgetTangent);
+    return KgetTangent;
 }
 
-double IMKBilin::getInitialTangent(void)
+double
+IMKBilin::getInitialTangent()
 {
-    //cout << " getInitialTangent" << endln;
-    return (Ke);
+    return Ke;
 }
 
-double IMKBilin::getStrain(void)
+double
+IMKBilin::getStrain()
 {
-    //cout << " getStrain" << endln;
-    return (U);
+    return U;
 }
 
-int IMKBilin::commitState(void)
+int
+IMKBilin::commitState()
 {
-    //cout << " commitState" << endln;
 
     //commit trial  variables
 // 7 Pos U and F
@@ -397,9 +468,8 @@ int IMKBilin::commitState(void)
     return 0;
 }
 
-int IMKBilin::revertToLastCommit(void)
+int IMKBilin::revertToLastCommit()
 {
-    //cout << " revertToLastCommit" << endln;
     //the opposite of commit trial history variables
 // 7 Positive U and F
     posUy	        = cPosUy;
@@ -497,227 +567,12 @@ IMKBilin::getCopy(void)
     return theCopy;
 }
 
-int IMKBilin::sendSelf(int cTag, Channel &theChannel)
+void
+IMKBilin::Print(OPS_Stream &s, int flag)
 {
-    int res = 0;
-
-    static Vector data(57);
-    data(0) = this->getTag();
-// 21 Fixed Input Material Parameters 1-25
-    data(1)  	= Ke;
-    data(2)  	= posUp_0;
-    data(3)  	= posUpc_0;
-    data(4)  	= posUu_0;
-    data(5)  	= posFy_0;
-    data(6)  	= posFcapFy_0;
-    data(7)  	= posFresFy_0;
-    data(8)  	= negUp_0;
-    data(9)  	= negUpc_0;
-    data(10) 	= negUu_0;
-    data(11) 	= negFy_0;
-    data(12) 	= negFcapFy_0;
-    data(13) 	= negFresFy_0;
-    data(14) 	= LAMBDA_S;
-    data(15) 	= LAMBDA_C;
-    data(16) 	= LAMBDA_K;
-    data(17) 	= c_S;
-    data(18) 	= c_C;
-    data(19) 	= c_K;
-    data(20) 	= D_pos;
-    data(21) 	= D_neg;
-// 13 Initial Values 31-44
-    data(22)	= posUy_0;
-    data(23)	= posUcap_0;
-    data(24)	= posFcap_0;
-    data(25)	= posKp_0;
-    data(26)	= posKpc_0;
-    data(27)	= negUy_0;
-    data(28)	= negUcap_0;
-    data(29)	= negFcap_0;
-    data(30)	= negKp_0;
-    data(31)	= negKpc_0;
-    data(32)	= engRefS;
-    data(33)	= engRefC;
-    data(34)	= engRefK;
-// 7 Positive U and F 51-62
-    /*
-    data(51) 	= posUy;
-    data(52) 	= posFy;
-    data(53) 	= posUcap;
-    data(54) 	= posFcap;
-    data(60) 	= posFres;
-    data(61) 	= posKp;
-    data(62) 	= posKpc;
-// 3 State Variables 63-65
-    data(63)    = U;
-    data(64) 	= Ui;
-    data(65) 	= Fi;
-// 1 Stiffness 66 67
-    data(67) 	= Kunload;
-// 2 Energy 68 69
-    data(68) 	= engAcml;
-    data(69) 	= engDspt;
-// 7 Negative U and F 71-82
-    data(71) 	= negUy;
-    data(72) 	= negFy;
-    data(73) 	= negUcap;
-    data(74) 	= negFcap;
-    data(80) 	= negFres;
-    data(81) 	= negKp;
-    data(82) 	= negKpc;
-// 2 Flag 85 86
-    data(85)	= Failure_State;
-    data(86) 	= onBackbone;
-    */
-// 7 Positive U and F 101-112
-    data(35)	= cPosUy;
-    data(36)	= cPosFy;
-    data(37)	= cPosUcap;
-    data(38)	= cPosFcap;
-    data(39)	= cPosFres;
-    data(40)	= cPosKp;
-    data(41)	= cPosKpc;
-// 3 State Variables 113-115
-    data(42)   = cU;
-    data(43)	= cUi;
-    data(44)	= cFi;
-// 2 Stiffness 116 117
-    data(45)	= cKunload;
-// 2 Energy 118 119
-    data(46)   = cEngAcml;
-    data(47)   = cEngDspt;
-// 7 Negative U and F 121-132
-    data(48)	= cNegUy;
-    data(49)	= cNegFy;
-    data(50)	= cNegUcap;
-    data(51)	= cNegFcap;
-    data(52)	= cNegFres;
-    data(53)	= cNegKp;
-    data(54)	= cNegKpc;
-// 2 Flag 135 136
-    data(55)	= cFailure_State;
-    data(56)	= cOnBackbone ? 1.0 : -1.0 ;
-    res = theChannel.sendVector(this->getDbTag(), cTag, data);
-    if (res < 0)
-        opserr << "IMKBilin::sendSelf() - failed to send data\n";
-
-    return res;
-}
-
-int IMKBilin::recvSelf(int cTag, Channel &theChannel, FEM_ObjectBroker &theBroker)
-{
-    int res = 0;
-    static Vector data(57);
-    res = theChannel.recvVector(this->getDbTag(), cTag, data);
-
-    if (res < 0) {
-        opserr << "IMKBilin::recvSelf() - failed to receive data\n";
-        this->setTag(0);
+    if (flag == OPS_PRINT_PRINTMODEL_JSON) {
+        this->UniaxialMaterial::Print(s, flag);
     }
-    else {
-        this->setTag((int)data(0));
-    // 21 Fixed Input Material Parameters
-        Ke				= data(1);
-        posUp_0			= data(2);
-        posUpc_0		= data(3);
-        posUu_0			= data(4);
-        posFy_0			= data(5);
-        posFcapFy_0		= data(6);
-        posFresFy_0		= data(7);
-        negUp_0			= data(8);
-        negUpc_0		= data(9);
-        negUu_0			= data(10);
-        negFy_0			= data(11);
-        negFcapFy_0		= data(12);
-        negFresFy_0		= data(13);
-        LAMBDA_S		= data(14);
-        LAMBDA_C		= data(15);
-        LAMBDA_K		= data(16);
-        c_S				= data(17);
-        c_C				= data(18);
-        c_K				= data(19);
-        D_pos			= data(20);
-        D_neg			= data(21);
-    // 13 Initial Values
-        posUy_0			= data(22);
-        posUcap_0		= data(23);
-        posFcap_0		= data(24);
-        posKp_0			= data(25);
-        posKpc_0		= data(26);
-        negUy_0			= data(27);
-        negUcap_0		= data(28);
-        negFcap_0		= data(29);
-        negKp_0			= data(30);
-        negKpc_0		= data(31);
-        engRefS			= data(32);
-        engRefC			= data(33);
-        engRefK			= data(34);
-	/*
-    // 3 State Variables
-        U               = data(63);
-        Ui				= data(64);
-        Fi				= data(65);
-    // 1 Stiffness
-        Kunload	    	= data(67);
-    // 7 Positive U and F
-        posUy			= data(51);
-        posFy			= data(52);
-        posUcap		    = data(53);
-        posFcap		   	= data(54);
-        posFres		   	= data(60);
-        posKp			= data(61);
-        posKpc		    = data(62);
-    // 7 Negative U and F
-        negUy			= data(71);
-        negFy			= data(72);
-        negUcap		    = data(73);
-        negFcap		   	= data(74);
-        negFres		    = data(80);
-        negKp			= data(81);
-        negKpc		    = data(82);
-    // 2 Flag
-        Failure_State	= data(85);
-        onBackbone		= data(86);
-    // 2 Energy
-        engAcml			= data(68);
-        engDspt		    = data(69);
-	*/
-    // 7 Positive U and F
-        cPosUy			= data(35);
-        cPosFy			= data(36);
-        cPosUcap		= data(37);
-        cPosFcap		= data(38);
-        cPosFres		= data(39);
-        cPosKp			= data(40);
-        cPosKpc			= data(41);
-    // 3 State Variables
-        cU              = data(42);
-        cUi				= data(43);
-        cFi				= data(44);
-    // 1 Stiffness
-        cKunload		= data(45);
-    // 2 Energy
-        cEngAcml        = data(46);
-        cEngDspt        = data(47);
-    // 7 Negative U and F
-        cNegUy			= data(48);
-        cNegFy			= data(49);
-        cNegUcap		= data(50);
-        cNegFcap		= data(51);
-        cNegFres		= data(52);
-        cNegKp			= data(53);
-        cNegKpc			= data(54);
-    // 2 Flag
-        cFailure_State	= int(data(55));
-        cOnBackbone		= data(56) > 0.0 ? true : false;
-
-	this->revertToLastCommit();
-    }
-
-    return res;
-}
-
-void IMKBilin::Print(OPS_Stream &s, int flag)
-{
-    cout << "IMKBilin tag: " << this->getTag() << endln;
+    else
+        s << "IMKBilin tag: " << this->getTag() << "\n";
 }

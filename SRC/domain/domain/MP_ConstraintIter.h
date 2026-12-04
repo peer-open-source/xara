@@ -17,13 +17,6 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
-// $Revision: 1.1.1.1 $
-// $Date: 2000-09-15 08:23:18 $
-// $Source: /usr/local/cvs/OpenSees/SRC/domain/domain/MP_ConstraintIter.h,v $
-                                                                        
-                                                                        
-// File: ~/domain/domain/MP_ConstraintIter.h
 //
 // Written: fmk 
 // Created: Fri Sep 20 15:27:47: 1996
@@ -42,14 +35,11 @@ class MP_Constraint;
 
 class MP_ConstraintIter
 {
-  public:
-    MP_ConstraintIter() {};
-    virtual ~MP_ConstraintIter() {};
-    
-    virtual MP_Constraint *operator()(void) =0;
-    
-  private:
-
+public:
+  MP_ConstraintIter() {};
+  virtual ~MP_ConstraintIter() {};
+  
+  virtual MP_Constraint *operator()(void) =0;
 };
 
 #endif

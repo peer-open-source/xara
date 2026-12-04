@@ -23,10 +23,10 @@
 #include <Logging.h>
 #include <Parsing.h>
 #include <string.h>
-#include <math.h>
+#include <cmath>
 
 int
-TclCommand_HyperbolicGapMaterial(ClientData clientData, Tcl_Interp *interp, Tcl_Size argc, TCL_Char ** const argv)
+TclCommand_HyperbolicGapMaterial(ClientData clientData, Tcl_Interp *interp, ArgSize argc, TCL_Char ** const argv)
 {
 //
 // Written: MD
@@ -97,7 +97,7 @@ TclCommand_HyperbolicGapMaterial(ClientData clientData, Tcl_Interp *interp, Tcl_
   if (Kmax == 0.0) {
     opserr << "Kmax is zero, continuing with Kmax = Fult/0.002\n";
     if (Fult != 0.0)
-      Kmax = fabs(Fult)/0.002;
+      Kmax = std::fabs(Fult)/0.002;
     else {
       opserr << "Kmax and Fult are zero\n";
       return TCL_ERROR;

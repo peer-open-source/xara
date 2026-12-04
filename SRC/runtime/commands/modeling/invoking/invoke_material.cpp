@@ -45,7 +45,7 @@ const struct {const char*name; Tcl_CmdProc*func;} MaterialTestCommands[] = {
 // invoke Material $tag $commands
 int
 TclCommand_useMaterial(ClientData clientData, Tcl_Interp *interp, 
-                       Tcl_Size argc, TCL_Char ** const argv)
+                       ArgSize argc, TCL_Char ** const argv)
 {
 
   assert(clientData != nullptr);
@@ -84,7 +84,7 @@ TclCommand_useMaterial(ClientData clientData, Tcl_Interp *interp,
 
 static int
 MaterialTest_setStrainSection(ClientData clientData, Tcl_Interp *interp,
-                              Tcl_Size argc, TCL_Char ** const argv)
+                              ArgSize argc, TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
   NDMaterial *theMaterial = (NDMaterial*)clientData;
@@ -132,7 +132,7 @@ MaterialTest_setStrainSection(ClientData clientData, Tcl_Interp *interp,
 
 static int
 MaterialTest_Commit(ClientData clientData, Tcl_Interp *interp,
-                    Tcl_Size argc, TCL_Char ** const argv)
+                    ArgSize argc, TCL_Char ** const argv)
 {
   NDMaterial *theMaterial = (NDMaterial*)clientData;
   const int status = theMaterial->commitState();
@@ -147,7 +147,7 @@ MaterialTest_Commit(ClientData clientData, Tcl_Interp *interp,
 
 static int
 MaterialTest_getStressSection(ClientData clientData, Tcl_Interp *interp,
-                             Tcl_Size argc, TCL_Char ** const argv)
+                             ArgSize argc, TCL_Char ** const argv)
 {
   NDMaterial *theMaterial = (NDMaterial*)clientData;
   const Vector &stress = theMaterial->getStress();
@@ -162,7 +162,7 @@ MaterialTest_getStressSection(ClientData clientData, Tcl_Interp *interp,
 
 static int 
 MaterialTest_getStrain(ClientData clientData, Tcl_Interp *interp,
-                             Tcl_Size argc, TCL_Char ** const argv)
+                             ArgSize argc, TCL_Char ** const argv)
 {
   NDMaterial *theMaterial = (NDMaterial*)clientData;
   const Vector &strain = theMaterial->getStrain();
@@ -178,7 +178,7 @@ MaterialTest_getStrain(ClientData clientData, Tcl_Interp *interp,
 
 static int
 MaterialTest_getTangent(ClientData clientData, Tcl_Interp *interp,
-                        Tcl_Size argc, TCL_Char ** const argv)
+                        ArgSize argc, TCL_Char ** const argv)
 {
   NDMaterial *theMaterial = (NDMaterial*)clientData;
 
@@ -197,7 +197,7 @@ MaterialTest_getTangent(ClientData clientData, Tcl_Interp *interp,
 
 static int
 MaterialTest_getResponse(ClientData clientData, Tcl_Interp *interp,
-                                Tcl_Size argc, TCL_Char ** const argv)
+                                ArgSize argc, TCL_Char ** const argv)
 {
   NDMaterial *theMaterial = (NDMaterial*)clientData;
   DummyStream dummy;

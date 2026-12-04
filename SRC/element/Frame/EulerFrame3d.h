@@ -2,6 +2,7 @@
 //
 //                                   xara
 //                              https://xara.so
+//
 //----------------------------------------------------------------------------//
 //
 //
@@ -27,12 +28,13 @@ class EulerFrame3d : public BasicFrame3d,
 {
   public:
     EulerFrame3d(int tag, 
-                 std::array<int,2>& nodes,
+                 const std::array<int,2>& nodes,
                  int numSections,
                  FrameSection **s,
                  BeamIntegration &bi, 
                  FrameTransformBuilder& tb,
-                 double rho, int mass_flag
+                 double rho, 
+                 int mass_flag
     );
     ~EulerFrame3d();
 
@@ -62,11 +64,7 @@ class EulerFrame3d : public BasicFrame3d,
 //  int addInertiaLoadToUnbalance(const Vector &accel);
 //  const Vector &getResistingForceIncInertia();
 
-    // public methods for element output
-    int sendSelf(int commitTag, Channel &);
-    int recvSelf(int commitTag, Channel &, FEM_ObjectBroker&);
-
-    void Print(OPS_Stream &s, int flag =0);
+    void Print(OPS_Stream &s, int flag);
 
     Response *setResponse(const char **argv, int argc, OPS_Stream &s);
     int getResponse(int responseID, Information &);

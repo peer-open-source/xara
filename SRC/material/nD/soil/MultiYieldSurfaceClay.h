@@ -8,21 +8,17 @@
 // Consistent tangent and Sensitivity Written: Quan Gu UCSD
 // Created: Jul 2009
 //
-// refer to "Finite element response sensitivity analysis of multi-yield-surface J2 
-// plasticity model by direct differentiation method", Quan Gu, Joel P. Conte, Ahmed Elgamal
+// refer to 
+// [1] "Finite element response sensitivity analysis of multi-yield-surface J2 
+//      plasticity model by direct differentiation method", Quan Gu, Joel P. Conte, Ahmed Elgamal
 // and Zhaohui Yangc, Computer Methods in Applied Mechanics and Engineering
 // Volume 198, Issues 30-32, 1 June 2009, Pages 2272-2285 
 //
-// What: "@(#) MultiYieldSurfaceClay.h, revA"
-
-#ifndef MultiYieldSurfaceClay_h
-#define MultiYieldSurfaceClay_h
-
+#pragma once
 #include <NDMaterial.h>
 #include <Matrix.h>
 #include "soil/T2Vector.h"
 
-#define ND_TAG_MultiYieldSurfaceClay   10284765
 
 namespace OpenSees {
 
@@ -45,72 +41,50 @@ public:
                 int   numberOfYieldSurf = 20,
                 double * gredu = 0);
 
-     // Default constructor
-     MultiYieldSurfaceClay();
+    // Copy constructor
+    MultiYieldSurfaceClay(const MultiYieldSurfaceClay &);
 
-     // Copy constructor
-     MultiYieldSurfaceClay(const MultiYieldSurfaceClay &);
+    // Destructor: clean up memory storage space.
+    virtual ~MultiYieldSurfaceClay();
 
-     // Destructor: clean up memory storage space.
-     virtual ~MultiYieldSurfaceClay();
+    const char *getClassType() const final {return "MultiYieldSurfaceClay";}
 
-     const char *getClassType() const final {return "MultiYieldSurfaceClay";}
+    double getRho() {return rhox[matN];}
+    int setTrialStrain (const Vector &strain);
 
-     double getRho() {return rhox[matN];}
-     // Sets the values of the trial strain tensor.
-     int setTrialStrain (const Vector &strain);
 
-     // Sets the values of the trial strain and strain rate tensors.
-     int setTrialStrain(const Vector &v, const Vector &r);
+    int setTrialStrain(const Vector &v, const Vector &r);
+    int setTrialStrainIncr(const Vector &v);
+    int setTrialStrainIncr(const Vector &v, const Vector &r);
 
-     int setTrialStrainIncr(const Vector &v);
-     int setTrialStrainIncr(const Vector &v, const Vector &r);
+    const Matrix &getTangent();
+    const Matrix &getInitialTangent();
 
-     // Calculates current tangent stiffness.
-     const Matrix &getTangent();
-     const Matrix &getInitialTangent();
-        
-     void getBackbone(Matrix &);
 
-     // Calculates the corresponding stress increment (rate), for a given strain increment. 
-     const Vector &getStress();
-     const Vector &getStrain();
-     const Vector &getCommittedStress();
-     const Vector &getCommittedStrain();
+    const Vector &getStress();
+    const Vector &getStrain();
+    const Vector &getCommittedStress();
+    const Vector &getCommittedStrain();
 
-     // Accepts the current trial strain values as being on the solution path, and updates 
-     // all model parameters related to stress/strain states. Return 0 on success.
-     int commitState();
+    int commitState();
+    int revertToLastCommit();
+    int revertToStart();
 
-     // Revert the stress/strain states to the last committed states. Return 0 on success.
-     int revertToLastCommit();
+    NDMaterial *getCopy();
+    NDMaterial *getCopy(const char *code) override;
+    const char *getType() const override;
+    int getOrder() const override;
 
-     int revertToStart();
+    Response *setResponse (const char **argv, int argc, OPS_Stream &);
+    int getResponse (int responseID, Information &);
 
-     // Return an exact copy of itself.
-     NDMaterial *getCopy();
+    void Print(OPS_Stream &s, int flag);
 
-     // Return a copy of itself if "code"="MultiYieldSurfaceClay", otherwise return null.
-     NDMaterial *getCopy(const char *code);
+    void getBackbone(Matrix &);
 
-     const char *getType() const;
-
-     // Return ndm.
-     int getOrder() const ;
-
-     int sendSelf(int commitTag, Channel &);
-     int recvSelf(int commitTag, Channel &, FEM_ObjectBroker &);    
-
-     Response *setResponse (const char **argv, int argc, OPS_Stream &);
-     int getResponse (int responseID, Information &);
-     void Print(OPS_Stream &s, int flag);
-
-     //void setCurrentStress(const Vector stress) { currentStress=T2Vector(stress); }
-//     int updateParameter(int responseID, Information &eleInformation,int Yang);
-    
     friend class PyLiq1;
     friend class TzLiq1;
-    friend class QzLiq1; // Sumeet
+    friend class QzLiq1;
 
 private:
     static int matCount;
@@ -150,7 +124,7 @@ private:
     double yieldFunc(const T2Vector & stress, const MultiYieldSurface * surfaces, int surface_num);
 
     void deviatorScaling(T2Vector & stress, const MultiYieldSurface * surfaces, 
-                 int surfaceNum, int count=0);
+                         int surfaceNum, int count=0);
 
     void initSurfaceUpdate();
 
@@ -158,11 +132,8 @@ private:
 
     // Return num_strain_subincre
     int setSubStrainRate();
-
     int isLoadReversal();
-
     void getContactStress(T2Vector &contactStress);
-
     void getSurfaceNormal(const T2Vector & stress, Vector &surfaceNormal); 
 
     void setTrialStress(T2Vector & stress); 
@@ -202,11 +173,12 @@ public:
     void       updateActiveSurfaceSensitivity();
     void       stressCorrectionSensitivity(int crossedSurface);
     int        isSurfacesSensitivitySetUp(int gradNumber);
-    void       setSurfacesSensitivitySetUpMark(int gradNumber)    ;
+    void       setSurfacesSensitivitySetUpMark(int gradNumber);
 
-        // new methods for recorder requested by Quan .. Feb 1 05
+    // new methods for recorder requested by Quan .. Feb 1 05
     const  Vector &getCommittedStressSensitivity(int GradientNumber);
-    const  Vector &getCommittedStrainSensitivity(int GradientNumber); 
+    const  Vector &getCommittedStrainSensitivity(int GradientNumber);
+
 private:    
     // Sensitivity history variables
     Matrix *SHVs;
@@ -256,6 +228,3 @@ private:
 };
 
 } // namespace OpenSees
-
-#endif
-

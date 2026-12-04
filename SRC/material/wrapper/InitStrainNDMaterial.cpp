@@ -28,8 +28,6 @@
 #include "InitStrainNDMaterial.h"
 #include <Matrix.h>
 #include <ID.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <string.h>
 #include <Parameter.h>
 
@@ -192,81 +190,6 @@ int InitStrainNDMaterial::getOrder() const
     return 6;
 }
 
-int
-InitStrainNDMaterial::sendSelf(int cTag, Channel& theChannel)
-{
-    if (theMaterial == nullptr) {
-        opserr << "InitStrainNDMaterial::sendSelf() - theMaterial is null, nothing to send" << endln;
-        return -1;
-    }
-
-    int dbTag = this->getDbTag();
-
-    static ID dataID(3);
-    dataID(0) = this->getTag();
-    dataID(1) = theMaterial->getClassTag();
-    int matDbTag = theMaterial->getDbTag();
-    if (matDbTag == 0) {
-        matDbTag = theChannel.getDbTag();
-        theMaterial->setDbTag(matDbTag);
-    }
-    dataID(2) = matDbTag;
-    if (theChannel.sendID(dbTag, cTag, dataID) < 0) {
-        opserr << "InitStrainNDMaterial::sendSelf() - failed to send the ID\n";
-        return -1;
-    }
-
-    if (theChannel.sendVector(dbTag, cTag, epsInit) < 0) {
-        opserr << "InitStrainNDMaterial::sendSelf() - failed to send epsInit\n";
-        return -2;
-    }
-
-    if (theMaterial->sendSelf(cTag, theChannel) < 0) {
-        opserr << "InitStrainNDMaterial::sendSelf() - failed to send the Material\n";
-        return -3;
-    }
-
-    return 0;
-}
-
-int
-InitStrainNDMaterial::recvSelf(int cTag, Channel& theChannel,
-    FEM_ObjectBroker& theBroker)
-{
-    int dbTag = this->getDbTag();
-
-    static ID dataID(3);
-    if (theChannel.recvID(dbTag, cTag, dataID) < 0) {
-        opserr << "InitStrainNDMaterial::recvSelf() - failed to get the ID\n";
-        return -1;
-    }
-    setTag(dataID(0));
-
-    // as no way to change material, don't have to check classTag of the material 
-    if (theMaterial == 0) {
-        int matClassTag = dataID(1);
-        theMaterial = theBroker.getNewNDMaterial(matClassTag);
-        if (theMaterial == 0) {
-            opserr << "InitStrainNDMaterial::recvSelf() - failed to create Material with classTag "
-                << matClassTag << endln;
-            return -2;
-        }
-    }
-    theMaterial->setDbTag(dataID(2));
-
-    epsInit.resize(6);
-    if (theChannel.recvVector(dbTag, cTag, epsInit) < 0) {
-        opserr << "InitStrainNDMaterial::recvSelf() - failed to get the epsInit vector\n";
-        return -3;
-    }
-
-    if (theMaterial->recvSelf(cTag, theChannel, theBroker) < 0) {
-        opserr << "InitStrainNDMaterial::recvSelf() - failed to get the Material\n";
-        return -4;
-    }
-
-    return 0;
-}
 
 void
 InitStrainNDMaterial::Print(OPS_Stream& s, int flag)
@@ -363,7 +286,8 @@ int InitStrainNDMaterial::updateParameter(int parameterID, Information& info)
     }
 }
 
-Response* InitStrainNDMaterial::setResponse(const char** argv, int argc, OPS_Stream& output)
+Response* 
+InitStrainNDMaterial::setResponse(const char** argv, int argc, OPS_Stream& output)
 {
     return theMaterial->setResponse(argv, argc, output);
 }

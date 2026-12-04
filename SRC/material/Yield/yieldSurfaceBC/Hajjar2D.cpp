@@ -27,12 +27,12 @@ Hajjar2D::Hajjar2D(	 int tag,
 :YieldSurface_BC2D(tag, HAJJAR_CLASS_TAG, 0, 0, model),//would blow up if not..
 					 depth(D), width(b), thick(t), fc(fc_), fy(fy_)
 {
-double fr  = 0.623*sqrt(fc);
-double Ast = D*b - (D - 2*t)*(b - 2*t);
-double Ac  = (D - 2*t)*(b - 2*t);
+	double fr  = 0.623*sqrt(fc);
+	double Ast = D*b - (D - 2*t)*(b - 2*t);
+	double Ac  = (D - 2*t)*(b - 2*t);
 
-double x = D/t;
-double y = fc/fy;
+	double x = D/t;
+	double y = fc/fy;
 
 	c1 = 1.08 - 0.00265*x + 0.000023*x*x - 1.13*1e-7*x*x*x +
 		 0.374*y - 1.3*y*y - 0.0419*y*y*y - 0.0691*x*y +
@@ -48,10 +48,10 @@ double y = fc/fy;
 
 	capY = Ast*fy + Ac*fc;
 
-double num   = fc*(b*t - 2*t*t) + 0.5*fr*(D - t)*(b - 2*t) + fy*(2*D*t);
-double denom = fc*(b - 2*t) + 0.5*fr*(b - 2*t) + fy*(4*t);
+	double num   = fc*(b*t - 2*t*t) + 0.5*fr*(D - t)*(b - 2*t) + fy*(2*D*t);
+	double denom = fc*(b - 2*t) + 0.5*fr*(b - 2*t) + fy*(4*t);
 
-double xn = num/denom;
+	double xn = num/denom;
 	capX  = 	  fc*(0.5*(b - 2*t)*(xn - t)*(xn - t))
 				+ 0.5*fr*(0.5*(b - 2*t)*(D - xn - t)*(D - xn - t))
 				+ fy*((2*t)*(D*D/2 + xn*xn + t*t - D*t - D*xn) + (b*t)*(D - t));
@@ -59,7 +59,7 @@ double xn = num/denom;
 	centroidY = (Ac*fc - Ac*fr)/2;
 	centroidY = centroidY/capY;
 
-//!!	translateY = translateY_hist = centroidY;
+	//!!	translateY = translateY_hist = centroidY;
     Vector tt(2);
 	tt(0) = 0;
 	tt(1) = centroidY;

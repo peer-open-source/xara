@@ -22,10 +22,10 @@
  
 // Modified for SIF modelling by Liming Jiang [http://openseesforfire.github.io] 
 
- #include <PlasticDamageConcretePlaneStressThermal.h>           
- #include <Channel.h>
- #include <cmath>
- #include <elementAPI.h>
+#include <PlasticDamageConcretePlaneStressThermal.h>           
+
+#include <cmath>
+#include <elementAPI.h>
 
 //#define _DEBUG_PDC_PlaneStress 1
 
@@ -1126,34 +1126,6 @@ PlasticDamageConcretePlaneStressThermal::getOrder (void) const
 }
 
 
-int 
-PlasticDamageConcretePlaneStressThermal::sendSelf(int commitTag, Channel &theChannel)
-{
-  static Vector data(10);
-
-  int res = theChannel.sendVector(this->getDbTag(), commitTag, data);
-  if (res < 0) {
-    opserr << "PlasticDamageConcretePlaneStressThermal::sendSelf -- could not send Vector\n";
-    return res;
-  }
-  
-  return res;
-}
-
-int 
-PlasticDamageConcretePlaneStressThermal::recvSelf(int commitTag, Channel &theChannel, 
-					FEM_ObjectBroker &theBroker)
-{
-  static Vector data(10);
-  
-  int res = theChannel.recvVector(this->getDbTag(), commitTag, data);
-  if (res < 0) {
-    opserr << "PlasticDamageConcretePlaneStressThermal::sendSelf -- could not send Vector\n";
-    return res;
-  }
-
-  return res;
-}
 
 void 
 PlasticDamageConcretePlaneStressThermal::Print(OPS_Stream &s, int flag) {

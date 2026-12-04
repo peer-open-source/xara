@@ -165,7 +165,7 @@ public:
     const ID& getExternalNodes();
     Node** getNodePtrs();
     int getNumDOF();
-    void setDomain(Domain* theDomain);
+    void setDomain(Domain*);
 
     // public methods to set the state of the element
     int commitState();
@@ -187,9 +187,9 @@ public:
     int recvSelf(int commitTag, Channel& theChannel, FEM_ObjectBroker& theBroker);
     void Print(OPS_Stream& s, int flag);
 
-    Response* setResponse(const char** argv, int argc, OPS_Stream& output);
-    int getResponse(int responseID, Information& eleInformation);
-    int updateParameter(int parameterID, double value);
+    Response* setResponse(const char** argv, int argc, OPS_Stream&);
+    int getResponse(int responseID, Information& );
+    int updateParameter(int parameterID, Information& info);
 
 private:
     // element info

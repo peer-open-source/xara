@@ -19,8 +19,10 @@
 #include <Logging.h>
 #include <Parsing.h>
 #include <ArgumentTracker.h>
+#include <CaseInsensitive.h>
 #include <ModelRegistry.h>
 #include <element/Shell/ASDShellQ4.h>
+#include <element/Shell/ASDShellT3.h>
 #include <element/Shell/ShellANDeS.h>
 #include <element/Shell/ShellDKGQ.h>
 #include <element/Shell/ShellDKGT.h>
@@ -46,47 +48,21 @@ using namespace OpenSees;
 
 #include <algorithm>
 #include <string>
-#ifdef _MSC_VER 
+
+#if defined(_MSC_VER) && !defined(strcasecmp)
 #  include <string.h>
 #  define strcasecmp _stricmp
 #else
 #  include <strings.h>
 #endif
 
-static
-std::string
-toLower( const std::string & s )
-{
-  std::string copy = s;
-  transform( copy.begin( ), copy.end( ), copy.begin( ), 
-      [](unsigned char c) { return std::tolower(c); });
-  return copy;
-}
-
-static bool 
-equalsIgnoreCase( const std::string & lhs, const std::string & rhs )
-{
-  return toLower( lhs ) == toLower( rhs );
-}
-
-class CaseInsensitive
-{
-  public:
-    size_t operator( ) ( const std::string & s ) const
-    {  
-        static std::hash<std::string> hf;
-        return hf( toLower( s ) );
-    }
-    
-    bool operator( ) ( const std::string & lhs, const std::string & rhs ) const
-    {
-        return equalsIgnoreCase( lhs, rhs );
-    }
-};
 
 using namespace OpenSees;
 
-static std::unordered_map<std::string, int, CaseInsensitive, CaseInsensitive> 
+const static
+std::unordered_map<std::string, int, 
+                    Xara::Parse::CaseInsensitive, 
+                    Xara::Parse::CaseInsensitive> 
 NodeCounts = {
   {"ASDShellQ4",         4},
   {"ShellMITC4",         4},
@@ -128,7 +104,7 @@ NodeCounts = {
 
 int
 TclBasicBuilder_addShell(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
-                                TCL_Char ** const argv)
+                          TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
   ModelRegistry *builder = (ModelRegistry*)clientData;
@@ -153,10 +129,24 @@ TclBasicBuilder_addShell(ClientData clientData, Tcl_Interp *interp, ArgSize argc
     nen = it->second;
 
   int argi = 3;
+#if 1
+  // read up to the highes number of nodes any shell might have: 9
+  std::array<int,9> multi_nodes{};
+  {
+    int nrn = nen;
+    if (ReadNodeList<9>(interp,argc,argv, multi_nodes,nrn,argi) != TCL_OK)
+      return TCL_ERROR;
+    if (nrn != nen) {
+      opserr << "Invalid number of nodes, expected " << nen 
+             << OpenSees::SignalMessageEnd;
+      return TCL_ERROR;
+    }
+  }
+#else
   // Parse node tags
   std::vector<int> multi_nodes;
   {
-    int list_argc;
+    ArgSize list_argc;
     TCL_Char **list_argv;
     if (Tcl_SplitList(interp, argv[argi], &list_argc, &list_argv) == TCL_OK && list_argc >= 2) {
       for (int i = 0; i < list_argc; ++i) {
@@ -185,7 +175,7 @@ TclBasicBuilder_addShell(ClientData clientData, Tcl_Interp *interp, ArgSize argc
         opserr << OpenSees::PromptValueError 
                << "expected " << nen << " nodes for element type " 
                << argv[1] 
-               << "\n";
+               << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
       for (int i=0; i<nen; i++) {
@@ -193,14 +183,14 @@ TclBasicBuilder_addShell(ClientData clientData, Tcl_Interp *interp, ArgSize argc
         if (Tcl_GetInt(interp, argv[argi++], &node) != TCL_OK) {
           opserr << OpenSees::PromptValueError 
                  << "invalid node tag " << argv[argi-1] 
-                 << "\n";
+                 << OpenSees::SignalMessageEnd;
           return TCL_ERROR;
         }
         multi_nodes.push_back(node);
       }
     }
   }
-
+#endif
 
   // Section/Material
   int mat_tag;
@@ -225,12 +215,12 @@ TclBasicBuilder_addShell(ClientData clientData, Tcl_Interp *interp, ArgSize argc
   // Keywords
   //
   for (int i=argi; i<argc; i++) {
-    if (strcmp(argv[i], "-section") == 0) {
+    if (ArgMatch(argv[i], "-section")) {
       i++;
       if (i== argc) {
         opserr << OpenSees::PromptValueError 
                 << "-section requires argument"
-                << "\n";
+                << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
 
@@ -238,7 +228,7 @@ TclBasicBuilder_addShell(ClientData clientData, Tcl_Interp *interp, ArgSize argc
       if (Tcl_GetInt(interp, argv[i], &stag) != TCL_OK) {
         opserr << OpenSees::PromptValueError 
                 << "failed to read section tag"
-                << "\n";
+                << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
       section = builder->getTypedObject<SectionForceDeformation>(stag);
@@ -247,62 +237,74 @@ TclBasicBuilder_addShell(ClientData clientData, Tcl_Interp *interp, ArgSize argc
 
       tracker.consume(Position::Section);
     }
-    else if (strcmp(argv[i], "-updateBasis") == 0) {
+
+    else if (ArgMatch(argv[i], "-updateBasis")) {
       updateBasis = true;
     }
 
     else if ((strcasecmp(argv[i], "-corotational") == 0))
       corotational = true;
 
-    else if (strcmp(argv[i], "-noeas") == 0) {
+    else if (ArgMatch(argv[i], "-noeas")) {
       use_eas = false;
     }
 
-    else if (strcmp(argv[i], "-drillingStab") == 0) {
+    else if (ArgMatch(argv[i], "-drillingStab")) {
       if (drill_mode != ASDShellQ4::DrillingDOF_Elastic) {
-          opserr << "Error: element ASDShellQ4: -drillingStab and -drillingNL options are mutually exclusive\n";
-          return 0;
+        opserr << "Error: element ASDShellQ4: -drillingStab and -drillingNL options are mutually exclusive\n";
+        return TCL_ERROR;
       }
       if (argc < i + 2) {
-          opserr << "Error: drilling stabilization parameter not provided with -drillingStab option\n";
-          return TCL_ERROR;
+        opserr << "Error: drilling stabilization parameter not provided with -drillingStab option\n";
+        return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i+1], &drilling_stab) != TCL_OK) {
-          opserr << "Error: cannot get drilling stabilization parameter with -drillingStab option\n";
-          return TCL_ERROR;
+      if (ReadFloat(interp, argv[i+1], &drilling_stab) != TCL_OK) {
+        opserr << "Error: cannot get drilling stabilization parameter with -drillingStab option\n";
+        return TCL_ERROR;
       }
       drilling_stab = std::max(0.0, std::min(1.0, drilling_stab));
       drill_mode = ASDShellQ4::DrillingDOF_Elastic;
       use_drill_stab = true;
       i++;
     }
-    else if (strcmp(argv[i], "-drillingNL") == 0) {
+    else if (ArgMatch(argv[i], "-drillingNL")) {
       if (use_drill_stab) {
-          opserr << "Error: -drillingStab and -drillingNL options are mutually exclusive\n";
-          return 0;
+        opserr << OpenSees::PromptValueError
+               << "drillingStab and drillingNL options are mutually exclusive"
+               << OpenSees::SignalMessageEnd;
+        return TCL_ERROR;
       }
       drill_mode = ASDShellQ4::DrillingDOF_NonLinear;
       drilling_stab = 1.0;
     }
-    // else if (strcmp(argv[i], "-local") == 0) {
-    //     if (OPS_GetNumRemainingInputArgs() < 3) {
-    //         opserr << "Error: element ASDShellQ4: not enough arguments for -local options (3 components are required)\n";
-    //         return 0;
-    //     }
-    //     for (int i = 0; i < 3; ++i) {
-    //         double local_x_com;
-    //         if (OPS_GetDoubleInput(&numData, &local_x_com) == 0) {
-    //             local_x(i) = local_x_com;
-    //         }
-    //         else {
-    //             opserr << "Error: element ASDShellQ4: cannot get the component " << i + 1 << " for the local X axis\n";
-    //             return 0;
-    //         }
-    //     }
-    // }
+    else if (ArgMatch(argv[i], "-local")) {
+      if (argc - i - 1 < 3) {
+        opserr << "Error: element ASDShellQ4: not enough arguments for -local options (3 components are required)\n";
+        return TCL_ERROR;
+      }
 
+      for (int j = 0; j < 3; ++j) {
+        double xj;
+        if (ReadFloat(interp, argv[++i], &xj) != TCL_OK) {
+          opserr << OpenSees::PromptValueError
+                 << "Failed to read local_x[" << j << "] for the local X axis: "
+                 << argv[i]
+                 << OpenSees::SignalMessageEnd;
+          return TCL_ERROR;
+        }
+        local_x(j) = xj;
+      }
+    }
     else
       positional.insert(i);
+  }
+
+  if (strcasecmp(argv[1], "ShellDKGT") != 0) {
+    // only ShellDKGT supports body load; consume it so we dont 
+    // try later
+    tracker.consume(Position::B1);
+    tracker.consume(Position::B2);
+    tracker.consume(Position::B3);
   }
 
   //
@@ -312,12 +314,39 @@ TclBasicBuilder_addShell(ClientData clientData, Tcl_Interp *interp, ArgSize argc
     switch (tracker.current()) {
       case Position::Section:
         if (Tcl_GetInt(interp, argv[i], &mat_tag) != TCL_OK) {
-          opserr << OpenSees::PromptValueError << "invalid material tag " << argv[i] << "\n";
+          opserr << OpenSees::PromptValueError << "invalid section tag " << argv[i] << "\n";
           return TCL_ERROR;
-        } else {
-          section = builder->getTypedObject<SectionForceDeformation>(mat_tag);
-          if (section == nullptr)
-            return TCL_ERROR;
+        }
+        section = builder->getTypedObject<SectionForceDeformation>(mat_tag);
+        if (section == nullptr)
+          return TCL_ERROR;
+        tracker.increment();
+        break;
+      // Body forces
+      case Position::B1:
+        if (ReadFloat(interp, argv[i], &b[0]) != TCL_OK) {
+          opserr << OpenSees::PromptValueError
+                 << "Invalid body force b[0] " << argv[i]
+                 << OpenSees::SignalMessageEnd;
+          return TCL_ERROR;
+        }
+        tracker.increment();
+        break;
+      case Position::B2:
+        if (ReadFloat(interp, argv[i], &b[1]) != TCL_OK) {
+          opserr << OpenSees::PromptValueError
+                 << "Invalid body force b[1] " << argv[i]
+                 << OpenSees::SignalMessageEnd;
+          return TCL_ERROR;
+        }
+        tracker.increment();
+        break;
+      case Position::B3:
+        if (ReadFloat(interp, argv[i], &b[2]) != TCL_OK) {
+          opserr << OpenSees::PromptValueError
+                 << "Invalid body force b[2] " << argv[i]
+                 << OpenSees::SignalMessageEnd;
+          return TCL_ERROR;
         }
         tracker.increment();
         break;
@@ -327,22 +356,22 @@ TclBasicBuilder_addShell(ClientData clientData, Tcl_Interp *interp, ArgSize argc
         opserr << OpenSees::PromptParseError << "unexpected argument " << argv[i] << "\n";
         return TCL_ERROR;
     }
-    //
-    // Check required positional arguments
-    //
-    while (tracker.current() != Position::End) {
-      switch (tracker.current()) {
-        case Position::Section:
-          opserr << OpenSees::PromptValueError 
-                 << "missing required positional argument section\n";
-          return TCL_ERROR;
-        default:
-          break;
-      }
-      tracker.increment();
-    }
   }
 
+  //
+  // Check required positional arguments
+  //
+  while (tracker.current() != Position::End) {
+    switch (tracker.current()) {
+      case Position::Section:
+        opserr << OpenSees::PromptValueError 
+               << "missing required positional argument section\n";
+        return TCL_ERROR;
+      default:
+        break;
+    }
+    tracker.increment();
+  }
   //
   // Create the element
   //
@@ -355,10 +384,9 @@ TclBasicBuilder_addShell(ClientData clientData, Tcl_Interp *interp, ArgSize argc
 
     if (strcasecmp(argv[1], "ShellDKGT") == 0) {
       theElement = new ShellDKGT(tag, nodes[0], nodes[1], nodes[2], *section, b[0], b[1], b[2]);
-
-    } else if (strcasecmp(argv[1], "ShellNLDKGT") == 0) {
+    }
+    else if (strcasecmp(argv[1], "ShellNLDKGT") == 0) {
       theElement = new ShellNLDKGT(tag, nodes[0], nodes[1], nodes[2], *section);
-
     }
   }
   else if (nen == 4) {
@@ -373,6 +401,7 @@ TclBasicBuilder_addShell(ClientData clientData, Tcl_Interp *interp, ArgSize argc
     } else if (strcasecmp(argv[1], "ShellDKGQ") == 0) {
       theElement = new ShellDKGQ(tag, nodes[0], nodes[1], nodes[2], nodes[3], *section);
     }
+
 #ifdef XARA_HAVE_THICK_SHELLS
     else if (strstr(argv[1], "PlateQ4") == argv[1]) {
       theElement = CreatePlateQ4(argv[1], tag, nodes, *section);
@@ -434,12 +463,17 @@ TclBasicBuilder_addShell(ClientData clientData, Tcl_Interp *interp, ArgSize argc
 #endif
     else if (strcasecmp(argv[1], "ShellNLDKGQ") == 0) {
       theElement = new ShellNLDKGQ(tag, nodes[0], nodes[1], nodes[2], nodes[3], *section);
-
-    } else if (strcasecmp(argv[1], "ASDShellQ4") == 0) {
+    }
+    else if (strcasecmp(argv[1], "ASDShellQ4") == 0) {
 
       theElement = new ASDShellQ4(tag, 
                                   nodes[0], nodes[1], nodes[2], nodes[3],
-                                  section, local_x, corotational, use_eas, drill_mode, drilling_stab);
+                                  section, 
+                                  local_x, 
+                                  corotational,
+                                  use_eas,
+                                  drill_mode,
+                                  drilling_stab);
 
     } else if (strcasecmp(argv[1], "ShellNLDKGQThermal") == 0) {
       theElement = new ShellNLDKGQThermal(tag, nodes[0], nodes[1], nodes[2], nodes[3], *section);
@@ -484,10 +518,10 @@ TclBasicBuilder_addShell(ClientData clientData, Tcl_Interp *interp, ArgSize argc
   }
 
   //
-  //
+  // Add the element
   //
   if (builder->getDomain()->addElement(theElement) == false) {
-    opserr << OpenSees::PromptValueError << "could not add element to the domain\n";
+    opserr << OpenSees::PromptValueError << "Failed to add element to the domain\n";
     delete theElement;
     return TCL_ERROR;
   }
@@ -546,152 +580,8 @@ TclDispatch_newShellANDeS(ClientData clientData, Tcl_Interp* interp, ArgSize arg
 
 #if 0
 
-int
-TclDispatch_newShellMITC4(ClientData clientData, Tcl_Interp* interp, int argc, TCL_Char** const argv)
-{
-  assert(clientData != nullptr);
-  ModelRegistry* builder = (ModelRegistry*)clientData;
-
-  bool updateBasis = false;
-  Element *theElement = nullptr;
-
-  if (argc < 6) {
-    opserr << "Want: element ShellMITC4 $tag $iNode $jNode $kNode $lNode $secTag <-updateBasis>";
-    return TCL_ERROR;
-  }
-
-  int iData[6];
-  int numData = 6;
-  if (OPS_GetInt(&numData, iData) != 0) {
-    opserr << "WARNING invalid integer tag\n";
-    return TCL_ERROR;
-  }
-
-  if (argc == 7) {
-    const char *type = OPS_GetString();
-    if (strcmp(type, "-updateBasis") == 0)
-      updateBasis = true;
-  }
-
-  SectionForceDeformation *theSection = builder->getTypedObject<SectionForceDeformation>(iData[5]);
-  if (theSection == nullptr)
-    return TCL_ERROR;
-
-  theElement = new ShellMITC4(iData[0], iData[1], iData[2], iData[3], iData[4],
-                              *theSection, updateBasis);
-
-  if (builder->getDomain()->addElement(theElement) == false)
-    return TCL_ERROR;
-  return TCL_OK;
-}
-
-
-
 Element*
-TclDispatch_newShellMITC9(ClientData clientData, Tcl_Interp* interp, int argc, TCL_Char** const argv)
-{
-  assert(clientData != nullptr);
-  ModelRegistry* builder = (ModelRegistry*)clientData;
-
-  int numArgs = OPS_GetNumRemainingInputArgs();
-
-  if (numArgs < 11) {
-    opserr << "Want: element ShellMITC9 $tag $node1 $node2 .... $node9 $secTag";
-    return nullptr;
-  }
-
-  int iData[11];
-  int numData = 11;
-  if (OPS_GetInt(&numData, iData) != 0) {
-    opserr << "WARNING invalid integer tag\n";
-    return nullptr;
-  }
-
-  SectionForceDeformation *theSection = builder->getTypedObject<SectionForceDeformation>(iData[10]);
-  if (theSection == nullptr)
-    return nullptr;
-
-  return
-      new ShellMITC9(iData[0], iData[1], iData[2], iData[3], iData[4], iData[5],
-                     iData[6], iData[7], iData[8], iData[9], *theSection);
-}
-
-
-Element*
-TclDispatch_newShellNLDKGQ(ClientData clientData, Tcl_Interp* interp, int argc, TCL_Char** const argv)
-{
-  assert(clientData != nullptr);
-  ModelRegistry* builder = (ModelRegistry*)clientData;
-
-  int numArgs = OPS_GetNumRemainingInputArgs();
-
-  if (numArgs < 6) {
-    opserr
-        << "Want: element ShellNLDKGQ $tag $iNode $jNoe $kNode $lNode $secTag";
-    return nullptr;
-  }
-
-  int iData[6];
-  int numData = 6;
-  if (OPS_GetInt(&numData, iData) != 0) {
-    opserr << "WARNING invalid integer tag\n";
-    return nullptr;
-  }
-
-  SectionForceDeformation *theSection = builder->getTypedObject<SectionForceDeformation>(iData[5]);
-  if (theSection == nullptr)
-    return nullptr;
-
-  return new ShellNLDKGQ(iData[0], iData[1], iData[2], iData[3], iData[4],
-                               *theSection);
-
-}
-
-Element*
-TclDispatch_newShellDKGT(ClientData clientData, Tcl_Interp* interp, int argc, TCL_Char** const argv)
-{
-  assert(clientData != nullptr);
-  ModelRegistry* builder = (ModelRegistry*)clientData;
-
-  int numArgs = OPS_GetNumRemainingInputArgs();
-
-  if (numArgs < 5) {
-    opserr << "Want: element ShellDKGT $tag $iNode $jNoe $kNode $secTag";
-    return nullptr;
-  }
-
-  int iData[5];
-  int numData = 5;
-  if (OPS_GetInt(&numData, iData) != 0) {
-    opserr << "WARNING invalid integer tag\n";
-    return nullptr;
-  }
-
-  SectionForceDeformation *theSection = builder->getTypedObject<SectionForceDeformation>(iData[4]);
-  if (theSection == nullptr)
-    return nullptr;
-
-
-  double b_data[3] = {0, 0, 0};
-
-  int num_remaining_args = OPS_GetNumRemainingInputArgs();
-
-  if (num_remaining_args > 3) {
-    num_remaining_args = 3;
-  }
-  if (num_remaining_args > 0) {
-    if (OPS_GetDoubleInput(&num_remaining_args, b_data) < 0) {
-      opserr << "WARNING: invalid double b_data\n";
-      return nullptr;
-    }
-  }
-
-  return new ShellDKGT(iData[0], iData[1], iData[2], iData[3],
-                       *theSection, b_data[0], b_data[1], b_data[2]);
-}
-
-Element*
-TclDispatch_newShellMITC4Thermal(ClientData clientData, Tcl_Interp* interp, int argc, TCL_Char** const argv)
+TclDispatch_newShellMITC4Thermal(ClientData clientData, Tcl_Interp* interp, ArgSize argc, TCL_Char** const argv)
 {
   assert(clientData != nullptr);
   ModelRegistry* builder = (ModelRegistry*)clientData;
@@ -721,7 +611,7 @@ TclDispatch_newShellMITC4Thermal(ClientData clientData, Tcl_Interp* interp, int 
 
 
 Element*
-TclDispatch_newShellNLDKGQThermal(ClientData clientData, Tcl_Interp* interp, int argc, TCL_Char** const argv)
+TclDispatch_newShellNLDKGQThermal(ClientData clientData, Tcl_Interp* interp, ArgSize argc, TCL_Char** const argv)
 {
   assert(clientData != nullptr);
   ModelRegistry* builder = (ModelRegistry*)clientData;
@@ -745,14 +635,13 @@ TclDispatch_newShellNLDKGQThermal(ClientData clientData, Tcl_Interp* interp, int
   if (theSection == nullptr)
     return nullptr;
 
-  return new ShellNLDKGQThermal(iData[0], iData[1], iData[2], iData[3],
-                                      iData[4], *theSection);
+  return new ShellNLDKGQThermal(iData[0], iData[1], iData[2], iData[3], iData[4], *theSection);
 
 }
 
 
 Element*
-TclDispatch_newShellNLDKGT(ClientData clientData, Tcl_Interp* interp, int argc, TCL_Char** const argv)
+TclDispatch_newShellNLDKGT(ClientData clientData, Tcl_Interp* interp, ArgSize argc, TCL_Char** const argv)
 {
   assert(clientData != nullptr);
   ModelRegistry* builder = (ModelRegistry*)clientData;

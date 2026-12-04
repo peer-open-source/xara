@@ -51,7 +51,8 @@
 #include <Parallel3DMaterial.h>
 #include <OrthotropicMaterial.h>
 
-#ifdef _MSC_VER 
+
+#if defined(_MSC_VER) && !defined(strcasecmp)
 #  include <string.h>
 #  define strcasecmp _stricmp
 #else
@@ -60,7 +61,7 @@
 
 int
 TclCommand_addWrappingMaterial(ClientData clientData, Tcl_Interp* interp,
-                               int argc, TCL_Char** const argv)
+                               ArgSize argc, TCL_Char** const argv)
 {
   //
   //
@@ -169,7 +170,7 @@ TclCommand_addWrappingMaterial(ClientData clientData, Tcl_Interp* interp,
 
 
 int
-TclCommand_newParallelMaterial(ClientData clientData, Tcl_Interp* interp, int argc, G3_Char ** const argv)
+TclCommand_newParallelMaterial(ClientData clientData, Tcl_Interp* interp, ArgSize argc, G3_Char ** const argv)
 {
   ModelRegistry* builder = static_cast<ModelRegistry*>(clientData);
   assert(builder != nullptr);
@@ -228,7 +229,10 @@ TclCommand_newParallelMaterial(ClientData clientData, Tcl_Interp* interp, int ar
 
 // material type? tag? nd_tag?
 int
-TclCommand_newPlateFiber(ClientData clientData, Tcl_Interp* interp, int argc, G3_Char ** const argv)
+TclCommand_newPlateFiber(ClientData clientData, 
+                         Tcl_Interp* interp, 
+                         ArgSize argc,
+                         G3_Char ** const argv)
 {
   ModelRegistry *builder = static_cast<ModelRegistry*>(clientData);
 
@@ -299,7 +303,7 @@ TclCommand_newPlateFiber(ClientData clientData, Tcl_Interp* interp, int argc, G3
 
 
 int 
-TclCommand_newPlateRebar(ClientData clientData, Tcl_Interp* interp, int argc, G3_Char ** const argv)
+TclCommand_newPlateRebar(ClientData clientData, Tcl_Interp* interp, ArgSize argc, G3_Char ** const argv)
 {
   //
   // nDMaterial type? tag? uni_tag? angle?
@@ -356,7 +360,7 @@ TclCommand_newPlateRebar(ClientData clientData, Tcl_Interp* interp, int argc, G3
 
 
 int
-TclCommand_newFatigueMaterial(ClientData clientData, Tcl_Interp* interp, int argc, TCL_Char ** const argv)
+TclCommand_newFatigueMaterial(ClientData clientData, Tcl_Interp* interp, ArgSize argc, TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
   ModelRegistry *builder = static_cast<ModelRegistry*>(clientData);
@@ -440,7 +444,7 @@ TclCommand_newFatigueMaterial(ClientData clientData, Tcl_Interp* interp, int arg
 
 
 int
-TclCommand_addPlaneWrapper(ClientData clientData, Tcl_Interp* interp, int argc, TCL_Char** const argv)
+TclCommand_addPlaneWrapper(ClientData clientData, Tcl_Interp* interp, ArgSize argc, TCL_Char** const argv)
 {
 
   ModelRegistry *builder = static_cast<ModelRegistry*>(clientData);
@@ -513,7 +517,7 @@ TclCommand_addPlaneWrapper(ClientData clientData, Tcl_Interp* interp, int argc, 
 
 
 int
-TclCommand_addParallel3DMaterial(ClientData clientData, Tcl_Interp* interp, int argc, TCL_Char** const argv)
+TclCommand_addParallel3DMaterial(ClientData clientData, Tcl_Interp* interp, ArgSize argc, TCL_Char** const argv)
 {
   assert(clientData != nullptr);
   ModelRegistry *builder = static_cast<ModelRegistry*>(clientData);
@@ -564,10 +568,10 @@ TclCommand_addParallel3DMaterial(ClientData clientData, Tcl_Interp* interp, int 
   bool freeWeightArgv = false;
 
   TCL_Char** matArgv = nullptr;
-  Tcl_Size matArgc = 0;
+  ArgSize matArgc = 0;
 
   TCL_Char** weightArgv = nullptr;
-  Tcl_Size weightArgc = 0;
+  ArgSize weightArgc = 0;
 
   int result = TCL_ERROR;
 
@@ -594,11 +598,11 @@ TclCommand_addParallel3DMaterial(ClientData clientData, Tcl_Interp* interp, int 
 
   materials.reserve(static_cast<std::size_t>(matArgc));
 
-  for (Tcl_Size i = 0; i < matArgc; i++) {
+  for (ArgSize i = 0; i < matArgc; i++) {
     int matTag;
 
     if (Tcl_GetInt(interp, matArgv[i], &matTag) != TCL_OK) {
-      opserr << "WARNING invalid component material tag " << matArgv[i] << "\n";
+      opserr << "WARNING invalid material tag " << matArgv[i] << "\n";
       goto cleanup;
     }
 
@@ -653,7 +657,7 @@ TclCommand_addParallel3DMaterial(ClientData clientData, Tcl_Interp* interp, int 
 
     weights.reserve(static_cast<std::size_t>(weightArgc));
 
-    for (Tcl_Size i = 0; i < weightArgc; i++) {
+    for (ArgSize i = 0; i < weightArgc; i++) {
       double weight;
 
       if (Tcl_GetDouble(interp, weightArgv[i], &weight) != TCL_OK) {
@@ -692,7 +696,7 @@ cleanup:
 
 
 int 
-TclCommand_addOrthotropicWrapper(ClientData clientData, Tcl_Interp* interp, Tcl_Size argc, TCL_Char** const argv)
+TclCommand_addOrthotropicWrapper(ClientData clientData, Tcl_Interp* interp, ArgSize argc, TCL_Char** const argv)
 {
   // nDMaterial Orthotropic $tag $theIsoMat $Ex $Ey $Ez $Gxy $Gyz $Gzx $vxy $vyz $vzx $Asigmaxx $Asigmayy $Asigmazz $Asigmaxyxy $Asigmayzyz $Asigmaxzxz.
   assert(clientData != nullptr);

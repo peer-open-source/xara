@@ -5,14 +5,14 @@
 //
 //===----------------------------------------------------------------------===//
 //
-// Copyright (c) 2025, OpenSees/Xara Developers
+// Copyright (c) 2025, Claudio M. Perez
 // All rights reserved.  No warranty, explicit or implicit, is provided.
 //
 // This source code is licensed under the BSD 2-Clause License.
 // See LICENSE file or https://opensource.org/licenses/BSD-2-Clause
 //
 //===----------------------------------------------------------------------===//
-
+//
 #include "isotropy.h"
 #include <string.h>
 #include <cmath>
@@ -22,11 +22,11 @@
 
 namespace Isotropy {
   enum class Parameter : int {
-      YoungModulus  = 1 << 0,  // E
-      ShearModulus  = 1 << 1,  // G
-      BulkModulus   = 1 << 2,  // K
-      PoissonsRatio = 1 << 3,  // ν
-      LameLambda    = 1 << 4   // λ, Lame's first parameter
+    YoungModulus  = 1 << 0,  // E
+    ShearModulus  = 1 << 1,  // G
+    BulkModulus   = 1 << 2,  // K
+    PoissonsRatio = 1 << 3,  // v
+    LameLambda    = 1 << 4   // λ, Lame's first parameter
   };
 }
 
@@ -39,20 +39,20 @@ namespace {
 
   const double TOL = 1e-12;
 
-  // Convert any input pair (flag1,in1) and (flag2,in2) to the canonical pair (E, ν).
+  // Convert any input pair (flag1,in1) and (flag2,in2) to the pair (E, v).
   // Returns 0 on success, nonzero on failure.
   int convertToEN(int flag1, double in1,
                   int flag2, double in2,
                   double &E, double &nu)
   {
-    // Case A: Already (E, ν)
+    // Case A: Already (E, v)
     if ((flag1 == E_FLAG && flag2 == NU_FLAG) ||
         (flag1 == NU_FLAG && flag2 == E_FLAG)) {
       E  = (flag1 == E_FLAG)  ? in1 : in2;
       nu = (flag1 == NU_FLAG) ? in1 : in2;
       return 0;
     }
-    // Case B: (G, ν): E = 2G(1+ν)
+    // Case B: (G, v): E = 2G(1+v)
     if ((flag1 == G_FLAG && flag2 == NU_FLAG) ||
         (flag1 == NU_FLAG && flag2 == G_FLAG)) {
       double G = (flag1 == G_FLAG)  ? in1 : in2;
@@ -60,7 +60,7 @@ namespace {
       E = 2.0 * G * (1.0 + nu);
       return 0;
     }
-    // Case C: (K, ν): E = 3K(1-2ν)
+    // Case C: (K, v): E = 3K(1-2v)
     if ((flag1 == K_FLAG && flag2 == NU_FLAG) ||
         (flag1 == NU_FLAG && flag2 == K_FLAG)) {
       double K = (flag1 == K_FLAG)  ? in1 : in2;
@@ -68,7 +68,7 @@ namespace {
       E = 3.0 * K * (1.0 - 2.0 * nu);
       return 0;
     }
-    // Case D: (λ, ν): E = λ (1+ν)(1-2ν)/ν   (if ν != 0)
+    // Case D: (λ, v): E = λ (1+v)(1-2v)/v   (if v != 0)
     if ((flag1 == LAMBDA_FLAG && flag2 == NU_FLAG) ||
         (flag1 == NU_FLAG && flag2 == LAMBDA_FLAG)) {
       double lambda = (flag1 == LAMBDA_FLAG) ? in1 : in2;
@@ -79,8 +79,8 @@ namespace {
       return 0;
     }
     // Case E: (G, K): Use standard formulas:
-    //    ν = (3K - 2G) / (2(3K+G))
-    //    E = 9K·G/(3K+G)
+    //    v = (3K - 2G) / (2(3K+G))
+    //    E = 9 K G/(3K + G)
     if ((flag1 == G_FLAG && flag2 == K_FLAG) ||
         (flag1 == K_FLAG && flag2 == G_FLAG)) {
       double G = (flag1 == G_FLAG) ? in1 : in2;
@@ -92,7 +92,7 @@ namespace {
       return 0;
     }
     // Case F: (G, λ): From known relations for isotropic materials:
-    //    ν = λ / [2(λ+G)]
+    //    v = λ / [2(λ+G)]
     //    E = G(3λ+2G)/(λ+G)
     if ((flag1 == G_FLAG && flag2 == LAMBDA_FLAG) ||
         (flag1 == LAMBDA_FLAG && flag2 == G_FLAG)) {
@@ -105,8 +105,8 @@ namespace {
     }
     // Case G: (K, λ): Use the relation K = λ + 2G/3.
     //    Hence G = 3(K - λ)/2, then
-    //    ν = λ / (3K - λ)
-    //    E = 9K(K - λ)/(3K - λ)
+    //    v = λ / (3K - λ)
+    //    E = 9 K (K - λ)/(3K - λ)
     if ((flag1 == K_FLAG && flag2 == LAMBDA_FLAG) ||
         (flag1 == LAMBDA_FLAG && flag2 == K_FLAG)) {
       double K = (flag1 == K_FLAG) ? in1 : in2;
@@ -116,7 +116,7 @@ namespace {
       E = 9.0 * K * (K - lambda) / (3.0 * K - lambda);
       return 0;
     }
-    // Case H: (E, G): ν = E/(2G) - 1.
+    // Case H: (E, G): v = E/(2G) - 1.
     if ((flag1 == E_FLAG && flag2 == G_FLAG) ||
         (flag1 == G_FLAG && flag2 == E_FLAG)) {
       E = (flag1 == E_FLAG) ? in1 : in2;
@@ -126,7 +126,7 @@ namespace {
       nu = E / (2.0 * G) - 1.0;
       return 0;
     }
-    // Case I: (E, K): ν = (3K - E)/(6K).
+    // Case I: (E, K): v = (3K - E)/(6K).
     if ((flag1 == E_FLAG && flag2 == K_FLAG) ||
         (flag1 == K_FLAG && flag2 == E_FLAG)) {
       E = (flag1 == E_FLAG) ? in1 : in2;
@@ -135,12 +135,13 @@ namespace {
       nu = (3.0 * K - E) / (6.0 * K);
       return 0;
     }
-    // Case J: (E, λ): This leads to a quadratic in ν.
+    // Case J: (E, λ): This leads to a quadratic in v.
     if ((flag1 == E_FLAG && flag2 == LAMBDA_FLAG) ||
         (flag1 == LAMBDA_FLAG && flag2 == E_FLAG)) {
       E = (flag1 == E_FLAG) ? in1 : in2;
       double lambda = (flag1 == LAMBDA_FLAG) ? in1 : in2;
-      // Equation:  λ(1+ν)(1-2ν) = Eν   →  2λ ν² + (λ+E)ν - λ = 0.
+      // Equation:  λ(1+v)(1-2v) = Ev   
+      //  =>   2λ v^2 + (λ+E) v - λ = 0.
       double a = 2.0 * lambda;
       double b = lambda + E;
       double c = -lambda;
@@ -171,7 +172,7 @@ namespace {
 int
 isotropic_constants(int flag1, double in1, int flag2, double in2, IsotropicConstants &iso)
 {
-  // Convert to canonical (E, ν)
+  // Convert to young modulus E and poisson ratio nu
   double E, nu;
   if (convertToEN(flag1, in1, flag2, in2, E, nu) != 0)
     return -1;
@@ -192,7 +193,8 @@ isotropic_convert(int flag1, double in1,
                   double & out)
 {
 
-  // First converts the given input pair into (E, ν) and then computes the requested
+  // First converts the given input pair into young modulus and Poisson ratio (E, v) 
+  // and then computes the requested
   // property (if not already provided as one of the inputs).
 
   // If the output is already one of the inputs, return it.
@@ -205,12 +207,12 @@ isotropic_convert(int flag1, double in1,
     return 0;
   }
 
-  // Convert to canonical (E, ν)
+  // Convert to (E, v)
   double E, nu;
   if (convertToEN(flag1, in1, flag2, in2, E, nu) != 0)
     return -1;
 
-  // Now, based solely on (E, ν), compute the desired property.
+  // Now, based solely on (E, nu), compute the desired property.
   if (flag_out == E_FLAG) {
     out = E;
     return 0;
@@ -220,18 +222,18 @@ isotropic_convert(int flag1, double in1,
     return 0;
   }
   if (flag_out == G_FLAG) {
-    // G = E / [2(1+ν)]
+    // G = E / [2(1+v)]
     out = E / (2.0 * (1.0 + nu));
     return 0;
   }
   if (flag_out == K_FLAG) {
-    // K = E / [3(1-2ν)]
+    // K = E / [3(1-2v)]
     if (std::fabs(1.0 - 2.0*nu) < TOL) return -1;
     out = E / (3.0 * (1.0 - 2.0*nu));
     return 0;
   }
   if (flag_out == LAMBDA_FLAG) {
-    // λ = E·ν / [(1+ν)(1-2ν)]
+    // λ = E v / [(1+v)(1-2v)]
     if (std::fabs((1.0+nu)*(1.0-2.0*nu)) < TOL) return -1;
     out = E * nu / ((1.0 + nu) * (1.0 - 2.0*nu));
     return 0;
@@ -244,7 +246,7 @@ int
 XaraCmd_setIsotropicParameters(
   ClientData clientData,
   Tcl_Interp *interp,
-  Tcl_Size argc,
+  ArgSize argc,
   TCL_Char ** const argv)
 {
   // We expect the syntax:
@@ -272,26 +274,26 @@ XaraCmd_setIsotropicParameters(
     if ((strcmp(argv[i], "-E") == 0) || 
         (strcmp(argv[i], "-youngs-modulus") == 0)) {
       if (++i >= argc) {
-          opserr << "Missing value for option " << argv[i-1] << "\n";
-          return TCL_ERROR;
+        opserr << "Missing value for option " << argv[i-1] << "\n";
+        return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &iso->E) != TCL_OK) {
-          opserr << "Invalid value for option " << argv[i-1] << "\n";
-          return TCL_ERROR;
+      if (ReadFloat(interp, argv[i], &iso->E) != TCL_OK) {
+        opserr << "Invalid value for option " << argv[i-1] << "\n";
+        return TCL_ERROR;
       }
       if (!gotParam1) { 
-          gotParam1 = true; 
-          val1 = iso->E; 
-          flag1 = static_cast<int>(Isotropy::Parameter::YoungModulus);
+        gotParam1 = true; 
+        val1 = iso->E; 
+        flag1 = static_cast<int>(Isotropy::Parameter::YoungModulus);
       }
       else if (!gotParam2) { 
-          gotParam2 = true; 
-          val2 = iso->E; 
-          flag2 = static_cast<int>(Isotropy::Parameter::YoungModulus); 
+        gotParam2 = true; 
+        val2 = iso->E; 
+        flag2 = static_cast<int>(Isotropy::Parameter::YoungModulus); 
       }
       else {
-          opserr << "Too many elastic parameter options provided.\n";
-          return TCL_ERROR;
+        opserr << "Too many elastic parameter options provided.\n";
+        return TCL_ERROR;
       }
       positions.insert(i-1);
       positions.insert(i);
@@ -301,13 +303,13 @@ XaraCmd_setIsotropicParameters(
              strcmp(argv[i], "-shear-modulus") == 0 ||
              strcmp(argv[i], "-mu") == 0) {
       if (++i >= argc) {
-          opserr << "Missing value for option " << argv[i-1] << "\n";
-          return TCL_ERROR;
+        opserr << "Missing value for option " << argv[i-1] << "\n";
+        return TCL_ERROR;
       }
 
-      if (Tcl_GetDouble(interp, argv[i], &iso->G) != TCL_OK) {
-          opserr << "Invalid value for option " << argv[i-1] << "\n";
-          return TCL_ERROR;
+      if (ReadFloat(interp, argv[i], &iso->G) != TCL_OK) {
+        opserr << "Invalid value for option " << argv[i-1] << "\n";
+        return TCL_ERROR;
       }
       if (!gotParam1) {
         gotParam1 = true;
@@ -320,8 +322,9 @@ XaraCmd_setIsotropicParameters(
         flag2 = static_cast<int>(Isotropy::Parameter::ShearModulus);
       }
       else {
-          opserr << "Too many elastic parameter options provided.\n";
-          return TCL_ERROR;
+        opserr << "Too many elastic parameter options provided."
+               << OpenSees::SignalMessageEnd;
+        return TCL_ERROR;
       }
       positions.insert(i-1);
       positions.insert(i);
@@ -332,8 +335,9 @@ XaraCmd_setIsotropicParameters(
           return TCL_ERROR;
       }
       double val;
-      if (Tcl_GetDouble(interp, argv[i], &val) != TCL_OK) {
-          opserr << "Invalid value for option " << argv[i-1] << "\n";
+      if (ReadFloat(interp, argv[i], &val) != TCL_OK) {
+          opserr << "Invalid value for bulk modulus: " << argv[i] 
+                 << OpenSees::SignalMessageEnd;
           return TCL_ERROR;
       }
       if (!gotParam1) {
@@ -347,8 +351,8 @@ XaraCmd_setIsotropicParameters(
         flag2 = static_cast<int>(Isotropy::Parameter::BulkModulus);
       }
       else {
-          opserr << "Too many elastic parameter options provided.\n";
-          return TCL_ERROR;
+        opserr << "Too many elastic parameter options provided.\n";
+        return TCL_ERROR;
       }
       positions.insert(i-1);
       positions.insert(i);
@@ -359,8 +363,9 @@ XaraCmd_setIsotropicParameters(
         return TCL_ERROR;
       }
       double val;
-      if (Tcl_GetDouble(interp, argv[i], &val) != TCL_OK) {
-        opserr << "Invalid value for option " << argv[i-1] << "\n";
+      if (ReadFloat(interp, argv[i], &val) != TCL_OK) {
+        opserr << "Invalid value for Poisson ratio: " << argv[i] 
+               << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
       if (!gotParam1) { 
@@ -386,7 +391,7 @@ XaraCmd_setIsotropicParameters(
         return TCL_ERROR;
       }
       double val;
-      if (Tcl_GetDouble(interp, argv[i], &val) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &val) != TCL_OK) {
         opserr << "Invalid value for option " << argv[i-1] << "\n";
         return TCL_ERROR;
       }

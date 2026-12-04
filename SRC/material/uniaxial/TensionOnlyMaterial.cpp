@@ -17,7 +17,7 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
+//
 // $Revision: 1.6 $
 // $Date: 2010-09-11 00:50:53 $
 // $Source: /usr/local/cvs/OpenSees/SRC/material/uniaxial/TensionOnlyMaterial.cpp,v $
@@ -25,17 +25,11 @@
 // Written: MHS
 // Created: Aug 2001
 //
-// Description: This file contains the class definition for 
-// TensionOnlyMaterial.  TensionOnlyMaterial wraps a UniaxialMaterial
-// and only returns positive stresses.
-
 #include <stdlib.h>
 #include <string.h>
 
 #include <TensionOnlyMaterial.h>
 #include <ID.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 
 #include <OPS_Globals.h>
 
@@ -190,80 +184,6 @@ TensionOnlyMaterial::getCopy(void)
   return theCopy;
 }
 
-int 
-TensionOnlyMaterial::sendSelf(int cTag, Channel &theChannel)
-{
-  int dbTag = this->getDbTag();
-
-  static ID dataID(3);
-  dataID(0) = this->getTag();
-  dataID(1) = theMaterial->getClassTag();
-  int matDbTag = theMaterial->getDbTag();
-  if ( matDbTag == 0) {
-    matDbTag = theChannel.getDbTag();
-    theMaterial->setDbTag(matDbTag);
-  }
-  dataID(2) = matDbTag;
-  if (theChannel.sendID(dbTag, cTag, dataID) < 0) {
-    opserr << "TensionOnlyMaterial::sendSelf() - failed to send the ID\n";
-    return -1;
-  }
-
-  if (theMaterial->sendSelf(cTag, theChannel) < 0) {
-    opserr << "TensionOnlyMaterial::sendSelf() - failed to send the Material\n";
-    return -3;
-  }
-
-  return 0;
-}
-
-int 
-TensionOnlyMaterial::recvSelf(int cTag, Channel &theChannel, 
-			 FEM_ObjectBroker &theBroker)
-{
-  int dbTag = this->getDbTag();
-
-  static ID dataID(3);
-  if (theChannel.recvID(dbTag, cTag, dataID) < 0) {
-    opserr << "TensionOnlyMaterial::recvSelf() - failed to get the ID\n";
-    return -1;
-  }
-  this->setTag(int(dataID(0)));
-
-  // as no way to change material, don't have to check classTag of the material 
-  if (theMaterial == 0) {
-    int matClassTag = int(dataID(1));
-    theMaterial = theBroker.getNewUniaxialMaterial(matClassTag);
-    if (theMaterial == 0) {
-      opserr << "TensionOnlyMaterial::recvSelf() - failed to create Material with classTag " 
-	   << dataID(0) << endln;
-      return -2;
-    }
-  }
-  theMaterial->setDbTag(dataID(2));
-
-  if (theMaterial->recvSelf(cTag, theChannel, theBroker) < 0) {
-    opserr << "TensionOnlyMaterial::recvSelf() - failed to get the Material\n";
-    return -4;
-  }
-  return 0;
-}
-
-void 
-TensionOnlyMaterial::Print(OPS_Stream &s, int flag)
-{
-    if (flag == OPS_PRINT_PRINTMODEL_MATERIAL) {
-        s << "TensionOnlyMaterial, tag: " << this->getTag() << endln;
-        s << "  material: " << theMaterial->getTag() << endln;
-    }
-    
-    if (flag == OPS_PRINT_PRINTMODEL_JSON) {
-        s << "\t\t\t{";
-        s << "\"name\": \"" << this->getTag() << "\", ";
-        s << "\"type\": \"TensionOnlMaterial\", ";
-        s << "\"material\": \"" << theMaterial->getTag() << "\", ";
-    }
-}
 
 int
 TensionOnlyMaterial::setParameter(const char **argv, int argc, Parameter &param)
@@ -324,4 +244,21 @@ TensionOnlyMaterial::commitSensitivity(double strainGradient,
     return theMaterial->commitSensitivity(strainGradient, gradIndex, numGrads);
   else
     return 0;
+}
+
+
+void 
+TensionOnlyMaterial::Print(OPS_Stream &s, int flag)
+{
+  if (flag == OPS_PRINT_PRINTMODEL_MATERIAL) {
+    s << "TensionOnlyMaterial, tag: " << this->getTag() << "\n";
+    s << "  material: " << theMaterial->getTag() << "\n";
+  }
+  
+  if (flag == OPS_PRINT_PRINTMODEL_JSON) {
+    s << OPS_PRINT_JSON_MATE_INDENT << "{";
+    s << "\"name\": \"" << this->getTag() << "\", ";
+    s << "\"type\": \"TensionOnlMaterial\", ";
+    s << "\"material\": \"" << theMaterial->getTag() << "\", ";
+  }
 }

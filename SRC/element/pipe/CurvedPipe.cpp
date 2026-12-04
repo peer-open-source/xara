@@ -132,8 +132,7 @@ void *OPS_CurvedPipeElement() {
         return 0;
     }
 
-    auto *theMat = dynamic_cast<PipeMaterial *>(
-        OPS_getUniaxialMaterial(iData[3]));
+    auto *theMat = dynamic_cast<PipeMaterial *>(OPS_GetUniaxialMaterial(iData[3]));
     if (theMat == 0) {
         opserr << "WARNING: uniaxialMaterial " << iData[3]
                << " is not found or not a curved pipe material\n";
@@ -198,21 +197,27 @@ CurvedPipe::CurvedPipe(int tag, int nd1, int nd2, PipeMaterial &mat,
     }
 }
 
-CurvedPipe::~CurvedPipe() {
+CurvedPipe::~CurvedPipe()
+{
     if (pipeEle != 0) {
         delete pipeEle;
     }
 }
 
-const char *CurvedPipe::getClassType(void) const {
+const char *
+CurvedPipe::getClassType() const
+{
     return "CurvedPipe";
-};
+}
 
-int CurvedPipe::getNumExternalNodes() const {
+int CurvedPipe::getNumExternalNodes() const 
+{
     return pipeEle->getNumExternalNodes();
 }
 
-const ID &CurvedPipe::getExternalNodes() {
+const ID &
+CurvedPipe::getExternalNodes() 
+{
     return pipeEle->getExternalNodes();
 }
 

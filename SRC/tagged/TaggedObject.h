@@ -28,17 +28,9 @@
 //
 #pragma once
 //
-#define OPS_PRINT_CURRENTSTATE 0
-#define OPS_PRINT_PRINTMODEL_SECTION  1
-#define OPS_PRINT_PRINTMODEL_MATERIAL 2
-#define OPS_PRINT_PRINTMODEL_JSON   25000
-
-#define OPS_PRINT_JSON_ELEM_INDENT "       "
-#define OPS_PRINT_JSON_NODE_INDENT "       "
-#define OPS_PRINT_JSON_MATE_INDENT "       "
 
 #include "Tag.h"
-class OPS_Stream;
+#include <OPS_Stream.h>
 
 class TaggedObject 
 {
@@ -46,7 +38,7 @@ class TaggedObject
     TaggedObject(Xara::Tag tag);
     virtual ~TaggedObject();
 
-    inline Xara::Tag getTag() const;
+    inline Xara::Tag getTag() const noexcept;
 
     virtual void inline Print(OPS_Stream &, [[maybe_unused]] int flag =0) {}
 
@@ -55,15 +47,15 @@ class TaggedObject
   protected:
     void setTag(Xara::Tag newTag);  // CAUTION: this is a dangerous method to call
     
-    constexpr static char JsonGeometryIndent[] = "       ";
-    constexpr static char JsonPropertyIndent[] = "       ";
+    constexpr static char JsonGeometryIndent[] = OPS_PRINT_JSON_ELEM_INDENT;
+    constexpr static char JsonPropertyIndent[] = OPS_PRINT_JSON_MATE_INDENT;
 
   private:    
     Xara::Tag theTag;    
 };
 
 inline Xara::Tag 
-TaggedObject::getTag() const
+TaggedObject::getTag() const noexcept
 {
   return theTag;
 }

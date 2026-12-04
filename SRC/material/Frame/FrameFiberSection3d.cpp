@@ -20,13 +20,10 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <Channel.h>
 #include <Vector.h>
 #include <Matrix.h>
-#include <classTags.h>
 #include <FrameFiberSection3d.h>
 #include <ID.h>
-#include <FEM_ObjectBroker.h>
 #include <Information.h>
 #include <Parameter.h>
 #include <SensitiveResponse.h>
@@ -40,7 +37,7 @@ typedef SensitiveResponse<FrameSection> SectionResponse;
 ID FrameFiberSection3d::code(FrameFiberSection3d::nsr);
 
 FrameFiberSection3d::FrameFiberSection3d(int tag,
-                                         int num,
+                                         std::size_t num,
                                          const Frame::Shape& shape_data,
                                          double mass,
                                          bool use_mass
@@ -292,9 +289,9 @@ FrameFiberSection3d::getIntegral(Field field, State state, double& value) const
         return 0;
 
       for (int i=0; i<numFibers; i++) {
-        double density;
+        double density = materials[i]->getRho();
         const double A  = (*fibers)[i].area;
-        if (materials[i]->getRho() != 0)
+        if (density != 0)
           value += A*density;
         else
           return -1;
@@ -340,17 +337,6 @@ FrameFiberSection3d::getIntegral(Field field, State state, double& value) const
   return -1;
 }
 
-int
-FrameFiberSection3d::sendSelf(int commitTag, Channel &)
-{
-  return -1;
-}
-
-int
-FrameFiberSection3d::recvSelf(int commitTag, Channel &, FEM_ObjectBroker &theBroker)
-{
-  return -1;
-}
 
 
 Response*

@@ -37,17 +37,15 @@
 #include <Information.h>
 #include <MaterialResponse.h>
 #include <Parameter.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <string.h>
 
 #include <elementAPI.h>
 #define OPS_Export
-static int numContactMaterial3DMaterials = 0;
 int ContactMaterial3D::mFrictFlag = 1;
 
 OPS_Export void * OPS_ADD_RUNTIME_VPV(OPS_ContactMaterial3DMaterial)
 {
+  static int numContactMaterial3DMaterials = 0;
   if (numContactMaterial3DMaterials == 0) {
     numContactMaterial3DMaterials++;
     opslog << "ContactMaterial3D nDmaterial - Written: K.Petek, P.Mackenzie-Helnwein, P.Arduino, U.Washington\n";
@@ -68,20 +66,16 @@ OPS_Export void * OPS_ADD_RUNTIME_VPV(OPS_ContactMaterial3DMaterial)
 
   int numData = 1;
   if (OPS_GetInt(&numData, &tag) != 0) {
-    opserr << "WARNING invalid tag for  ContactMaterial3D material" << endln;
+    opserr << "WARNING invalid tag for  ContactMaterial3D material" << "\n";
     return 0;
   }
   numData = 4;
   if (OPS_GetDouble(&numData, dData) != 0) {
-    opserr << "WARNING invalid material data for nDMaterial ContactMaterial3D material  with tag: " << tag << endln;
+    opserr << "WARNING invalid material data for nDMaterial ContactMaterial3D material  with tag: " << tag << "\n";
     return 0;
   }
 
   theMaterial = new ContactMaterial3D(tag, dData[0], dData[1], dData[2], dData[3]);
-
-  if (theMaterial == 0) {
-    opserr << "WARNING ran out of memory for nDMaterial ContactMaterial3D material  with tag: " << tag << endln;
-  }
 
   return theMaterial;
 }
@@ -99,9 +93,6 @@ ContactMaterial3D::ContactMaterial3D (int tag, double mu, double Gmod, double c,
    stress_vec(4),
    tangent_matrix(4,4)
 {
-#ifdef DEBUG
-  opserr << "ContactMaterial3D::ContactMaterial3D(...)" << endln;
-#endif
 
   frictionCoeff   = mu;
   mMu             = mu;
@@ -442,46 +433,36 @@ int ContactMaterial3D::revertToStart(void)
   return 0;
 }
 
-NDMaterial * ContactMaterial3D::getCopy (void)
+NDMaterial *
+ContactMaterial3D::getCopy (void)
 {
-#ifdef DEBUG
-  opserr << "ContactMaterial3D::getCopy (void)" << endln;
-#endif
   ContactMaterial3D * copy = new ContactMaterial3D(*this);
   return copy;
 }
 
-NDMaterial * ContactMaterial3D::getCopy (const char *code)
+NDMaterial *
+ContactMaterial3D::getCopy (const char *code)
 {
-#ifdef DEBUG
-  opserr << "ContactMaterial3D::getCopy (const char *code)" << endln;
-#endif
   if (strcmp(code,"ContactMaterial3D")==0) {
     ContactMaterial3D * copy = new ContactMaterial3D(*this);
     return copy;
   }
-
   return 0;
 }
 
-const char * ContactMaterial3D::getType (void) const
+const char *
+ContactMaterial3D::getType() const
 {
-#ifdef DEBUG
-  opserr << "ContactMaterial3D::getType (void) const" << endln;
-#endif
   return "ThreeDimensional";
-
 }
 
-int ContactMaterial3D::getOrder (void) const
+int
+ContactMaterial3D::getOrder() const
 {
-#ifdef DEBUG
-  opserr << "ContactMaterial3D::getOrder (void) const" << endln;
-#endif
   return 6;
 }
 
-int ContactMaterial3D::UpdateFrictionalState(void)
+int ContactMaterial3D::UpdateFrictionalState()
 {
 	if (mFrictFlag == 1 && mFlag == 1) {
 		frictionCoeff = mMu;
@@ -509,113 +490,19 @@ int ContactMaterial3D::setParameter(const char **argv, int argc, Parameter &para
 	return -1;
 }
 
-int ContactMaterial3D::sendSelf(int commitTag, Channel &theChannel)
-{
-#ifdef DEBUG
-  opserr << "ContactMaterial3D::sendSelf(int commitTag, Channel &theChannel)" << endln;
-#endif
-  // we place all the data needed to define material and it's state
-  // int a vector object
-  static Vector data(29);
-  data(0)  = this->getTag();
-  data(1)  = mMu;
-  data(2)  = mCo;
-  data(3)  = mTen;
-  data(4)  = mFrictFlag;
-  data(5)  = mFlag;
-  data(6)  = frictionCoeff;
-  data(7)  = stiffness;
-  data(8)  = cohesion;
-  data(9)  = tensileStrength;
-  data(10) = s_e_n(0);
-  data(11) = s_e_n(1);
-  data(12) = stress_vec(0);
-  data(13) = stress_vec(1);
-  data(14) = stress_vec(2);
-  data(15) = stress_vec(3);
-  data(16) = strain_vec(0);
-  data(17) = strain_vec(1);
-  data(18) = strain_vec(2);
-  data(19) = strain_vec(3);
-  data(20) = inSlip;
-  data(21) = g(0,0);
-  data(22) = g(0,1);
-  data(23) = g(1,0);
-  data(24) = g(1,1);
-  data(25) = r_nplus1(0);
-  data(26) = r_nplus1(1);
-  data(27) = gamma;
-  data(28) = s_e_nplus1_norm;
 
-  // send the vector object to the channel
-  if (theChannel.sendVector(this->getDbTag(), commitTag, data) < 0) {
-    opserr << "ContactMaterial3D::sendSelf - failed to send vector to channel\n";
-    return -1;
+void
+ContactMaterial3D::Print(OPS_Stream &s, int flag )
+{
+  if (flag == OPS_PRINT_PRINTMODEL_JSON) {
+    this->NDMaterial::Print(s, flag);
   }
-
-  return 0;
- 
+  else
+    s << "ContactMaterial3D: " << "\n";
 }
 
-int ContactMaterial3D::recvSelf(int commitTag, Channel &theChannel,FEM_ObjectBroker &theBroker)    
-{
-#ifdef DEBUG
-  opserr << "ContactMaterial3D::recvSelf(...)" << endln;
-#endif
-  // recv the vector object from the channel which defines material param and state
-  static Vector data(29);
-  if (theChannel.recvVector(this->getDbTag(), commitTag, data) < 0) {
-    opserr << "ContactMaterial3D::recvSelf - failed to recv vector from channel\n";
-    return -1;
-  }
-  
-  // set the material parameters and state variables
-  this->setTag((int)data(0));
-  mMu             = data(1);
-  mCo             = data(2);
-  mTen            = data(3);
-  mFrictFlag      = data(4);
-  mFlag           = data(5);
-  frictionCoeff   = data(6);
-  stiffness       = data(7);
-  cohesion        = data(8);
-  tensileStrength = data(9);
-  s_e_n(0)        = data(10);
-  s_e_n(1)        = data(11);
-  stress_vec(0)   = data(12);
-  stress_vec(1)   = data(13);
-  stress_vec(2)   = data(14);
-  stress_vec(3)   = data(15);
-  strain_vec(0)   = data(16);
-  strain_vec(1)   = data(17);
-  strain_vec(2)   = data(18);
-  strain_vec(3)   = data(19);
-  inSlip          = (int)data(20);
-  g(0,0)          = data(21);
-  g(0,1)          = data(22);
-  g(1,0)          = data(23);
-  g(1,1)          = data(24);
-  r_nplus1(0)     = data(25);
-  r_nplus1(1)     = data(26);
-  gamma           = data(27);
-  s_e_nplus1_norm = data(28);
-
-  s_e_nplus1 = s_e_n;
-
-  return 0;
-
-}
-
-
-void ContactMaterial3D::Print(OPS_Stream &s, int flag )
-{
-#ifdef DEBUG
-  opserr << "ContactMaterial3D::Print(OPS_Stream &s, int flag )" << endln;
-#endif
-  s << "ContactMaterial3D: " << endln;
-}
-
-int ContactMaterial3D::updateParameter(int responseID, Information &info)
+int
+ContactMaterial3D::updateParameter(int responseID, Information &info)
 {
   if (responseID == 1) {
     mFrictFlag = info.theDouble;
@@ -624,22 +511,23 @@ int ContactMaterial3D::updateParameter(int responseID, Information &info)
   return 0;
 }
 
-double ContactMaterial3D::getcohesion(void)
+double
+ContactMaterial3D::getcohesion()
 {
-    return cohesion;
+  return cohesion;
 }
 
 void ContactMaterial3D::ScaleCohesion(const double len) 
 {
-    cohesion *= len;
+  cohesion *= len;
 }
 
 double ContactMaterial3D::getTensileStrength(void)
 {
-    return tensileStrength;
+  return tensileStrength;
 }
 
 void ContactMaterial3D::ScaleTensileStrength(const double len)
 {
-    tensileStrength *= len;
+  tensileStrength *= len;
 }

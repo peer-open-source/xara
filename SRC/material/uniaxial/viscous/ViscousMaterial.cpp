@@ -17,11 +17,7 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
-// $Revision: 1.7 $
-// $Date: 2009-03-05 00:52:38 $
-// $Source: /usr/local/cvs/OpenSees/SRC/material/uniaxial/ViscousMaterial.cpp,v $
-                                                                        
+//
 // Written: Mehrdad Sasani 
 // Created: June 2000
 // Revision: A
@@ -32,7 +28,6 @@
 #include <cmath>
 #include "ViscousMaterial.h"
 #include <Vector.h>
-#include <Channel.h>
 #include <Information.h>
 #include <Parameter.h>
 #include <string.h>
@@ -45,7 +40,7 @@
 void * OPS_ADD_RUNTIME_VPV(OPS_ViscousMaterial)
 {
   // Pointer to a uniaxial material that will be returned
-  UniaxialMaterial *theMaterial = 0;
+  UniaxialMaterial *theMaterial = nullptr;
 
   int numArgs = OPS_GetNumRemainingInputArgs();
   if (numArgs < 3 || numArgs > 4) {
@@ -84,16 +79,16 @@ ViscousMaterial::ViscousMaterial(int tag, double c, double a, double minV)
 :UniaxialMaterial(tag,MAT_TAG_Viscous),
  trialRate(0.0), trialStrain(0.0), C(c), Alpha(a), minVel(minV), commitStrain(0.0), commitRate(0.0)
 {
-    if (Alpha < 0.0) {
-      opserr << "ViscousMaterial::ViscousMaterial -- Alpha < 0.0, setting to 1.0\n";
-      Alpha = 1.0;
-    }
-    
-    minVel = std::fabs(minVel);
-    if (minVel == 0.0) {
-      opserr << "ViscousMaterial::ViscousMaterial -- minVel == 0.0, setting to 1.0e-21\n";
-      minVel = 1.0e-21;
-    }
+  if (Alpha < 0.0) {
+    opserr << "ViscousMaterial::ViscousMaterial -- Alpha < 0.0, setting to 1.0\n";
+    Alpha = 1.0;
+  }
+  
+  minVel = std::fabs(minVel);
+  if (minVel == 0.0) {
+    opserr << "ViscousMaterial::ViscousMaterial -- minVel == 0.0, setting to 1.0e-21\n";
+    minVel = 1.0e-21;
+  }
 }
 
 ViscousMaterial::ViscousMaterial()
@@ -114,66 +109,66 @@ ViscousMaterial::setTrialStrain(double strain, double strainRate)
   trialStrain = strain;
   trialRate = strainRate;
 
-    return 0;
+  return 0;
 }
 
 double 
 ViscousMaterial::getStress()
 {
-    double stress = 0.0;
-    double absRate = std::fabs(trialRate);
+  double stress = 0.0;
+  double absRate = std::fabs(trialRate);
 
-    if (absRate > minVel)
-      stress = C*std::pow(absRate, Alpha);
-    else
-      stress = C*std::pow(minVel, Alpha);
+  if (absRate > minVel)
+    stress = C*std::pow(absRate, Alpha);
+  else
+    stress = C*std::pow(minVel, Alpha);
 
-    stress = C*std::pow(absRate, Alpha); // TODO!
+  stress = C*std::pow(absRate, Alpha); // TODO!
 
-    if (trialRate < 0.0)
-        return -stress;
-    else
-        return  stress;
+  if (trialRate < 0.0)
+      return -stress;
+  else
+      return  stress;
 }
 
 double 
 ViscousMaterial::getTangent()
 {
-    return 0.0;
+  return 0.0;
 }
 
 double 
-ViscousMaterial::getInitialTangent(void)
+ViscousMaterial::getInitialTangent()
 {
-    return 0.0;
+  return 0.0;
 }
 
 double
-ViscousMaterial::getDampTangent(void)
+ViscousMaterial::getDampTangent()
 {
-     double absRate = fabs(trialRate);
+  double absRate = fabs(trialRate);
 
-    if (absRate < minVel)
-      return Alpha*C*pow(minVel,Alpha-1.0);
-    else
-      return Alpha*C*pow(absRate,Alpha-1.0);	
+  if (absRate < minVel)
+    return Alpha*C*pow(minVel,Alpha-1.0);
+  else
+    return Alpha*C*pow(absRate,Alpha-1.0);
 }
 
 
 double 
-ViscousMaterial::getStrain(void)
+ViscousMaterial::getStrain()
 {
-    return trialStrain;
+  return trialStrain;
 }
 
 double 
-ViscousMaterial::getStrainRate(void)
+ViscousMaterial::getStrainRate()
 {
-    return trialRate;
+  return trialRate;
 }
 
 int 
-ViscousMaterial::commitState(void)
+ViscousMaterial::commitState()
 {
   commitStrain = trialStrain;
   commitRate = trialRate;
@@ -181,7 +176,7 @@ ViscousMaterial::commitState(void)
 }
 
 int 
-ViscousMaterial::revertToLastCommit(void)
+ViscousMaterial::revertToLastCommit()
 {
   trialStrain = commitStrain;
   trialRate = commitRate;
@@ -189,69 +184,25 @@ ViscousMaterial::revertToLastCommit(void)
 }
 
 int 
-ViscousMaterial::revertToStart(void)
+ViscousMaterial::revertToStart()
 {
-    trialRate = 0.0;
-    trialStrain = 0.0;
-    commitStrain = 0.0;
-    commitRate = 0.0;
-    return 0;
+  trialRate = 0.0;
+  trialStrain = 0.0;
+  commitStrain = 0.0;
+  commitRate = 0.0;
+  return 0;
 }
 
 UniaxialMaterial *
-ViscousMaterial::getCopy(void)
+ViscousMaterial::getCopy()
 {
   ViscousMaterial *theCopy = new ViscousMaterial(this->getTag(),C,Alpha, minVel);
 
-    theCopy->trialRate = trialRate;
+  theCopy->trialRate = trialRate;
 
-    return theCopy;
+  return theCopy;
 }
 
-int 
-ViscousMaterial::sendSelf(int cTag, Channel &theChannel)
-{
-  int res = 0;
-  static Vector data(6);
-  data(0) = this->getTag();
-  data(1) = C;
-  data(2) = Alpha;
-  data(3) = trialRate;
-  data(4) = minVel;
-  data(5) = trialStrain;
-  res = theChannel.sendVector(this->getDbTag(), cTag, data);
-  if (res < 0) 
-    opserr << "ViscousMaterial::sendSelf() - failed to send data\n";
-
-  return res;
-}
-
-int 
-ViscousMaterial::recvSelf(int cTag, Channel &theChannel, 
-			       FEM_ObjectBroker &theBroker)
-{
-  int res = 0;
-  static Vector data(6);
-  res = theChannel.recvVector(this->getDbTag(), cTag, data);
-  
-  if (res < 0) {
-    opserr << "ViscousMaterial::recvSelf() - failed to receive data\n";
-    C = 0; 
-    this->setTag(0);      
-  }
-  else {
-    this->setTag((int)data(0));
-    C = data(1);
-    Alpha = data(2);
-    trialRate = data(3);
-    minVel = data(4);
-    trialStrain = data(5);
-    commitStrain = trialStrain;
-    commitRate = trialRate;
-  }
-    
-  return res;
-}
 
 void 
 ViscousMaterial::Print(OPS_Stream &s, int flag)

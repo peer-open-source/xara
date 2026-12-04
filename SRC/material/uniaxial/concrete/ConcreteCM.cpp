@@ -30,12 +30,9 @@
 // Source: /usr/local/cvs/OpenSees/SRC/material/uniaxial/ConcreteCM.cpp
 //
 // Rev: 1
-
+//
 
 #include <ConcreteCM.h>
-#include <Vector.h>
-#include <Matrix.h>
-#include <Channel.h>
 #include <Information.h>
 #include <Parameter.h>
 #include <string.h>
@@ -44,7 +41,6 @@
 #include <math.h>
 #include <float.h>
 
-#include <elementAPI.h>
 
 #ifndef fmin
 #define fmin(a,b) ( ((a)<(b))?(a):(b) )
@@ -53,6 +49,8 @@
 #ifndef fmax
 #define fmax(a,b) ( ((a)>(b))?(a):(b) )
 #endif
+
+#include <elementAPI.h>
 // Read input parameters and build the material
 void * OPS_ADD_RUNTIME_VPV(OPS_ConcreteCM)
 {
@@ -112,8 +110,8 @@ void * OPS_ADD_RUNTIME_VPV(OPS_ConcreteCM)
     // OPS_GetStringCopy(&str);
     if (strcmp(str, "-GapClose") == 0) {
       if (OPS_GetIntInput(&numData, &gap) != 0) {
-    opserr << "Invalid $gap parameter for uniaxialMaterial ConcreteCM with tag  " << iData[0] << endln;
-    return 0;
+        opserr << "Invalid $gap parameter for uniaxialMaterial ConcreteCM with tag  " << iData[0] << endln;
+        return 0;
       }
     } else {
       opserr << "Invalid input parameter for uniaxialMaterial ConcreteCM with tag  " << iData[0] << ", want: -GapClose"<< endln;
@@ -128,7 +126,7 @@ void * OPS_ADD_RUNTIME_VPV(OPS_ConcreteCM)
     }
     
     int check = 0; // dummy variable
-    theMaterial = new ConcreteCM(iData[0], dData[0], dData[1], dData[2], dData[3], dData[4], dData[5], dData[6], dData[7], dData[8], gap, check);
+    return new ConcreteCM(iData[0], dData[0], dData[1], dData[2], dData[3], dData[4], dData[5], dData[6], dData[7], dData[8], gap, check);
   }
   
   return theMaterial;
@@ -4237,7 +4235,8 @@ int ConcreteCM::revertToLastCommit ()
 }
 
 
-int ConcreteCM::revertToStart ()
+int
+ConcreteCM::revertToStart()
 {
   // Initial tangent
   double Ec0 = Ec;
@@ -4271,7 +4270,7 @@ int ConcreteCM::revertToStart ()
   return 0;
 }
 
-UniaxialMaterial* ConcreteCM::getCopy ()
+UniaxialMaterial* ConcreteCM::getCopy()
 {
 
   ConcreteCM* theCopy = new ConcreteCM(this->getTag());
@@ -4315,116 +4314,6 @@ UniaxialMaterial* ConcreteCM::getCopy ()
   return theCopy;
 }
 
-int ConcreteCM::sendSelf (int commitTag, Channel& theChannel)
-{
-  int res = 0;
-  static Vector data(31);
-  data(0) = this->getTag();
-
-  // Material properties
-  data(1) = fpcc;
-  data(2) = epcc;
-  data(3) = Ec;
-  data(4) = rc;
-  data(5) = xcrn;
-  data(6) = ft;
-  data(7) = et;
-  data(8) = rt;
-  data(9) = xcrp;
-  data(10) = mon;
-  data(11) = Gap;
-
-  // History variables from last converged state
-  data(12) = Ceunn;
-  data(13) = Cfunn;
-  data(14) = Ceunp;
-  data(15) = Cfunp;
-  data(16) = Cer;
-  data(17) = Cfr;
-  data(18) = Cer0n;
-  data(19) = Cfr0n;
-  data(20) = Cer0p;
-  data(21) = Cfr0p;
-  data(22) = Ce0;
-  data(23) = Cea;
-  data(24) = Ceb;
-  data(25) = Ced;
-  data(26) = Cinc;
-  data(27) = Crule;
-
-  // State variables from last converged state
-  data(28) = Cstrain;
-  data(29) = Cstress;
-  data(30) = Ctangent;
-
-  // Data is only sent after convergence, so no trial variables
-  // need to be sent through data vector
-
-  res = theChannel.sendVector(this->getDbTag(), commitTag, data);
-  if (res < 0) 
-    opserr << "ConcreteCM::sendSelf() - failed to send data\n";
-
-  return res;
-}
-
-int ConcreteCM::recvSelf (int commitTag, Channel& theChannel,
-  FEM_ObjectBroker& theBroker)
-{
-  int res = 0;
-  static Vector data(31);
-  res = theChannel.recvVector(this->getDbTag(), commitTag, data);
-
-  if (res < 0) {
-    opserr << "ConcreteCM::recvSelf() - failed to receive data\n";
-    this->setTag(0);      
-  }
-  else {
-    this->setTag(int(data(0)));
-
-    // Material properties 
-    fpcc = data(1);
-    epcc = data(2);
-    Ec = data(3); 
-    rc = data(4);
-    xcrn = data(5);
-    ft = data(6);
-    et = data(7);
-    rt = data(8);
-    xcrp = data(9);
-    mon = data(10);
-    Gap = data(11);
-
-    // History variables from last converged state
-    Ceunn = data(12);
-    Cfunn = data(13);
-    Ceunp = data(14);
-    Cfunp = data(15);
-    Cer = data(16);
-    Cfr = data(17);
-    Cer0n = data(18);
-    Cfr0n = data(19);
-    Cer0p = data(20);
-    Cfr0p = data(21);
-    Ce0 = data(22);
-    Cea = data(23);
-    Ceb = data(24);
-    Ced = data(25);
-    Cinc = data(26);
-    Crule = data(27);
-
-    // State variables from last converged state
-    Cstrain = data(28);
-    Cstress = data(29);
-    Ctangent = data(30);
-
-    // Set trial state variables
-    Tstrain = Cstrain;
-    Tstress = Cstress;
-    Ttangent = Ctangent;
-  }
-
-  return res;    //come back to what this means
-}
 
 // KK
 Response* 

@@ -40,30 +40,27 @@ class NodeRecorderRMS: public Recorder
   public:
     NodeRecorderRMS();
     NodeRecorderRMS(const ID &theDof, 
-			 const ID *theNodes, 
-			 NodeData dataFlat,
-                         int dataIndex,
-			 Domain &theDomain,
-			 OPS_Stream &theOutputHandler,
-			 double deltaT = 0.0,
-		         double relDeltaTTol = 0.00001,
-			 TimeSeries **theTimeSeries =nullptr); 
+                    const ID *theNodes, 
+                    NodeData dataFlat,
+                    int dataIndex,
+                    Domain &theDomain,
+                    OPS_Stream &theOutputHandler,
+                    double deltaT = 0.0,
+                    double relDeltaTTol = 0.00001,
+                    TimeSeries **theTimeSeries =nullptr); 
     
     ~NodeRecorderRMS();
 
     int record(int commitTag, double timeStamp);
-    int restart(void);    
-    int flush(void);    
+    int restart();    
+    int flush();    
 
     int setDomain(Domain &theDomain);
-    int sendSelf(int commitTag, Channel &theChannel);  
-    int recvSelf(int commitTag, Channel &theChannel, 
-		 FEM_ObjectBroker &theBroker);
     
     virtual double getRecordedValue(int clmnId, int rowOffset, bool reset); //added by SAJalali
 
   private:	
-    int initialize(void);
+    int initialize();
 
     ID *theDofs;
     ID *theNodalTags;

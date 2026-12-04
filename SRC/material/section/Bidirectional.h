@@ -42,7 +42,7 @@ class Bidirectional : public SectionForceDeformation
     Bidirectional();
     ~Bidirectional();
 
-    const char *getClassType(void) const {return "Bidirectional";};
+    const char *getClassType(void) const {return "Bidirectional";}
 
     int setTrialSectionDeformation(const Vector &v);
     const Matrix &getSectionTangent(void);
@@ -57,12 +57,9 @@ class Bidirectional : public SectionForceDeformation
     SectionForceDeformation *getCopy(void);
     const ID &getType();
     int getOrder(void) const;
-    
-    int sendSelf(int commitTag, Channel &theChannel);  
-    int recvSelf(int commitTag, Channel &theChannel, 
-		 FEM_ObjectBroker &theBroker);
 
-    void Print(OPS_Stream &s, int flag = 0);
+
+    void Print(OPS_Stream &s, int flag);
 
   private:
 	double E;

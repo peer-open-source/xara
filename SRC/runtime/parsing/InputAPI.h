@@ -16,7 +16,7 @@
 #pragma once 
 
 #ifndef G3_RUNTIME_H
-#include <runtime/runtime/G3_Runtime.h>
-#define G3_RUNTIME_H
+#  include <runtime/runtime/G3_Runtime.h>
+#  define G3_RUNTIME_H
 #endif
 

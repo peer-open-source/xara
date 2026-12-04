@@ -1444,10 +1444,12 @@ const Vector *ShadowSubdomain::getElementResponse(int tag, const char **argv,
   return NULL;
 }
 
-int ShadowSubdomain::calculateNodalReactions(int incInertia)
+
+int
+ShadowSubdomain::calculateNodalReactions(int incInertia)
 {
   msgData(0) = ShadowActorSubdomain_calculateNodalReactions;
-  if (incInertia == true)
+  if (incInertia)
     msgData(1) = 0;
   else
     msgData(1) = 1;
@@ -1455,7 +1457,9 @@ int ShadowSubdomain::calculateNodalReactions(int incInertia)
   return 0;
 }
 
-bool ShadowSubdomain::addParameter(Parameter *param)
+
+bool
+ShadowSubdomain::addParameter(Parameter *param)
 {
   msgData(0) = ShadowActorSubdomain_addParameter;
   msgData(1) = param->getClassTag();
@@ -1466,7 +1470,8 @@ bool ShadowSubdomain::addParameter(Parameter *param)
   return 0;
 }
 
-Parameter *ShadowSubdomain::removeParameter(int tag)
+Parameter *
+ShadowSubdomain::removeParameter(int tag)
 {
   msgData(0) = ShadowActorSubdomain_removeParameter;
   msgData(1) = tag;

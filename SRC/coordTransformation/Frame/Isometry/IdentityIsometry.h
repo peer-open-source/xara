@@ -7,7 +7,7 @@
 // Please cite the following resource in any derivative works:
 //
 // [1] Perez, C.M., and Filippou F.C.. (2024) 
-//     "On Nonlinear Geometric Transformations of Finite Elements" 
+//     "On Nonlinear Geometric Transformations of Finite Elements"
 //     Int. J. Numer. Meth. Engrg.; https://doi.org/10.1002/nme.7506
 //
 //===----------------------------------------------------------------------===//
@@ -78,8 +78,8 @@ private:
 template <int nn>
 IdentityIsometry<nn>::IdentityIsometry(const Vector3D& vecxz)
 : vz(vecxz), Xc{},
-  c{}, R{}, dX{}, L(0.0), 
-  m_I((nn+1)/2-1), m_J((nn+2)/2-1)
+  c{}, R{}, dX{}, L(0.0),
+  m_I(0), m_J(nn-1)
 {
 
 }
@@ -168,7 +168,7 @@ template <int nn>
 Matrix3D
 IdentityIsometry<nn>::getRotationDelta() 
 {
-  return Matrix3D{};//Eye3 - R; //
+  return Matrix3D{};
 }
 
 template <int nn>

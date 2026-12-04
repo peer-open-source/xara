@@ -39,15 +39,12 @@
 DataOutputFileHandler::DataOutputFileHandler(const char *theFileName, 
 					     echoMode theEMode, 
 					     openMode theOMode)
-  :DataOutputHandler(DATAHANDLER_TAGS_DataOutputFileHandler),
+ : DataOutputHandler(DATAHANDLER_TAGS_DataOutputFileHandler),
    fileName(0), theEchoMode(theEMode), theOpenMode(theOMode), numColumns(-1)
 {
   if (theFileName != 0) {
     fileName = new char [strlen(theFileName)+1];
-    if (fileName == 0) {
-    opserr << "DataOutputFileHandler::DataOutputFileHandler() - out of memory\n";      
-    } else 
-      strcpy(fileName, theFileName);
+    strcpy(fileName, theFileName);
   }
 
   if (fileName != 0 && outputFile.setFile(fileName, theOpenMode) < 0) {
@@ -88,20 +85,15 @@ DataOutputFileHandler::open(char **dataDescription, int numData)
   if (theEchoMode == DATA_FILE) {
     for (int i=0; i<numData; i++)
       outputFile << dataDescription[i] << " ";
-    outputFile << endln;
-
-  } else if (theEchoMode == XML_FILE) {
+    outputFile << "\n";
+  }
+  else if (theEchoMode == XML_FILE) {
 
     // create a copy of the  file name
     int res = 0;
     const char *name = outputFile.getFileName();
     int fileNameLength = strlen(name);
     char *xmlFileName = new char[fileNameLength + 5];
-    
-    if (xmlFileName == 0) {
-      opserr << "DataOutputFileHandler::open - out of memory creating copy of string " << xmlFileName << endln;
-      return -1;
-  }
     
     strcpy(xmlFileName, name);
     if (fileNameLength > 4 && strcmp(".out", &name[fileNameLength-4]) == 0) {
@@ -121,20 +113,21 @@ DataOutputFileHandler::open(char **dataDescription, int numData)
       xmlFile << "\t\t<NumberDataColumns> " << numData << "</NumberDataColumns>\n";
       xmlFile << "\t</DataFile>\n";
       for (int i=0; i<numData; i++) {
-	xmlFile << "\t<DataColumnDescription>\n";
-	xmlFile << "\t\t<ColumnLocation> " << i+1 << "</ColumnLocation>\n";      
-	xmlFile << "\t\t<Description> " << dataDescription[i] << "</Description>\n";
-	xmlFile << "\t</DataColumnDescription>\n";
+        xmlFile << "\t<DataColumnDescription>\n";
+        xmlFile << "\t\t<ColumnLocation> " << i+1 << "</ColumnLocation>\n";      
+        xmlFile << "\t\t<Description> " << dataDescription[i] << "</Description>\n";
+        xmlFile << "\t</DataColumnDescription>\n";
       }
       xmlFile << "</NumericalFileDataDescription>\n";
       xmlFile.close();
       
     } else {
-      opserr << "DataOutputFileHandler::open - failed to open cml file: " << xmlFileName << endln;
+      opserr << "DataOutputFileHandler::open - failed to open cml file: " 
+             << xmlFileName << "\n";
       delete [] xmlFileName;
       res = -1;
     }
-    
+
     // no longer need xmlFileName
     delete [] xmlFileName;
   }
@@ -227,23 +220,17 @@ DataOutputFileHandler::recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBr
     if (fileName != 0)
       delete [] fileName;
     fileName = new char[fileNameLength+5];
-    if (fileName == 0) {
-      opserr << "DataOutputFileHandler::recvSelf() - out of memory\n";
-      return -1;
-    }
 
     Message theMessage(fileName, fileNameLength);
     if (theChannel.recvMsg(0, commitTag, theMessage) < 0) {
-      opserr << "DataOutputFileHandler::recvSelf() - failed to recv message\n";
       return -1;
     }
     sprintf(&fileName[fileNameLength],".%d",commitTag);
 
     if (fileName != 0 && outputFile.setFile(fileName, theOpenMode) < 0) {
-      opserr << "DataOutputFileHandler::DataOutputFileHandler() - setFile() failed\n";
       if (fileName != 0) {
-	delete [] fileName;
-	fileName = 0;
+        delete [] fileName;
+        fileName = 0;
       }
     }
   }

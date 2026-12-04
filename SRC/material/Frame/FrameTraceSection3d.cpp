@@ -19,11 +19,11 @@
 // Written: cmp
 // Created: Jan. 2026
 //
+#include <cstddef>
 #include <stdlib.h>
 #include <string.h>
 #include <cmath>
 #include <array>
-#include <Channel.h>
 #include <Vector.h>
 #include <VectorND.h>
 #include <Matrix.h>
@@ -31,7 +31,6 @@
 #include <Matrix3D.h>
 #include "FrameTraceSection3d.h"
 #include <ID.h>
-#include <FEM_ObjectBroker.h>
 #include <Information.h>
 #include <SensitiveResponse.h>
 #include <GroupSO3.h>
@@ -49,7 +48,7 @@ using namespace OpenSees;
 
 ID FrameTraceSection3d::code(nsr);
 
-FrameTraceSection3d::FrameTraceSection3d(int tag, int reserve, bool wagner)
+FrameTraceSection3d::FrameTraceSection3d(int tag, std::size_t reserve, bool wagner)
   : FrameSection(tag, SEC_TAG_FrameTraceSection3d)
   , s{}, e{}
   , e_wrap(e)
@@ -136,9 +135,9 @@ FrameTraceSection3d::getIntegral(Field field, State state, double& value) const
         return 0;
 
       for (int i=0; i<nf; i++) {
-        double density;
+        double density = materials[i]->getRho();
         const double A  = (*fibers)[i].area;
-        if (materials[i]->getRho() != 0)
+        if (density != 0)
           value += A*density;
         else
           return -1;
@@ -654,18 +653,6 @@ FrameTraceSection3d::revertToStart()
   return err;
 }
 
-
-int
-FrameTraceSection3d::sendSelf(int commitTag, Channel &)
-{
-  return -1;
-}
-
-int
-FrameTraceSection3d::recvSelf(int , Channel &,  FEM_ObjectBroker &)
-{
-  return -1;
-}
 
 
 Response*

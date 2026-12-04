@@ -1,0 +1,741 @@
+//===----------------------------------------------------------------------===//
+//
+//                                   xara
+//                              https://xara.so
+//
+//===----------------------------------------------------------------------===//
+//
+// Copyright (c) 2026, OpenSees/Xara Developers
+// All rights reserved.  No warranty, explicit or implicit, is provided.
+//
+//===----------------------------------------------------------------------===//
+//
+//
+// Written: Kathryn Petek, Peter Mackenzie-Helnwein, and Pedro Arduino
+// Created: 12/04
+// Modified: 06/09
+//
+// Description: This file contains the implementation for the
+// DruckerPlasticity01 class. In its original version this file was called
+// DruckerPlasticity01TensionCutoff.
+//
+// This implementation of Drucker-Prager allows for non-associative flow
+// through the use of the rho_bar parameter.  It also includes linear
+// kinematic hardening and linear and nonlinear isotropic hardening.
+//
+
+#include <DruckerPlasticity01.h>
+
+#include <GenericResponse.h>
+#include <Information.h>
+#include <Parameter.h>
+#include "Voigt.hpp"
+
+#include <cmath>
+#include <string.h>
+
+using namespace OpenSees;
+
+
+const double DruckerPlasticity01::root23 = std::sqrt(2.0/3.0);
+
+DruckerPlasticity01::DruckerPlasticity01(int tag, double bulk, double shear,
+                                         double s_y, double r, double r_bar,
+                                         double Kinfinity, double Kinit,
+                                         double d1, double d2, double H,
+                                         double t, double mDen, double atm)
+  : NDMaterial(tag, 0), retInitialTangent(mCe), retTangent(mCep),
+    retStress(mSigma), retStrain(mEpsilon), retState(mState)
+{
+  m_data.density = mDen;
+  m_data.alpha = r;
+  m_data.alpha_p = r_bar;
+
+  mKref = bulk;
+  mGref = shear;
+  mPatm = atm;
+  mK = bulk;
+  mG = shear;
+  msigma_y = s_y;
+  mKinf = Kinfinity;
+  mKo = Kinit;
+  mdelta1 = d1;
+  mdelta2 = d2;
+  mHard = H;
+  mtheta = t;
+
+  // TODO: how sensible is this? should we accept mTo as a parameter?
+  if (m_data.alpha == 0.0) {
+    mTo = 1e10;
+  } else {
+    mTo = root23 * msigma_y / m_data.alpha;
+  }
+  // set the elastic flag
+  //  0 = elastic+no param update;
+  //  1 = elastic+param update;
+  //  2 =  elastoplastic+no param update (default)
+  mElastFlag = 2;
+
+  // Use these values to deactivate yield surface 1 - Create Pure Tension Cutoff
+  // msigma_y = 1e10;
+  // mTo      = 100;
+
+  this->initialize();
+}
+
+
+
+// destructor
+DruckerPlasticity01::~DruckerPlasticity01() 
+{
+  //
+}
+
+// zero internal variables
+void
+DruckerPlasticity01::initialize()
+{
+  mEpsilon.zero();
+  mEpsilon_n_p.zero();
+  mEpsilon_n1_p.zero();
+
+  mSigma.zero();
+  mBeta_n.zero();
+  mBeta_n1.zero();
+
+  mAlpha1_n = 0.0;
+  mAlpha1_n1 = 0.0;
+  mAlpha2_n = 0.0;
+  mAlpha2_n1 = 0.0;
+  mFlag = 1;
+
+  mHprime = (1.0 - mtheta) * mHard;
+
+  mCe = 2.0 * mG * Voigt::IIdev;
+  Voigt::AddVol(mCe, mK);
+  mCep = mCe;
+  mState.zero();
+}
+
+NDMaterial *
+DruckerPlasticity01::getCopy()
+{
+  return new DruckerPlasticity01(
+    this->getTag(), 
+    mKref, mGref, 
+    msigma_y, 
+    m_data.alpha, m_data.alpha_p,
+    mKinf, mKo, mdelta1, mdelta2, mHard,
+    mtheta,
+    m_data.density,
+    mPatm
+  );
+}
+
+
+NDMaterial *
+DruckerPlasticity01::getCopy(const char *type)
+{
+  if (strcmp(type, "ThreeDimensional") == 0 || strcmp(type, "3D") == 0)
+    return this->getCopy();
+
+  return NDMaterial::getCopy(type);
+}
+
+
+int
+DruckerPlasticity01::setTrialStrain(const Vector &strain)
+{
+  if (strain.Size() != 6)
+    return -1;
+
+  mEpsilon = strain;
+  return this->plastic_integrator();
+}
+
+int
+DruckerPlasticity01::setTrialStrain(const Vector &strain, const Vector &rate)
+{
+  return this->setTrialStrain(strain);
+}
+
+const Vector &
+DruckerPlasticity01::getStrain()
+{
+  return retStrain;
+}
+
+const Vector &
+DruckerPlasticity01::getStress()
+{
+  return retStress;
+}
+
+const Matrix &
+DruckerPlasticity01::getTangent()
+{
+  return retTangent;
+}
+
+const Matrix &
+DruckerPlasticity01::getInitialTangent()
+{
+  return retInitialTangent;
+}
+
+int
+DruckerPlasticity01::commitState()
+{
+  mEpsilon_n_p = mEpsilon_n1_p;
+  mAlpha1_n = mAlpha1_n1;
+  mAlpha2_n = mAlpha2_n1;
+  mBeta_n = mBeta_n1;
+
+  return 0;
+}
+
+
+int
+DruckerPlasticity01::revertToLastCommit()
+{
+  return 0;
+}
+
+int
+DruckerPlasticity01::revertToStart()
+{
+  if (ops_InitialStateAnalysis) {
+    // do nothing, keep state variables from last step
+  } else {
+    // normal call for revertToStart (not initialStateAnalysis)
+    this->initialize();
+  }
+
+  return 0;
+}
+
+//------------------- Plasticity ------------------------------------
+// plasticity integration routine
+int
+DruckerPlasticity01::plastic_integrator()
+{
+  constexpr double fTOL = 0.0;
+  constexpr double gTOL = -1.0e-10;
+  // extract material parameters
+  const double mrho     = m_data.alpha;
+  const double mrho_bar = m_data.alpha_p;
+
+  // set trial state:
+
+  // epsilon_n1_p_trial = ..._n1_p  = ..._n_p
+  mEpsilon_n1_p = mEpsilon_n_p;
+
+  // alpha1_n+1_trial
+  mAlpha1_n1 = mAlpha1_n;
+  // alpha2_n+1_trial
+  mAlpha2_n1 = mAlpha2_n;
+
+  // beta_n+1_trial
+  mBeta_n1 = mBeta_n;
+
+  // epsilon_elastic = epsilon_n+1 - epsilon_n_p
+  const VectorND<6> epsilon_e = mEpsilon - mEpsilon_n1_p;
+
+  // trial stress
+  mSigma = mCe * epsilon_e;
+
+  // deviator stress tensor: s = 2G * IIdev * epsilon_e
+  // I1_trial
+  double Invariant_1 = Voigt::Trace(mSigma);
+
+  // s_n+1_trial
+  VectorND<6> s = Voigt::Dev(mSigma);
+
+  // eta_trial = s_n+1_trial - beta_n;
+  VectorND<6> eta = s - mBeta_n;
+
+  // compute yield function value (contravariant norm)
+  const double norm_eta_trial = std::sqrt(Voigt::Dot(eta, eta));
+
+  // f1_n+1_trial
+  double f1 = norm_eta_trial + mrho * Invariant_1 - root23 * Kiso(mAlpha1_n1);
+
+  // f2_n+1_trial
+  double f2 = Invariant_1 - T(mAlpha2_n1);
+
+  // update elastic bulk and shear moduli
+  this->updateElasticParam();
+
+  // check trial state
+  if ((f1 <= fTOL) && (f2 <= fTOL) || mElastFlag < 2) {
+    // trial state = elastic state - don't need to do any updates.
+    mCep = mCe;
+
+    // set state variables for recorders
+    const double Invariant_ep = Voigt::Trace(mEpsilon_n1_p);
+    const double norm_ep = std::sqrt(Voigt::Dot(mEpsilon_n1_p, mEpsilon_n1_p, 2));
+    const VectorND<6> dev_ep = Voigt::Dev(mEpsilon_n1_p);
+    const double norm_dev_ep = std::sqrt(Voigt::Dot(dev_ep, dev_ep, 2));
+
+    mState(0) = Invariant_1;
+    mState(1) = norm_eta_trial;
+    mState(2) = Invariant_ep;
+    mState(3) = norm_dev_ep;
+    mState(4) = norm_ep;
+    return 0;
+  }
+
+  // plastic correction required
+  int count = 1;
+  bool okay = false;
+
+  VectorND<2> Jact{};
+  // determine number of active surfaces. 
+  if ((f1 > fTOL) && (f2 <= fTOL)) {
+    // f1 surface only
+    Jact(0) = 1;
+    Jact(1) = 0;
+  } else if ((f1 <= fTOL) && (f2 > fTOL)) {
+    // f2 surface only
+    Jact(0) = 0;
+    Jact(1) = 1;
+  } else if ((f1 > fTOL) && (f2 > fTOL)) {
+    // both surfaces active
+    Jact(0) = 1;
+    Jact(1) = 1;
+  }
+
+  double alpha1 = mAlpha1_n; // hardening parameter for DP surface
+  double alpha2 = mAlpha2_n; // hardening parameter for tension cut-off
+  VectorND<6> n{};           // normal to the yield surface in strain space
+  VectorND<2> gamma{};       // vector of consistency parameters
+  MatrixND<2, 2> g_contra{}; // inverse of jacobian of the corner region
+
+  //-------------------------------------
+  // MultiSurface Placity Return Map
+  //-------------------------------------
+  while (!okay) {
+    VectorND<2> R{};    // residual vector
+    MatrixND<2,2> g{};  // jacobian of the corner region (return map)
+
+    alpha1 = mAlpha1_n;
+    alpha2 = mAlpha2_n;
+
+    // n is the contravariant direction of the trial relative stress.
+    if (norm_eta_trial < 1.0e-13)
+      n.zero();
+    else
+      n = eta / norm_eta_trial;
+
+    // Reset consistency parameters; R is value-initialized above.
+    gamma.zero();
+    // initialize g such that det(g) = 1
+    g(0, 0) = 1;
+    g(1, 1) = 1;
+    g(1, 0) = 0;
+    g(0, 1) = 0;
+
+    // Newton procedure to compute nonlinear gamma1 and gamma2
+    // initialize terms
+    if (Jact(0) == 1) {
+      R(0) = norm_eta_trial - (2*mG + two3*mHprime) * gamma(0)
+           + mrho * Invariant_1 
+           - 9.0*mK*mrho * mrho_bar * gamma(0)
+           - 9.0*mK * mrho * gamma(1) - root23 * Kiso(alpha1);
+      g(0, 0) = -2*mG - two3 * (mHprime + Kisoprime(alpha1)) -
+                9.0 * mK * mrho * mrho_bar;
+    }
+    if (Jact(1) == 1) {
+      R(1) = Invariant_1 - 9 * mK * mrho_bar * gamma(0) - 9*mK*gamma(1) - T(alpha2);
+      g(1, 1) = -9 * mK + mdelta2 * T(alpha2);
+    }
+    if (Jact(0) == 1 && Jact(1) == 1) {
+      g(0, 1) = -9 * mK * mrho;
+      g(1, 0) = mrho_bar * (-9 * mK + mdelta2 * T(alpha2));
+    }
+    g.invert(g_contra);
+
+    // iteration counter
+    int m = 0;
+
+    // iterate
+    while ((std::fabs(R.norm()) > 1e-10) && (m < 10)) {
+
+      const VectorND<2> dgamma = -1 * g_contra * R;
+      gamma += dgamma;
+
+      // update alpha1 and alpha2
+      alpha1 = mAlpha1_n + root23*gamma(0);
+      alpha2 = mAlpha2_n + mrho_bar*gamma(0) + gamma(1);
+
+      // reset g & R matrices
+      g(0, 0) = 1;
+      g(1, 1) = 1;
+      g(1, 0) = 0;
+      g(0, 1) = 0;
+      R.zero();
+      if (Jact(0) == 1) {
+        R(0) = norm_eta_trial - (2 * mG + two3 * mHprime) * gamma(0) +
+               mrho * Invariant_1 - 9 * mK * mrho * mrho_bar * gamma(0) -
+               9 * mK * mrho * gamma(1) - root23 * Kiso(alpha1);
+        g(0, 0) = -2 * mG - two3 * (mHprime + Kisoprime(alpha1)) -
+                  9 * mK * mrho * mrho_bar;
+      }
+      if (Jact(1) == 1) {
+        R(1) = Invariant_1 - 9 * mK * mrho_bar * gamma(0) -
+               9 * mK * gamma(1) - T(alpha2);
+        g(1, 1) = -9 * mK + mdelta2 * T(alpha2);
+      }
+      if (Jact(0) == 1 && Jact(1) == 1) {
+        g(0, 1) = -9 * mK * mrho;
+        g(1, 0) = mrho_bar * (-9 * mK + mdelta2 * T(alpha2));
+      }
+      g.invert(g_contra);
+
+      m++;
+    }
+
+    // check maintain Kuhn-Tucker conditions
+    f1 = norm_eta_trial - (2 * mG + two3 * mHprime) * gamma(0) +
+         mrho * Invariant_1 - 9 * mK * mrho * mrho_bar * gamma(0) -
+         9 * mK * mrho * gamma(1) - root23 * Kiso(alpha1);
+    f2 = Invariant_1 - 9 * mK * mrho_bar * gamma(0) - 9 * mK * gamma(1) - T(alpha2);
+
+    if (count > 100) {
+      okay = true;
+      break;
+    }
+
+    // check active surfaces
+    if ((Jact(0) == 1) && (Jact(1) == 0)) {
+      // f2 may be > or < f2_tr because of softening of f2 related to alpha1
+      if (f2 >= fTOL) {
+        // okay = false;
+        Jact(0) = 1;
+        Jact(1) = 1;
+        count += 1;
+      } else {
+        okay = true;
+      }
+    }
+    //
+    else if ((Jact(0) == 0) && (Jact(1) == 1)) {
+      // f1 will always be less than f1_tr
+      okay = true;
+    }
+    //
+    else if ((Jact(0) == 1) && (Jact(1) == 1)) {
+      if ((gamma(0) <= gTOL) && (gamma(1) > gTOL)) {
+        // okay = false;
+        Jact(0) = 0;
+        Jact(1) = 1;
+        count += 1;
+      } else if ((gamma(0) > gTOL) && (gamma(1) <= gTOL)) {
+        // okay = false;
+        Jact(0) = 1;
+        Jact(1) = 0;
+        count += 1;
+      } else if ((gamma(0) > gTOL) && (gamma(1) > gTOL)) {
+        okay = true;
+      }
+    }
+
+    if ((count > 3) && (!okay)) {
+      Jact(0) = 1;
+      Jact(1) = 1;
+      count += 100;
+    }
+
+    if (count > 3) {
+      opserr << "Jact = " << Jact(0) << " " << Jact(1) << "\n";
+      opserr << "count = " << count << "\n";
+    }
+
+  } // end of while(!okay) loop
+
+  // update everything and return!
+
+  // update alpha1 and alpha2
+  mAlpha1_n1 = alpha1;
+  mAlpha2_n1 = alpha2;
+
+  // update epsilon_n1_p
+  // first calculate n_covar
+  // n_a = G_ab * n^b = covariant
+  const VectorND<6> n_covar = Voigt::IIco * n;
+
+  mEpsilon_n1_p =
+    mEpsilon_n_p + (mrho_bar * gamma(0) + gamma(1)) * Voigt::ivol + gamma(0) * n_covar;
+
+  const double Invariant_ep = Voigt::Trace(mEpsilon_n1_p);
+  const double norm_ep = std::sqrt(Voigt::Dot(mEpsilon_n1_p, mEpsilon_n1_p, 2));
+  const VectorND<6> dev_ep = Voigt::Dev(mEpsilon_n1_p);
+  const double norm_dev_ep = std::sqrt(Voigt::Dot(dev_ep, dev_ep, 2));
+
+  // update sigma
+  mSigma -= (3 * mK * mrho_bar * gamma(0) + 3 * mK * gamma(1)) * Voigt::ivol +
+            2 * mG * gamma(0) * n;
+
+  s -= 2 * mG * gamma(0) * n;
+  Invariant_1 -= 9 * mK * mrho_bar * gamma(0) + 9 * mK * gamma(1);
+  // mSigma        = s + Invariant_1/3.0 * Voigt::ivol;
+
+  // update beta_n1
+  mBeta_n1 = mBeta_n + (two3 * mHprime * gamma(0)) * n;
+
+  // eta_n+1 = s_n+1 - beta_n+1;
+  eta = s - mBeta_n1;
+  const double norm_eta = std::sqrt(Voigt::Dot(eta, eta));
+
+  // update Cep
+  // note: Cep is contravariant
+  VectorND<6> b1{};
+  VectorND<6> b2{};
+  if ((Jact(0) == 1) && (Jact(1) == 0)) {
+    b1 = 2 * mG * n;
+    Voigt::AddVol(b1, 3 * mK * mrho);
+    b2.zero();
+  } else if ((Jact(0) == 0) && (Jact(1) == 1)) {
+    b1.zero();
+    b2 = 3 * mK * Voigt::ivol;
+  } else if ((Jact(0) == 1) && (Jact(1) == 1)) {
+    b1 = 2 * mG * n;
+    Voigt::AddVol(b1, 3 * mK * mrho);
+    b2 = 3 * mK * Voigt::ivol;
+  }
+
+  const VectorND<6> temp1 = g_contra(0, 0) * b1 + g_contra(0, 1) * b2;
+  const VectorND<6> temp2 = mrho_bar*temp1 + g_contra(1, 0)*b1 + g_contra(1, 1)*b2;
+
+  // The derivative of the trial direction uses the trial norm. There is no
+  // direction correction for a pure cutoff return, even at zero trial norm.
+  const double directionCorrection = gamma(0) == 0.0 ? 0.0 : 4 * mG * mG * gamma(0) / norm_eta_trial;
+  double NormCep = 0.0;
+  for (int i = 0; i < 6; i++) {
+    for (int j = 0; j < 6; j++) {
+      mCep(i, j) = mCe(i, j)
+                 + 3.0*mK * Voigt::ivol(i) * temp2(j)
+                 + 2.0*mG*n(i) * temp1(j)
+                 - directionCorrection * (Voigt::IIdev(i, j) - n(i)*n(j));
+      NormCep += mCep(i, j) * mCep(i, j);
+    }
+  }
+
+  if (NormCep < 1e-10) {
+    mCep = 1.0e-3 * mCe;
+    opserr << "NormCep = " << NormCep << "\n";
+  }
+
+  mState(0) = Invariant_1;
+  mState(1) = norm_eta;
+  mState(2) = Invariant_ep;
+  mState(3) = norm_dev_ep;
+  mState(4) = norm_ep;
+
+  return 0;
+}
+
+
+int
+DruckerPlasticity01::updateElasticParam()
+{
+  if (mElastFlag == 1 && mFlag == 1) {
+    double Sigma_mean = (-1.0/3.0) * Voigt::Trace(mSigma);
+    // prevent modulus update for cases where tension exists
+    if (Sigma_mean < 0.0)
+      Sigma_mean = 0.0;
+    mK = mKref * std::pow(1 + (Sigma_mean / mPatm), 0.5);
+    mG = mGref * std::pow(1 + (Sigma_mean / mPatm), 0.5);
+    mCe = 2 * mG * Voigt::IIdev;
+    Voigt::AddVol(mCe, mK);
+    mFlag = 0;
+  }
+  else if (mElastFlag != 1) {
+    mFlag = 1;
+  }
+
+  return 0;
+}
+
+double
+DruckerPlasticity01::Kiso(double alpha1) const
+{
+  return msigma_y + mtheta * mHard * alpha1 +
+         (mKinf - mKo) * (1.0 - std::exp(-mdelta1 * alpha1));
+}
+
+double
+DruckerPlasticity01::Kisoprime(double alpha1) const
+{
+  return mtheta * mHard + (mKinf - mKo)*mdelta1*std::exp(-mdelta1 * alpha1);
+}
+
+double
+DruckerPlasticity01::T(double alpha2) const
+{
+  return mTo * std::exp(-mdelta2 * alpha2);
+}
+
+double
+DruckerPlasticity01::deltaH(double dGamma) const
+{
+  return mHprime * root23 * dGamma;
+}
+
+
+const Vector &
+DruckerPlasticity01::getState() const
+{
+  return retState;
+}
+
+Response *
+DruckerPlasticity01::setResponse(const char **argv, int argc,
+                                 OPS_Stream &output)
+{
+  output.tag("NdMaterialOutput");
+  output.attr("matType", this->getClassType());
+  output.attr("matTag", this->getTag());
+
+  if (strcmp(argv[0], "stress") == 0 || strcmp(argv[0], "stresses") == 0)
+    return new GenericResponse(this, 1, this->getStress());
+  else if (strcmp(argv[0], "strain") == 0 || strcmp(argv[0], "strains") == 0)
+    return new GenericResponse(this, 2, this->getStrain());
+  else if (strcmp(argv[0], "state") == 0)
+    return new GenericResponse(this, 3, this->getState());
+  else if (strcmp(argv[0], "voigt_stress") == 0)
+    return new GenericResponse(this, 40, this->getStress());
+  else
+    return NDMaterial::setResponse(argv, argc, output);
+}
+
+
+int
+DruckerPlasticity01::getResponse(int responseID, Information &matInfo)
+{
+  switch (responseID) {
+  case -1:
+    return -1;
+  case 1:
+  case 40:
+    return matInfo.setVector(this->getStress());
+
+  case 2:
+    return matInfo.setVector(this->getStrain());
+
+  case 3:
+    return matInfo.setVector(this->getState());
+
+  default:
+    return NDMaterial::getResponse(responseID, matInfo);
+  }
+}
+
+int
+DruckerPlasticity01::setParameter(const char **argv, int argc, Parameter &param)
+{
+  if (strcmp(argv[0], "materialState") == 0) {
+    // switch elastic/plastic state
+    return param.addObject(5, this);
+  } else if (strcmp(argv[0], "frictionalStrength") == 0) {
+    // update rho parameter
+    return param.addObject(7, this);
+  } else if (strcmp(argv[0], "nonassociativeTerm") == 0) {
+    // update nonassociative rho_bar parameter
+    return param.addObject(8, this);
+  } else if (strcmp(argv[0], "cohesiveIntercept") == 0) {
+    // update zero confinement yield strength
+    return param.addObject(9, this);
+  } else if (strcmp(argv[0], "shearModulus") == 0) {
+    // update shear modulus
+    return param.addObject(10, this);
+  } else if (strcmp(argv[0], "bulkModulus") == 0) {
+    // update bulk modulus
+    return param.addObject(11, this);
+  } else if (strcmp(argv[0], "updateMaterialStage") == 0) {
+    return -1;
+  } else {
+    // invalid parameter type
+    opserr << "WARNING: invalid parameter command for DruckerPlasticity01 "
+              "nDMaterial with tag: "
+           << this->getTag() << "\n";
+    return -1;
+  }
+
+  return -1;
+}
+
+int
+DruckerPlasticity01::updateParameter(int responseID, Information &info)
+{
+  if (responseID == 5) {
+    // materialState called - update mElasticFlag
+    mElastFlag = (int)info.theDouble;
+  }
+  else if (responseID == 7) {
+    // frictionalStrength called - update rho and tension cutoff
+    m_data.alpha = info.theDouble;
+    if (m_data.alpha == 0.0) {
+      mTo = 1e10;
+    } else {
+      mTo = root23 * msigma_y / m_data.alpha;
+    }
+  }
+  else if (responseID == 8) {
+    // nonassociativeTerm called - update rho_bar
+    m_data.alpha_p = info.theDouble;
+  }
+  else if (responseID == 9) {
+    // cohesiveIntercept called - update sigma_y and tension cutoff
+    msigma_y = info.theDouble;
+    if (m_data.alpha == 0.0) {
+      mTo = 1e10;
+    } else {
+      mTo = root23 * msigma_y / m_data.alpha;
+    }
+  }
+  else if (responseID == 10) {
+    // shearModulus called - update G and Ce
+    mG = info.theDouble;
+    mCe = 2 * mG * Voigt::IIdev;
+    Voigt::AddVol(mCe, mK);
+  }
+  else if (responseID == 11) {
+    // bulkModulus called - update K and Ce
+    mK = info.theDouble;
+    mCe = 2 * mG * Voigt::IIdev;
+    Voigt::AddVol(mCe, mK);
+  }
+
+  return 0;
+}
+
+void
+DruckerPlasticity01::Print(OPS_Stream &s, int flag)
+{
+  if (flag == OPS_PRINT_PRINTMODEL_JSON) {
+    s << OPS_PRINT_JSON_MATE_INDENT << "{";
+    s << "\"name\": " << this->getTag() << ", ";
+    s << "\"type\": \"" << this->getClassType() << "\", ";
+    // Isotropy
+    s << "\"G\": " << mG << ", ";
+    s << "\"K\": " << mK << ", ";
+    // Yielding
+    s << "\"Fy\": " << msigma_y << ", ";
+    s << "\"Fo\": " << mKo << ", ";
+    s << "\"Fs\": " << mKinf << ", ";
+    // Hardening
+    s << "\"Hiso\": " << mtheta * mHard << ", ";
+    s << "\"Hkin\": " << (1 - mtheta) * mHard << ", ";
+    s << "\"Hsat\": " << mdelta1 << ", ";
+    // Dilatancy
+    s << "\"alpha\": "   << m_data.alpha << ", ";
+    s << "\"alpha_p\": " << m_data.alpha_p << ", ";
+    // 
+    s << "\"density\": " << m_data.density;
+    s << "}";
+    return;
+  }
+  else
+    s << "DruckerPlasticity01\n";
+}

@@ -22,10 +22,13 @@
 namespace Voigt {
 
 enum class Basis {
-  Stress, Strain, Mixed
+  Stress, Strain //, Mixed
 };
 
 using namespace OpenSees;
+
+typedef VectorND<6> CauchyVector; // stress
+typedef VectorND<6> StrainVector; //
 
 static inline double 
 Trace(const VectorND<6> &v)
@@ -85,6 +88,9 @@ ReduceVector(const VectorND<9> &v)
 static inline VectorND<6>
 Dev(const VectorND<6> &v)
 {
+  // Return a Voigt 6-vector representing
+  // the deviatoric part of the tensor v
+  // represented as a Voigt 6-vector
   VectorND<6> dev = v;
   double mean = (v(0) + v(1) + v(2)) / 3.0;
   dev(0) -= mean;
@@ -179,6 +185,49 @@ AddVol(VectorND<6>& v, const double scale)
   v(2) += scale;
 }
 
+static inline void
+AddVol(MatrixND<6,6>& A, double c)
+{
+  A(0,0) += c;
+  A(0,1) += c;
+  A(0,2) += c;
+  A(1,0) += c;
+  A(1,1) += c;
+  A(1,2) += c;
+  A(2,0) += c;
+  A(2,1) += c;
+  A(2,2) += c;
+}
+
+static inline void
+AddDev(MatrixND<6,6>& A, double c)
+{
+  const double c13 = c/3.0;
+  const double c23 = 2.0*c13;
+  const double c12 = 0.5*c;
+  A(0,0) += c23;
+  A(0,1) -= c13;
+  A(0,2) -= c13;
+  A(1,0) -= c13;
+  A(1,1) += c23;
+  A(1,2) -= c13;
+  A(2,0) -= c13;
+  A(2,1) -= c13;
+  A(2,2) += c23;
+  A(3,3) += c12;
+  A(4,4) += c12;
+  A(5,5) += c12;
+}
+
+// void
+// AddBun(MatrixND<6,6>& A, const VectorND<6>& u, const VectorND<6>& v, 
+//        double scale, 
+//        Basis eu,
+//        Basis ev)
+// {
+
+// }
+
 static inline double
 J2(const VectorND<6> &v)
 {
@@ -192,9 +241,9 @@ J2(const VectorND<6> &v)
 
 // 2nd order Identity Tensor
 static constexpr MatrixND<3,3> I1 {{
-    1.0, 0.0, 0.0 ,
-    0.0, 1.0, 0.0 ,
-    0.0, 0.0, 1.0 
+  1.0, 0.0, 0.0 ,
+  0.0, 1.0, 0.0 ,
+  0.0, 0.0, 1.0 
 }};
 
 // 4th order mixed variant identity tensor (51b)

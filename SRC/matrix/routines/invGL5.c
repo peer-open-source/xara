@@ -3,7 +3,8 @@
 //
 #include <math.h>
 
-int cmx_inv5(double *a, double *ainv, int *ok_flag__)
+int
+cmx_inv5(double *a, double *ainv, int *ok_flag__)
 {
 /* ****************************************************************************************
  * m55inv  -  compute the inverse of a 5x5 matrix.
@@ -12,101 +13,96 @@ int cmx_inv5(double *a, double *ainv, int *ok_flag__)
  * ainv    = output 5x5 inverse of matrix a
  * ok_flag = (output) .true. if the input matrix could be inverted, and .false. if the input matrix is singular.
  ***************************************************************************************** */
-    static double cofactor[25];
-    static double a11, a12, a13, a14, a15, a21, a22, a23, a24, a25, a31, 
-                  a32, a33, a34, a35, a41, a42, a43, a44, a45, a51, a52, a53, a54, 
-                  a55, det;
 
     const double eps = 1e-10;
 
-    /* Parameter adjustments */
-    ainv -= 6;
-    a -= 6;
+    const double a11 = a[ 0];
+    const double a21 = a[ 1];
+    const double a31 = a[ 2];
+    const double a41 = a[ 3];
+    const double a12 = a[11 - 6];
+    const double a13 = a[16 - 6];
+    const double a14 = a[21 - 6];
+    const double a15 = a[26 - 6];
+    const double a22 = a[12 - 6];
+    const double a23 = a[17 - 6];
+    const double a24 = a[22 - 6];
+    const double a25 = a[27 - 6];
+    const double a32 = a[13 - 6];
+    const double a33 = a[18 - 6];
+    const double a34 = a[23 - 6];
+    const double a35 = a[28 - 6];
+    const double a42 = a[14 - 6];
+    const double a43 = a[19 - 6];
+    const double a44 = a[24 - 6];
+    const double a45 = a[29 - 6];
+    const double a51 = a[10 - 6];
+    const double a52 = a[15 - 6];
+    const double a53 = a[20 - 6];
+    const double a54 = a[25 - 6];
+    const double a55 = a[30 - 6];
+    const double det = a15*a24*a33*a42*a51 - a14*a25*a33*a42*a51 - a15*
+                        a23*a34*a42*a51 + a13*a25*a34*a42*a51 + a14*a23*
+                        a35*a42*a51 - a13*a24*a35*a42*a51 - a15*a24*a32*
+                        a43*a51 + a14*a25*a32*a43*a51 + a15*a22*a34*a43*
+                        a51 - a12*a25*a34*a43*a51 - a14*a22*a35*a43*a51 + 
+                        a12*a24*a35*a43*a51 + a15*a23*a32*a44*a51 - a13*
+                        a25*a32*a44*a51 - a15*a22*a33*a44*a51 + a12*a25*
+                        a33*a44*a51 + a13*a22*a35*a44*a51 - a12*a23*a35*
+                        a44*a51 - a14*a23*a32*a45*a51 + a13*a24*a32*a45*
+                        a51 + a14*a22*a33*a45*a51 - a12*a24*a33*a45*a51 - 
+                        a13*a22*a34*a45*a51 + a12*a23*a34*a45*a51 - a15*
+                        a24*a33*a41*a52 + a14*a25*a33*a41*a52 + a15*a23*
+                        a34*a41*a52 - a13*a25*a34*a41*a52 - a14*a23*a35*
+                        a41*a52 + a13*a24*a35*a41*a52 + a15*a24*a31*a43*
+                        a52 - a14*a25*a31*a43*a52 - a15*a21*a34*a43*a52 + 
+                        a11*a25*a34*a43*a52 + a14*a21*a35*a43*a52 - a11*
+                        a24*a35*a43*a52 - a15*a23*a31*a44*a52 + a13*a25*
+                        a31*a44*a52 + a15*a21*a33*a44*a52 - a11*a25*a33*
+                        a44*a52 - a13*a21*a35*a44*a52 + a11*a23*a35*a44*
+                        a52 + a14*a23*a31*a45*a52 - a13*a24*a31*a45*a52 - 
+                        a14*a21*a33*a45*a52 + a11*a24*a33*a45*a52 + a13*
+                        a21*a34*a45*a52 - a11*a23*a34*a45*a52 + a15*a24*
+                        a32*a41*a53 - a14*a25*a32*a41*a53 - a15*a22*a34*
+                        a41*a53 + a12*a25*a34*a41*a53 + a14*a22*a35*a41*
+                        a53 - a12*a24*a35*a41*a53 - a15*a24*a31*a42*a53 + 
+                        a14*a25*a31*a42*a53 + a15*a21*a34*a42*a53 - a11*
+                        a25*a34*a42*a53 - a14*a21*a35*a42*a53 + a11*a24*
+                        a35*a42*a53 + a15*a22*a31*a44*a53 - a12*a25*a31*
+                        a44*a53 - a15*a21*a32*a44*a53 + a11*a25*a32*a44*
+                        a53 + a12*a21*a35*a44*a53 - a11*a22*a35*a44*a53 - 
+                        a14*a22*a31*a45*a53 + a12*a24*a31*a45*a53 + a14*
+                        a21*a32*a45*a53 - a11*a24*a32*a45*a53 - a12*a21*
+                        a34*a45*a53 + a11*a22*a34*a45*a53 - a15*a23*a32*
+                        a41*a54 + a13*a25*a32*a41*a54 + a15*a22*a33*a41*
+                        a54 - a12*a25*a33*a41*a54 - a13*a22*a35*a41*a54 + 
+                        a12*a23*a35*a41*a54 + a15*a23*a31*a42*a54 - a13*
+                        a25*a31*a42*a54 - a15*a21*a33*a42*a54 + a11*a25*
+                        a33*a42*a54 + a13*a21*a35*a42*a54 - a11*a23*a35*
+                        a42*a54 - a15*a22*a31*a43*a54 + a12*a25*a31*a43*
+                        a54 + a15*a21*a32*a43*a54 - a11*a25*a32*a43*a54 - 
+                        a12*a21*a35*a43*a54 + a11*a22*a35*a43*a54 + a13*
+                        a22*a31*a45*a54 - a12*a23*a31*a45*a54 - a13*a21*
+                        a32*a45*a54 + a11*a23*a32*a45*a54 + a12*a21*a33*
+                        a45*a54 - a11*a22*a33*a45*a54 + a14*a23*a32*a41*
+                        a55 - a13*a24*a32*a41*a55 - a14*a22*a33*a41*a55 + 
+                        a12*a24*a33*a41*a55 + a13*a22*a34*a41*a55 - a12*
+                        a23*a34*a41*a55 - a14*a23*a31*a42*a55 + a13*a24*
+                        a31*a42*a55 + a14*a21*a33*a42*a55 - a11*a24*a33*
+                        a42*a55 - a13*a21*a34*a42*a55 + a11*a23*a34*a42*
+                        a55 + a14*a22*a31*a43*a55 - a12*a24*a31*a43*a55 - 
+                        a14*a21*a32*a43*a55 + a11*a24*a32*a43*a55 + a12*
+                        a21*a34*a43*a55 - a11*a22*a34*a43*a55 - a13*a22*
+                        a31*a44*a55 + a12*a23*a31*a44*a55 + a13*a21*a32*
+                        a44*a55 - a11*a23*a32*a44*a55 - a12*a21*a33*a44*
+                        a55 + a11*a22*a33*a44*a55;
 
-    a11 = a[6];
-    a12 = a[11];
-    a13 = a[16];
-    a14 = a[21];
-    a15 = a[26];
-    a21 = a[7];
-    a22 = a[12];
-    a23 = a[17];
-    a24 = a[22];
-    a25 = a[27];
-    a31 = a[8];
-    a32 = a[13];
-    a33 = a[18];
-    a34 = a[23];
-    a35 = a[28];
-    a41 = a[9];
-    a42 = a[14];
-    a43 = a[19];
-    a44 = a[24];
-    a45 = a[29];
-    a51 = a[10];
-    a52 = a[15];
-    a53 = a[20];
-    a54 = a[25];
-    a55 = a[30];
-    det = a15*a24*a33*a42*a51 - a14*a25*a33*a42*a51 - a15*
-            a23*a34*a42*a51 + a13*a25*a34*a42*a51 + a14*a23*
-            a35*a42*a51 - a13*a24*a35*a42*a51 - a15*a24*a32*
-            a43*a51 + a14*a25*a32*a43*a51 + a15*a22*a34*a43*
-            a51 - a12*a25*a34*a43*a51 - a14*a22*a35*a43*a51 + 
-            a12*a24*a35*a43*a51 + a15*a23*a32*a44*a51 - a13*
-            a25*a32*a44*a51 - a15*a22*a33*a44*a51 + a12*a25*
-            a33*a44*a51 + a13*a22*a35*a44*a51 - a12*a23*a35*
-            a44*a51 - a14*a23*a32*a45*a51 + a13*a24*a32*a45*
-            a51 + a14*a22*a33*a45*a51 - a12*a24*a33*a45*a51 - 
-            a13*a22*a34*a45*a51 + a12*a23*a34*a45*a51 - a15*
-            a24*a33*a41*a52 + a14*a25*a33*a41*a52 + a15*a23*
-            a34*a41*a52 - a13*a25*a34*a41*a52 - a14*a23*a35*
-            a41*a52 + a13*a24*a35*a41*a52 + a15*a24*a31*a43*
-            a52 - a14*a25*a31*a43*a52 - a15*a21*a34*a43*a52 + 
-            a11*a25*a34*a43*a52 + a14*a21*a35*a43*a52 - a11*
-            a24*a35*a43*a52 - a15*a23*a31*a44*a52 + a13*a25*
-            a31*a44*a52 + a15*a21*a33*a44*a52 - a11*a25*a33*
-            a44*a52 - a13*a21*a35*a44*a52 + a11*a23*a35*a44*
-            a52 + a14*a23*a31*a45*a52 - a13*a24*a31*a45*a52 - 
-            a14*a21*a33*a45*a52 + a11*a24*a33*a45*a52 + a13*
-            a21*a34*a45*a52 - a11*a23*a34*a45*a52 + a15*a24*
-            a32*a41*a53 - a14*a25*a32*a41*a53 - a15*a22*a34*
-            a41*a53 + a12*a25*a34*a41*a53 + a14*a22*a35*a41*
-            a53 - a12*a24*a35*a41*a53 - a15*a24*a31*a42*a53 + 
-            a14*a25*a31*a42*a53 + a15*a21*a34*a42*a53 - a11*
-            a25*a34*a42*a53 - a14*a21*a35*a42*a53 + a11*a24*
-            a35*a42*a53 + a15*a22*a31*a44*a53 - a12*a25*a31*
-            a44*a53 - a15*a21*a32*a44*a53 + a11*a25*a32*a44*
-            a53 + a12*a21*a35*a44*a53 - a11*a22*a35*a44*a53 - 
-            a14*a22*a31*a45*a53 + a12*a24*a31*a45*a53 + a14*
-            a21*a32*a45*a53 - a11*a24*a32*a45*a53 - a12*a21*
-            a34*a45*a53 + a11*a22*a34*a45*a53 - a15*a23*a32*
-            a41*a54 + a13*a25*a32*a41*a54 + a15*a22*a33*a41*
-            a54 - a12*a25*a33*a41*a54 - a13*a22*a35*a41*a54 + 
-            a12*a23*a35*a41*a54 + a15*a23*a31*a42*a54 - a13*
-            a25*a31*a42*a54 - a15*a21*a33*a42*a54 + a11*a25*
-            a33*a42*a54 + a13*a21*a35*a42*a54 - a11*a23*a35*
-            a42*a54 - a15*a22*a31*a43*a54 + a12*a25*a31*a43*
-            a54 + a15*a21*a32*a43*a54 - a11*a25*a32*a43*a54 - 
-            a12*a21*a35*a43*a54 + a11*a22*a35*a43*a54 + a13*
-            a22*a31*a45*a54 - a12*a23*a31*a45*a54 - a13*a21*
-            a32*a45*a54 + a11*a23*a32*a45*a54 + a12*a21*a33*
-            a45*a54 - a11*a22*a33*a45*a54 + a14*a23*a32*a41*
-            a55 - a13*a24*a32*a41*a55 - a14*a22*a33*a41*a55 + 
-            a12*a24*a33*a41*a55 + a13*a22*a34*a41*a55 - a12*
-            a23*a34*a41*a55 - a14*a23*a31*a42*a55 + a13*a24*
-            a31*a42*a55 + a14*a21*a33*a42*a55 - a11*a24*a33*
-            a42*a55 - a13*a21*a34*a42*a55 + a11*a23*a34*a42*
-            a55 + a14*a22*a31*a43*a55 - a12*a24*a31*a43*a55 - 
-            a14*a21*a32*a43*a55 + a11*a24*a32*a43*a55 + a12*
-            a21*a34*a43*a55 - a11*a22*a34*a43*a55 - a13*a22*
-            a31*a44*a55 + a12*a23*a31*a44*a55 + a13*a21*a32*
-            a44*a55 - a11*a23*a32*a44*a55 - a12*a21*a33*a44*
-            a55 + a11*a22*a33*a44*a55;
     if (fabs(det) <= eps) {
-        *ok_flag__ = -1;
-        return 0;
+       *ok_flag__ = -1;
+       return 0;
     }
+
+    double cofactor[25];
     cofactor[0] = a25*a34*a43*a52 - a24*a35*a43*a52 - a25*a33*
             a44*a52 + a23*a35*a44*a52 + a24*a33*a45*a52 - a23*
             a34*a45*a52 - a25*a34*a42*a53 + a24*a35*a42*a53 + 
@@ -335,7 +331,7 @@ int cmx_inv5(double *a, double *ainv, int *ok_flag__)
 
     for (int i__ = 1; i__ <= 5; ++i__)
         for (int j = 1; j <= 5; ++j)
-            ainv[j + i__*5] = cofactor[i__ + j*5 - 6] / det;
+            ainv[j + i__*5 - 6] = cofactor[i__ + j*5 - 6] / det;
 
     *ok_flag__ = 0;
     return 0;

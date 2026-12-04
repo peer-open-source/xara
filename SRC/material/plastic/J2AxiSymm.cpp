@@ -45,10 +45,9 @@
 //
 // Written: Ed "C++" Love
 //
+#include <math.h> 
 #include <Logging.h>
 #include <J2AxiSymm.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 
 // static vectors and matrices
 Vector J2AxiSymm::strain_vec(4) ;
@@ -57,7 +56,7 @@ Matrix J2AxiSymm::tangent_matrix(4,4) ;
 
 
 J2AxiSymm::J2AxiSymm(): 
-J2Plasticity( ) 
+J2Plasticity()
 {
 
 }
@@ -92,15 +91,15 @@ NDMaterial*
 J2AxiSymm::getCopy() 
 { 
   J2AxiSymm  *clone;
-  clone = new J2AxiSymm() ;   //new instance of this class
-  *clone = *this ;          //asignment to make copy
+  clone = new J2AxiSymm() ;   // new instance of this class
+  *clone = *this ;          // asignment to make copy
   return clone ;
 }
 
 
-// send back type of material
+
 const char* 
-J2AxiSymm::getType( ) const 
+J2AxiSymm::getType() const 
 {
   return "AxiSymmetric2D";
 }
@@ -135,19 +134,19 @@ J2AxiSymm::setTrialStrain( const Vector &strain_from_element)
 int
 J2AxiSymm::setTrialStrain( const Vector &v, const Vector &r )
 { 
-  return this->setTrialStrain( v ) ;
+  return this->setTrialStrain(v);
 } 
 
 int
 J2AxiSymm::setTrialStrainIncr( const Vector &v ) 
 {
-  return -1 ;
+  return -1;
 }
 
 int
 J2AxiSymm::setTrialStrainIncr( const Vector &v, const Vector &r ) 
 {
-  return -1 ;
+  return -1;
 }
 
 
@@ -218,11 +217,10 @@ J2AxiSymm::getInitialTangent()
 
   this->doInitialTangent();
 
-  int ii, jj ;
   int i, j, k, l ;
 
-  for ( ii = 0; ii < 4; ii++ ) {
-    for ( jj = 0; jj < 4; jj++ ) {
+  for (int ii = 0; ii < 4; ii++ ) {
+    for (int jj = 0; jj < 4; jj++ ) {
       index_map( ii, i, j ) ;
       index_map( jj, k, l ) ;
       tangent_matrix(ii,jj) = initialTangent[i][j][k][l] ;
@@ -232,7 +230,7 @@ J2AxiSymm::getInitialTangent()
   return tangent_matrix ;
 } 
 
-// swap history variables
+
 int
 J2AxiSymm::commitState()
 {
@@ -304,83 +302,4 @@ J2AxiSymm::index_map(int matrix_index, int& i, int& j) const
 
   return;
 }
-
-
-int
-J2AxiSymm::sendSelf (int commitTag, Channel &theChannel)
-{
-  // we place all the data needed to define material and it's state
-  // int a vector object
-  static Vector data(10+9);
-  int cnt = 0;
-  data(cnt++) = this->getTag();
-  data(cnt++) = bulk;
-  data(cnt++) = shear;
-  data(cnt++) = sigma_0;
-  data(cnt++) = sigma_infty;
-  data(cnt++) = delta;
-  data(cnt++) = Hard;
-  data(cnt++) = eta;
-  data(cnt++) = rho;
-
-  data(cnt++) = xi_n;
-  for (int i=0; i<3; i++)
-    for (int j=0; j<3; j++)
-      data(cnt++) = epsilon_p_n(i,j);
-
-  // send the vector object to the channel
-  if (theChannel.sendVector(this->getDbTag(), commitTag, data) < 0) {
-    opserr << "J2AxiSymm::recvSelf - failed to send vector to channel\n";
-    return -1;
-  }
-
-  return 0;
-}
-
-int
-J2AxiSymm::recvSelf(int commitTag, Channel &theChannel, 
-			 FEM_ObjectBroker &theBroker)
-{
-
-  // recv the vector object from the channel which defines material param and state
-  static Vector data(10+9);
-  if (theChannel.recvVector(this->getDbTag(), commitTag, data) < 0) {
-    opserr << "J2AxiSymm::recvSelf - failed to recv vector from channel\n";
-    return -1;
-  }
-
-  // set the material parameters and state variables
-  int cnt = 0;
-  this->setTag(data(cnt++));
-  bulk = data(cnt++);
-  shear = data(cnt++);
-  sigma_0 = data(cnt++);
-  sigma_infty = data(cnt++);
-  delta = data(cnt++);
-  Hard = data(cnt++);
-  eta = data(cnt++);
-  rho = data(cnt++);
-
-  xi_n = data(cnt++);
-
-  for (int i=0; i<3; i++)
-    for (int j=0; j<3; j++) 
-      epsilon_p_n(i,j) = data(cnt++);
-
-  epsilon_p_nplus1 = epsilon_p_n;
-  xi_nplus1        = xi_n;
-
-  return 0;
-}
-
-
-
-
-
-
-
-
-
-
-
 

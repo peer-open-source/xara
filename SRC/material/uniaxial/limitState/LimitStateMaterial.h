@@ -23,11 +23,12 @@
 // Modified July 2002
 // Based on HystereticMaterial by MHS
 //
-// Description: This file contains the class definition for 
-// LimitStateMaterial.  LimitStateMaterial is
+// Description: LimitStateMaterial is 
 // a one-dimensional hysteretic model with pinching of both
 // force and deformation, damage due to deformation and energy, and
-// degraded unloading stiffness based on maximum ductility.  Based on 
+// degraded unloading stiffness based on maximum ductility.  
+//
+// Based on 
 // HystereticMaterial which is a modified implementation of Hyster2.f90 
 // by Filippou.  
 //
@@ -74,7 +75,7 @@ class LimitStateMaterial : public UniaxialMaterial
 		LimitStateMaterial();
 		~LimitStateMaterial();
 
-		const char *getClassType(void) const {return "LimitStateMaterial";};
+		const char *getClassType(void) const {return "LimitStateMaterial";}
 
 	    int setTrialStrain(double strain, double strainRate = 0.0);
 	    double getStrain(void);
@@ -87,11 +88,7 @@ class LimitStateMaterial : public UniaxialMaterial
 	    int revertToStart(void);
 
 	    UniaxialMaterial *getCopy(void);
-		
-	    int sendSelf(int commitTag, Channel &theChannel);  
-	    int recvSelf(int commitTag, Channel &theChannel, 
-			 FEM_ObjectBroker &theBroker);    
-    
+
 	    void Print(OPS_Stream &s, int flag =0);
 
 	    int setParameter (const char **argv, int argc, Parameter &param);

@@ -317,7 +317,7 @@ XaraCmd_addFrameLoad(ClientData clientData,
 
 int
 TclCommand_addElementalLoad(ClientData clientData, Tcl_Interp *interp, 
-                            Tcl_Size argc_main,
+                            ArgSize argc_main,
                             TCL_Char **const argv_main)
 {
   if (argc_main < 2) {

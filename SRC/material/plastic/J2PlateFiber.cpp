@@ -230,15 +230,14 @@ J2PlateFiber::getTangent()
   //   2           0 1  ( or 1 0 )
   //   3           1 2  ( or 2 1 )
   //   4           2 0  ( or 0 2 ) 
-    
-  int ii, jj ;
-  int i, j, k, l ;
+
 
   for (int ii = 0; ii < 5; ii++ ) {
     for (int jj = 0; jj < 5; jj++ ) {
 
-      index_map( ii, i, j ) ;
-      index_map( jj, k, l ) ;
+      int i, j, k, l;
+      index_map( ii, i, j );
+      index_map( jj, k, l );
 
       tangent_matrix(ii,jj) = tangent[i][j][k][l];
     }
@@ -259,7 +258,6 @@ J2PlateFiber::getInitialTangent()
   //   2           0 1  ( or 1 0 )
   //   3           1 2  ( or 2 1 )
   //   4           2 0  ( or 0 2 ) 
-
 
   this->doInitialTangent();
 
@@ -308,80 +306,7 @@ J2PlateFiber::revertToStart()
   return 0;
 }
 
-int
-J2PlateFiber::sendSelf (int commitTag, Channel &theChannel)
-{
-  // we place all the data needed to define material and it's state
-  // int a vector object
-  static Vector data(11+9);
-  int cnt = 0;
-  data(cnt++) = this->getTag();
-  data(cnt++) = bulk;
-  data(cnt++) = shear;
-  data(cnt++) = sigma_0;
-  data(cnt++) = sigma_infty;
-  data(cnt++) = delta;
-  data(cnt++) = Hard;
-  data(cnt++) = eta;
-  data(cnt++) = rho;
-
-  data(cnt++) = xi_n;
-  data(cnt++) = commitEps22;
-
-  for (int i=0; i<3; i++) 
-    for (int j=0; j<3; j++) 
-      data(cnt++) = epsilon_p_n(i,j);
-
-  // send the vector object to the channel
-  if (theChannel.sendVector(this->getDbTag(), commitTag, data) < 0) {
-    opserr << "J2Plasticity::recvSelf - failed to recv vector from channel\n";
-    return -1;
-  }
-
-  return 0;
-}
-
-int
-J2PlateFiber::recvSelf(int commitTag, Channel &theChannel, 
-			FEM_ObjectBroker &theBroker)
-{
-
-  // recv the vector object from the channel which defines material param and state
-  static Vector data(11+9);
-  if (theChannel.recvVector(this->getDbTag(), commitTag, data) < 0) {
-    opserr << "J2Plasticity::recvSelf - failed to recv vector from channel\n";
-    return -1;
-  }
-
-  // set the material parameters and state variables
-  int cnt = 0;
-  this->setTag(data(cnt++));
-  bulk = data(cnt++);
-  shear = data(cnt++);
-  sigma_0 = data(cnt++);
-  sigma_infty = data(cnt++);
-  delta = data(cnt++);
-  Hard = data(cnt++);
-  eta = data(cnt++);
-  rho = data(cnt++);  
-
-  xi_n = data(cnt++);
-  commitEps22 = data(cnt++);
-
-  for (int i=0; i<3; i++)
-    for (int j=0; j<3; j++) 
-      epsilon_p_n(i,j) = data(cnt++);
-
-  epsilon_p_nplus1 = epsilon_p_n;
-  xi_nplus1        = xi_n;
-
-  strain(2,2) = commitEps22;
-
-  return 0;
-}
-
-
-//matrix_index ---> tensor indices i,j
+// matrix_index ---> tensor indices i,j
 // plane stress different because of condensation on tangent
 // case 3 switched to 1-2 and case 4 to 3-3 
 void

@@ -108,11 +108,8 @@ public:
      const char *getType (void) const ;
 
      // Return ndm.
-     int getOrder (void) const ;
+     int getOrder () const ;
 
-     int sendSelf(int commitTag, Channel &theChannel);
-     int recvSelf(int commitTag, Channel &theChannel,
-		  FEM_ObjectBroker &theBroker);
      Response *setResponse (const char **argv, int argc, OPS_Stream &s);
      int getResponse (int responseID, Information &matInformation);
      void Print(OPS_Stream &s, int flag);
@@ -124,7 +121,7 @@ public:
     // RWB; PyLiq1 & TzLiq1 need to see the excess pore pressure and initial stresses.
     friend class PyLiq1;
     friend class TzLiq1;
-    friend class QzLiq1; // Sumeet
+    friend class QzLiq1;
 
 private:
   // user supplied

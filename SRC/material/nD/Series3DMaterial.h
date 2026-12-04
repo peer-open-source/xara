@@ -77,20 +77,17 @@ public:
 	const Matrix& getInitialTangent(void);
 
 	// handle state
-	int commitState(void);
-	int revertToLastCommit(void);
-	int revertToStart(void);
+	int commitState();
+	int revertToLastCommit();
+	int revertToStart();
 
 	// copy and others...
-	NDMaterial* getCopy(void);
+	NDMaterial* getCopy();
 	NDMaterial* getCopy(const char* code);
-	const char* getType(void) const;
-	int getOrder(void) const;
-	void Print(OPS_Stream& s, int flag = 0);
+	const char* getType() const;
+	int getOrder() const;
 
-	// send/recv self
-	virtual int sendSelf(int commitTag, Channel& theChannel);
-	int recvSelf(int commitTag, Channel& theChannel, FEM_ObjectBroker& theBroker);
+	void Print(OPS_Stream& s, int flag) override;
 
 	// parameters and responses
 	int setParameter(const char** argv, int argc, Parameter& param);

@@ -17,18 +17,41 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-
+//
 // Written: fmk
 // Revision: A
 //
-// Purpose: This file contains the declarations of all class tags used.
-
-#ifndef classTags_h
-#define classTags_h
-
+// Description: This file contains the declarations of all class tags used.
+//
+#pragma once
 
 
 #define ACTOR_TAGS_SUBDOMAIN 1
+
+#define MATRIX_TAG_Matrix 	1
+#define VECTOR_TAG_Vector 	1
+#define ID_TAG_ID 		1
+
+#define HANDLER_TAG_PlainHandler 			1
+#define HANDLER_TAG_LagrangeConstraintHandler   	2
+#define HANDLER_TAG_PenaltyConstraintHandler    	3
+#define HANDLER_TAG_TransformationConstraintHandler    	4
+#define HANDLER_TAG_PenaltyHandlerNoHomoSPMultipliers   5
+#define HANDLER_TAG_AutoConstraintHandler    6
+
+#define NUMBERER_TAG_DOF_Numberer      	1
+#define NUMBERER_TAG_PlainNumberer 	2
+#define NUMBERER_TAG_ParallelNumberer 	3
+
+#define GraphNUMBERER_TAG_RCM   		1
+
+#define GraphNUMBERER_TAG_SimpleNumberer   	2
+#define GraphNUMBERER_TAG_MyRCM   		3
+#define GraphNUMBERER_TAG_Metis   		4
+#define GraphNUMBERER_TAG_AMD   		5
+
+
+#define AnaMODEL_TAGS_AnalysisModel 	1
 
 #define DMG_TAG_HystereticEnergy 1
 #define DMG_TAG_ParkAng          2
@@ -64,9 +87,9 @@
 #define TSERIES_TAG_TriangleSeries       10
 #define TSERIES_TAG_PeerMotion       11
 #define TSERIES_TAG_PeerNGAMotion       12
-#define TSERIES_TAG_PathTimeSeriesThermal  13  //L.Jiang [ SIF ]
+#define TSERIES_TAG_PathTimeSeriesThermal  13
 #define TSERIES_TAG_RampSeries  14  //CDM
-#define TSERIES_TAG_MPAccSeries       15 //Tang.S[SEU]
+#define TSERIES_TAG_MPAccSeries       15
 
 #define PARAMETER_TAG_Parameter			   1
 #define PARAMETER_TAG_MaterialStageParameter       2
@@ -85,8 +108,8 @@
 #define MAT_TAG_Steel01				 5
 #define MAT_TAG_Hardening			 6
 #define MAT_TAG_Hysteretic			 7
-#define MAT_TAG_HystereticSM		1969  // Silvia Mazzoni, 2022
-#define MAT_TAG_OOHysteretic  	1976
+#define MAT_TAG_HystereticSM		1'969
+#define MAT_TAG_OOHysteretic  	    1'976
 #define MAT_TAG_EPPGap				 8
 #define MAT_TAG_Viscous				 9
 #define MAT_TAG_Backbone			10
@@ -174,15 +197,15 @@
 #define MAT_TAG_BilinearOilDamper               89
 #define MAT_TAG_ConcreteCM                      90
 #define MAT_TAG_SteelMPF                        91
-#define MAT_TAG_ElasticMaterialThermal          92   //L.Jiang [SIF]
-#define MAT_TAG_SteelECThermal                  93   //L.Jiang [SIF]
-#define MAT_TAG_StainlessECThermal              94   //L.Jiang [SIF]
-#define MAT_TAG_ConcreteECThermal               95   //L.Jiang [SIF]
+#define MAT_TAG_ElasticMaterialThermal          92
+#define MAT_TAG_SteelECThermal                  93
+#define MAT_TAG_StainlessECThermal              94 
+#define MAT_TAG_ConcreteECThermal               95
 #define MAT_TAG_BoucWenOriginal                 96
 #define MAT_TAG_DamperMaterial                  97
-#define MAT_TAG_SPSW02                          98   //SAJalali
-#define MAT_TAG_Steel02Fatigue                  99 //nassermarafi
-#define MAT_TAG_Concrete02IS                    100 //nassermarafi
+#define MAT_TAG_SPSW02                          98
+#define MAT_TAG_Steel02Fatigue                  99
+#define MAT_TAG_Concrete02IS                    100
 #define MAT_TAG_ConfinedConcrete01              101
 #define MAT_TAG_ElasticPowerFunc                102
 #define MAT_TAG_UVCuniaxial                     103
@@ -203,7 +226,7 @@
 #define MAT_TAG_PySimple3                    215
 #define MAT_TAG_PlateBearingConnectionThermal 216
 #define MAT_TAG_ASD_SMA_3K                    217
-#define MAT_TAG_SteelFractureDI			218 // galvisf
+#define MAT_TAG_SteelFractureDI			218
 #define MAT_TAG_Masonry 219
 #define MAT_TAG_Masonryt 220
 #define MAT_TAG_Trilinwp 221
@@ -270,7 +293,6 @@
 #define MAT_TAG_HystereticSmooth 6116			// Salvatore Sessa 19-Apr-2022 Mail: salvatore.sessa2@unina.it
 #define MAT_TAG_HystereticAsym 6117			// Salvatore Sessa 19-Apr-2022 Mail: salvatore.sessa2@unina.it
 
-#define ND_TAG_ExternalNDMaterial 999901
 #define MAT_TAG_ExternalUniaxialMaterial 999901
 
 #define MAT_TAG_BoucWenInfill  6666    // Stefano Sirotti 09-Feb-2022 stefano.sirotti@unimore.it
@@ -282,7 +304,7 @@
 
 
 // GNG material - J.Cook UCanterbury
-#define MAT_TAG_GNG 7001
+#define MAT_TAG_GNG     7001
 #define MAT_TAG_Ratchet 7002
 
 #define SEC_TAG_Elastic2d                        3
@@ -320,10 +342,10 @@
 #define SEC_TAG_DoubleMembranePlateFiberSection 29
 #define SEC_TAG_NDFiberSectionWarping2d         30
 #define SEC_TAG_Elliptical2                     31
-#define SEC_TAG_FiberSection3dThermal           32   // L.Jiang[SIF]
-#define SEC_TAG_FiberSectionGJThermal           33   // L.Jiang[SIF]
-#define SEC_TAG_MembranePlateFiberSectionThermal 34  // L.Jiang[SIF]
-#define SEC_TAG_LayeredShellFiberSectionThermal 35     //L.Jiang[SIF]
+#define SEC_TAG_FiberSection3dThermal           32
+#define SEC_TAG_FiberSectionGJThermal           33
+#define SEC_TAG_MembranePlateFiberSectionThermal 34
+#define SEC_TAG_LayeredShellFiberSectionThermal 35
 #define SEC_TAG_BiaxialHysteretic 36
 #define SEC_TAG_ElasticTube3d 37
 #define SEC_TAG_CreepSection 38
@@ -332,9 +354,9 @@
 
 #define SEC_TAG_MCFTFiberSection2d 7601
 
-#define SEC_TAG_ReinforcedConcreteLayeredMembraneSection 7701 // M. J. Nunez - UChile
-#define SEC_TAG_LayeredMembraneSection 7702 // M. J. Nunez - UChile
-#define SEC_TAG_ElasticMembraneSection 7703 // M. J. Nunez - UChile
+#define SEC_TAG_ReinforcedConcreteLayeredMembraneSection 7701
+#define SEC_TAG_LayeredMembraneSection 7702
+#define SEC_TAG_ElasticMembraneSection 7703
 
 #define SECTION_INTEGRATION_TAG_WideFlange 1
 #define SECTION_INTEGRATION_TAG_RC 2
@@ -345,210 +367,11 @@
 #define SECTION_INTEGRATION_TAG_Tube 7
 #define SECTION_INTEGRATION_TAG_HSS 8
 
-#define ND_TAG_WrapperNDMaterial		9
-#define ND_TAG_ElasticIsotropic			10
-#define ND_TAG_ElasticIsotropicPlaneStrain2d	11
-#define ND_TAG_ElasticIsotropicPlaneStress2d	12
-#define ND_TAG_ElasticIsotropicAxiSymm          13
-#define ND_TAG_ElasticIsotropicPlateFiber	14
-#define ND_TAG_ElasticIsotropicBeamFiber	15
-#define ND_TAG_ElasticIsotropicThreeDimensional 16
-#define ND_TAG_ElasticCrossAnisotropic3D        17
-#define ND_TAG_ElasticIsotropicBeamFiber2d	18
-#define ND_TAG_CycLiqCP3D                       19
-#define ND_TAG_CycLiqCPPlaneStrain              20
-#define ND_TAG_PressureDependentElastic3D       22
-#define ND_TAG_Damage2p 			23
-#define ND_TAG_Damage2p3D 			24
-#define ND_TAG_Damage2ppstress 			25
-#define ND_TAG_SimplifiedJ2                     26
-#define ND_TAG_PlaneStressSimplifiedJ2 2626
-#define ND_TAG_CapPlasticity                    27
-#define ND_TAG_PlaneStressUserMaterial          28
-#define ND_TAG_PlateFromPlaneStressMaterial     29
-#define ND_TAG_PlateRebarMaterial               30
-#define ND_TAG_ElasticOrthotropic		  31
-#define ND_TAG_ElasticOrthotropicPlaneStrain2d	  32
-#define ND_TAG_ElasticOrthotropicPlaneStress2d	  33
-#define ND_TAG_ElasticOrthotropicAxiSymm          34
-#define ND_TAG_ElasticOrthotropicPlateFiber	  35
-#define ND_TAG_ElasticOrthotropicBeamFiber	  36
-#define ND_TAG_ElasticOrthotropicThreeDimensional 37
-#define ND_TAG_ElasticOrthotropicBeamFiber2d	  38
-#define ND_TAG_CycLiqCPSP3D                       39
-#define ND_TAG_CycLiqCPSPPlaneStrain              40
-#define ND_TAG_ConcreteS                          41
-#define ND_TAG_MaterialCMM                        42
-#define ND_TAG_FSAM                               43
-#define ND_TAG_PlasticDamageConcrete3d            44
-#define ND_TAG_PlasticDamageConcretePlaneStress 4444
-#define ND_TAG_PlaneStressLayeredMaterial         45
-#define ND_TAG_PlaneStressRebarMaterial           46
-#define ND_TAG_Faria1998PlaneStrain               48
-#define ND_TAG_Faria1998PlaneStress               49
-#define ND_TAG_Faria1998PlaneStress2d               50
-#define ND_TAG_Faria1998               51
-#define ND_TAG_Faria1998ThreeDimensional               52
-#define ND_TAG_CPlaneStress   53
-#define ND_TAG_CPlaneStrain   54
-#define ND_TAG_CPlaneStress2d   55
-#define ND_TAG_CThreeDimensional   55
-#define ND_TAG_StressDensityModel2D 56
-#define ND_TAG_StressDensityModel3D 57
-#define ND_TAG_UVCmultiaxial  58
-#define ND_TAG_UVCplanestress 59
-#define ND_TAG_LinearCap 60
 
-#define ND_TAG_LowTension 65
-#define ND_TAG_LowTensionPlaneStress 66
-#define ND_TAG_ExponentialTS 67
-#define ND_TAG_ExponentialTS2D 68
-#define ND_TAG_ElasticTS 69
-#define ND_TAG_ElasticTS2D 70
-#define ND_TAG_BilinearTS 71
-#define ND_TAG_BilinearTS2D 72
-
-#define ND_TAG_FluidSolidPorousMaterial        100
-#define ND_TAG_PressureDependMultiYield		101
-#define ND_TAG_PressureIndependMultiYield		102
-#define ND_TAG_PressureDependMultiYield02		103
-#define ND_TAG_ReinforcedConcretePlaneStress  104
-#define ND_TAG_FAReinforcedConcretePlaneStress  105
-#define ND_TAG_FAFourSteelRCPlaneStress  106
-#define ND_TAG_RAFourSteelRCPlaneStress  107
-#define ND_TAG_PrestressedConcretePlaneStress  108
-#define ND_TAG_FAPrestressedConcretePlaneStress  109
-#define ND_TAG_FAFourSteelPCPlaneStress  110
-#define ND_TAG_RAFourSteelPCPlaneStress  111
-#define ND_TAG_PressureDependMultiYield03		112
-
-#define ND_TAG_J2PlaneStrain                  3005
-#define ND_TAG_J2PlaneStress                  3006
-#define ND_TAG_J2AxiSymm                      3007
-#define ND_TAG_J2ThreeDimensional             3009
-#define ND_TAG_J2PlateFiber		      3010
-#define ND_TAG_J2PlateFibre		      30101
-#define ND_TAG_J2BeamFiber		      3011
-#define ND_TAG_J2BeamFiber2d 91625
-#define ND_TAG_J2BeamFiber3d 92516
-
-#define ND_TAG_FeapMaterial                 1000
-#define ND_TAG_FeapMaterial01                 1001
-#define ND_TAG_FeapMaterial02                 1002
-#define ND_TAG_FeapMaterial03                 1003
-#define ND_TAG_PlaneStressMaterial          2000
-#define ND_TAG_PlateFiberMaterial          2001
-#define ND_TAG_PlaneStrainMaterial          2003
-#define ND_TAG_BeamFiberMaterial		2002
-#define ND_TAG_BeamFiberMaterial2d		2004
-#define ND_TAG_BeamFiberMaterial2dPS		2005
-#define ND_TAG_OrthotropicMaterial		2006
-#define ND_TAG_Series3DMaterial		2007
-#define ND_TAG_Parallel3DMaterial       2008
-#define ND_TAG_CompressibleFluid		3001
-#define ND_TAG_GeneralizedPlasticity 3002
-#define ND_TAG_J2Plasticity02  3003
-#define ND_TAG_FiniteDeformationElastic3D	8002
-#define ND_TAG_NeoHookeanCompressible3D	        8003
-#define ND_TAG_FDdecoupledElastic3D	        8004
-#define ND_TAG_FiniteDeformationEP3D	        8005
-// Contact Material - P.Arduino
-#define ND_TAG_ContactMaterial2D				14001
-#define ND_TAG_ContactMaterial3D				14002
-// Drucker-Prager - P.Arduino
-#define ND_TAG_DruckerPrager					14003
-#define ND_TAG_DruckerPragerThreeDimensional	14004
-#define ND_TAG_DruckerPragerTensionCutoff		14005
-#define ND_TAG_DruckerPrager3D	                14006
-#define ND_TAG_DruckerPragerPlaneStrain         14007
-// CamClay with Bounding Surface - C.McGann
-#define ND_TAG_BoundingCamClay                  14008
-#define ND_TAG_BoundingCamClay3D                14009
-#define ND_TAG_BoundingCamClayPlaneStrain       14010
-// Initial state analysis material wrapper - C.McGann
-#define ND_TAG_InitialStateAnalysisWrapper      14011
-// Manzari Dafalias material - P. Arduino
-#define ND_TAG_ManzariDafalias                  14012
-#define ND_TAG_ManzariDafalias3D                14013
-#define ND_TAG_ManzariDafaliasPlaneStrain       14014
-// Manzari Dafalias material - A. Ghofrani
-#define ND_TAG_ManzariDafaliasRO                14015
-#define ND_TAG_ManzariDafalias3DRO              14016
-#define ND_TAG_ManzariDafaliasPlaneStrainRO     14017
-// Stress Density material - C.McGann
-#define ND_TAG_stressDensity                  14018
-// PM4Sand material - L.Chen
-#define ND_TAG_PM4Sand                        14021
-// PM4Silt material - L.Chen
-#define ND_TAG_PM4Silt                        14022
-// J2CyclicBoundingSurface material - P. Arduino,  D.Turello
-#define ND_TAG_J2CyclicBoundingSurface            14023
-#define ND_TAG_J2CyclicBoundingSurface3D          14024
-#define ND_TAG_J2CyclicBoundingSurfacePlaneStrain 14025
-
-// MultiaxialCyclicPlasticity, add by Gang Wang
-#define ND_TAG_MultiaxialCyclicPlasticity             10031
-#define ND_TAG_MultiaxialCyclicPlasticity3D           10032
-#define ND_TAG_MultiaxialCyclicPlasticityAxiSymm      10033
-#define ND_TAG_MultiaxialCyclicPlasticityPlaneStrain  10034
-
-#define ND_TAG_ConcreteMcftNonLinear5 7601
-#define ND_TAG_ConcreteMcftNonLinear7 7602
-
-#define ND_TAG_ElasticIsotropicThermal	      7000   //L.Jiang[SIF]
-#define ND_TAG_ElasticIsotropic3DThermal      7001   //L.Jiang[SIF]
-#define ND_TAG_J2ThreeDimensionalThermal      7002   //L.Jiang[SIF]
-#define ND_TAG_DruckerPragerThermal	      7003   //L.Jiang[SIF]
-#define ND_TAG_DruckerPrager3DThermal         7004   //L.Jiang[SIF]
-#define ND_TAG_PlasticDamageConcrete3dThermal 7005   //L.Jiang[SIF]
-#define ND_TAG_PlateFiberMaterialThermal      7006   //L.Jiang[SIF]
-#define ND_TAG_PlateRebarMaterialThermal      7007   //L.Jiang[SIF]
-#define ND_TAG_PlateFromPlaneStressMaterialThermal 7008   //L.Jiang[SIF]
-
-#define ND_TAG_InitStressNDMaterial 7009
-#define ND_TAG_MinMaxNDMaterial 70091
-
-#define ND_TAG_IncrementalElasticIsotropicThreeDimensional 7010 //Chile
-
-#define ND_TAG_SAniSandMS 7011 //UANDES - Chile
-#define ND_TAG_SAniSandMSPlaneStrain 7012 //UANDES - Chile
-#define ND_TAG_SAniSandMS3D 7013 //UANDES - Chile
-
-#define ND_TAG_ElasticPlaneStress 7014
-#define ND_TAG_ElasticOrthotropicPlaneStress 7015
-#define ND_TAG_VonPapaDamage 7016
-
-#define ND_TAG_ASDConcrete3DMaterial 7017 // Massimo Petracca ASDEA Software
-
-#define ND_TAG_OrthotropicRotatingAngleConcreteT2DMaterial01 7018 // M. J. Nunez - UChile
-#define ND_TAG_SmearedSteelDoubleLayerT2DMaterial01 7019		  // M. J. Nunez - UChile
-
-#define ND_TAG_InitStrainNDMaterial 7020 // Massimo Petracca ASDEA Software
-#define ND_TAG_ASDPlasticMaterial   10000 // For ASDPlasticity-class material
-#define ND_TAG_ASDPlasticMaterial3D 10000 // For ASDPlasticity-class material
-
-#define FIBER_TAG_Uniaxial2d	1
-#define FIBER_TAG_Uniaxial3d	2
-#define FIBER_TAG_ND2d	3
-#define FIBER_TAG_ND3d	4
-
-#define BACKBONE_TAG_Capped		1
-#define BACKBONE_TAG_LinearCapped	2
-#define BACKBONE_TAG_Material		3
-#define BACKBONE_TAG_Arctangent		4
-#define BACKBONE_TAG_Trilinear		5
-#define BACKBONE_TAG_Multilinear	6
-#define BACKBONE_TAG_Mander		7
-#define BACKBONE_TAG_KentPark		8
-#define BACKBONE_TAG_Raynor		9
-#define BACKBONE_TAG_ReeseStiffClayBelowWS 10
-#define BACKBONE_TAG_ReeseSoftClay      11
-#define BACKBONE_TAG_ReeseSand          12
-#define BACKBONE_TAG_ReeseStiffClayAboveWS 13
-#define BACKBONE_TAG_VuggyLimestone 14
-#define BACKBONE_TAG_CementedSoil 15
-#define BACKBONE_TAG_WeakRock 16
-#define BACKBONE_TAG_LiquefiedSand 17
+// #define FIBER_TAG_Uniaxial2d	1
+// #define FIBER_TAG_Uniaxial3d	2
+// #define FIBER_TAG_ND2d	3
+// #define FIBER_TAG_ND3d	4
 
 
 #define DEG_TAG_STIFF_Constant		1
@@ -582,17 +405,17 @@
 #define LOAD_TAG_Beam3dPointLoad          6
 #define LOAD_TAG_BrickSelfWeight          7
 #define LOAD_TAG_Beam2dTempLoad           8
-#define LOAD_TAG_SurfaceLoader            9 // C.McGann, U.W.
-#define LOAD_TAG_SelfWeight              10 // C.McGann, U.W.
+#define LOAD_TAG_SurfaceLoader            9
+#define LOAD_TAG_SelfWeight              10
 #define LOAD_TAG_Beam2dThermalAction      11
 #define LOAD_TAG_Beam2dPartialUniformLoad 12
 #define LOAD_TAG_Beam3dPartialUniformLoad 121
-#define LOAD_TAG_Beam3dThermalAction      13 // L.Jiang [ SIF ]
-#define LOAD_TAG_ShellThermalAction       14 // L.Jiang [ SIF ]
-#define LOAD_TAG_NodalThermalAction       15 //L.Jiang [ SIF ]
-#define LOAD_TAG_ThermalActionWrapper     16 //L.Jiang [ SIF ]
-#define LOAD_TAG_LysmerVelocityLoader      17  //Jose Abell (UANDES)
-#define LOAD_TAG_IGAFollowerLoad      18  //Jose Abell (UANDES)
+#define LOAD_TAG_Beam3dThermalAction      13
+#define LOAD_TAG_ShellThermalAction       14
+#define LOAD_TAG_NodalThermalAction       15
+#define LOAD_TAG_ThermalActionWrapper     16
+#define LOAD_TAG_LysmerVelocityLoader      17
+#define LOAD_TAG_IGAFollowerLoad      18
 
 
 #define MAT_TAG_IsotropicLinElastic         1001
@@ -635,7 +458,7 @@
 #define ELE_TAG_LargeDispBeamColumn3d	30
 #define ELE_TAG_FourNodeQuad	        31
 #define ELE_TAG_FourNodeQuad3d	        32
-#define ELE_TAG_Tri31	                33    //Added by Roozbeh Geraili Mikola
+#define ELE_TAG_Tri31	                33
 #define ELE_TAG_BeamWithHinges2d        34
 #define ELE_TAG_BeamWithHinges3d        35
 #define ELE_TAG_EightNodeBrick          36
@@ -656,7 +479,7 @@
 #define ELE_TAG_BBarBrickUP             51
 #define ELE_TAG_PlateMITC4              52
 #define ELE_TAG_ShellMITC4              53
-#define ELE_TAG_ShellMITC9              54 //Tesser
+#define ELE_TAG_ShellMITC9              54
 #define ELE_TAG_Plate1                  55
 #define ELE_TAG_Brick                   56
 #define ELE_TAG_BbarBrick               57
@@ -727,7 +550,6 @@
 #define ELE_TAG_GenericClient          110
 #define ELE_TAG_GenericCopy            111
 #define ELE_TAG_PY_MACRO2D             112
-// elements added by U.W. - P.Arduino
 #define ELE_TAG_SimpleContact2D        113
 #define ELE_TAG_SimpleContact3D        114
 #define ELE_TAG_BeamContact3D          115
@@ -750,8 +572,8 @@
 #define ELE_TAG_TripleFrictionPendulum 132
 #define ELE_TAG_PFEMElement2D          133
 #define ELE_TAG_FourNodeQuad02         134
-#define ELE_TAG_cont2d01    	       135	// provisional
-#define ELE_TAG_cont2d02    	       136 	// provisional
+#define ELE_TAG_cont2d01    	       135
+#define ELE_TAG_cont2d02    	       136
 #define ELE_TAG_CST	    	           137
 #define ELE_TAG_Truss2                 138
 #define ELE_TAG_CorotTruss2            139
@@ -777,23 +599,23 @@
 #define ELE_TAG_MultipleNormalSpring      159
 #define ELE_TAG_KikuchiBearing            160
 #define ELE_TAG_YamamotoBiaxialHDR        161
-#define ELE_TAG_MVLEM                     162 // Kristijan Kolozvari
-#define ELE_TAG_SFI_MVLEM                 163 // Kristijan Kolozvari
+#define ELE_TAG_MVLEM                     162
+#define ELE_TAG_SFI_MVLEM                 163
 #define ELE_TAG_PFEMElement2DFIC          164
 #define ELE_TAG_ElastomericBearingBoucWenMod3d 165
 #define ELE_TAG_FPBearingPTV              166
 #define ELE_TAG_ShellDKGT                 167
 #define ELE_TAG_ShellNLDKGT               168
 #define ELE_TAG_CatenaryCable             169
-#define ELE_TAG_DispBeamColumn3dThermal   170  // L.Jiang [SIF]
-#define ELE_TAG_ForceBeamColumn2dThermal  171  //L.Jiang [SIF]
-#define ELE_TAG_ForceBeamColumn3dThermal  172  //L.Jiang [SIF] //Still testing
-#define ELE_TAG_ShellMITC4Thermal         173   //L.Jiang [SIF]
-#define ELE_TAG_ShellNLDKGQThermal        174   //L.Jiang [SIF]
-#define ELE_TAG_ShellANDeS                175 //by jaabell (UANDES)
+#define ELE_TAG_DispBeamColumn3dThermal   170
+#define ELE_TAG_ForceBeamColumn2dThermal  171
+#define ELE_TAG_ForceBeamColumn3dThermal  172
+#define ELE_TAG_ShellMITC4Thermal         173
+#define ELE_TAG_ShellNLDKGQThermal        174
+#define ELE_TAG_ShellANDeS                175
 #define ELE_TAG_AxEqDispBeamColumn2d      178
-#define ELE_TAG_FourNodeTetrahedron       179 //by jaabell (UANDES)
-#define ELE_TAG_TriSurfaceLoad            180 //by jaabell (UANDES) 
+#define ELE_TAG_FourNodeTetrahedron       179
+#define ELE_TAG_TriSurfaceLoad            180 
 #define ELE_TAG_QuadBeamEmbedContact      181
 #define ELE_TAG_EmbeddedBeamInterfaceL    182
 #define ELE_TAG_EmbeddedBeamInterfaceP    183
@@ -817,48 +639,48 @@
 #define ELE_TAG_PFEMContact2D             200
 #define ELE_TAG_PML3D                     201
 #define ELE_TAG_PML2D                     202
-#define ELE_TAG_ASDShellQ4                203  // Massimo Petracca (ASDEA)
-#define ELE_TAG_ASDShellT3                204  // Massimo Petracca (ASDEA)
+#define ELE_TAG_ASDShellQ4                203
+#define ELE_TAG_ASDShellT3                204
 #define ELE_TAG_WheelRail                 205
-#define ELE_TAG_DispBeamColumn3dID        206 // Jose Abell the Chileno added 
+#define ELE_TAG_DispBeamColumn3dID        206
 #define ELE_TAG_NineNodeQuad              207
 #define ELE_TAG_EightNodeQuad             208
 #define ELE_TAG_SixNodeTri                209
-#define ELE_TAG_RockingBC	          210
+#define ELE_TAG_RockingBC	              210
 #define ELE_TAG_BeamColumn2DwLHNMYS_Damage 211
-#define ELE_TAG_MVLEM_3D	          212 // Kristijan Kolozvari
-#define ELE_TAG_SFI_MVLEM_3D	          213 // Kristijan Kolozvari
+#define ELE_TAG_MVLEM_3D	              212
+#define ELE_TAG_SFI_MVLEM_3D	          213
 #define ELE_TAG_BeamGT                    214
 #define ELE_TAG_MasonPan12                    215
 #define ELE_TAG_MasonPan3D                    216
-#define ELE_TAG_ASDEmbeddedNodeElement             217  // Massimo Petracca (ASDEA)
+#define ELE_TAG_ASDEmbeddedNodeElement             217  
 #define ELE_TAG_InertiaTruss              218	//Added by Xiaodong Ji, Yuhao Cheng, Yue Yu
-#define ELE_TAG_ASDAbsorbingBoundary2D    219  // Massimo Petracca (ASDEA)
-#define ELE_TAG_ASDAbsorbingBoundary3D    220  // Massimo Petracca (ASDEA)
+#define ELE_TAG_ASDAbsorbingBoundary2D    219
+#define ELE_TAG_ASDAbsorbingBoundary3D    220
 #define ELE_TAG_ZeroLengthContactASDimplex  221  // Onur Deniz Akan (IUSS), Massimo Petracca (ASDEA)
-#define ELE_TAG_IGALinePatch       	  250 // IGA Shell by Felipe Elgueta and jaabell (UANDES)
-#define ELE_TAG_IGASurfacePatch       	  251 // IGA Shell by Felipe Elgueta and jaabell (UANDES)
-#define ELE_TAG_IGAVolumePatch       	  252 // IGA Shell by Felipe Elgueta and jaabell (UANDES)
-#define ELE_TAG_IGAKLShell       	  253 // IGA Shell by Felipe Elgueta and jaabell (UANDES)
-#define ELE_TAG_IGAKLShell_BendingStrip   254 // IGA Shell by Felipe Elgueta and jaabell (UANDES) 216 because 208 was taken
+#define ELE_TAG_IGALinePatch       	      250
+#define ELE_TAG_IGASurfacePatch       	  251
+#define ELE_TAG_IGAVolumePatch       	  252
+#define ELE_TAG_IGAKLShell       	      253
+#define ELE_TAG_IGAKLShell_BendingStrip   254
 #define ELE_TAG_PFEMContact3D             255
-#define ELE_TAG_TenNodeTetrahedron        256 //by jaabell and j0selarenas (UANDES)
-#define ELE_TAG_E_SFI        		  257 // C. N. Lopez
+#define ELE_TAG_TenNodeTetrahedron        256
+#define ELE_TAG_E_SFI        		  257
 #define ELE_TAG_TripleFrictionPendulumX   258
-#define ELE_TAG_E_SFI_MVLEM_3D	          259259 // Kristijan Kolozvari
-#define ELE_TAG_ExternalElement           99990
 #define ELE_TAG_PML2D_3                   259
 #define ELE_TAG_PML2D_5                   260
 #define ELE_TAG_PML2D_12                  261
 #define ELE_TAG_PML2DVISCOUS              262
-#define ELE_TAG_Inno3DPnPJoint			  263 // Cristian Miculas
-#define ELE_TAG_MEFI        			  264 // C. N. Lopez
-#define ELE_TAG_FSIFluidElement2D          265  // Massimo Petracca (ASDEA)
-#define ELE_TAG_FSIInterfaceElement2D      266  // Massimo Petracca (ASDEA)
-#define ELE_TAG_FSIFluidBoundaryElement2D  267  // Massimo Petracca (ASDEA)
-#define ELE_TAG_ShellNLDKGTThermal		   268 // Giovanni Rinaldin
-#define ELE_TAG_Pipe                      269
-#define ELE_TAG_CurvedPipe                      270
+#define ELE_TAG_Inno3DPnPJoint			  263
+#define ELE_TAG_MEFI        			  264
+#define ELE_TAG_FSIFluidElement2D          265  
+#define ELE_TAG_FSIInterfaceElement2D      266  
+#define ELE_TAG_FSIFluidBoundaryElement2D  267  
+#define ELE_TAG_ShellNLDKGTThermal		   268
+#define ELE_TAG_Pipe                       269
+#define ELE_TAG_CurvedPipe                 270
+#define ELE_TAG_E_SFI_MVLEM_3D	          259259
+#define ELE_TAG_ExternalElement           99990
 
 #define FRN_TAG_Coulomb            1
 #define FRN_TAG_VelDependent       2
@@ -949,31 +771,6 @@ enum {
 #define CNSTRNT_TAG_Pressure_Constraint 8
 
 
-#define MATRIX_TAG_Matrix 	1
-#define VECTOR_TAG_Vector 	1
-#define ID_TAG_ID 		1
-
-#define HANDLER_TAG_PlainHandler 			1
-#define HANDLER_TAG_LagrangeConstraintHandler   	2
-#define HANDLER_TAG_PenaltyConstraintHandler    	3
-#define HANDLER_TAG_TransformationConstraintHandler    	4
-#define HANDLER_TAG_PenaltyHandlerNoHomoSPMultipliers   5
-#define HANDLER_TAG_AutoConstraintHandler    6
-
-#define NUMBERER_TAG_DOF_Numberer      	1
-#define NUMBERER_TAG_PlainNumberer 	2
-#define NUMBERER_TAG_ParallelNumberer 	3
-
-#define GraphNUMBERER_TAG_RCM   		1
-
-#define GraphNUMBERER_TAG_SimpleNumberer   	2
-#define GraphNUMBERER_TAG_MyRCM   		3
-#define GraphNUMBERER_TAG_Metis   		4
-#define GraphNUMBERER_TAG_AMD   		5
-
-
-#define AnaMODEL_TAGS_AnalysisModel 	1
-
 #define EquiALGORITHM_TAGS_Linear 		1
 #define EquiALGORITHM_TAGS_NewtonRaphson       	2
 #define EquiALGORITHM_TAGS_ModifiedNewton 	3
@@ -990,7 +787,6 @@ enum {
 #define EquiALGORITHM_TAGS_ElasticAlgorithm 14
 #define EquiALGORITHM_TAGS_NewtonHallM 15
 #define EquiALGORITHM_TAGS_ExpressNewton 16
-
 
 
 #define INTEGRATOR_TAGS_Newmark                          1
@@ -1210,5 +1006,3 @@ enum {
 
 
 #define CHANNEL_TAGS_FileDatastore	  1
-
-#endif

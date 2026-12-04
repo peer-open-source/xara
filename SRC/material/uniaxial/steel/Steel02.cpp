@@ -28,6 +28,8 @@
 //    by E. Spacone, G. Monti and F.C. Filippou (1994)
 //-----------------------------------------------------------------------
 //
+// Energy by SAJalali
+//
 // Written: fmk
 // Created: 03/06
 //
@@ -42,7 +44,6 @@
 #include <stdlib.h>
 #include <Steel02.h>
 #include <float.h>
-#include <Channel.h>
 #include <Information.h>
 #include <Parameter.h>
 
@@ -67,7 +68,7 @@ Steel02::Steel02(int tag,
 Steel02::Steel02():
   UniaxialMaterial(0, MAT_TAG_Steel02)
 {
-  EnergyP = 0;  //by SAJalali
+  EnergyP = 0;
   konP = 0;
 }
 
@@ -125,7 +126,7 @@ Steel02::getInitialTangent()
 int
 Steel02::setTrialStrain(double trialStrain, double strainRate)
 {
-  double Esh = b * E0;
+  double Esh  = b*E0;
   double epsy = Fy / E0;
 
   // modified C-P. Lamarche 2006
@@ -142,24 +143,25 @@ Steel02::setTrialStrain(double trialStrain, double strainRate)
   epsmin = epsminP;
   epspl  = epsplP;
   epss0  = epss0P;  
-  sigs0  = sigs0P; 
-  epsr   = epssrP;  
-  sigr   = sigsrP;  
+  sigs0  = sigs0P;
+  epsr   = epssrP;
+  sigr   = sigsrP;
   kon    = konP;
 
   if (kon == 0 || kon == 3) { // modified C-P. Lamarche 2006
 
-
-    if (fabs(deps) < 10.0*DBL_EPSILON) {
-
+    // Material is virgin
+  
+    if (std::fabs(deps) < 10.0*DBL_EPSILON) {
       e = E0;
       sig = sigini;                // modified C-P. Lamarche 2006
       kon = 3;                     // modified C-P. Lamarche 2006 flag to impose initial stess/strain
       return 0;
 
-    } else {
+    }
+    else {
 
-      epsmax = epsy;
+      epsmax =  epsy;
       epsmin = -epsy;
       if (deps < 0.0) {
         kon = 2;
@@ -193,11 +195,11 @@ Steel02::setTrialStrain(double trialStrain, double strainRate)
       epsmin = epsP;
     double d1 = (epsmax - epsmin) / (2.0*(a4 * epsy));
     double shft = 1.0 + a3 * pow(d1, 0.8);
-    epss0 = (Fy * shft - Esh * epsy * shft - sigr + E0 * epsr) / (E0 - Esh);
-    sigs0 = Fy * shft + Esh * (epss0 - epsy * shft);
+    epss0 = (Fy*shft - Esh * epsy*shft - sigr + E0*epsr) / (E0 - Esh);
+    sigs0 =  Fy*shft + Esh * (epss0 - epsy * shft);
     epspl = epsmax;
-
-  } else if (kon == 1 && deps < 0.0) {
+  }
+  else if (kon == 1 && deps < 0.0) {
     
     // update the maximum previous strain, store the last load reversal 
     // point and calculate the stress and strain (sigs0 and epss0) at the 
@@ -223,14 +225,14 @@ Steel02::setTrialStrain(double trialStrain, double strainRate)
   
   // calculate current stress sig and tangent modulus E 
 
-  double xi     = fabs((epspl-epss0)/epsy);
+  double xi     = std::fabs((epspl-epss0)/epsy);
   double R      = R0*(1.0 - (cR1*xi)/(cR2+xi));
   double epsrat = (eps-epsr)/(epss0-epsr);
-  double dum1  = 1.0 + pow(fabs(epsrat),R);
-  double dum2  = pow(dum1,(1/R));
+  double dum1  = 1.0 + pow(std::fabs(epsrat),R);
+  double dum2  = std::pow(dum1, (1.0/R));
 
-  sig   = b*epsrat +(1.0-b)*epsrat/dum2;
-  sig   = sig*(sigs0-sigr)+sigr;
+  sig   = b*epsrat + (1.0-b)*epsrat/dum2;
+  sig   = sig*(sigs0-sigr) + sigr;
 
   e = b + (1.0-b)/(dum1*dum2);
   e = e*(sigs0-sigr)/(epss0-epsr);
@@ -245,6 +247,7 @@ Steel02::getStrain()
 {
   return eps;
 }
+
 
 double 
 Steel02::getStress()
@@ -298,82 +301,6 @@ Steel02::revertToLastCommit()
   return 0;
 }
 
-int 
-Steel02::sendSelf(int commitTag, Channel &theChannel)
-{
-  static Vector data(23);
-  data(0)  = Fy;
-  data(1)  = E0;
-  data(2)  = b;
-  data(3)  = R0;
-  data(4)  = cR1;
-  data(5)  = cR2;
-  data(6)  = a1;
-  data(7)  = a2;
-  data(8)  = a3;
-  data(9)  = a4;
-  data(10) = epsminP;
-  data(11) = epsmaxP;
-  data(12) = epsplP;
-  data(13) = epss0P;
-  data(14) = sigs0P;
-  data(15) = epssrP;
-  data(16) = sigsrP;
-  data(17) = konP;  
-  data(18) = epsP;  
-  data(19) = sigP;  
-  data(20) = eP;    
-  data(21) = this->getTag();
-  data(22) = sigini;
-
-  if (theChannel.sendVector(this->getDbTag(), commitTag, data) < 0) {
-    opserr << "Steel02::sendSelf() - failed to sendSelf\n";
-    return -1;
-  }
-  return 0;
-}
-
-int 
-Steel02::recvSelf(int commitTag, Channel &theChannel, 
-       FEM_ObjectBroker &theBroker)
-{
-  static Vector data(23);
-
-  if (theChannel.recvVector(this->getDbTag(), commitTag, data) < 0) {
-    opserr << "Steel02::recvSelf() - failed to recvSelf\n";
-    return -1;
-  }
-
-  Fy = data(0);
-  E0 = data(1);
-  b = data(2); 
-  R0 = data(3);
-  cR1 = data(4);
-  cR2 = data(5);
-  a1 = data(6); 
-  a2 = data(7); 
-  a3 = data(8); 
-  a4 = data(9); 
-  epsminP = data(10);
-  epsmaxP = data(11);
-  epsplP = data(12); 
-  epss0P = data(13); 
-  sigs0P = data(14); 
-  epssrP = data(15); 
-  sigsrP = data(16); 
-  konP = int(data(17));   
-  epsP = data(18);   
-  sigP = data(19);   
-  eP   = data(20);   
-  this->setTag(int(data(21)));
-  sigini = data(22);
-
-  e = eP;
-  sig = sigP;
-  eps = epsP;
-  
-  return 0;
-}
 
 void 
 Steel02::Print(OPS_Stream &s, int flag)

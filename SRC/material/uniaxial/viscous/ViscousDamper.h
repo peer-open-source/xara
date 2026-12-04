@@ -17,11 +17,7 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
-// $Revision: C $
-// $Date: May 2015 $
-// $Source: /usr/local/cvs/OpenSees/SRC/material/uniaxial/ViscousDamper.cpp,v $
-                                                                        
+//
 // Written: Sarven Akcelyan and Dimitrios G. Lignos, PhD, McGill University
 // Created: January 2013
 // Updated: May 2015
@@ -42,10 +38,8 @@
 // $RelTol:	Tolerance for absolute relative error control of the adaptive iterative algorithm (default value 10^-6)
 // $AbsTol:	Tolerance for absolute error control of adaptive iterative algorithm (default value 10^-6)
 // $MaxHalf: Maximum number of sub-step iterations within an integration step, h=dt*(0.5)^MaxHalf (default value 15)
-
-#ifndef ViscousDamper_h
-#define ViscousDamper_h
-
+//
+#pragma once
 #include <UniaxialMaterial.h>
 
 class ViscousDamper : public UniaxialMaterial
@@ -55,41 +49,42 @@ class ViscousDamper : public UniaxialMaterial
     ViscousDamper(); 
     ~ViscousDamper();
 
-    const char *getClassType(void) const {return "ViscousDamper";};
+    const char *getClassType(void) const override {return "ViscousDamper";}
 
     int setTrialStrain(double strain, double strainRate); 
     double getStrain(void); 
     double getStrainRate(void);
     double getStress(void);
 
-    double getTangent(void);
-    double getInitialTangent(void);
-    double getDampTangent(void);
+    double getTangent();
+    double getInitialTangent();
+    double getDampTangent();
 
 
-    int commitState(void);
-    int revertToLastCommit(void);    
-    int revertToStart(void);        
-    double sgn(double dVariable);
+    int commitState();
+    int revertToLastCommit();    
+    int revertToStart();
+   
+        
+    UniaxialMaterial *getCopy();
+
+    int setParameter(const char **argv, int argc, Parameter &param);
+    int updateParameter(int parameterID, Information &);
+ 
+    
+    void Print(OPS_Stream &, int flag) final;
+
+
+private:
+
+    double sgn(double dVariable) const;
     int DormandPrince(double vel0, double vel1, double y0, double h, double& yt, double& eps, double& error);
     int ABM6(double vel0, double vel1, double y0, double h, double& yt, double& eps, double& error);
     int ROS(double vel0, double vel1, double y0, double h, double& y2, double& eps, double& error);
     double f(double v, double fd);
 
-        
-    UniaxialMaterial *getCopy(void);
 
-    int setParameter(const char **argv, int argc, Parameter &param);
-    int updateParameter(int parameterID, Information &info);
-    
-    int sendSelf(int commitTag, Channel &theChannel);  
-    int recvSelf(int commitTag, Channel &theChannel, 
-                 FEM_ObjectBroker &theBroker);    
-    
-    void Print(OPS_Stream &, int flag) final;
-    
-  private:
-        // Fixed Input Material Variables
+    // Fixed Input Material Variables
     double K;
     double C;
     double Alpha; 
@@ -115,5 +110,3 @@ class ViscousDamper : public UniaxialMaterial
     double Cpugr;	// Committed gap initiation displacement
     double Cnugr;   // Trial gap initiation displacement
 };
-
-#endif

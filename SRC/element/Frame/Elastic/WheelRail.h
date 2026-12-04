@@ -45,7 +45,7 @@ class WheelRail : public Element
 	      Vector * pDeltaYLocationList=0);
     ~WheelRail();
 
-    const char *getClassType(void) const {return "WheelRail";};
+    const char *getClassType() const {return "WheelRail";}
 
     // public methods to obtain inforrmation about dof & connectivity    
     int getNumExternalNodes(void) const;
@@ -65,31 +65,31 @@ class WheelRail : public Element
     const Matrix &getTangentStiff(void);
     const Matrix &getInitialStiff(void);    
 
-    //---------new Algorithm--------------
-    void NewtonBisection(Vector limits,double uWheel);
-    double FalsePostionAlgorithm(Vector limits,double uWheel);
-    void getActiveDof();
-    void getShapeFuns();
     
-    void zeroLoad();	
+    void zeroLoad();
     int addInertiaLoadToUnbalance(const Vector &accel);
-    const Vector &getResistingForce(void);
-    const Vector &getResistingForceIncInertia(void);            
-    
+    const Vector &getResistingForce();
+    const Vector &getResistingForceIncInertia();            
+
     // public methods for element output
     int sendSelf(int commitTag, Channel &theChannel);
-    int recvSelf(int commitTag, Channel &theChannel, 
-		 FEM_ObjectBroker &theBroker);
-    void Print(OPS_Stream &s, int flag =0);    
+    int recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker);
+    void Print(OPS_Stream &s, int flag);    
     
     Response *setResponse(const char **argv, int argc, OPS_Stream &);
     int getResponse(int responseID, Information &eleInformation);
     
     int setParameter (const char **argv, int argc, Parameter &param);
     int updateParameter (int parameterID, Information &info);
-    
- private:
-//--------------------members in the construtor--------------------------
+
+private:
+    //---------new Algorithm--------------
+    void NewtonBisection(Vector limits,double uWheel);
+    double FalsePostionAlgorithm(Vector limits,double uWheel);
+    void getActiveDof();
+    void getShapeFuns();
+
+    //--------------------members in the construtor--------------------------
 
     Vector *P;
     Matrix *theTangent;

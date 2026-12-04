@@ -44,6 +44,7 @@
 // 
 //  set eta := 0 for rate independent case
 //
+#include <math.h> 
 #include <ElasticOrthotropicPlaneStress.h>
 #include <Channel.h>
 #include <FEM_ObjectBroker.h>
@@ -89,16 +90,6 @@ void* OPS_ADD_RUNTIME_VPV(OPS_ElasticOrthotropicPlaneStress)
   nu21 = dData[3];
   G12 = dData[4];
   rho = dData[5];
-
-  opserr << "Creating new ElasticOrthotropicPlaneStress with \n" 
-    << "tag  = " << tag << endln
-    << "E1    = " << E1 << endln
-    << "E2    = " << E2 << endln
-    << "nu12   = " << nu12 << endln
-    << "nu21   = " << nu21 << endln
-    << "G12   = " << G12 << endln
-    << "rho  = " << rho << endln;
-
 
   NDMaterial *theMaterial =  new ElasticOrthotropicPlaneStress(tag, E1, E2, nu12, nu21, G12, rho);
   

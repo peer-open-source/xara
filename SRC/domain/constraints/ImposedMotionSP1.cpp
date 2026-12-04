@@ -42,10 +42,12 @@
 // constructor for FEM_ObjectBroker
 ImposedMotionSP1::ImposedMotionSP1()
 :SP_Constraint(CNSTRNT_TAG_ImposedMotionSP1),
- theGroundMotion(0), theNode(0), theGroundMotionResponse(3), destroyMotion(0)
+ theGroundMotion(0), theNode(0), theGroundMotionResponse(3)
+ //, destroyMotion(0)
 {
   // does nothing else
 }
+
 
 // constructor for a subclass to use
 ImposedMotionSP1::ImposedMotionSP1(int node, int ndof, MultiSupportPattern& pattern, int motion)
@@ -150,12 +152,13 @@ ImposedMotionSP1::recvSelf(int cTag, Channel &theChannel,
   return 0;
 }
 
+
 void
 ImposedMotionSP1::Print(OPS_Stream &s, int flag) 
 {
     s << "ImposedMotionSP1: " << this->getTag();
     s << "\t Node: " << this->getNodeTag();
-    s << " DOF: " << this->getDOF_Number() << endln;    
+    s << " DOF: " << this->getDOF_Number() << "\n";    
 }
 
 

@@ -52,9 +52,6 @@
 #include <Parameter.h>
 #include <ElementalLoad.h>
 
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
-
 using namespace OpenSees;
 
 //static data
@@ -77,7 +74,7 @@ const double  BrickUP::wg[] = { 1.0, 1.0, 1.0, 1.0,
 
 
 
-//null constructor
+// null constructor
 BrickUP::BrickUP( ) :
 Element( 0, ELE_TAG_BrickUP ),
 connectedExternalNodes(8), applyLoad(0), load(0), Ki(0), kc(0), rho(0)
@@ -91,8 +88,6 @@ connectedExternalNodes(8), applyLoad(0), load(0), Ki(0), kc(0), rho(0)
 }
 
 
-//*********************************************************************
-//full constructor
 BrickUP::BrickUP( int tag,
                   int node1,
                   int node2,
@@ -101,12 +96,12 @@ BrickUP::BrickUP( int tag,
                   int node5,
                   int node6,
                   int node7,
-			             int node8,
-			 NDMaterial &theMaterial, double bulk, double rhof,
-			double p1, double p2, double p3,
-		   double b1, double b2, double b3) :
-Element( tag, ELE_TAG_BrickUP ),
-connectedExternalNodes(8), applyLoad(0), load(0), Ki(0), kc(bulk), rho(rhof)
+                  int node8,
+                  NDMaterial &theMaterial, double bulk, double rhof,
+                  double p1, double p2, double p3,
+                  double b1, double b2, double b3)
+ : Element( tag, ELE_TAG_BrickUP ),
+   connectedExternalNodes(8), applyLoad(0), load(0), Ki(0), kc(bulk), rho(rhof)
 {
   connectedExternalNodes(0) = node1 ;
   connectedExternalNodes(1) = node2 ;
@@ -119,10 +114,8 @@ connectedExternalNodes(8), applyLoad(0), load(0), Ki(0), kc(bulk), rho(rhof)
   connectedExternalNodes(7) = node8 ;
 
   for (int i=0; i<8; i++ ) {
-
-      materialPointers[i] = theMaterial.getCopy("ThreeDimensional") ;
-
-  } //end for i
+    materialPointers[i] = theMaterial.getCopy("ThreeDimensional");
+  }
 
 	// Body forces
 	b[0] = b1;
@@ -133,21 +126,17 @@ connectedExternalNodes(8), applyLoad(0), load(0), Ki(0), kc(bulk), rho(rhof)
   perm[1] = p2;
   perm[2] = p3;
 }
-//******************************************************************
 
 
-//destructor
-BrickUP::~BrickUP( )
+// destructor
+BrickUP::~BrickUP()
 {
-  int i ;
-  for ( i=0 ; i<8; i++ ) {
-
+  for (int i=0 ; i<8; i++ ) {
     delete materialPointers[i] ;
     materialPointers[i] = 0 ;
 
     nodePointers[i] = 0 ;
-
-  } //end for i
+  }
 
   if (load != 0)
     delete load;
@@ -170,18 +159,17 @@ BrickUP::setDomain(Domain *theDomain)
     return;
   }
 
-  //node pointers
-  for ( i=0; i<8; i++ ) {
+  for (int i=0; i<8; i++ ) {
     nodePointers[i] = theDomain->getNode( connectedExternalNodes(i) ) ;
     if (nodePointers[i] == 0) {
-	   opserr << "FATAL ERROR BrickUP ("<<this->getTag()<<"): node not found in domain"<<endln;
-	   return;
+      opserr << "FATAL ERROR BrickUP ("<<this->getTag()<<"): node not found in domain"<<endln;
+      return;
     }
 
     dof = nodePointers[i]->getNumberDOF();
     if (dof != 4) {
-	   opserr << "FATAL ERROR BrickUP ("<<this->getTag()<<"): has differing number of DOFs at its nodes"<<endln;
-	   return;
+      opserr << "FATAL ERROR BrickUP ("<<this->getTag()<<"): has differing number of DOFs at its nodes"<<endln;
+      return;
     }
   }
 
@@ -192,35 +180,37 @@ BrickUP::setDomain(Domain *theDomain)
 
 // get the number of external nodes
 int
-BrickUP::getNumExternalNodes( ) const
+BrickUP::getNumExternalNodes() const
 {
   return 8 ;
 }
 
 
 //return connected external nodes
-const ID&  BrickUP::getExternalNodes( )
+const ID&
+BrickUP::getExternalNodes( )
 {
   return connectedExternalNodes ;
 }
 
 //return connected external node
 Node **
-BrickUP::getNodePtrs(void)
+BrickUP::getNodePtrs()
 {
   return nodePointers ;
 }
 
 
-//return number of dofs
-int  BrickUP::getNumDOF( )
+int
+BrickUP::getNumDOF( )
 {
   return 32 ;
 }
 
 
 //commit state
-int  BrickUP::commitState( )
+int
+BrickUP::commitState()
 {
   int success = 0 ;
 
@@ -237,25 +227,24 @@ int  BrickUP::commitState( )
 
 
 
-//revert to last commit
-int  BrickUP::revertToLastCommit( )
+int
+BrickUP::revertToLastCommit( )
 {
-  int i ;
   int success = 0 ;
 
-  for ( i=0; i<8; i++ )
+  for (int i=0; i<8; i++ )
     success += materialPointers[i]->revertToLastCommit( ) ;
 
   return success ;
 }
 
 
-int  BrickUP::revertToStart( )
+int
+BrickUP::revertToStart()
 {
-  int i ;
   int success = 0 ;
 
-  for ( i=0; i<8; i++ )
+  for (int i=0; i<8; i++ )
     success += materialPointers[i]->revertToStart( ) ;
 
   return success ;
@@ -269,16 +258,16 @@ void  BrickUP::Print( OPS_Stream &s, int flag )
 
     s << "#Brick\n";
 
-    int i;
     const int numNodes = 8;
     const int nstress = 6 ;
 
-    for (i=0; i<numNodes; i++) {
+    for (int i=0; i<numNodes; i++) {
       const Vector &nodeCrd = nodePointers[i]->getCrds();
       const Vector &nodeDisp = nodePointers[i]->getDisp();
       s << "#NODE " << nodeCrd(0) << " " << nodeCrd(1) << " " << nodeCrd(2)
-	<< " " << nodeDisp(0) << " " << nodeDisp(1) << " " << nodeDisp(2) << endln;
-     }
+        << " " << nodeDisp(0) << " " << nodeDisp(1) << " " << nodeDisp(2) 
+        << "\n";
+    }
 
     // spit out the section location & invoke print on the scetion
     const int numMaterials = 8;
@@ -287,7 +276,7 @@ void  BrickUP::Print( OPS_Stream &s, int flag )
     static Vector avgStrain(nstress);
     avgStress.Zero();
     avgStrain.Zero();
-    for (i=0; i<numMaterials; i++) {
+    for (int i=0; i<numMaterials; i++) {
       avgStress += materialPointers[i]->getStress();
       avgStrain += materialPointers[i]->getStrain();
     }
@@ -295,26 +284,27 @@ void  BrickUP::Print( OPS_Stream &s, int flag )
     avgStrain /= numMaterials;
 
     s << "#AVERAGE_STRESS ";
-    for (i=0; i<7; i++)
+    for (int i=0; i<7; i++)
       s << avgStress(i) << " " ;
     s << endln;
 
     s << "#AVERAGE_STRAIN ";
-    for (i=0; i<nstress; i++)
+    for (int i=0; i<nstress; i++)
       s << avgStrain(i) << " " ;
     s << endln;
 
     /*
-    for (i=0; i<numMaterials; i++) {
+    for (int i=0; i<numMaterials; i++) {
       s << "#MATERIAL\n";
       //      materialPointers[i]->Print(s, flag);
       s << materialPointers[i]->getStress();
     }
     */
 
-  } else {
+  }
+  else {
 
-    s << endln ;
+    s << "\n" ;
     s << "Eight Node BrickUP \n" ;
     s << "Element Number: " << this->getTag() << endln ;
     s << "Node 1 : " << connectedExternalNodes(0) << endln ;
@@ -334,8 +324,8 @@ void  BrickUP::Print( OPS_Stream &s, int flag )
 }
 
 
-//return stiffness matrix
-const Matrix&  BrickUP::getTangentStiff( )
+const Matrix&
+BrickUP::getTangentStiff()
 {
   int tang_flag = 1 ; //get the tangent
 
@@ -345,28 +335,24 @@ const Matrix&  BrickUP::getTangentStiff( )
   return stiff ;
 }
 
-
-//return secant matrix
-//const Matrix&  BrickUP::getSecantStiff( )
-
-const Matrix&  BrickUP::getInitialStiff( )
+const Matrix&
+BrickUP::getInitialStiff( )
 {
   if (Ki != 0)
     return *Ki;
 
   //strains ordered : eps11, eps22, eps33, 2*eps12, 2*eps23, 2*eps31
-  static const int ndm = 3 ;
-  static const int ndf = 3 ;
-  static const int ndff = 4 ;
-  static const int nstress = 6 ;
-  static const int numberNodes = 8 ;
-  static const int numberGauss = 8 ;
-  static const int nShape = 4 ;
+  static constexpr int ndm = 3 ;
+  static constexpr int ndf = 3 ;
+  static constexpr int ndff = 4 ;
+  static constexpr int nstress = 6 ;
+  static constexpr int numberNodes = 8 ;
+  static constexpr int numberGauss = 8 ;
+  static constexpr int nShape = 4 ;
 
   int i, j, k, p, q ;
   int jj, kk ;
 
-  static double volume ;
   static double xsj ;  // determinant jacaobian matrix
   static double dvol[numberGauss] ; //volume element
   static double gaussPoint[ndm] ;
@@ -390,55 +376,54 @@ const Matrix&  BrickUP::getInitialStiff( )
   //-------------------------------------------------------
 
 
-  //zero stiffness and residual
-  stiff.Zero( ) ;
+  stiff.Zero();
 
-  //compute basis vectors and local nodal coordinates
-  computeBasis( ) ;
+  // compute basis vectors and local nodal coordinates
+  computeBasis();
 
-  //gauss loop to compute and save shape functions
-
+  //
+  // gauss loop
+  //
   int count = 0 ;
-  volume = 0.0 ;
+  double volume = 0.0 ;
 
   for ( i = 0; i < 2; i++ ) {
     for ( j = 0; j < 2; j++ ) {
       for ( k = 0; k < 2; k++ ) {
 
         gaussPoint[0] = sg[i] ;
-	gaussPoint[1] = sg[j] ;
-	gaussPoint[2] = sg[k] ;
+        gaussPoint[1] = sg[j] ;
+        gaussPoint[2] = sg[k] ;
 
-	//get shape functions
-	shp3d( gaussPoint, xsj, shp, xl ) ;
+        // get shape functions
+        shp3d( gaussPoint, xsj, shp, xl ) ;
 
-	//save shape functions
-	for ( p = 0; p < nShape; p++ ) {
-	  for ( q = 0; q < numberNodes; q++ )
-	    Shape[p][q][count] = shp[p][q] ;
-	} // end for p
-
-
-	//volume element to also be saved
-	dvol[count] = wg[count] * xsj ;
-
-	//volume += dvol[count] ;
-
-	count++ ;
-
-      } //end for k
-    } //end for j
-  } // end for i
+        // save shape functions
+        for ( p = 0; p < nShape; p++ ) {
+          for ( q = 0; q < numberNodes; q++ )
+            Shape[p][q][count] = shp[p][q] ;
+        }
 
 
-  //gauss loop
+        //volume element to also be saved
+        dvol[count] = wg[count] * xsj ;
+
+        //volume += dvol[count] ;
+
+        count++ ;
+      }
+    }
+  }
+
+
+  // gauss loop
   for ( i = 0; i < numberGauss; i++ ) {
 
     //extract shape functions from saved array
     for ( p = 0; p < nShape; p++ ) {
        for ( q = 0; q < numberNodes; q++ )
-	  shp[p][q]  = Shape[p][q][i] ;
-    } // end for p
+        shp[p][q]  = Shape[p][q][i] ;
+    }
 
 
     dd = materialPointers[i]->getInitialTangent( ) ;
@@ -454,7 +439,7 @@ const Matrix&  BrickUP::getInitialStiff( )
       for (p=0; p<ndf; p++) {
         for (q=0; q<nstress; q++)
           BJtran(p,q) = BJ(q,p) ;
-      }//end for p
+      }
 
       //BJtranD = BJtran * dd ;
       BJtranD.addMatrixProduct(0.0,  BJtran, dd, 1.0) ;
@@ -471,7 +456,7 @@ const Matrix&  BrickUP::getInitialStiff( )
         for ( p = 0; p < ndf; p++ )  {
           for ( q = 0; q < ndf; q++ )
             stiff( jj+p, kk+q ) += stiffJK( p, q ) ;
-        } //end for p
+        } 
 
         kk += ndff ;
 
@@ -489,7 +474,8 @@ const Matrix&  BrickUP::getInitialStiff( )
 
 
 //return mass matrix
-const Matrix&  BrickUP::getMass( )
+const Matrix&  
+BrickUP::getMass( )
 {
   int tangFlag = 1 ;
 
@@ -500,7 +486,8 @@ const Matrix&  BrickUP::getMass( )
 
 
 //return mass matrix
-const Matrix&  BrickUP::getDamp( )
+const Matrix&  
+BrickUP::getDamp( )
 {
   int tangFlag = 1 ;
 
@@ -1024,7 +1011,7 @@ BrickUP::formResidAndTangent( int tang_flag )
       for (p=0; p<ndf; p++) {
 	    for (q=0; q<nstress; q++)
 	      BJtran(p,q) = BJ(q,p) ;
-      }//end for p
+      }
 
       if ( tang_flag == 0 ) {
         //residual
@@ -1069,7 +1056,7 @@ BrickUP::formResidAndTangent( int tang_flag )
             for ( p = 0; p < ndf; p++ )  {
                for ( q = 0; q < ndf; q++ )
                   stiff( jj+p, kk+q ) += stiffJK( p, q ) ;
-            } //end for p
+            } 
 
             kk += ndff ;
           } // end for k loop

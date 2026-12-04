@@ -59,12 +59,12 @@ public:
     int formEleTangent(FE_Element *theEle);
     int formNodTangent(DOF_Group *theDof);        
     
-    int domainChanged(void);    
+    int domainChanged();    
     int newStep(double deltaT);    
-    int revertToLastStep(void);        
+    int revertToLastStep();        
     int update(const Vector &deltaU);
 
-    const Vector &getVel(void);
+    const Vector &getVel();
 
     void Print(OPS_Stream &s, int flag = 0);        
     

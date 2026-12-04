@@ -52,7 +52,8 @@ class HingeMidpointBeamIntegration : public BeamIntegration
   void getSectionLocations(int numSections, double L, double *xi) const;
   void getSectionWeights(int numSections, double L, double *wt) const;
   
-  BeamIntegration *getCopy(void);
+  BeamIntegration *getCopy();
+  const char *getClassType() const override {return "HingeMidpoint";}
 
   int sendSelf(int cTag, Channel &theChannel);
   int recvSelf(int cTag, Channel &theChannel, FEM_ObjectBroker &theBroker);
@@ -61,7 +62,7 @@ class HingeMidpointBeamIntegration : public BeamIntegration
   int updateParameter(int parameterID, Information &info);
   int activateParameter(int parameterID);
 
-  void Print(OPS_Stream &s, int flag = 0);
+  void Print(OPS_Stream &s, int flag);
 
   void getLocationsDeriv(int nIP, double L, double dLdh, double *dptsdh);
   void getWeightsDeriv(int nIP, double L, double dLdh, double *dwtsdh);

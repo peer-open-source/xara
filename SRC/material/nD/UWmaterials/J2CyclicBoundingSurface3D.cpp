@@ -25,13 +25,15 @@
 //
 // Description: This file contains the implementation of the J2CyclicBoundingSurface3D class.
 #include "J2CyclicBoundingSurface3D.h"
-
-
+#include <stdio.h>
+#include <stdlib.h>
+#include <math.h>
+#include <MaterialResponse.h>
 
 #include <elementAPI.h>
-
 void * OPS_ADD_RUNTIME_VPV(OPS_J2CyclicBoundingSurfaceMaterial)
 {
+    // nDmaterial J2CyclicBoundingSurface $tag $G $K $Su $Den $h $m $h0 $chi $beta
     int numdata = OPS_GetNumRemainingInputArgs();
 
     if (numdata < 10) {
@@ -41,7 +43,6 @@ void * OPS_ADD_RUNTIME_VPV(OPS_J2CyclicBoundingSurfaceMaterial)
     }
 
     int tag;
-
     numdata = 1;
     if (OPS_GetIntInput(&numdata, &tag) < 0) {
         opserr << "WARNING invalid tag\n";
@@ -63,20 +64,13 @@ void * OPS_ADD_RUNTIME_VPV(OPS_J2CyclicBoundingSurfaceMaterial)
 }
 
 
-Matrix J2CyclicBoundingSurface3D::tangent(3, 3);
-
-
 // full constructor
 J2CyclicBoundingSurface3D::J2CyclicBoundingSurface3D( int tag, double G, double K, double su, double rho, double h, double m, double h0, double chi, double beta)
-    :J2CyclicBoundingSurface (tag, ND_TAG_J2CyclicBoundingSurface3D, G, K, su, rho, h, m, h0, chi, beta)
+: J2CyclicBoundingSurface(tag, ND_TAG_J2CyclicBoundingSurface3D, G, K, su, rho, h, m, h0, chi, beta)
 {
+
 }
 
-// null constructor
-J2CyclicBoundingSurface3D::J2CyclicBoundingSurface3D()
-  : J2CyclicBoundingSurface()
-{  
-}
 
 // destructor
 J2CyclicBoundingSurface3D::~J2CyclicBoundingSurface3D()
@@ -87,10 +81,8 @@ J2CyclicBoundingSurface3D::~J2CyclicBoundingSurface3D()
 NDMaterial* 
 J2CyclicBoundingSurface3D::getCopy()
 {
-    J2CyclicBoundingSurface3D *clone = new J2CyclicBoundingSurface3D(this->getTag(), 
+    return new J2CyclicBoundingSurface3D(this->getTag(), 
                         m_shear, m_bulk, m_su, m_density, m_h_par, m_m_par, m_h0_par, m_chi, m_beta);
-    // *clone = *this;
-    return clone;
 }
 
 // send back type of material
@@ -114,9 +106,7 @@ J2CyclicBoundingSurface3D::setTrialStrain(const Vector &strain_from_element)
     for (int i = 0; i < 6; ++i)
         m_strain_np1(i) = strain_from_element(i);
     // m_strain_np1 = strain_from_element;
-    this->integrate();
-
-    return 0;
+    return this->integrate();
 }
 
 // unused trial strain functions
@@ -125,12 +115,10 @@ J2CyclicBoundingSurface3D::setTrialStrain(const Vector &v, const Vector &r)
 {
     m_strainRate_n1 = r;
     m_strain_np1 = v;
-    this->integrate();
-
-    return 0;
+    return this->integrate();
 }
 
-// send back the strain
+
 const Vector& 
 J2CyclicBoundingSurface3D::getStrain()
 {
@@ -148,16 +136,38 @@ J2CyclicBoundingSurface3D::getStress()
     return return_vector;
 }
 
-// send back the tangent 
+
 const Matrix& 
 J2CyclicBoundingSurface3D::getTangent()
 {
-    return calcTangent();
+  return calcTangent();
 } 
 
-// send back the tangent 
+
 const Matrix& 
 J2CyclicBoundingSurface3D::getInitialTangent()
 {
-    return m_Ce;
+  return m_Ce;
+}
+
+
+Response*
+J2CyclicBoundingSurface3D::setResponse(const char **argv, int argc, OPS_Stream &theOutput)
+{
+  if (strcmp(argv[0],"voigt_stress") == 0)
+    return new MaterialResponse(this, 40, this->getStress());
+
+  else
+    return this->NDMaterial::setResponse(argv, argc, theOutput);
+}
+
+int
+J2CyclicBoundingSurface3D::getResponse(int responseID, Information &info)
+{
+  switch (responseID) {
+  case 40:
+    return info.setVector(this->getStress());
+  default:
+    return this->NDMaterial::getResponse(responseID, info);
+  }
 }

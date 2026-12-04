@@ -25,9 +25,7 @@
 // Description: This file contains the class definition for FilePlotter.
 // A FilePlotter will create a line graph using xy points found in a file.
 //
-#ifndef FilePlotter_h
-#define FilePlotter_h
-
+#pragma once
 #include <Recorder.h>
 
 class Renderer;
@@ -36,49 +34,25 @@ class ID;
 
 class FilePlotter : public Recorder
 {
-  public:
-    FilePlotter(const char *fileName,
-		const char *windowTitle, 
-		int xLoc, int yLoc, int width, int height, double dT);
+public:
+  FilePlotter(const char *fileName,
+  const char *windowTitle, 
+  int xLoc, int yLoc, int width, int height, double dT);
 
-    FilePlotter(const char *fileName1,
-		const char *fileName2,
-		const char *windowTitle, 
-		int xLoc, int yLoc, int width, int height, double dT);
-    
-    ~FilePlotter();    
+  FilePlotter(const char *fileName1,
+  const char *fileName2,
+  const char *windowTitle, 
+  int xLoc, int yLoc, int width, int height, double dT);
+  
+  ~FilePlotter();
 
-    int plotFile();
-    int plotFiles();
+  int plotFile();
+  int plotFiles();
 
-    int record(int commitTag, double timeStamp);
-    int playback(int commitTag);
-    int restart(void);    
+  int record(int commitTag, double timeStamp);
+  int playback(int commitTag);
+  int restart();    
 
-    int setFile(char *newFile);
-    int setCol(const ID &theCols);
-
-  private:
-    ColorMap *theMap;
-    Renderer *theRenderer;
-    ID *cols;
-    char *fileName1;
-    char *fileName2;
-    
-    double deltaT;
-    double nextTimeStampToRecord;    
-
-    Vector *data1a;
-    Vector *data1b;
-    Vector *data2a;
-    Vector *data2b;
+  int setFile(char *newFile);
+  int setCol(const ID &);
 };
-
-#endif
-
-
-
-
-
-
-

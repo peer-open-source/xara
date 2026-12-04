@@ -34,6 +34,7 @@
 #include <Isometry/SphericalIsometry.h>
 #include <Isometry/IdentityIsometry.h>
 #if 0
+#include <Isometry/LinearRankin.h>
 #include <Isometry/Crisfield06.h>
 #endif 
 
@@ -64,19 +65,21 @@ public:
     FrameTransformBuilder(int ndm, int tag, TransformType type, const char *n) 
     : ndm(ndm), 
       TaggedObject(tag), 
-      vz{{0, 0, 0}}, offsets{},
+      vz{{0, 0, 0}}, 
+      offsets{},
       offset_flags(0),
       type(type)
     {
       snprintf(name, sizeof(name), "%s", n);
-      // offset_flags |= LogIter;
     }
 
     virtual ~FrameTransformBuilder() {}
 
     template<int nn, int ndf>
     FrameTransform<nn, ndf> *
-    create(int flags = 0, Rotations::Parameters rotation_type = Rotations::Parameters::None)
+    create(int flags = 0,
+           Rotations::Parameters rotation_type = Rotations::Parameters::None
+    )
     {
 
       int c_flags = offset_flags;
@@ -101,8 +104,11 @@ public:
         case TransformType::Linear_O3:
           return new LinearFrameTransf<nn, ndf> (tag, vz, offset_array, c_flags);
         case TransformType::LinearIsometric_X1:
+#if 0
+          return new EuclidFrameTransf<nn, ndf, LinearRankin<nn>> (tag, vz, offset_array, c_flags, rotation_type);
+#else 
           return new EuclidFrameTransf<nn, ndf, LinearIsometry<nn>> (tag, vz, offset_array, c_flags);
-
+#endif
         case TransformType::PDelta_O3:
         case TransformType::PDelta_X1: {
           bool ctan = (type == TransformType::PDelta_O3) ? false : true;
@@ -113,7 +119,7 @@ public:
           if constexpr (ndf == 6 && nn==2)
             return new SouzaFrameTransf<nn, ndf> (tag, vz, offset_array, c_flags);
           else 
-            return new EuclidFrameTransf<nn, ndf, CrisfieldIsometry<nn,false>> (tag, vz, offset_array, c_flags);
+            return new EuclidFrameTransf<nn, ndf, CrisfieldIsometry<nn,false>> (tag, vz, offset_array, c_flags, rotation_type);
 
         case TransformType::Corotational02_X1:
           return new EuclidFrameTransf<nn, ndf, RankinIsometry<nn>> (tag, vz, offset_array, c_flags);
@@ -123,6 +129,10 @@ public:
           return new EuclidFrameTransf<nn, ndf, CrisfieldIsometry<nn,true>> (tag, vz, offset_array, c_flags);
         case TransformType::Corotational05_X1:
           return new EuclidFrameTransf<nn, ndf, CrisfieldIsometry<nn,false>> (tag, vz, offset_array, c_flags);
+#if 0
+        case TransformType::Corotational06_X1:
+          return new EuclidFrameTransf<nn, ndf, Crisfield06<nn>> (tag, vz, offset_array, c_flags);
+#endif
         case TransformType::Spherical_X1:
           return new EuclidFrameTransf<nn, ndf, SphericalIsometry<nn>> (tag, vz, offset_array, c_flags);
         case TransformType::Identity_X1:
@@ -130,58 +140,12 @@ public:
         default:
           return nullptr;
       }
-#if 0
-      if (strstr(name, "Linear") != nullptr) {
-        return new LinearFrameTransf<nn, ndf> (tag, vz, offset_array, c_flags);
-      }
-      else if (strcmp(name, "Corotational") == 0 || strcmp(name, "Corotational01") == 0) {
-        if constexpr (ndf == 6 && nn==2)
-          return new SouzaFrameTransf<nn, ndf> (tag, vz, offset_array, c_flags);
-        else 
-          return new EuclidFrameTransf<nn, ndf, CrisfieldIsometry<nn,false>> (tag, vz, offset_array, c_flags);
-      }
-
-      else if (strstr(name, "PDelta") != nullptr) {
-        bool ctan = false;
-        if (strcmp(name, "PDelta02") == 0 || getenv("CTAN"))
-          ctan = true;
-        if constexpr (nn == 2)
-          return new PDeltaFrameTransf<nn, ndf> (tag, vz, offset_array, c_flags, ctan);
-        else {
-          opserr << OpenSees::PromptValueError 
-                 << "PDelta formulation only implemented for 2-node elements."
-                 << OpenSees::SignalMessageEnd;
-          return nullptr;
-        }
-      }
-
-      else if (strcmp(name, "Corotational02") == 0)
-      {
-        return new EuclidFrameTransf<nn, ndf, RankinIsometry<nn>> (tag, vz, offset_array, c_flags);
-      }
-      else if (strcmp(name, "Corotational03") == 0)
-        return new EuclidFrameTransf<nn, ndf, BattiniIsometry<nn>> (tag, vz, offset_array, c_flags);
-
-      else if (strcmp(name, "Corotational04") == 0)
-        return new EuclidFrameTransf<nn, ndf, CrisfieldIsometry<nn,true>> (tag, vz, offset_array, c_flags);
-
-      else if (strcmp(name, "Corotational05") == 0)
-        return new EuclidFrameTransf<nn, ndf, CrisfieldIsometry<nn,false>> (tag, vz, offset_array, c_flags);
-#if 1
-      else if (strcmp(name, "Corotational06") == 0)
-        return new EuclidFrameTransf<nn, ndf, Crisfield06<nn>> (tag, vz, offset_array, c_flags);
-#endif
-      else if (strcmp(name, "Spherical") == 0)
-        return new EuclidFrameTransf<nn, ndf, SphericalIsometry<nn>> (tag, vz, offset_array, c_flags);
-
-      else if (strcmp(name, "Identity") == 0)
-        return new EuclidFrameTransf<nn, ndf, IdentityIsometry<nn>> (tag, vz, offset_array, c_flags);
-
-      return nullptr;
-#endif
     }
-    virtual void 
-    Print(OPS_Stream&s, int flag) {
+
+
+    void 
+    Print(OPS_Stream&s, int flag) override
+    {
       if (flag == OPS_PRINT_PRINTMODEL_JSON) {
         s << OPS_PRINT_JSON_MATE_INDENT << "{";
         s << "\"name\": " << this->getTag() << ", ";

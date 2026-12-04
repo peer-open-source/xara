@@ -33,7 +33,7 @@
 
 
 int
-sensNodeDisp(ClientData clientData, Tcl_Interp *interp, Tcl_Size argc,
+sensNodeDisp(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
              TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
@@ -86,7 +86,7 @@ sensNodeDisp(ClientData clientData, Tcl_Interp *interp, Tcl_Size argc,
 }
 
 int
-sensNodeVel(ClientData clientData, Tcl_Interp *interp, int argc,
+sensNodeVel(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
             TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
@@ -138,7 +138,7 @@ sensNodeVel(ClientData clientData, Tcl_Interp *interp, int argc,
 }
 
 int
-sensNodeAccel(ClientData clientData, Tcl_Interp *interp, int argc,
+sensNodeAccel(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
               TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
@@ -192,7 +192,7 @@ sensNodeAccel(ClientData clientData, Tcl_Interp *interp, int argc,
 }
 
 int
-sensNodePressure(ClientData clientData, Tcl_Interp *interp, int argc,
+sensNodePressure(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
                  TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
@@ -243,7 +243,7 @@ sensNodePressure(ClientData clientData, Tcl_Interp *interp, int argc,
 }
 
 int
-sensSectionForce(ClientData clientData, Tcl_Interp *interp, int argc,
+sensSectionForce(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
                  TCL_Char ** const argv)
 {
 

@@ -1,6 +1,15 @@
 //===----------------------------------------------------------------------===//
 //
-//        OpenSees - Open System for Earthquake Engineering Simulation
+//                                   xara
+//                              https://xara.so
+//
+//===----------------------------------------------------------------------===//
+//
+// Copyright (c) 2025, Claudio M. Perez
+// All rights reserved.  No warranty, explicit or implicit, is provided.
+//
+// This source code is licensed under the BSD 2-Clause License.
+// See LICENSE file or https://opensource.org/licenses/BSD-2-Clause
 //
 //===----------------------------------------------------------------------===//
 //
@@ -39,11 +48,12 @@
 using namespace OpenSees;
 
 int
-ParseLinkAxes(Tcl_Interp *interp, Tcl_Size argc, TCL_Char ** const argv, 
+ParseLinkAxes(Tcl_Interp *interp, ArgSize argc, TCL_Char ** const argv, 
               int ndm, const Vector3D& dx, Matrix3D& R);
-            
+
+
 int
-TclCommand_addZeroLength(ClientData clientData, Tcl_Interp *interp, Tcl_Size argc,
+TclCommand_addZeroLength(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
                               TCL_Char ** const argv)
 {
   ModelRegistry* builder = (ModelRegistry*)clientData;
@@ -164,10 +174,7 @@ TclCommand_addZeroLength(ClientData clientData, Tcl_Interp *interp, Tcl_Size arg
 
   //   // read the material tag
   //   if (Tcl_GetInt(interp, argv[argi], &matID) != TCL_OK) {
-  //     opserr << "WARNING invalid matID " << argv[argi]
-  //            << "- element ZeroLength eleTag? iNode? jNode? "
-  //            << "-mat matID1? ... -dir dirMat1? .. "
-  //            << "<-orient x1? x2? x3? y1? y2? y3?>\n";
+  //     opserr << "WARNING invalid material tag " << argv[argi] << "\n";
   //     delete[] theMats;
   //     return TCL_ERROR;
   //   } 
@@ -661,7 +668,7 @@ TclCommand_addZeroLengthContact2D(ClientData clientData, Tcl_Interp *interp,
 
 int
 TclCommand_addZeroLengthContact3D(ClientData clientData, Tcl_Interp *interp,
-                                       int argc, TCL_Char ** const argv)
+                                  ArgSize argc, TCL_Char ** const argv)
 {
   ModelRegistry* builder = (ModelRegistry*)clientData;
   Domain* domain = builder->getDomain();

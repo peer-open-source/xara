@@ -36,174 +36,17 @@
 
 #include "GradientInelasticBeamColumn2d.h"
 
-#include <elementAPI.h>
 #include <Domain.h>
 #include <Node.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <Information.h>
 #include <ElementResponse.h>
 
-#include <NewtonCotesBeamIntegration.h>
-#include <TrapezoidalBeamIntegration.h>
-#include <SimpsonBeamIntegration.h>
-#include <LobattoBeamIntegration.h>
-#include <LegendreBeamIntegration.h>
 
-#include <iostream>
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
 #include <float.h>
 
-// Method to Read Command Arguments
-void * OPS_ADD_RUNTIME_VPV(OPS_GradientInelasticBeamColumn2d)
-{
-	// Necessary Arguments
-	if (OPS_GetNumRemainingInputArgs() < 8) {
-		opserr << "WARNING! gradientInelasticBeamColumn2d - insufficient arguments\n" <<
-			"         Want: eleTag? iNode? jNode? transfTag? integrationTag? lambda1? lambda2? lc?\n" <<
-			"         <-constH> <-iter maxIter? minTol? maxTol?> <-corControl maxEpsInc? maxPhiInc?>\n";
-		return 0;
-	}
-
-	int ndm = OPS_GetNDM();
-	int ndf = OPS_GetNDF();
-	if (ndm != 2 || ndf != 3) {
-		opserr << "WARNING! gradientInelasticBeamColumn2d - ndm must be 2 and ndf must be 3\n";
-		return 0;
-	}
-
-	// inputs: 
-	int iData[5];
-	int numData = 5;
-	if (OPS_GetIntInput(&numData, &iData[0]) < 0) {
-		opserr << "WARNING! gradientInelasticBeamColumn2d - invalid input tags\n";
-		return 0;
-	}
-
-	int eleTag = iData[0];
-	int nodeTagI = iData[1];
-	int nodeTagJ = iData[2];
-	int transfTag = iData[3];
-	int integrTag = iData[4];
-
-	double ddata[3];
-	numData = 3;
-	if (OPS_GetDoubleInput(&numData, ddata) < 0) {
-		opserr << "WARNING! gradientInelasticBeamColumn2d - invalid double input\n";
-		return 0;
-	}
-
-	double lam1 = ddata[0];
-	double lam2 = ddata[1];
-	double lc = ddata[2];
-	
-	// Optional Arguments
-	int maxIter = 50;
-	double minTol = 1E-10, maxTol = 1E-8;
-	bool correctionControl = false;
-	bool constH = false;
-	double maxEpsInc = 0.0, maxPhiInc = 0.0;
-
-	numData = 1;
-	while (OPS_GetNumRemainingInputArgs() > 0) {
-		const char* word = OPS_GetString();
-
-		if (strcmp(word, "-constH") == 0)
-			constH = true;
-		else if (strcmp(word, "-iter") == 0) {
-			if (OPS_GetNumRemainingInputArgs() > 2) {
-				if (OPS_GetIntInput(&numData, &maxIter) < 0) {
-					opserr << "WARNING! gradientInelasticBeamColumn2d - invalid maxIter\n";
-					return 0;
-				}
-				if (OPS_GetDoubleInput(&numData, &minTol) < 0) {
-					opserr << "WARNING! gradientInelasticBeamColumn2d - invalid minTol\n";
-					return 0;
-				}
-				if (OPS_GetDoubleInput(&numData, &maxTol) < 0) {
-					opserr << "WARNING! gradientInelasticBeamColumn2d - invalid maxTol\n";
-					return 0;
-				}
-			}
-			else {
-				opserr << "WARNING! gradientInelasticBeamColumn2d - need maxIter? minTol? maxTol? after -iter \n";
-				return 0;
-			}
-		}
-		else if (strcmp(word, "-corControl") == 0) {
-			correctionControl = true;
-
-			if (OPS_GetNumRemainingInputArgs() > 1) {
-				if (OPS_GetDoubleInput(&numData, &maxEpsInc) < 0) {
-					opserr << "WARNING! gradientInelasticBeamColumn2d - invalid maxEpsInc\n";
-					return 0;
-				}
-				if (OPS_GetDoubleInput(&numData, &maxPhiInc) < 0) {
-					opserr << "WARNING! gradientInelasticBeamColumn2d - invalid maxPhiInc\n";
-					return 0;
-				}
-			}
-			else
-				opserr << "WARNING! gradientInelasticBeamColumn2d - no max. correction increments set\n" <<
-				"         -> setting them automatically|\n";
-		}
-	}
-
-	// check transf
-	CrdTransf* theTransf = G3_getSafeBuilder(rt)->getTypedObject<CrdTransf>(transfTag);
-	if (theTransf == 0) {
-		return 0;
-	}
-
-	// check beam integrataion
-	BeamIntegrationRule* theRule = G3_getSafeBuilder(rt)->getTypedObject<BeamIntegrationRule>(integrTag);
-	if (theRule == 0) {
-		return 0;
-	}
-
-	BeamIntegration* beamIntegr = theRule->getBeamIntegration();
-	if (beamIntegr == 0) {
-		opserr << "WARNING! gradientInelasticBeamColumn2d - failed to create beam integration\n";
-		return 0;
-	}
-
-	// check sections
-	const ID& secTags = theRule->getSectionTags();
-	int numIntegrPoints = secTags.Size();
-
-	for (int i = 2; i < numIntegrPoints; i++) {
-		if (secTags(i) != secTags(i - 1)) {
-			opserr << "WARNING! gradientInelasticBeamColumn2d - internal integration points should have identical tags\n"
-				<< "continued using section tag of integration point 2 for all internal integration points\n";
-			return 0;
-		}
-	}
-
-	SectionForceDeformation* endSection1 = OPS_getSectionForceDeformation(secTags(0));
-	if (!endSection1) {
-		opserr << "WARNING! gradientInelasticBeamColumn2d - section with tag " << secTags(0) << " not found\n";
-		return 0;
-	}
-
-	SectionForceDeformation* intSection = OPS_getSectionForceDeformation(secTags(1));
-	if (!intSection) {
-		opserr << "WARNING! gradientInelasticBeamColumn2d - section with tag " << secTags(1) << " not found\n";
-		return 0;
-	}
-
-	SectionForceDeformation* endSection2 = OPS_getSectionForceDeformation(secTags(numIntegrPoints - 1));
-	if (!endSection2) {
-		opserr << "WARNING! gradientInelasticBeamColumn2d - section with tag " << secTags(numIntegrPoints - 1) << " not found\n";
-		return 0;
-	}
-
-	Element* theEle = new GradientInelasticBeamColumn2d(eleTag, nodeTagI, nodeTagJ, numIntegrPoints, &endSection1, &intSection, &endSection2,
-		lam1, lam2, *beamIntegr, *theTransf, lc, minTol, maxTol, maxIter, constH, correctionControl, maxEpsInc, maxPhiInc);
-
-	return theEle;
-}
 
 // Initialize Class Wide Variables
 Matrix GradientInelasticBeamColumn2d::theMatrix(6, 6);
@@ -216,7 +59,8 @@ GradientInelasticBeamColumn2d::GradientInelasticBeamColumn2d(int tag, int nodeI,
 	double minTolerance, double maxTolerance, int maxNumIters,
 	bool constH,
 	bool corControl, double maxEps, double maxPhi)
-	: Element(tag, ELE_TAG_GradientInelasticBeamColumn2d), connectedExternalNodes(2),
+	: Element(tag, ELE_TAG_GradientInelasticBeamColumn2d), 
+	connectedExternalNodes(2),
 	numSections(numSec), sections(0),
 	beamIntegr(0), crdTransf(0), lc(LC),
 	maxIters(maxNumIters), minTol(minTolerance), maxTol(maxTolerance), 
@@ -246,7 +90,7 @@ GradientInelasticBeamColumn2d::GradientInelasticBeamColumn2d(int tag, int nodeI,
 
 	// Get Copy of Sections
 	if (!endSec1) {
-		opserr << "ERROR! GradientInelasticBeamColumn2d::GradientInelasticBeamColumn2d() - element: " << this->getTag() << " - invalid first section pointer\n";
+		opserr << "ERROR! element: " << this->getTag() << " - invalid first section pointer\n";
 		exit(-1);
 	}
 
@@ -456,7 +300,7 @@ GradientInelasticBeamColumn2d::setDomain(Domain *theDomain)
 		theNodes[0] = 0;
 		theNodes[1] = 0;
 
-		opserr << "ERROR! GradientInelasticBeamColumn2d::setDomain() - element: " << this->getTag() << " - the domain is null\n";
+		opserr << "ERROR! element: " << this->getTag() << " - the domain is null\n";
 		exit(0);
 	}
 
@@ -468,12 +312,12 @@ GradientInelasticBeamColumn2d::setDomain(Domain *theDomain)
 	theNodes[1] = theDomain->getNode(Nd2);
 
 	if (!theNodes[0]) {
-		opserr << "ERROR! GradientInelasticBeamColumn2d::setDomain() - element: " << this->getTag() << " - node " << Nd1 << " does not exist in the domain\n";
+		opserr << "ERROR! element: " << this->getTag() << " - node " << Nd1 << " does not exist in the domain\n";
 		exit(0);
 	}
 
 	if (!theNodes[1]) {
-		opserr << "ERROR! GradientInelasticBeamColumn2d::setDomain() - element: " << this->getTag() << " - node " << Nd2 << " does not exist in the domain\n";
+		opserr << "ERROR! element: " << this->getTag() << " - node " << Nd2 << " does not exist in the domain\n";
 		exit(0);
 	}
 
@@ -486,12 +330,12 @@ GradientInelasticBeamColumn2d::setDomain(Domain *theDomain)
 	int dofNd2 = theNodes[1]->getNumberDOF();
 
 	if (dofNd1 != 3) {
-		opserr << "ERROR! GradientInelasticBeamColumn2d::setDomain() - element: " << this->getTag() << " - node " << Nd1 << " has incorrect number of DOFs (not 3)\n";
+		opserr << "ERROR! element: " << this->getTag() << " - node " << Nd1 << " has incorrect number of DOFs (not 3)\n";
 		exit(0);
 	}
 
 	if (dofNd2 != 3) {
-		opserr << "ERROR! GradientInelasticBeamColumn2d::setDomain() - element: " << this->getTag() << " - node " << Nd2 << " has incorrect number of DOFs (not 3)\n";
+		opserr << "ERROR! element: " << this->getTag() << " - node " << Nd2 << " has incorrect number of DOFs (not 3)\n";
 		exit(0);
 	}
 
@@ -736,32 +580,32 @@ GradientInelasticBeamColumn2d::setDomain(Domain *theDomain)
 
 // Definition of Methods Dealing with Nodes Information
 int
-GradientInelasticBeamColumn2d::getNumExternalNodes(void) const
+GradientInelasticBeamColumn2d::getNumExternalNodes() const
 {
 	return 2;
 }
 
 const ID &
-GradientInelasticBeamColumn2d::getExternalNodes(void)
+GradientInelasticBeamColumn2d::getExternalNodes()
 {
 	return connectedExternalNodes;
 }
 
 Node **
-GradientInelasticBeamColumn2d::getNodePtrs(void)
+GradientInelasticBeamColumn2d::getNodePtrs()
 {
 	return theNodes;
 }
 
 int
-GradientInelasticBeamColumn2d::getNumDOF(void)
+GradientInelasticBeamColumn2d::getNumDOF()
 {
 	return 6;
 }
 
 // Definition of Methods Dealing with Element's State
 int
-GradientInelasticBeamColumn2d::commitState(void)
+GradientInelasticBeamColumn2d::commitState()
 {
 	int err = 0;
 
@@ -817,7 +661,7 @@ GradientInelasticBeamColumn2d::commitState(void)
 }
 
 int
-GradientInelasticBeamColumn2d::revertToLastCommit(void)
+GradientInelasticBeamColumn2d::revertToLastCommit()
 {
 	int err = 0;
 
@@ -851,7 +695,7 @@ GradientInelasticBeamColumn2d::revertToLastCommit(void)
 }
 
 int
-GradientInelasticBeamColumn2d::revertToStart(void)
+GradientInelasticBeamColumn2d::revertToStart()
 {
 	int err = 0;
 
@@ -950,7 +794,7 @@ GradientInelasticBeamColumn2d::assembleVector(Vector &A, const Vector &B, int ro
 
 // Definition of Method to Solve for Nodal Forces
 int
-GradientInelasticBeamColumn2d::update(void)
+GradientInelasticBeamColumn2d::update()
 {
 	totStrIterNo++;
 
@@ -1274,7 +1118,7 @@ GradientInelasticBeamColumn2d::fConvergence(const int &iter, const Vector &Qt, V
 
 // Definition of Methods Used to Determine Stiffness Matrices and Mass Matrix
 const Matrix &
-GradientInelasticBeamColumn2d::getBasicStiff(void)
+GradientInelasticBeamColumn2d::getBasicStiff()
 {
 	// Determine Element Stiffness Matrix in Basic System
 	Matrix K_ms(numSections * secOrder, numSections * secOrder);
@@ -1301,14 +1145,14 @@ GradientInelasticBeamColumn2d::getBasicStiff(void)
 }
 
 const Matrix &
-GradientInelasticBeamColumn2d::getTangentStiff(void)
+GradientInelasticBeamColumn2d::getTangentStiff()
 {
 	crdTransf->update();
 	return crdTransf->getGlobalStiffMatrix(this->getBasicStiff(), Q);
 }
 
 const Matrix &
-GradientInelasticBeamColumn2d::getInitialBasicStiff(void)
+GradientInelasticBeamColumn2d::getInitialBasicStiff()
 {
 	// Determine Sections Initial Stiffness Matrices
 	Matrix K_ms_init(numSections * secOrder, numSections * secOrder);
@@ -1332,7 +1176,7 @@ GradientInelasticBeamColumn2d::getInitialBasicStiff(void)
 }
 
 const Matrix &
-GradientInelasticBeamColumn2d::getInitialStiff(void)
+GradientInelasticBeamColumn2d::getInitialStiff()
 {
 	// Check for Quick Return
 	if (K0 != 0)
@@ -1345,7 +1189,7 @@ GradientInelasticBeamColumn2d::getInitialStiff(void)
 }
 
 const Matrix &
-GradientInelasticBeamColumn2d::getMass(void)
+GradientInelasticBeamColumn2d::getMass()
 {
 	theMatrix.Zero();
 
@@ -1354,7 +1198,7 @@ GradientInelasticBeamColumn2d::getMass(void)
 
 // Definition of Methods to Get Forces
 const Vector &
-GradientInelasticBeamColumn2d::getResistingForce(void)
+GradientInelasticBeamColumn2d::getResistingForce()
 {
 	double Q0[3];
 	Vector Q0Vec(Q0, 3);
@@ -1541,21 +1385,4 @@ GradientInelasticBeamColumn2d::getResponse(int responseID, Information &eleInfo)
 	default:
 		return -1;
 	}
-}
-
-
-
-// Definition of Methods Dealing with Parallel Processing
-int
-GradientInelasticBeamColumn2d::sendSelf(int commitTag, Channel &theChannel)
-{
-	opserr << "WARNING! GradientInelasticBeamColumn2d::sendSelf() - element: " << this->getTag() << " - incapable of parallel processing\n";
-	return -1;
-}
-
-int
-GradientInelasticBeamColumn2d::recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker)
-{
-	opserr << "WARNING! GradientInelasticBeamColumn2d::recvSelf() - element: " << this->getTag() << " - incapable of parallel processing\n";
-	return -1;
 }

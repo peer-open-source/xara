@@ -35,15 +35,15 @@ Tensor ElasticCrossAnisotropic::Dt(4, def_dim_4, 0.0 );
 stresstensor ElasticCrossAnisotropic::Stress;
 
 
-///////////////////////////////////////////////////////////////////////////////
+
 ElasticCrossAnisotropic::ElasticCrossAnisotropic(int tag, 
                                                  double Ehp, 
                                                  double Evp, 
                                                  double nuhvp, 
                                                  double nuhhp, 
                                                  double Ghvp, 
-                                                 double rhop):
-NDMaterial(tag, ND_TAG_ElasticCrossAnisotropic3D),
+                                                 double rhop)
+ : NDMaterial(tag, ND_TAG_ElasticCrossAnisotropic3D),
 Eh(Ehp), 
 Ev(Evp), 
 nuhv(nuhvp),
@@ -54,22 +54,23 @@ rho(rhop)
 
 }
 
-///////////////////////////////////////////////////////////////////////////////
+
 ElasticCrossAnisotropic::ElasticCrossAnisotropic()
 {
 
 }
 
-///////////////////////////////////////////////////////////////////////////////
-ElasticCrossAnisotropic::~ElasticCrossAnisotropic ()
+
+ElasticCrossAnisotropic::~ElasticCrossAnisotropic()
 {
 
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-double ElasticCrossAnisotropic::getrho()
+double
+ElasticCrossAnisotropic::getRho()
 {
-	return rho;
+  return rho;
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -98,7 +99,7 @@ ElasticCrossAnisotropic::getMatParameter(int MatParameterID)
 
 ///////////////////////////////////////////////////////////////////////////////
 NDMaterial* 
-ElasticCrossAnisotropic::getCopy (const char *type)
+ElasticCrossAnisotropic::getCopy(const char *type)
 {
     if (strcmp(type,"ThreeDimensional") == 0) {
       ElasticCrossAnisotropic *theModel;
@@ -263,19 +264,6 @@ ElasticCrossAnisotropic::getType() const
 	return "ThreeDimensional";
 }
 
-int
-ElasticCrossAnisotropic::sendSelf(int commitTag, Channel &theChannel)
-{
-	// Need work here.
-	return 0;
-}
-
-int
-ElasticCrossAnisotropic::recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker)
-{
-	// Need work here.
-	return 0;
-}
 
 void
 ElasticCrossAnisotropic::Print (OPS_Stream &s, int flag)

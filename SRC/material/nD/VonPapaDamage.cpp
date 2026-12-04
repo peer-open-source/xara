@@ -12,59 +12,25 @@
 ** redistribution,  and for a DISCLAIMER OF ALL WARRANTIES.           **
 **                                                                    **
 ** ****************************************************************** */
+//
+// Model is likely due to Van Paepegem.
+//
+//
 
-// $Revision: 1.7 $
-// $Date: 2008-10-20 22:23:03 $
-// $Source: /usr/local/cvs/OpenSees/SRC/material/nD/VonPapaDamage.cpp,v $
-
-// Written: Ed "C++" Love
-//
-// VonPapaDamage isotropic hardening material class
-//
-//  Elastic Model
-//  sigma = K*trace(epsilion_elastic) + (2*G)*dev(epsilon_elastic)
-//
-//  Yield Function
-//  phi(sigma,q) = || dev(sigma) ||  - sqrt(2/3)*q(xi)
-//
-//  Saturation Isotropic Hardening with linear term
-//  q(xi) = simga_infty + (sigma_0 - sigma_infty)*exp(-delta*xi) + H*xi
-//
-//  Flow Rules
-//  \dot{epsilon_p} =  gamma * d_phi/d_sigma
-//  \dot{xi}        = -gamma * d_phi/d_q
-//
-//  Linear Viscosity
-//  gamma = phi / eta  ( if phi > 0 )
-//
-//  Backward Euler Integration Routine
-//  Yield condition enforced at time n+1
-//
-//  Send strains in following format :
-//
-//     strain_vec = {   eps_00
-//                      eps_11
-//                    2 eps_01   }   <--- note the 2
-//
-//  set eta := 0 for rate independent case
-//
+#include <stdlib.h>
+#include <math.h>
 #include <VonPapaDamage.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
-#include <elementAPI.h>
 #include <Response.h>
 #include <MaterialResponse.h>
-
-
 
 // Includes for general things (Felipe Elgueta)
 #include <algorithm>  // for "max" function
 #include <stdlib.h>
 #include <limits.h>
 
-// Vector VonPapaDamage :: strain_vec(3) ;
-Vector VonPapaDamage :: stress_vec(3) ;
-Matrix VonPapaDamage :: tangent_matrix(3, 3) ;
+// Vector VonPapaDamage::strain_vec(3) ;
+Vector VonPapaDamage::stress_vec(3) ;
+Matrix VonPapaDamage::tangent_matrix(3, 3) ;
 
 int VonPapaDamage::NVonPapaMaterials = 0;
 int VonPapaDamage::i_current_material_point = 0;
@@ -74,7 +40,8 @@ int VonPapaDamage::NJUMP = 0;
 
 
 
-void* OPS_VonPapaDamage(void)
+#include <elementAPI.h>
+void* OPS_VonPapaDamage()
 {
 
   opserr << "ndMaterial VonPapaDamage tag E1, E2, nu12, nu21, G12, rho, Xt ,Xc ,Yt ,Yc ,S  ,c1 ,c2 ,c3 ,c4 ,c5 ,c6 ,c7 ,c8 ,c9 , b \n";
@@ -130,33 +97,6 @@ void* OPS_VonPapaDamage(void)
   c9 = dData[19];
   b  = dData[20];
 
-  opserr << "Creating new VonPapaDamage with \n"
-         << "tag  = " << tag  << endln
-         << "E1   = " << E1   << endln
-         << "E2   = " << E2   << endln
-         << "nu12 = " << nu12 << endln
-         << "nu21 = " << nu21 << endln
-         << "G12  = " << G12  << endln
-         << "rho  = " << rho  << endln
-         << "Xt   = " << Xt   << endln
-         << "Xc   = " << Xc   << endln
-         << "Yt   = " << Yt   << endln
-         << "Yc   = " << Yc   << endln
-         << "S    = " << S    << endln
-         << "c1   = " << c1   << endln
-         << "c2   = " << c2   << endln
-         << "c3   = " << c3   << endln
-         << "c4   = " << c4   << endln
-         << "c5   = " << c5   << endln
-         << "c6   = " << c6   << endln
-         << "c7   = " << c7   << endln
-         << "c8   = " << c8   << endln
-         << "c9   = " << c9   << endln
-         << "b    = " << b    << endln << endln ;
-
-
-
-
   NDMaterial *theMaterial =  new VonPapaDamage (tag, E1, E2, nu12, nu21, G12, rho, Xt, Xc, Yt, Yc, S, c1, c2, c3, c4, c5, c6, c7, c8, c9, b);
 
   return theMaterial;
@@ -166,7 +106,7 @@ void* OPS_VonPapaDamage(void)
 
 
 
-VonPapaDamage ::  VonPapaDamage( ) :
+VonPapaDamage:: VonPapaDamage( ) :
   NDMaterial(0, ND_TAG_VonPapaDamage),
   strain_vec(3),
   E1(0),
@@ -184,7 +124,7 @@ VonPapaDamage ::  VonPapaDamage( ) :
 }
 
 
-//full constructor
+// full constructor
 VonPapaDamage ::
 VonPapaDamage(int tag,
               double E1_,
@@ -288,11 +228,12 @@ VonPapaDamage(int tag,
 
 
 //destructor
-VonPapaDamage :: ~VonPapaDamage( )
+VonPapaDamage::~VonPapaDamage( )
 {  }
 
 
-NDMaterial* VonPapaDamage :: getCopy( )
+NDMaterial*
+VonPapaDamage::getCopy()
 {
   VonPapaDamage  *clone;
   clone = new VonPapaDamage( ) ;   //new instance of this class
@@ -302,13 +243,13 @@ NDMaterial* VonPapaDamage :: getCopy( )
 
 
 //send back type of material
-const char* VonPapaDamage :: getType( ) const
+const char* VonPapaDamage::getType() const
 {
   return "OrthotropicPlaneStress" ;
 }
 
 
-int VonPapaDamage :: getOrder( ) const
+int VonPapaDamage::getOrder( ) const
 {
   return 3 ;
 }
@@ -321,10 +262,9 @@ VonPapaDamage::getRho( )
 }
 
 //get the strain and integrate plasticity equations
-int VonPapaDamage :: setTrialStrain( const Vector &strain_from_element )
+int 
+VonPapaDamage::setTrialStrain( const Vector &strain_from_element )
 {
-  // opserr << "VonPapaDamage :: setTrialStrain called!" << endln;
-  // opserr << "strain_from_element = " << strain_from_element << endln;
   strain_vec = strain_from_element;
 
   // Σ11 = max(abs(sigma11),Σ11);
@@ -335,20 +275,12 @@ int VonPapaDamage :: setTrialStrain( const Vector &strain_from_element )
   // advanceDamageState(100);
 
 
-  return 0 ;
+  return 0;
 }
 
-void VonPapaDamage :: resetMaxStress()
+void 
+VonPapaDamage::resetMaxStress()
 {
-
-  // opserr << "VonPapaDamage :: resetMaxStress called" << endln;
-
-  // opserr <<'deltaSigma1_t = '<< deltaSigma1_t  << endln;
-  // opserr <<'deltaSigma1_c = '<< deltaSigma1_c  << endln;
-  // opserr <<'deltaSigma2_t = '<< deltaSigma2_t  << endln;
-  // opserr <<'deltaSigma2_c = '<< deltaSigma2_c  << endln;
-  // opserr <<'deltaSigma12_t= '<< deltaSigma12_t << endln;
-  // opserr <<'deltaSigma12_c= '<< deltaSigma12_c << endln;
 
   // Resetting max stresses
   deltaSigma1_t  = 0.0;
@@ -372,32 +304,34 @@ void VonPapaDamage :: resetMaxStress()
 
 
 //unused trial strain functions
-int VonPapaDamage :: setTrialStrain( const Vector &v, const Vector &r )
+int VonPapaDamage::setTrialStrain( const Vector &v, const Vector &r )
 {
-  opserr << "VonPapaDamage :: setTrialStrain( const Vector &v, const Vector &r ) -- should not be used! \n";
-  return this->setTrialStrain( v ) ;
+  opserr << "VonPapaDamage::setTrialStrain( const Vector &v, const Vector &r ) -- should not be used! \n";
+  return this->setTrialStrain(v) ;
 }
 
-int VonPapaDamage :: setTrialStrainIncr( const Vector &v )
+int VonPapaDamage::setTrialStrainIncr( const Vector &v )
 {
-  opserr << "VonPapaDamage :: setTrialStrainIncr( const Vector &v ) -- should not be used! \n";
+  opserr << "VonPapaDamage::setTrialStrainIncr( const Vector &v ) -- should not be used! \n";
   return -1 ;
 }
 
-int VonPapaDamage :: setTrialStrainIncr( const Vector &v, const Vector &r )
+int VonPapaDamage::setTrialStrainIncr( const Vector &v, const Vector &r )
 {
-  opserr << "VonPapaDamage :: setTrialStrainIncr( const Vector &v, const Vector &r ) -- should not be used! \n";
+  opserr << "VonPapaDamage::setTrialStrainIncr( const Vector &v, const Vector &r ) -- should not be used! \n";
   return this->setTrialStrainIncr(v);
 }
 
 
-const Vector& VonPapaDamage :: getStrain( )
+const Vector&
+VonPapaDamage::getStrain()
 {
   return strain_vec ;
 }
 
 
-const Vector& VonPapaDamage :: getStress( )
+const Vector&
+VonPapaDamage::getStress()
 {
 
   stress_vec = this->getTangent() * strain_vec;
@@ -405,7 +339,8 @@ const Vector& VonPapaDamage :: getStress( )
   return stress_vec ;
 }
 
-const Matrix& VonPapaDamage :: getTangent( )
+const Matrix&
+VonPapaDamage::getTangent()
 {
   // matrix to tensor mapping
   //  Matrix      Tensor
@@ -435,7 +370,8 @@ const Matrix& VonPapaDamage :: getTangent( )
 }
 
 
-const Matrix& VonPapaDamage :: getInitialTangent( )
+const Matrix&
+VonPapaDamage::getInitialTangent( )
 {
   // matrix to tensor mapping
   //  Matrix      Tensor
@@ -446,13 +382,12 @@ const Matrix& VonPapaDamage :: getInitialTangent( )
   //
 
 
-  return this->getTangent() ;
+  return this->getTangent();
 }
 
 int
-VonPapaDamage::commitState( )
+VonPapaDamage::commitState()
 {
-  // opserr << "VonPapaDamage::commitState called!" << endln;
   //Calcular los stresses nuevos y guardar los max min...
 
   // Getting actual strains
@@ -472,27 +407,6 @@ VonPapaDamage::commitState( )
   stress(0) = Q(0, 0) * (epsilon(0) - strain1_p) + Q(0, 1) * (epsilon(1) - strain2_p) + Q(0, 2) * epsilon(2);
   stress(1) = Q(1, 0) * (epsilon(0) - strain1_p) + Q(1, 1) * (epsilon(1) - strain2_p) + Q(1, 2) * epsilon(2);
   stress(2) = Q(2, 0) * epsilon(0) +               Q(2, 1) * epsilon(1) +               Q(2, 2) * epsilon(2);
-
-  // if (stress(0) != 0)
-  // {
-  //   opserr << "stress(0) = " << stress(0) << endln;
-  //   opserr << "deltaSigma1_t = " << deltaSigma1_t << endln;
-  //   opserr << "deltaSigma1_c = " << deltaSigma1_c << endln << endln;
-  // }
-
-  // if (stress(1) != 0)
-  // {
-  //   opserr << "stress(1) = " << stress(1) << endln;
-  //   opserr << "deltaSigma2_t = " << deltaSigma2_t << endln;
-  //   opserr << "deltaSigma2_c =" << deltaSigma2_c << endln << endln;
-  // }
-
-  // if (stress(2) != 0)
-  // {
-  //   opserr << "stress(2) = " << stress(2) << endln;
-  //   opserr << "deltaSigma12_t = " << deltaSigma12_t << endln;
-  //   opserr << "deltaSigma12_c = " << deltaSigma12_c << endln << endln;
-  // }
 
 
   // // Updating max stresses
@@ -657,38 +571,21 @@ VonPapaDamage::commitState( )
 }
 
 int
-VonPapaDamage::revertToLastCommit( ) 
+VonPapaDamage::revertToLastCommit() 
 {
   return 0;
 }
 
 
 int
-VonPapaDamage::revertToStart( ) {
-
-
+VonPapaDamage::revertToStart()
+{
   return 0;
-}
-
-int
-VonPapaDamage::sendSelf(int commitTag, Channel &theChannel)
-{
-
-
-  return -1;
-}
-
-int
-VonPapaDamage::recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker)
-{
-
-
-  return -1;
 }
 
 
 //print out material data
-void VonPapaDamage :: Print( OPS_Stream &s, int flag )
+void VonPapaDamage::Print( OPS_Stream &s, int flag )
 {
   s << endln ;
   s << "VonPapaDamage : " ;
@@ -707,7 +604,7 @@ void VonPapaDamage :: Print( OPS_Stream &s, int flag )
 // plane stress different because of condensation on tangent
 // case 3 switched to 1-2 and case 4 to 3-3
 void
-VonPapaDamage :: index_map( int matrix_index, int &i, int &j )
+VonPapaDamage::index_map( int matrix_index, int &i, int &j ) const
 {
   switch ( matrix_index + 1 ) { //add 1 for standard tensor indices
 
@@ -755,23 +652,9 @@ VonPapaDamage :: index_map( int matrix_index, int &i, int &j )
   return ;
 }
 
-void VonPapaDamage :: calculateDerDamage(double max_incr_dam_var)
+void VonPapaDamage::calculateDerDamage(double max_incr_dam_var)
 {
   // Calcular dD11_dN dD22_dN dD12_dN;
-
-  // opserr << "bigSigma1t = " << bigSigma1t << endln;
-  // opserr << "bigSigma1c = " << bigSigma1c << endln;
-  // opserr << "bigSigma2t = " << bigSigma2t << endln;
-  // opserr << "bigSigma2c = " << bigSigma2c << endln;
-  // opserr << "bigSigma12t = " << bigSigma12t << endln;
-  // opserr << "bigSigm12c = " << bigSigma12c << endln << endln;
-
-  // opserr << "deltaSigma1_t = "<< deltaSigma1_t << endln;
-  // opserr << "deltaSigma1_c = "<< deltaSigma1_c << endln;
-  // opserr << "deltaSigma2_t = "<< deltaSigma2_t << endln;
-  // opserr << "deltaSigma2_c = "<< deltaSigma2_c << endln;
-  // opserr << "deltaSigma12_t = "<< deltaSigma12_t << endln;
-  // opserr << "deltaSigma12_c = "<< deltaSigma12_c << endln << endln;
 
   ddft = ddfc = ddmt = ddmc = ddst = ddsc = 0.0;
 
@@ -831,8 +714,6 @@ void VonPapaDamage :: calculateDerDamage(double max_incr_dam_var)
     } else {
       Njump_dfc = NJUMP_threshold;
     }
-    // opserr << "tmp ddfc = " << tmp << endln;
-
   }
 
   // dD22/dN in case of positive Sigma22 stress
@@ -958,7 +839,7 @@ ID VonPapaDamage::getNJUMP(double max_incr_dam_var)
 }
 
 
-void VonPapaDamage :: advanceDamageState(int Ncycles)
+void VonPapaDamage::advanceDamageState(int Ncycles)
 {
 
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~!
@@ -1040,7 +921,7 @@ void VonPapaDamage :: advanceDamageState(int Ncycles)
 #define PARAM_RESETSTRESSES 2
 #define PARAM_CALCULATENJUMP 3
 
-int VonPapaDamage :: setParameter(const char **argv, int argc, Parameter &param)
+int VonPapaDamage::setParameter(const char **argv, int argc, Parameter &param)
 {
   if (argc < 1)
     return -1;
@@ -1049,11 +930,10 @@ int VonPapaDamage :: setParameter(const char **argv, int argc, Parameter &param)
   // theMaterialTag = atoi(argv[1]);
   // if (theMaterialTag == this->getTag()) { // I think this shouldn't be here
   if (strcmp(argv[0], "advanceDamageState") == 0) {    // enforce elastic/elastoplastic response
-    // opserr << " VonPapaDamage :: PARAM_ADVANCESTATE  called" << endln;
     return param.addObject(PARAM_ADVANCESTATE, this);
   }
-  if (strcmp(argv[0], "calculateNJUMP") == 0) {    // enforce elastic/elastoplastic response
-    // opserr << " VonPapaDamage :: PARAM_ADVANCESTATE  called" << endln;
+  if (strcmp(argv[0], "calculateNJUMP") == 0) {
+    // enforce elastic/elastoplastic response
     return param.addObject(PARAM_CALCULATENJUMP, this);
   }
   if (strcmp(argv[0], "resetMaxStress") == 0) {    // enforce elastic/elastoplastic response
@@ -1061,16 +941,14 @@ int VonPapaDamage :: setParameter(const char **argv, int argc, Parameter &param)
   }
   // }
 
-
   return -1;
 }
 
-int VonPapaDamage :: updateParameter(int parameterID, Information &info)
+int VonPapaDamage::updateParameter(int parameterID, Information &info)
 {
   // desde python  entregar Ncycles...
   // llamar advanceDamageState si es lo que se pide....
 
-  // opserr << " VonPapaDamage :: updateParameter called" << endln;
 
   // called updateMaterialStage in tcl file
   if (parameterID == PARAM_ADVANCESTATE) {

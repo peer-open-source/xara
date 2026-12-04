@@ -17,9 +17,6 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                       
-#ifndef ElasticIsotropicMaterial_h
-#define ElasticIsotropicMaterial_h
 //
 // Description: This file contains the class definition for ElasticIsotropicMaterialModel.
 // ElasticIsotropicMaterialModel is an abstract base class and thus no objects of it's type
@@ -30,6 +27,7 @@
 // Created: Feb 2000
 // Revision: A
 //
+#pragma once
 #include <NDMaterial.h>
 
 #include <Matrix.h>
@@ -40,18 +38,16 @@ namespace OpenSees {
 class ElasticIsotropicMaterial : public NDMaterial
 {
   public:
-    // Only called by subclasses to pass their tags to NDMaterialModel
     ElasticIsotropicMaterial(int tag, int classTag, double E, double nu, double rho);
 
 
     virtual ~ElasticIsotropicMaterial();
 
-    virtual const char *getClassType() const {return "ElasticIsotropicMaterial";}
+    const char *getClassType() const {return "ElasticIsotropicMaterial";}
 
     double getRho() override;
 
-    virtual const Matrix &getTangent();
-    virtual const Matrix &getInitialTangent();
+    const Matrix &getInitialTangent();
     
     // Create a copy of material parameters AND state variables
     // Called by GenericSectionXD
@@ -61,19 +57,15 @@ class ElasticIsotropicMaterial : public NDMaterial
     // Called by the continuum elements
     NDMaterial *getCopy (const char *type) override;
 
-    // Return a string indicating the type of material model
-    virtual const char *getType() const;
-
-    int getOrder() const override=0;
-    
-    virtual int sendSelf(int commitTag, Channel &);  
-    virtual int recvSelf(int commitTag, Channel &, FEM_ObjectBroker &);    
+    const char *getType() const override = 0;
+    int getOrder() const override = 0;
 
     void Print(OPS_Stream &s, int flag) override;
 
-    virtual int setParameter(const char **argv, int argc, Parameter &);
-    virtual int updateParameter(int parameterID, Information &);
-    virtual int activateParameter(int paramID);
+    int setParameter(const char **argv, int argc, Parameter &) final;
+    int getParameter(MaterialParameters, double&) const final;
+    int updateParameter(int parameterID, Information &) final;
+    int activateParameter(int paramID) final;
 
     friend class ElasticIsotropicBeamThread;
 
@@ -86,6 +78,5 @@ class ElasticIsotropicMaterial : public NDMaterial
   private:
 
 };
-} //
 
-#endif
+} // namespace

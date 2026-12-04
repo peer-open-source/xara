@@ -31,6 +31,7 @@ target_sources(OPS_Material
       SteelFractureDI.cpp
       SteelMP.cpp
       SteelMPF.cpp
+      SteelGPF.cpp
     PUBLIC
       DoddRestr.h
       Dodd_Restrepo.h

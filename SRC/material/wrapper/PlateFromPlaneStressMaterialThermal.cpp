@@ -27,10 +27,12 @@
 //
 // Generic Plate Material from Plane Stress Material
 //
-/* Ref: Lu X, Lu XZ, Guan H, Ye LP, Collapse simulation of reinforced 
-concrete high-rise building induced by extreme earthquakes, 
-Earthquake Engineering & Structural Dynamics, 2013, 42(5): 705-723*/
-//Modified by Liming Jiang for considering elevated temperature
+// References: 
+// [1] Lu X, Lu XZ, Guan H, Ye LP, Collapse simulation of reinforced 
+//     concrete high-rise building induced by extreme earthquakes, 
+//     Earthquake Engineering & Structural Dynamics, 2013, 42(5): 705-723
+//
+// Modified by Liming Jiang for considering elevated temperature
 
 
 #include <PlateFromPlaneStressMaterialThermal.h>
@@ -126,7 +128,7 @@ PlateFromPlaneStressMaterialThermal::revertToStart()
 }
 
 
-//mass per unit volume
+// mass per unit volume
 double
 PlateFromPlaneStressMaterialThermal::getRho()
 {
@@ -134,7 +136,7 @@ PlateFromPlaneStressMaterialThermal::getRho()
 }
 
 
-//receive the strain
+//
 int
 PlateFromPlaneStressMaterialThermal::setTrialStrain(const Vector& strainFromElement)
 {

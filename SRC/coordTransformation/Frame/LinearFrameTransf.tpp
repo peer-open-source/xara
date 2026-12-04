@@ -40,14 +40,12 @@ FrameOrientationGradient(const Vector3D& xi,
                          int di, int dj, int dv)
 {
   Vector3D v1  = xj - xi;
-  const double L     = v1.norm();
-  Vector3D e1  = v1/L;
+  const double L = v1.norm();
+  Vector3D e1    = v1/L;
 
   Vector3D v2  = vz.cross(e1);
 
   Vector3D e2 = v2 / v2.norm();
-//  Vector3D v3 = e1.cross(e2);
-//  Vector3D e3 = v3 / v3.norm();
 
   //
   Vector3D dvz{0.0};
@@ -264,8 +262,8 @@ LinearFrameTransf<nn,ndf>::update() noexcept
 {
   constexpr Vector3D iv{1, 0, 0};
 
-  Du  = this->pullPosition<&Node::getTrialDisp>(nn-1);
-  Du -= this->pullPosition<&Node::getTrialDisp>(0);
+  Du  = this->pullPosition(nn-1);
+  Du -= this->pullPosition(0);
 
   for (int node =0 ; node < nn; node++) {
     const Vector& u = nodes[node]->getTrialDisp();
@@ -275,6 +273,7 @@ LinearFrameTransf<nn,ndf>::update() noexcept
         ur[node][i] += R(j,i) * u[3+j];
     }
 
+    // subtract the chord rotation from the nodal rotations
     ur[node].addCrossProduct(iv, Du, -1.0/L);
   }
   return 0;
@@ -331,7 +330,7 @@ LinearFrameTransf<nn,ndf>::pull(VectorND<nn*ndf>& ul,
     }
 
   // (5) Isometry
-  // TODO (nn>2)
+  // TODO(nn>2)
   constexpr static Vector3D iv {1,0,0};
   Vector3D uI = ul.template extract<3>(0);
   Vector3D Du = ul.template extract<3>((nn-1)*ndf) - uI;
@@ -348,6 +347,7 @@ LinearFrameTransf<nn,ndf>::pull(VectorND<nn*ndf>& ul,
 
   return 0;
 }
+
 
 template <int nn, int ndf>
 VectorND<nn*ndf>
@@ -375,6 +375,38 @@ LinearFrameTransf<nn,ndf>::getNodePosition(int node)
   }
   // TODO(nn>2)
   return v;
+}
+
+
+template <int nn, int ndf>
+Vector3D
+LinearFrameTransf<nn,ndf>::getNodeLocation(int node)
+{
+  const Vector& Xn = nodes[node]->getCrds();
+  const Vector& X0 = nodes[0]->getCrds();
+
+  Vector3D dX {
+    Xn[0] - X0[0],
+    Xn[1] - X0[1],
+    Xn[2] - X0[2]
+  };
+
+  if (offsets != nullptr) {
+    dX += (*offsets)[node];
+    dX -= (*offsets)[0];
+  }
+
+  // Reference position and relative displacement, both in local axes.
+  Vector3D xn = R^dX;
+  xn += this->pullPosition(node);
+  xn -= this->pullPosition(0);
+
+  // Remove transverse chord displacement; retain axial extension.
+  const double xi = double(node)/double(nn - 1);
+  xn[1] -= xi*Du[1];
+  xn[2] -= xi*Du[2];
+
+  return xn;
 }
 
 
@@ -426,7 +458,6 @@ LinearFrameTransf<nn,ndf>::push(VectorND<nn*ndf>&p, int op)
   // 2.2) and 1) Rotate and do joint offsets
   if (op & Transform::Rotation)
     this->FrameTransform<nn,ndf>::pushRotationOffset(pa, R);
-    // p = this->FrameTransform<nn,ndf>::pushConstant(pa);
   return 0;
 }
 
@@ -491,6 +522,7 @@ LinearFrameTransf<nn,ndf>::push(MatrixND<nn*ndf,nn*ndf>&kb,
   return 0;
 }
 #endif
+
 
 template <int nn, int ndf>
 FrameTransform<nn,ndf> *
@@ -591,7 +623,7 @@ LinearFrameTransf<nn,ndf>::pushGrad(VectorND<nn*ndf>& dp,
   //
   // dp = T_{lg}' pl
   //
-  int dv = 0; // TODO
+  int dv = 0; // TODO(sensitivity)
   int di = nodes[0]->getCrdsSensitivity();
   int dj = nodes[1]->getCrdsSensitivity();
 
@@ -637,7 +669,7 @@ LinearFrameTransf<nn,ndf>::pullFixedGrad(VectorND<nn*ndf>& du)
 
   int dv = 0; // TODO(sensitivity)
 
-  // TODO: Sensitivity
+  // TODO(sensitivity)
   int di = nodes[0]->getCrdsSensitivity();
   int dj = nodes[1]->getCrdsSensitivity();
 

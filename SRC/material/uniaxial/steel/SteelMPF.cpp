@@ -24,12 +24,10 @@
 // Source: /usr/local/cvs/OpenSees/SRC/material/uniaxial/SteelMPF.cpp
 //
 // Rev: 3
-
-
+//
 #include <SteelMPF.h>
 #include <Vector.h>
 #include <Matrix.h>
-#include <Channel.h>
 #include <Information.h>
 #include <math.h>
 #include <float.h>
@@ -81,7 +79,7 @@ SteelMPF::SteelMPF
   (int tag, double FYp, double FYn, double E, double Bp, double Bn, double Rr, double A1, double A2):
 UniaxialMaterial(tag,MAT_TAG_SteelMPF),
   sigyieldp(FYp), sigyieldn(FYn), E0(E), bp(Bp), bn(Bn), R0(Rr), aa1(A1), a2(A2),
-  a3(0.0), a4(1.0), a5(0.0), a6(1.0) // default values for strain hardening
+  a3(0.0), a4(1.0), a5(0.0), a6(1.0)
 
 {
   // Sets all history and state variables to initial values
@@ -351,7 +349,8 @@ int SteelMPF::setTrialStrain(double strain, double strainRate)
 }
 
 
-int SteelMPF::setTrial (double strain, double &stress, double &tangent, double strainRate)
+int 
+SteelMPF::setTrial(double strain, double &stress, double &tangent, double strainRate)
 {
   // Reset history variables to last converged state
   inc = incold;
@@ -495,13 +494,9 @@ void SteelMPF::determineTrialState(double def)
 
         F = sig;
         stif = Et;
-
       }
-
     }
-
   }
-
   else {
 
     // Cyclic Stress - Strain model for Steel derived from Menegotto - Pinto Equation
@@ -590,9 +585,11 @@ void SteelMPF::determineTrialState(double def)
 
         if (nloop==1) {
           em=e0n;
-        } else if (nloop==2) {
+        }
+		else if (nloop==2) {
           em=-eyieldn;
-        } else {
+        }
+		else {
           em=erp;
         }
 
@@ -638,15 +635,13 @@ void SteelMPF::determineTrialState(double def)
             e0n=e0ntwoprev;
             sig0n=sig0ntwoprev;
             Rn=Rntwoprev;
-
           }
-
         }
 
         F = sig;
         stif = Et;
-
-      } else {
+      }
+	  else {
 
         Rp=Rpold;
 
@@ -777,7 +772,6 @@ void SteelMPF::determineTrialState(double def)
         stif = Et;
 
       }
-
       else {
 
         Rn=Rnold;
@@ -805,38 +799,37 @@ void SteelMPF::determineTrialState(double def)
             e0n=e0ntwoprev;
             sig0n=sig0ntwoprev;
             Rn=Rntwoprev;
-
           }
-
         }
 
         F = sig;
         stif = Et;
 
       }
-
     }
-
   }
-
 }
 
-double SteelMPF::getStrain()
+double
+SteelMPF::getStrain()
 {
   return def;
 }
 
-double SteelMPF::getStress()
+double
+SteelMPF::getStress()
 {
   return F;
 }
 
-double SteelMPF::getTangent()
+double
+SteelMPF::getTangent()
 {
   return stif;
 }
 
-int SteelMPF::commitState()
+int
+SteelMPF::commitState()
 {
 
   // History variables
@@ -1126,204 +1119,9 @@ UniaxialMaterial* SteelMPF::getCopy()
   return theCopy;
 }
 
-int SteelMPF::sendSelf (int commitTag, Channel& theChannel)
-{
-  int res = 0;
-  static Vector data(42);
 
-  data(0) = this->getTag();
-
-  // Material properties
-  data(1) = sigyieldp;
-  data(2) = sigyieldn;
-  data(3) = E0;
-  data(4) = bp;
-  data(5) = bn;
-  data(6) = R0;
-  data(7) = aa1;
-  data(8) = a2;
-  data(9) = a3;
-  data(10) = a4;
-  data(11) = a5;
-  data(12) = a6;
-
-  // CONVERGED History variables
-  data(13) = incold;
-
-  data(14) = Rptwoprevold;
-  data(15) = Rntwoprevold;
-
-  data(16) = outpold;
-  data(17) = outnold;
-
-  data(18) = erpold;
-  data(19) = sigrpold;
-
-  data(20) = ernold;
-  data(21) = sigrnold;
-
-  data(22) = erpmaxmaxold;
-  data(23) = ernmaxmaxold;
-
-  data(24) = e0pold;
-  data(25) = sig0pold;
-
-  data(26) = e0nold;
-  data(27) = sig0nold;
-
-  data(28) = erntwoprevold;
-  data(29) = sigrntwoprevold;
-  data(30) = e0ntwoprevold;
-  data(31) = sig0ntwoprevold;
-
-  data(32) = erptwoprevold;
-  data(33) = sigrptwoprevold;
-  data(34) = e0ptwoprevold;
-  data(35) = sig0ptwoprevold;
-
-  data(36) = Rpold;
-  data(37) = Rnold;
-
-  data(38) = nloopold;
-
-  // CONVERGED State variables
-  data(39) = defold;
-  data(40) = Fold;
-  data(41) = stifold;
-
-  // Data is only sent after convergence, so no trial variables
-  // need to be sent through data vector
-
-  res = theChannel.sendVector(this->getDbTag(), commitTag, data);
-  if (res < 0)
-    opserr << "SteelMPF::sendSelf() - failed to send data\n";
-
-  return res;
-}
-
-int SteelMPF::recvSelf (int commitTag, Channel& theChannel, FEM_ObjectBroker& theBroker)
-{
-  int res = 0;
-
-  static Vector data(42);
-  res = theChannel.recvVector(this->getDbTag(), commitTag, data);
-
-  if (res < 0) {
-    opserr << "SteelMPF::recvSelf() - failed to receive data\n";
-    this->setTag(0);
-  }
-  else {
-    this->setTag(int(data(0)));
-
-    // Material properties
-    sigyieldp = data(1);
-    sigyieldn = data(2);
-    E0 = data(3);
-    bp = data(4);
-    bn = data(5);
-    R0 = data(6);
-    aa1 = data(7);
-    a2 = data(8);
-    a3 = data(9);
-    a4 = data(10);
-    a5 = data(11);
-    a6 = data(12);
-
-    // CONVERGED History variables
-    incold = int(data(13));
-
-    Rptwoprevold = data(14);
-    Rntwoprevold = data(15);
-
-    outpold = int(data(16));
-    outnold = int(data(17));
-
-    erpold = data(18);
-    sigrpold = data(19);
-
-    ernold = data(20);
-    sigrnold = data(21);
-
-    erpmaxmaxold = data(22);
-    ernmaxmaxold = data(23);
-
-    e0pold = data(24);
-    sig0pold = data(25);
-
-    e0nold = data(26);
-    sig0nold = data(27);
-
-    erntwoprevold = data(28);
-    sigrntwoprevold = data(29);
-    e0ntwoprevold = data(30);
-    sig0ntwoprevold = data(31);
-
-    erptwoprevold = data(32);
-    sigrptwoprevold = data(33);
-    e0ptwoprevold = data(34);
-    sig0ptwoprevold = data(35);
-
-    Rpold = data(36);
-    Rnold = data(37);
-
-    nloopold = int(data(38));
-
-    // CONVERGED State variables
-    defold = data(39);
-    Fold = data(40);
-    stifold = data(41);
-
-    // Copy converged history values into trial values since data is only
-    // sent (received) after convergence
-    inc = incold;
-
-    Rptwoprev = Rptwoprevold;
-    Rntwoprev = Rntwoprevold;
-
-    outp = outpold;
-    outn = outnold;
-
-    erp = erpold;
-    sigrp = sigrpold;
-
-    ern = ernold;
-    sigrn = sigrnold;
-
-    erpmaxmax = erpmaxmaxold;
-    ernmaxmax = ernmaxmaxold;
-
-    e0p = e0pold;
-    sig0p = sig0pold;
-
-    e0n = e0nold;
-    sig0n = sig0nold;
-
-    erntwoprev = erntwoprevold;
-    sigrntwoprev = sigrntwoprevold;
-    e0ntwoprev = e0ntwoprevold;
-    sig0ntwoprev = sig0ntwoprevold;
-
-    erptwoprev = erptwoprevold;
-    sigrptwoprev = sigrptwoprevold;
-    e0ptwoprev = e0ptwoprevold;
-    sig0ptwoprev = sig0ptwoprevold;
-
-    Rp = Rpold;
-    Rn = Rnold;
-
-    nloop = nloopold;
-
-    // Copy converged state values into trial values
-    def = defold;
-    F = Fold;
-    stif = stifold;
-
-  }
-
-  return res;
-}
-
-void SteelMPF::Print (OPS_Stream& s, int flag)
+void
+SteelMPF::Print(OPS_Stream& s, int flag)
 {
     if (flag == OPS_PRINT_PRINTMODEL_MATERIAL) {
         s << "SteelMPF tag: " << this->getTag() << endln;
@@ -1342,8 +1140,8 @@ void SteelMPF::Print (OPS_Stream& s, int flag)
     }
 
     if (flag == OPS_PRINT_PRINTMODEL_JSON) {
-        s << "\t\t\t{";
-        s << "\"name\": \"" << this->getTag() << "\", ";
+        s << OPS_PRINT_JSON_MATE_INDENT << "{";
+        s << "\"name\": " << this->getTag() << ", ";
         s << "\"type\": \"SteelMPF\", ";
         s << "\"E\": " << E0 << ", ";
         s << "\"fyp\": " << sigyieldp << ", ";

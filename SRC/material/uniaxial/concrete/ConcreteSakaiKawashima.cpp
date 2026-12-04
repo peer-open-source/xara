@@ -1,4 +1,24 @@
 #include "ConcreteSakaiKawashima.h"
+
+
+// Functions in SRC/material/uniaxial/concrete/c14-SK-M.f
+#if defined(_MSC_VER)
+#define compr14_ COMPR14
+#define tensi14_ TENSI14
+#endif
+
+extern "C" int compr14_(double *EPS1, double *Sig1, double *YMtan, int *Jcon, double *EPS0,
+			double *Sig0, double *YMc, double *EPScc, double *Sigcc, double *r,
+			double *EPSule, double *Sigule, double *EPSpl, double *Suln, double *YMrl,
+			double *EPSul, double *Sigul, double *EPSrl, double *Sigrl, double *EPSpl0,
+			double *Suln0, double *GamRL, int *Ncyc, int *Jcon0, int *Ncyc0);
+
+extern "C" int tensi14_(double *EPS1, double *Sig1, double *YMtan, int *Jcon, double *EPS0,
+			double *Sig0, double *EPSule, double *Sigule, double *EPSpl, double *Suln,
+			double *EPSul, double *Sigul, double *EPSrl, double *Sigrl, double *EPSpl0,
+			double *Suln0, double *GamRL, int *Ncyc, int *Jcon0, int *Ncyc0);
+
+
 #include <elementAPI.h>
 #include <OPS_Globals.h>
 
@@ -31,11 +51,6 @@ void * OPS_ADD_RUNTIME_VPV(OPS_ConcreteSakaiKawashima)
 
   // Parsing was successful, allocate the material
   theMaterial = new ConcreteSakaiKawashima(iData[0], dData[0], dData[1], dData[2]);
-  
-  if (theMaterial == 0) {
-    opserr << "WARNING could not create uniaxialMaterial of type ConcreteSakaKawashima  Material\n";
-    return 0;
-  }
 
   return theMaterial;
 }
@@ -78,23 +93,6 @@ ConcreteSakaiKawashima::~ConcreteSakaiKawashima()
 
 }
 
-#ifdef _WIN32
-
-#define compr14_ COMPR14
-#define tensi14_ TENSI14
-
-#endif
-
-extern "C" int compr14_(double *EPS1, double *Sig1, double *YMtan, int *Jcon, double *EPS0,
-			double *Sig0, double *YMc, double *EPScc, double *Sigcc, double *r,
-			double *EPSule, double *Sigule, double *EPSpl, double *Suln, double *YMrl,
-			double *EPSul, double *Sigul, double *EPSrl, double *Sigrl, double *EPSpl0,
-			double *Suln0, double *GamRL, int *Ncyc, int *Jcon0, int *Ncyc0);
-
-extern "C" int tensi14_(double *EPS1, double *Sig1, double *YMtan, int *Jcon, double *EPS0,
-			double *Sig0, double *EPSule, double *Sigule, double *EPSpl, double *Suln,
-			double *EPSul, double *Sigul, double *EPSrl, double *Sigrl, double *EPSpl0,
-			double *Suln0, double *GamRL, int *Ncyc, int *Jcon0, int *Ncyc0);
 
 
 int 
@@ -144,18 +142,19 @@ ConcreteSakaiKawashima::setTrialStrain(double strain, double strainRate)
 
 
 double 
-ConcreteSakaiKawashima::getStrain(void)
+ConcreteSakaiKawashima::getStrain()
 {
   return tStrain;
 }
+
 double 
-ConcreteSakaiKawashima::getStress(void)
+ConcreteSakaiKawashima::getStress()
 {
   return tStress;
 }
 
 double 
-ConcreteSakaiKawashima::getTangent(void)
+ConcreteSakaiKawashima::getTangent()
 {
   return YMtan;
 }

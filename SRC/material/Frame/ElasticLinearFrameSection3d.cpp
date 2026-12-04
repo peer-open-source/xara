@@ -17,10 +17,7 @@
 #include <ElasticLinearFrameSection3d.h>
 #include <Matrix.h>
 #include <Vector.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <Parameter.h>
-#include <classTags.h>
 
 using namespace OpenSees;
 
@@ -70,17 +67,17 @@ enum class Parameters : int {
   None = 0
 };
 
-void
+int
 SetupTangent(MatrixND<12,12>& Ks, const Frame::Shape& cons)
 {
   double E = *cons.E;
-  double G = *cons.G;
+  double G = cons.G? *cons.G : 0.0;
   // n-n
   double A   =  cons.A;
   // m-m
-  double Iy  = *cons.Iy;    //   \int z^2
-  double Iz  = *cons.Iz;    //   \int y^2
-  double Iyz =  cons.Iyz;   //
+  double Iy  = cons.Iy? *cons.Iy : 0.0;    //   \int z^2
+  double Iz  = cons.Iz? *cons.Iz : 0.0;    //   \int y^2
+  double Iyz = cons.Iyz;   //
   // w-w 
   double Cw = cons.Cw;     // 
 
@@ -119,15 +116,16 @@ SetupTangent(MatrixND<12,12>& Ks, const Frame::Shape& cons)
         GJ  = G*I0;
         break;
       case Frame::Shape::MixedType::UT:
+      case Frame::Shape::MixedType::U02:
         GAy = G*A;
         GAz = G*A;
-        GJ = G*(*cons.J);
+        GJ  = cons.J? G*(*cons.J) : 0.0;
         break;
       case Frame::Shape::MixedType::Energetic:
       case Frame::Shape::MixedType::Constant:
         GAy = G*Ay;
         GAz = G*Az;
-        GJ  = G*(*cons.J);
+        GJ  = cons.J? G*(*cons.J) : 0.0;
         break;
     }
   }
@@ -159,6 +157,8 @@ SetupTangent(MatrixND<12,12>& Ks, const Frame::Shape& cons)
   };
     //                        |                        |                  |
     //    0       1       2   |    3       4       5   |     6     7   8  |  9      10      11
+  
+  return 0;
 }
 }
 
@@ -602,19 +602,6 @@ ElasticLinearFrameSection3d::getInitialTangentSensitivity(int gradIndex)
 }
 
 
-int
-ElasticLinearFrameSection3d::sendSelf(int commitTag, Channel &theChannel)
-{
-  return -1;
-}
-
-
-int
-ElasticLinearFrameSection3d::recvSelf(int commitTag, Channel &theChannel,
-                                      FEM_ObjectBroker &theBroker)
-{
-  return -1;
-}
 
 void
 ElasticLinearFrameSection3d::Print(OPS_Stream &s, int flag)

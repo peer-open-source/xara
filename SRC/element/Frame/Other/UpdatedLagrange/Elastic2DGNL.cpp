@@ -20,11 +20,8 @@
 ** ****************************************************************** **/
 
 #include <Domain.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <math.h>
 #include <stdlib.h>
-#include <elementAPI.h>
 
 #include "Elastic2DGNL.h"
 
@@ -34,51 +31,6 @@
 // Construction/Destruction
 //////////////////////////////////////////////////////////////////////
 
-void * OPS_ADD_RUNTIME_VPV(OPS_Elastic2DGNL)
-{
-    if (OPS_GetNumRemainingInputArgs() < 6)
-    {
-	opserr << "WARNING insufficient arguments\n";
-	opserr << "element element2dGNL int tag, int Nd1, int Nd2, double A, double E, double Iz, <int linear>\n";
-
-	return 0;
-    }
-
-    int idata[3];
-    int numdata = 3;
-    if (OPS_GetIntInput(&numdata, idata) < 0) {
-	opserr << "WARNING invalid Elastic2dGNL int inputs" << endln;
-	return 0;
-    }
-    
-    int tag = idata[0];
-    int ndI = idata[1];
-    int ndJ = idata[2];
-
-    double data[3];
-    numdata = 3;
-    if (OPS_GetDoubleInput(&numdata, data) < 0) {
-	opserr << "WARNING invalid Elastic2dGNL double inputs" << endln;
-	return 0;
-    }
-
-    double A = data[0];
-    double E = data[1];
-    double I = data[2];
-    
-    bool   linear = false;
-
-    if (OPS_GetNumRemainingInputArgs() > 0) {
-	numdata = 1;
-	if (OPS_GetIntInput(&numdata, idata) < 0) {
-	    opserr << "WARNING invalid Elastic2dGNL int inputs" << endln;
-	    return 0;
-	}
-	if (idata[0] == 1) linear = true;
-    }
-	
-    return new Elastic2dGNL(tag, A, E, I, ndI, ndJ, linear);//, false, massDens);
-}
 
 // Constructor
 Elastic2dGNL::Elastic2dGNL(int tag, double a, double e, double i, int Nd1, int Nd2, 
@@ -88,7 +40,6 @@ Elastic2dGNL::Elastic2dGNL(int tag, double a, double e, double i, int Nd1, int N
 {
   massDof = A*L*rho;
   massDof = massDof/2;
-
 }
 
 Elastic2dGNL::~Elastic2dGNL()
@@ -96,14 +47,15 @@ Elastic2dGNL::~Elastic2dGNL()
 
 }
 
-void Elastic2dGNL::getLocalMass(Matrix &M)
+void
+Elastic2dGNL::getLocalMass(Matrix &M)
 {
     if(massDof < 0)
     {
-            opserr << "Elastic2dGNL::getMass - Distributed mass not implemented\n";
+        opserr << "Elastic2dGNL::getMass - Distributed mass not implemented\n";
 	    M.Zero();
     }
-    else if(massDof == 0)//this cond. is taken care of already
+    else if(massDof == 0)// this cond. is taken care of already
     {
         M.Zero();
     }
@@ -135,9 +87,7 @@ void Elastic2dGNL::getLocalStiff(Matrix &K)
 	K(2,4) = K(4,2) = K(4,5) = K(5,4) = (-6/l)*(EIbyL);
 	K(2,2) = K(5,5) = 4*(EIbyL);
 	K(2,5) = K(5,2) = 2*(EIbyL);
-	
-
-}//getLocalStiff
+}
 
 
 
@@ -149,18 +99,3 @@ void Elastic2dGNL::Print(OPS_Stream &s, int flag)
 	if(isLinear) s << "(1st-Order):\n";
 	else		 s << "(2nd-Order):\n";
 }
-
-int Elastic2dGNL::sendSelf(int commitTag, Channel &theChannel)
-{
-	opserr << "WARNING (W_C_10) - Elastic2dGNL::sendSelf(..) [" << getTag() <<"]\n";
-	opserr << "method not implemented\n";
-	return -1;
-}
-
-int Elastic2dGNL::recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker)
-{
-        opserr << "WARNING (W_C_20) - Elastic2dGNL::recvSelf(..) [" << getTag() <<"]\n";
-        opserr << "method not implemented\n";
-	return -1;
-}
-

@@ -20,14 +20,14 @@
 //
 #include <string>
 #include <string.h>
-#include <tcl.h>
+#include <Parsing.h>
 #include <ProgressBar.hpp>
 
 
 ProgressBar* progress_bar_ptr;
 
 int
-TclObjCommand_progress(ClientData clientData, Tcl_Interp *interp, int argc, Tcl_Obj* const*objv)
+TclObjCommand_progress(ClientData clientData, Tcl_Interp *interp, ArgSize argc, Tcl_Obj* const*objv)
 {
   if (strcmp(Tcl_GetString(objv[1]), "update") == 0) {
     if (clientData == nullptr || *(ProgressBar**)clientData == nullptr) {

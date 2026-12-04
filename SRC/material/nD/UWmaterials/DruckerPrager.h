@@ -16,13 +16,7 @@
 **   Gregory L. Fenves (fenves@ce.berkeley.edu)                       **
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
-**                                                                    **
-**                                                                    **
-**                                                                    **
 ** ****************************************************************** */
-
-#ifndef DruckerPrager_h
-#define DruckerPrager_h
 
 // $Revision: 1.1 $
 // $Date: 2010-02-04 00:44:04 $
@@ -33,7 +27,7 @@
 //
 // Description: This file contains the class definition for DruckerPrager. 
 //
-
+#pragma once
 #include <assert.h>
 #include <stdlib.h>
 #include <math.h>
@@ -45,12 +39,12 @@
 
 class DruckerPrager : public NDMaterial
 {
-  public:
-    // Full Constructor
-    DruckerPrager(int tag, int classTag, double bulk, double shear,
-		  double s_y, double r, double r_bar, double Kinfinity, double Kinit, 
-		  double d1, double d2, double H, double t, double massDen = 0.0, double atm = 101.0);
-  
+public:
+  // Full Constructor
+  DruckerPrager(int tag, int classTag, double bulk, double shear,
+    double s_y, double r, double r_bar, double Kinfinity, double Kinit, 
+    double d1, double d2, double H, double t, double massDen = 0.0, double atm = 101.0);
+
   DruckerPrager();
   ~DruckerPrager();
 
@@ -67,21 +61,18 @@ class DruckerPrager : public NDMaterial
     assert(false);
     return -1;
   }
-  
+
   
   Response *setResponse (const char **argv, int argc, OPS_Stream &output);
   int getResponse (int responseID, Information &matInformation);
-  
-  int sendSelf(int commitTag, Channel &theChannel);  
-  int recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker); 
-  
+
   void Print(OPS_Stream &s, int flag);
   int setParameter(const char **argv, int argc, Parameter &param);
   int updateParameter(int responseID, Information &eleInformation);
 
-  double getRho() {return massDen;};
+  double getRho() override {return massDen;}
   
- protected:
+protected:
   
   //material parameters
   double mKref;			// reference Bulk Modulus 
@@ -144,10 +135,7 @@ class DruckerPrager : public NDMaterial
   Vector getState();		// fills vector of state variables for output
   
   //parameters
-  static const double one3 ;
-  static const double two3 ;
-  static const double root23 ;
+  static const double one3;
+  static const double two3;
+  static const double root23;
 };
-
-
-#endif

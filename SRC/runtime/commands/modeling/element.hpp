@@ -13,7 +13,7 @@
 //
 //===----------------------------------------------------------------------===//
 //
-#include <CommandLibrary.h>
+#include <CaseInsensitive.h>
 #include <string>
 #include <unordered_map>
 #include <algorithm>
@@ -66,9 +66,7 @@ extern OPS_Routine OPS_MEFI;
 extern OPS_Routine OPS_InertiaTrussElement; // Added by Xiaodong Ji, Yuhao Cheng, Yue Yu
 extern OPS_Routine OPS_CatenaryCableElement;
 extern OPS_Routine OPS_LysmerTriangle;
-extern OPS_Routine OPS_ASDEmbeddedNodeElement;     // Massimo Petracca (ASDEA)
-extern OPS_Routine OPS_ASDAbsorbingBoundary2D;     // Massimo Petracca (ASDEA)
-extern OPS_Routine OPS_ASDAbsorbingBoundary3D;     // Massimo Petracca (ASDEA)
+extern OPS_Routine OPS_ASDEmbeddedNodeElement;
 // Fluid
 extern OPS_Routine OPS_FSIInterfaceElement2D;      // Massimo Petracca (ASDEA)
 extern OPS_Routine OPS_FSIFluidBoundaryElement2D;  // Massimo Petracca (ASDEA)
@@ -78,45 +76,14 @@ extern OPS_Routine OPS_LinearElasticSpring;
 extern OPS_Routine OPS_Inerter;
 extern OPS_Routine OPS_Inno3DPnPJoint;
 
-extern OPS_Routine OPS_RJWatsonEQS2d;
+// extern OPS_Routine OPS_RJWatsonEQS2d;
 extern OPS_Routine OPS_RJWatsonEQS3d;
+
 extern OPS_Routine OPS_RockingBC;
 extern OPS_Routine OPS_LehighJoint2d;
 extern OPS_Routine OPS_MasonPan12;
 extern OPS_Routine OPS_MasonPan3D;
 
-
-namespace {
-static
-std::string toLower( const std::string & s )
-{
-  std::string copy = s;
-  transform( copy.begin( ), copy.end( ), copy.begin( ), 
-      [](unsigned char c) { return std::tolower(c); });
-  return copy;
-}
-
-static bool 
-equalsIgnoreCase( const std::string & lhs, const std::string & rhs )
-{
-  return toLower( lhs ) == toLower( rhs );
-}
-
-class CaseInsensitive
-{
-public:
-  size_t operator( ) ( const std::string & s ) const
-  {  
-      static std::hash<std::string> hf;
-      return hf( toLower( s ) );
-  }
-  
-  bool operator( ) ( const std::string & lhs, const std::string & rhs ) const
-  {
-    return equalsIgnoreCase( lhs, rhs );
-  }
-};
-}
 
 // Zero-length
 Tcl_CmdProc TclCommand_addZeroLength;
@@ -141,7 +108,7 @@ Tcl_CmdProc TclBasicBuilder_addNineFourNodeQuadUP;
 Tcl_CmdProc TclBasicBuilder_addBBarFourNodeQuadUP;
 // Frame
 Tcl_CmdProc TclBasicBuilder_addElasticBeam;
-Tcl_CmdProc TclBasicBuilder_addGradientInelasticBeamColumn;
+Tcl_CmdProc XaraElemCmd_GradientInelasticBeamColumn;
 Tcl_CmdProc TclBasicBuilder_addForceBeamColumn;
 Tcl_CmdProc TclBasicBuilder_addBeamWithHinges;
 Tcl_CmdProc TclBasicBuilder_addDispBeamColumnInt;
@@ -203,14 +170,16 @@ Tcl_CmdProc TclBasicBuilder_addKikuchiBearing;
 Tcl_CmdProc TclBasicBuilder_addGenericCopy;
 Tcl_CmdProc TclBasicBuilder_addGenericClient;
 Tcl_CmdProc XaraElem_Rosenbrock;
+Tcl_CmdProc XaraElemCmd_addASDAbsorbingBoundary;
 
 namespace OpenSees {
 
 namespace Library {
 
 const static
-CommandLibrary 
-// std::unordered_map<std::string, Tcl_CmdProc *, CaseInsensitive, CaseInsensitive> 
+std::unordered_map<std::string_view, Tcl_CmdProc *, 
+                   Xara::Parse::CaseInsensitive, 
+                   Xara::Parse::CaseInsensitive> 
 ElementLibrary = {
 // Link
   {"twoNodeLink",               TclCommand_addTwoNodeLink},
@@ -266,11 +235,12 @@ ElementLibrary = {
   // Nonlinear, nonstandard
   {"BeamWithHinges",               TclBasicBuilder_addBeamWithHinges},
   {"dispBeamColumnInt",            TclBasicBuilder_addDispBeamColumnInt},
-  {"gradientInelasticBeamColumn",  TclBasicBuilder_addGradientInelasticBeamColumn},
+  {"gradientInelasticBeamColumn",  XaraElemCmd_GradientInelasticBeamColumn},
   // Nonlinear
   {"DisplFrame",                   TclBasicBuilder_addForceBeamColumn},
   {"CubicFrame",                   TclBasicBuilder_addForceBeamColumn},
   {"EulerFrame",                   TclBasicBuilder_addForceBeamColumn},
+  {"HermiteFrame",                 TclBasicBuilder_addForceBeamColumn},
   {"ForceFrame",                   TclBasicBuilder_addForceBeamColumn},
   {"MixedFrame",                   TclBasicBuilder_addForceBeamColumn},
   {"ExactFrame",                   TclBasicBuilder_addForceBeamColumn},
@@ -279,6 +249,7 @@ ElementLibrary = {
   {"CosseratFrame01",              TclBasicBuilder_addForceBeamColumn},
   {"CosseratFrame02",              TclBasicBuilder_addForceBeamColumn},
   {"ShearFrame",                   TclBasicBuilder_addForceBeamColumn},
+  {"LagrangeFrame",                TclBasicBuilder_addForceBeamColumn},
   {"ForceDeltaFrame",              TclBasicBuilder_addForceBeamColumn},
   {"ForceBeamColumn",              TclBasicBuilder_addForceBeamColumn},
   {"DispBeamColumn",               TclBasicBuilder_addForceBeamColumn},
@@ -336,6 +307,7 @@ ElementLibrary = {
   {"SSPquadUP",                 TclCommand_SSPquadUP},
   {"9_4_QuadUP",                TclBasicBuilder_addNineFourNodeQuadUP},
   {"bbarQuadUP",                TclBasicBuilder_addBBarFourNodeQuadUP},
+  {"SSPbrickUP",                TclCommand_SSP_Element},
 //
 // Brick
 //
@@ -390,6 +362,10 @@ ElementLibrary = {
   {"SFPBearing",                TclCommand_addSingleFPBearing},
   {"SPFBearing",                TclCommand_addSingleFPBearing},
 
+// 
+  {"ASDAbsorbingBoundary2D",       XaraElemCmd_addASDAbsorbingBoundary},
+  {"ASDAbsorbingBoundary3D",       XaraElemCmd_addASDAbsorbingBoundary},
+
 // Other
   {"WheelRail",                  TclBasicBuilder_addWheelRail},
   {"Rosenbrock",                 XaraElem_Rosenbrock},
@@ -400,8 +376,10 @@ ElementLibrary = {
 
 
 static
-std::unordered_map<std::string, OPS_Routine *, CaseInsensitive, CaseInsensitive> 
-element_dispatch = {
+std::unordered_map<std::string_view, OPS_Routine *, 
+                   Xara::Parse::CaseInsensitive, 
+                   Xara::Parse::CaseInsensitive> 
+ElementLibraryLegacy = {
 // Truss
   {"N4BiaxialTruss",               OPS_N4BiaxialTruss},
   {"Truss2",                       OPS_Truss2},
@@ -476,8 +454,6 @@ element_dispatch = {
   {"CatenaryCable",                OPS_CatenaryCableElement},
   {"ASDEmbeddedNodeElement",       OPS_ASDEmbeddedNodeElement},
   {"LysmerTriangle",               OPS_LysmerTriangle},
-  {"ASDAbsorbingBoundary2D",       OPS_ASDAbsorbingBoundary2D},
-  {"ASDAbsorbingBoundary3D",       OPS_ASDAbsorbingBoundary3D},
 
 
   {"LinearElasticSpring",          OPS_LinearElasticSpring},

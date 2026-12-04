@@ -26,9 +26,10 @@
 //
 // Generic Plate Material from Plane Stress Material
 //
-/* Ref: Lu X, Lu XZ, Guan H, Ye LP, Collapse simulation of reinforced 
-concrete high-rise building induced by extreme earthquakes, 
-Earthquake Engineering & Structural Dynamics, 2013, 42(5): 705-723*/
+// Ref: Lu X, Lu XZ, Guan H, Ye LP, Collapse simulation of reinforced 
+// concrete high-rise building induced by extreme earthquakes, 
+// Earthquake Engineering & Structural Dynamics, 2013, 42(5): 705-723
+
 #ifndef PlateFromPlaneStressMaterialThermal_h
 #define PlateFromPlaneStressMaterialThermal_h
 
@@ -58,18 +59,14 @@ public:
 
   //swap history variables
   int commitState();
-
   int revertToLastCommit();
-
   int revertToStart();
 
-  //get the strain
+  //
   int setTrialStrain(const Vector& strainFromElement);
 
   const Vector& getStrain();
-
   const Vector& getStress();
-
   const Matrix& getTangent();
 
   const Matrix& getInitialTangent(); // AV Not Sure if it works

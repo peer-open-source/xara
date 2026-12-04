@@ -38,7 +38,6 @@ sumPlasDefo(sum_plas_defo.Size()+1), Kp(kp.Size()+1)
  	Kp(numPoints)          = Kp(numPoints -1);
  	sumPlasDefo(numPoints) = sumPlasDefo(numPoints -1)*1000;
 
- 	//cout << *this;
 }
 
 MultiLinearKp::~MultiLinearKp()
@@ -49,8 +48,8 @@ MultiLinearKp::~MultiLinearKp()
 
 double MultiLinearKp::getTrialPlasticStiffness()
 {
-double K = 0;
-double sumDisp = val_trial;
+	double K = 0;
+	double sumDisp = val_trial;
 
 	if( sumDisp > sumPlasDefo(numPoints-1))
 	{

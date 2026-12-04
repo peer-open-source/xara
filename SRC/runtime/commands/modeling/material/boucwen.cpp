@@ -5,7 +5,7 @@
 //
 //===----------------------------------------------------------------------===//
 //
-// Copyright (c) 2025, OpenSees/Xara Developers
+// Copyright (c) 2026, OpenSees/Xara Developers
 // All rights reserved.  No warranty, explicit or implicit, is provided.
 //
 // This source code is licensed under the BSD 2-Clause License.
@@ -22,7 +22,8 @@
 #include <ModelRegistry.h>
 #include <string.h>
 
-#ifdef _MSC_VER
+
+#if defined(_MSC_VER) && !defined(strcasecmp)
 #  define strcasecmp _stricmp
 #else
 #  include <strings.h>
@@ -37,7 +38,7 @@
 template <typename Positions>
 static int
 ParseBoucWen(ClientData clientData, Tcl_Interp *interp,
-                  int argc, TCL_Char ** const argv)
+              ArgSize argc, TCL_Char ** const argv)
 {
 
   ModelRegistry *builder = static_cast<ModelRegistry *>(clientData);
@@ -575,7 +576,7 @@ ParseBoucWen(ClientData clientData, Tcl_Interp *interp,
 
 int
 TclCommand_newBoucWen(ClientData clientData, Tcl_Interp *interp,
-                          int argc, TCL_Char ** const argv)
+                        ArgSize argc, TCL_Char ** const argv)
 {
 
   if (strcmp(argv[1], "BWBF") == 0 ||

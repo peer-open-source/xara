@@ -21,12 +21,12 @@ class ColorMap;
 class Renderer
 {
   public:
-    Renderer(ColorMap &theMap);
-    Renderer(const char *title, ColorMap &theMap);
+    Renderer(ColorMap &);
+    Renderer(const char *title, ColorMap &);
     ~Renderer();
 
     // method to set the color map
-    void setColorMap(ColorMap &theMap);
+    void setColorMap(ColorMap &);
 
     // method to clear the current image
     int clearImage()  {return -1;}
@@ -86,8 +86,6 @@ class Renderer
                     // left, right, bottom, top [-1,1,-1,1]
   protected:
     ColorMap *theMap;
-
-  private:
 };
 
 #endif

@@ -5,12 +5,12 @@
 #include <YieldSurface_BC.h>
 #include <Vector.h>
 
-#define DISPLAY_YS 2745
 
-/**Inelastic Element - concentrated hinge model, Fi - Fj interaction
+/*
+Inelastic Element - concentrated hinge model, Fi - Fj interaction
    at each ends using yield surfaces
   *@author rkaul
-  */
+*/
 
 class InelasticYS2DGNL : public UpdatedLagrangianBeam2D
 {
@@ -29,9 +29,6 @@ class InelasticYS2DGNL : public UpdatedLagrangianBeam2D
   virtual int		update();
 
   void Print(OPS_Stream &s, int flag);
-  int sendSelf(int commitTag, Channel &theChannel);
-  int recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker);
-
 
 	virtual Response *setResponse(const char **argv, int argc, OPS_Stream&);
 	virtual int getResponse(int responseID, Information &eleInformation);
@@ -42,7 +39,7 @@ class InelasticYS2DGNL : public UpdatedLagrangianBeam2D
   
 protected:
   int  computeTrueEleForce(Vector &trial_force);
-  void checkSpecialCases(void);
+  void checkSpecialCases();
  
 private: 
   void forceBalance(Vector &force, int algo);

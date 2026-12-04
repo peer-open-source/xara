@@ -170,13 +170,13 @@ DistributedBandSPDLinSOE::setSize(Graph &theGraph)
     localCol[0] = localMap;
   }
 
-   int newSize;
-   if (processID != 0)
-   	newSize = numCols * half_band;
-   else
-   	newSize = size * half_band;
+  int newSize;
+  if (processID != 0)
+    newSize = numCols * half_band;
+  else
+    newSize = size * half_band;
 
-   //   newSize = size * half_band;
+  //   newSize = size * half_band;
 
   if (newSize != Asize) { // we have to get another space for A
     if (processID == 0) {
@@ -273,44 +273,44 @@ DistributedBandSPDLinSOE::addA(const Matrix &m, const ID &id, double fact)
     for (int i=0; i<idSize; i++) {
       int col = id(i);
       if (col < size && col >= 0) {
-	// double *coliiPtr = A +(col+1)*half_band -1;
-	double *coliiPtr;
-	if (processID == 0)
-	  coliiPtr = A + (col+1) * half_band -1;
-	else
-	  coliiPtr = A + ((*theMap)(col)+1)*half_band-1;
+        // double *coliiPtr = A +(col+1)*half_band -1;
+        double *coliiPtr;
+        if (processID == 0)
+          coliiPtr = A + (col+1) * half_band -1;
+        else
+          coliiPtr = A + ((*theMap)(col)+1)*half_band-1;
 
-	int minColRow = col - half_band + 1;
-	for (int j=0; j<idSize; j++) {
-	  int row = id(j);
-	  if (row <size && row >= 0 && 
-	      row <= col && row >= minColRow) { // only add upper
-	    double *APtr = coliiPtr + (row-col);
-	    *APtr += m(j,i);
-	  }
-	}  // for j
+        int minColRow = col - half_band + 1;
+        for (int j=0; j<idSize; j++) {
+          int row = id(j);
+          if (row <size && row >= 0 && 
+              row <= col && row >= minColRow) { // only add upper
+            double *APtr = coliiPtr + (row-col);
+            *APtr += m(j,i);
+          }
+        }  // for j
       } 
     }  // for i
   } else {
     for (int i=0; i<idSize; i++) {
       int col = id(i);
       if (col < size && col >= 0) {
-	// double *coliiPtr = A +(col+1)*half_band -1;
-	double *coliiPtr;
-	if (processID == 0)
-	  coliiPtr = A + (col+1) * half_band -1;
-	else
-	  coliiPtr = A + ((*theMap)(col)+1)*half_band-1;
+        // double *coliiPtr = A +(col+1)*half_band -1;
+        double *coliiPtr;
+        if (processID == 0)
+          coliiPtr = A + (col+1) * half_band -1;
+        else
+          coliiPtr = A + ((*theMap)(col)+1)*half_band-1;
 
-	int minColRow = col - half_band +1;
-	for (int j=0; j<idSize; j++) {
-	  int row = id(j);
-	  if (row <size && row >= 0 && 
-	      row <= col && row >= minColRow) { // only add upper
-	    double *APtr = coliiPtr + (row-col);
-	    *APtr += m(j,i)*fact;
-	  }
-	}  // for j
+        int minColRow = col - half_band +1;
+        for (int j=0; j<idSize; j++) {
+          int row = id(j);
+          if (row <size && row >= 0 && 
+              row <= col && row >= minColRow) { // only add upper
+            double *APtr = coliiPtr + (row-col);
+            *APtr += m(j,i)*fact;
+          }
+        }  // for j
       } 
     }  // for i
   }
@@ -503,13 +503,13 @@ DistributedBandSPDLinSOE::getB()
 }	
 
 
-
 int
 DistributedBandSPDLinSOE::setProcessID(int dTag) 
 {
   processID = dTag;
   return 0;
 }
+
 
 int
 DistributedBandSPDLinSOE::setChannels(int nChannels, Channel **theC)

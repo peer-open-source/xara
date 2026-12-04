@@ -24,16 +24,14 @@
 // Description: This file contains the interface for HystereticBackbone,
 // which represents a backbone curve for hysteretic models.
 
-#ifndef HystereticBackbone_h
-#define HystereticBackbone_h
-
+#pragma once
 #include <TaggedObject.h>
 #include <MovableObject.h>
 
 class Information;
 class Parameter;
 
-class HystereticBackbone : public TaggedObject//, public MovableObject
+class HystereticBackbone : public TaggedObject
 {
  public:
   HystereticBackbone(int tag, int classTag);
@@ -54,15 +52,31 @@ class HystereticBackbone : public TaggedObject//, public MovableObject
   virtual int updateParameter(int responseID, Information &eleInformation);	
   
  // CMP: removed MovableObject inheritance to avoid shadowing of get/setVariable
- int sendSelf(int commitTag, Channel &) {return 0;} // cmp
- int recvSelf(int commitTag, Channel &, FEM_ObjectBroker &) {return 0;} // cmp
+ int sendSelf(int ctag, Channel &) {return 0;} // cmp
+ int recvSelf(int ctag, Channel &, FEM_ObjectBroker &) {return 0;} // cmp
  int getDbTag() {return 0;} // cmp
  int setDbTag(int dbTag) {return 0;} // cmp  
  int getClassTag() {return 0;} // cmp
 };
 
+#define BACKBONE_TAG_Capped		1
+#define BACKBONE_TAG_LinearCapped	2
+#define BACKBONE_TAG_Material		3
+#define BACKBONE_TAG_Arctangent		4
+#define BACKBONE_TAG_Trilinear		5
+#define BACKBONE_TAG_Multilinear	6
+#define BACKBONE_TAG_Mander		7
+#define BACKBONE_TAG_KentPark		8
+#define BACKBONE_TAG_Raynor		9
+#define BACKBONE_TAG_ReeseStiffClayBelowWS 10
+#define BACKBONE_TAG_ReeseSoftClay      11
+#define BACKBONE_TAG_ReeseSand          12
+#define BACKBONE_TAG_ReeseStiffClayAboveWS 13
+#define BACKBONE_TAG_VuggyLimestone 14
+#define BACKBONE_TAG_CementedSoil 15
+#define BACKBONE_TAG_WeakRock 16
+#define BACKBONE_TAG_LiquefiedSand 17
+
 extern bool OPS_addHystereticBackbone(HystereticBackbone *newComponent);
 extern HystereticBackbone *OPS_getHystereticBackbone(int tag);
-extern void OPS_clearAllHystereticBackbone(void);
-
-#endif
+extern void OPS_clearAllHystereticBackbone();

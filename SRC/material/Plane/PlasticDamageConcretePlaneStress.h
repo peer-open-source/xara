@@ -17,23 +17,12 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
-// $Revision: 1.6 $
-// $Date: 2006-08-04 18:18:37 $
-// $Source: /usr/local/cvs/OpenSees/SRC/material/nD/ElasticIsotropicPlaneStress2D.h,v $
-
-#ifndef PlasticDamageConcretePlaneStress_h
-#define PlasticDamageConcretePlaneStress_h
-
+//
 // Written: Thanh Do
 // Created: 07/16
 //
-// Description: 
-//
-// What: "@(#) ElasticIsotropicThreeDimesnional.h, revA"
-
-#include <ElasticIsotropicMaterial.h>
-
+#pragma once
+#include <NDMaterial.h>
 #include <Matrix.h>
 #include <Vector.h>
 #include <ID.h>
@@ -90,31 +79,28 @@ class PlasticDamageConcretePlaneStress : public NDMaterial
 				   double Bn = 0.75);
   PlasticDamageConcretePlaneStress();
   ~PlasticDamageConcretePlaneStress();
-  
-  const char *getClassType(void) const {return "PlasticDamageConcrete3d";};
-  
+
+  const char *getClassType() const {return "PlasticDamageConcrete3d";}
+
   int setTrialStrain (const Vector &v);
   int setTrialStrain (const Vector &v, const Vector &r);
   int setTrialStrainIncr (const Vector &v);
   int setTrialStrainIncr (const Vector &v, const Vector &r);
-  const Matrix &getTangent (void);
-  const Matrix &getInitialTangent (void);
+  const Matrix &getTangent();
+  const Matrix &getInitialTangent();
   
-  const Vector &getStress (void);
-  const Vector &getStrain (void);
+  const Vector &getStress ();
+  const Vector &getStrain ();
   
-  int commitState (void);
-  int revertToLastCommit (void);
-  int revertToStart (void);
+  int commitState();
+  int revertToLastCommit();
+  int revertToStart();
   
   NDMaterial*getCopy(const char *type);
-  NDMaterial *getCopy (void);
-  const char *getType (void) const;
-  int getOrder (void) const;
-  
-  int sendSelf(int commitTag, Channel &theChannel);  
-  int recvSelf(int commitTag, Channel &theChannel, 
-	       FEM_ObjectBroker &theBroker);    
+  NDMaterial *getCopy();
+  const char *getType() const;
+  int getOrder() const;
+
   void Print(OPS_Stream &, int flag) final;       
   
  private:
@@ -162,5 +148,3 @@ class PlasticDamageConcretePlaneStress : public NDMaterial
   Vector Cstress;
   Vector Cstrain;
 };
-
-#endif

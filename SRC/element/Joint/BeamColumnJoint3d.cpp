@@ -17,11 +17,7 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
-// $Revision: 1.5 $
-// $Date: 2007-02-02 01:44:57 $
-// $Source: /usr/local/cvs/OpenSees/SRC/element/joint/BeamColumnJoint3d.cpp,v $
-                                                                        
+//
 // Written: NM (nmitra@u.washington.edu)
 // Created: February 2003
 // Revised: September 2004
@@ -31,13 +27,11 @@
 // variation of the 2d one. The element takes in 13 different material types in order to simulate
 // the inelastic action observed in a reinforced beam column joint. Though it has 6 dof per node 
 // the out of the plane nodal dof are constrained or fixed and the inplane nodal dof are activated
-
+//
 #include <BeamColumnJoint3d.h>
 
 #include <Domain.h>
 #include <Node.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <UniaxialMaterial.h>
 #include <string.h>
 #include <math.h>
@@ -52,7 +46,7 @@ Matrix BeamColumnJoint3d::Tran(3,6);
 void * OPS_ADD_RUNTIME_VPV(OPS_BeamColumnJoint3d)
 {
     if (OPS_GetNumRemainingInputArgs() < 18) {
-	opserr << "WARNING insufficient arguments\n";
+	  opserr << "WARNING insufficient arguments\n";
 	  opserr << "Want: element beamColumnJoint eleTag? node1? node2? node3? node4? matTag1? matTag2? matTag3?\n";
 	  opserr << "matTag4? matTag5? matTag6? matTag7? matTag8? matTag9? matTag10? matTag11? matTag12? matTag13?\n";
 	  opserr << "<ElementHeightFactor? ElementWidthFactor?>\n";
@@ -1161,18 +1155,6 @@ BeamColumnJoint3d::getResistingForceIncInertia()
 {	
   //yet to do  (residual being returned)
 	return R;
-}
-
-int
-BeamColumnJoint3d::sendSelf(int commitTag, Channel &theChannel)
-{
-  return -1;
-}
-
-int
-BeamColumnJoint3d::recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker)
-{
-  return -1;
 }
 
 

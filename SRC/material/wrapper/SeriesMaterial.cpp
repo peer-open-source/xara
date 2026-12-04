@@ -17,11 +17,7 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
-// $Revision: 1.9 $
-// $Date: 2007-02-02 01:19:30 $
-// $Source: /usr/local/cvs/OpenSees/SRC/material/uniaxial/SeriesMaterial.cpp,v $
-
+//
 // Written: MHS
 // Created: Sept 2000
 //
@@ -30,12 +26,10 @@
 // of UniaxialMaterial objects all considered acting in Series.
 // Uses the same state determination as the beam elements.
 // b = [1 1 ... 1]^
-
+//
 #include <SeriesMaterial.h>
 #include <ID.h>
 #include <Vector.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <stdlib.h>
 #include <MaterialResponse.h>
 #include <math.h>
@@ -404,171 +398,6 @@ SeriesMaterial::getCopy(void)
     return theCopy;
 }
 
-
-int 
-SeriesMaterial::sendSelf(int cTag, Channel &theChannel)
-{
-  int dataTag = this->getDbTag();
-  
-  static Vector data(8);
-  
-  data(0) = this->getTag();
-  data(1) = numMaterials;
-  data(2) = (initialFlag) ? 1.0 : 0.0;
-  data(3) = maxIterations;
-  data(4) = tolerance;
-  data(5) = Cstrain;
-  data(6) = Cstress;
-  data(7) = Ctangent;
-  
-  if (theChannel.sendVector(dataTag, cTag, data) < 0) {
-    opserr << "SeriesMaterial::sendSelf -- failed to send data Vector" << endln;
-    return -1;
-  }
-  
-  ID classTags(2*numMaterials);
-  
-  for (int i = 0; i < numMaterials; i++) {
-    classTags(i) = theModels[i]->getClassTag();
-    
-    int dbTag = theModels[i]->getDbTag();
-    if (dbTag == 0) {
-      dbTag = theChannel.getDbTag();
-      if (dbTag != 0)
-        theModels[i]->setDbTag(dbTag);
-    }
-    
-    classTags(i+numMaterials) = dbTag;
-  }
-  
-  if (theChannel.sendID(dataTag, cTag, classTags) < 0) {
-    opserr << "SeriesMaterial::sendSelf -- failed to send classTags ID" << endln;
-    return -2;
-  }
-
-  // Note: will not clash with Vector of length 5 above
-  Vector stateData(3*numMaterials);
-  for (int i = 0; i < numMaterials; i++) {
-    stateData(i               ) = strain[i];
-    stateData(i+  numMaterials) = stress[i];
-    stateData(i+2*numMaterials) = flex[i];    
-  }
-  
-  if (theChannel.sendVector(dataTag, cTag, stateData) < 0) {
-    opserr << "SeriesMaterial::sendSelf -- failed to send stateData Vector" << endln;
-    return -3;
-  }
-  
-  for (int i = 0; i < numMaterials; i++) {
-    if (theModels[i]->sendSelf(cTag, theChannel) < 0) {
-      opserr << "SeriesMaterial::sendSelf -- failed to send UniaxialMaterial: " << i << endln;
-      return -4;
-    }
-  }
-  
-  return 0;
-}
-
-int 
-SeriesMaterial::recvSelf(int cTag, Channel &theChannel, 
-			 FEM_ObjectBroker &theBroker)
-{
-  int dataTag = this->getDbTag();
-
-  static Vector data(8);
-
-  if (theChannel.recvVector(dataTag, cTag, data) < 0) {
-    opserr << "SeriesMaterial::recvSelf -- failed to receive data Vector" << endln;
-    return -1;
-  }
-
-  this->setTag((int)data(0));
-  initialFlag = (data(2) == 1.0) ? true : false;
-  maxIterations = (int)data(3);
-  tolerance = data(4);
-  Cstrain = data(5);
-  Cstress = data(6);
-  Ctangent = data(7);
-
-  Tstrain = Cstrain;
-  Tstress = Cstress;
-  Ttangent = Ctangent;
-  
-  // if number of materials != new number we must alolocate space for data
-  if (numMaterials != (int)data(1)) {
-    
-    // free up old memory if allocated
-    if (theModels != nullptr) {
-      for (int i = 0; i < numMaterials; i++) {
-        if (theModels[i] != nullptr)
-          delete theModels[i];
-      }
-      delete [] theModels;
-    }
-
-    if (strain != nullptr)
-      delete [] strain;
-
-    if (stress != nullptr)
-      delete [] stress;
-
-    if (flex != nullptr)
-      delete [] flex;
-
-    // allocate new memory for data
-    numMaterials = (int)data(1);
-    theModels = new UniaxialMaterial *[numMaterials];
-
-    for (int i = 0; i < numMaterials; i++)
-      theModels[i] = nullptr;
-
-    strain = new double [numMaterials];
-    stress = new double [numMaterials];
-    flex = new double [numMaterials];
-  }
-
-  ID classTags(2*numMaterials);
-  if (theChannel.recvID(dataTag, cTag, classTags) < 0) {
-    opserr << "SeriesMaterial::recvSelf -- failed to receive classTags ID" << "\n";
-    return -4;
-  }
-
-  Vector stateData(3*numMaterials);
-  if (theChannel.recvVector(dataTag, cTag, stateData) < 0) {
-    opserr << "SeriesMaterial::recvSelf -- failed to receive stateData Vector" << "\n";
-    return -5;
-  }
-  for (int i = 0; i < numMaterials; i++) {
-    strain[i] = stateData(i               );
-    stress[i] = stateData(i+  numMaterials);
-    flex[i]   = stateData(i+2*numMaterials);
-  }
-  
-  for (int i = 0; i < numMaterials; i++) {
-    int matClassTag = classTags(i);
-
-    if (theModels[i] == nullptr)
-      theModels[i] = theBroker.getNewUniaxialMaterial(matClassTag);
-    
-    else if (theModels[i]->getClassTag() != matClassTag) {
-      delete theModels[i];
-      theModels[i] = theBroker.getNewUniaxialMaterial(matClassTag);
-    }
-    
-    if (theModels[i] == nullptr) {
-      opserr << "SeriesMaterial::recvSelf -- failed to get a newUniaxialMaterial" << "\n";
-      return -6;
-    }
-    
-    theModels[i]->setDbTag(classTags(i+numMaterials));
-    if (theModels[i]->recvSelf(cTag, theChannel, theBroker) < 0) {
-      opserr << "SeriesMaterial::recvSelf -- failed to receive UniaxialMaterial: " << i << "\n";
-      return -7;
-    }
-  }
-  
-  return 0;
-}
 
 
 void 

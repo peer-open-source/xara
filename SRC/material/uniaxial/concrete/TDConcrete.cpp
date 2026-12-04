@@ -80,8 +80,9 @@
 //-----------------------------------------------------------------------
 
 //	OPS_Export void *
-	void *
-	OPS_ADD_RUNTIME_VPV(OPS_TDConcrete) {
+void *
+OPS_ADD_RUNTIME_VPV(OPS_TDConcrete) {
+
 	  static int numTDConcrete = 0;
 		// Print description of material model:
 		if (numTDConcrete == 0) {
@@ -129,8 +130,8 @@
 				return theMaterial;
 			}
 
-			return 0;
-	}
+		return 0;
+}
 
 //-----------------------------------------------------------------------
 

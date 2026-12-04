@@ -12,9 +12,7 @@
 // This class is inheritanted from the base class of Solver
 // which was created by fmk (Frank).
 
-
-#ifndef EigenSolver_h
-#define EigenSolver_h
+#pragma once
 #include <MovableObject.h>
 
 class EigenSOE;
@@ -22,18 +20,17 @@ class Vector;
 
 class EigenSolver : public MovableObject
 {
-  public:
-     EigenSolver(int classTag);
-     virtual ~EigenSolver();
+public:
+  EigenSolver(int classTag);
+  virtual ~EigenSolver();
+  const char *getClassType() const override {return "EigenSolver";}
 
-     virtual int solve(int numModes, bool generalized, bool findSmallest = true) =0;
-     virtual int getEigenvector(int mode, Vector &theVector) =0;
-     virtual const Vector &getEigenvector(int mode) = 0;
-     virtual double getEigenvalue(int mode) = 0;     
+  virtual int solve(int numModes, bool generalized, bool findSmallest = true) =0;
+  virtual int getEigenvector(int mode, Vector &theVector) =0;
+  virtual const Vector &getEigenvector(int mode) = 0;
+  virtual double getEigenvalue(int mode) = 0;     
 
-     virtual int setSize() = 0;
-     
-  private:
+  virtual int setSize() = 0;
+    
+private:
 };
-
-#endif

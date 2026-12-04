@@ -94,7 +94,7 @@ modalProperties(ClientData clientData,
 int
 XaraCmd_responseSpectrumAnalysis(ClientData clientData, 
                   Tcl_Interp* interp,
-                  Tcl_Size argc, 
+                  ArgSize argc, 
                   const char** const argv)
 {
   // responseSpectrum $tsTag $dir <-scale $scale>

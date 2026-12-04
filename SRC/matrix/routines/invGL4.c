@@ -3,7 +3,7 @@
 //
 #include <math.h>
 
-int cmx_inv4(double *a, double *ainv, int *ok_flag__)
+int cmx_inv4(double *a, double *ainv, int *ok_flag)
 {
 /* **************************************************************************************** 
  *  m44inv  -  compute the inverse of a 4x4 matrix. 
@@ -12,84 +12,97 @@ int cmx_inv4(double *a, double *ainv, int *ok_flag__)
  *  ainv    = output 4x4 inverse of matrix a 
  *  ok_flag = (output) .true. if the input matrix could be inverted, and .false. if the input matrix is singular. 
  * **************************************************************************************** */
-    static double cofactor[16];
+
     static double eps=1e-10;
 
-    /* Parameter adjustments */
-    ainv -= 5;
-    a -= 5;
+    const double a11 = a[ 0];
+    const double a12 = a[ 4];
+    const double a13 = a[ 8];
+    const double a14 = a[12];
+    const double a21 = a[ 1];
+    const double a22 = a[ 5];
+    const double a23 = a[ 9];
+    const double a24 = a[13];
+    const double a31 = a[ 2];
+    const double a32 = a[ 6];
+    const double a33 = a[10];
+    const double a34 = a[14];
+    const double a41 = a[ 3];
+    const double a42 = a[ 7];
+    const double a43 = a[11];
+    const double a44 = a[15];
 
-    const double det = a[ 5]*(a[10]*(a[15]*a[20] - a[19]*a[16]) 
-                            + a[14]*(a[19]*a[12] - a[11]*a[20]) 
-                            + a[18]*(a[11]*a[16] - a[15]*a[12])) 
-                     - a[ 9]*(a[ 6]*(a[15]*a[20] - a[19]*a[16])
-                            + a[14]*(a[19]*a[ 8] - a[ 7]*a[20])
-                            + a[18]*(a[ 7]*a[16] - a[15]*a[ 8]))
-                     + a[13]*(a[ 6]*(a[11]*a[20] - a[19]*a[12]) 
-                            + a[10]*(a[19]*a[ 8] - a[ 7]*a[20]) 
-                            + a[18]*(a[ 7]*a[12] - a[11]*a[ 8]))
-                     - a[17]*(a[ 6]*(a[11]*a[16] - a[15]*a[12])
-                            + a[10]*(a[15]*a[ 8] - a[ 7]*a[16])
-                            + a[14]*(a[ 7]*a[12] - a[11]*a[ 8]));
+    const double det = a11*(a22*(a33*a44 - a34*a43)
+                            + a23*(a34*a42 - a32*a44)
+                            + a24*(a32*a43 - a33*a42))
+                     - a12*(a21*(a33*a44 - a34*a43)
+                            + a23*(a34*a41 - a31*a44)
+                            + a24*(a31*a43 - a33*a41))
+                     + a13*(a21*(a32*a44 - a34*a42)
+                            + a22*(a34*a41 - a31*a44)
+                            + a24*(a31*a42 - a32*a41))
+                     - a14*(a21*(a32*a43 - a33*a42)
+                            + a22*(a33*a41 - a31*a43)
+                            + a23*(a31*a42 - a32*a41));
 
-    if (fabs(det) <= eps) {
-        *ok_flag__ = -1;
-    }
+    *ok_flag = 0;
+    if (fabs(det) <= eps)
+       *ok_flag = -1;
 
-    cofactor[ 0] = a[10]*(a[15]*a[20] - a[19]*a[16])
-                 + a[14]*(a[19]*a[12] - a[11]*a[20]) 
-                 + a[18]*(a[11]*a[16] - a[15]*a[12]);
-    cofactor[ 4] = a[ 6]*(a[19]*a[16] - a[15]*a[20]) 
-                 + a[14]*(a[ 7]*a[20] - a[19]*a[ 8])
-                 + a[18]*(a[15]*a[ 8] - a[ 7]*a[16]);
-    cofactor[ 8] = a[ 6]*(a[11]*a[20] - a[19]*a[12]) 
-                 + a[10]*(a[19]*a[ 8] - a[ 7]*a[20])
-                 + a[18]*(a[ 7]*a[12] - a[11]*a[ 8]);
-    cofactor[12] = a[ 6]*(a[15]*a[12] - a[11]*a[16])
-                 + a[10]*(a[ 7]*a[16] - a[15]*a[ 8])
-                 + a[14]*(a[11]*a[ 8] - a[ 7]*a[12]);
-    cofactor[ 1] = a[ 9]*(a[19]*a[16] - a[15]*a[20])
-                 + a[13]*(a[11]*a[20] - a[19]*a[12])
-                 + a[17]*(a[15]*a[12] - a[11]*a[16]);
-    cofactor[ 5] = a[ 5]*(a[15]*a[20] - a[19]*a[16])
-                 + a[13]*(a[19]*a[ 8] - a[ 7]*a[20])
-                 + a[17]*(a[ 7]*a[16] - a[15]*a[ 8]);
-    cofactor[ 9] = a[ 5]*(a[19]*a[12] - a[11]*a[20])
-                 + a[ 9]*(a[ 7]*a[20] - a[19]*a[ 8])
-                 + a[17]*(a[11]*a[ 8] - a[ 7]*a[12]);
-    cofactor[13] = a[ 5]*(a[11]*a[16] - a[15]*a[12])
-                 + a[ 9]*(a[15]*a[ 8] - a[ 7]*a[16])
-                 + a[13]*(a[ 7]*a[12] - a[11]*a[ 8]);
-    cofactor[ 2] = a[ 9]*(a[14]*a[20] - a[18]*a[16])
-                 + a[13]*(a[18]*a[12] - a[10]*a[20])
-                 + a[17]*(a[10]*a[16] - a[14]*a[12]);
-    cofactor[ 6] = a[ 5]*(a[18]*a[16] - a[14]*a[20])
-                 + a[13]*(a[ 6]*a[20] - a[18]*a[ 8])
-                 + a[17]*(a[14]*a[ 8] - a[ 6]*a[16]);
-    cofactor[10] = a[ 5]*(a[10]*a[20] - a[18]*a[12])
-                 + a[ 9]*(a[18]*a[ 8] - a[ 6]*a[20])
-                 + a[17]*(a[ 6]*a[12] - a[10]*a[ 8]);
-    cofactor[14] = a[ 5]*(a[14]*a[12] - a[10]*a[16])
-                 + a[ 9]*(a[ 6]*a[16] - a[14]*a[ 8])
-                 + a[13]*(a[10]*a[ 8] - a[ 6]*a[12]);
-    cofactor[ 3] = a[ 9]*(a[18]*a[15] - a[14]*a[19])
-                 + a[13]*(a[10]*a[19] - a[18]*a[11])
-                 + a[17]*(a[14]*a[11] - a[10]*a[15]);
-    cofactor[ 7] = a[ 5]*(a[14]*a[19] - a[18]*a[15])
-                 + a[13]*(a[18]*a[ 7] - a[ 6]*a[19])
-                 + a[17]*(a[ 6]*a[15] - a[14]*a[ 7]);
-    cofactor[11] = a[ 5]*(a[18]*a[11] - a[10]*a[19])
-                 + a[ 9]*(a[ 6]*a[19] - a[18]*a[ 7])
-                 + a[17]*(a[10]*a[ 7] - a[ 6]*a[11]);
-    cofactor[15] = a[ 5]*(a[10]*a[15] - a[14]*a[11])
-                 + a[ 9]*(a[14]*a[ 7] - a[ 6]*a[15])
-                 + a[13]*(a[ 6]*a[11] - a[10]*a[ 7]);
+    double cofactor[16];
+    cofactor[ 0] = a22*(a33*a44 - a34*a43)
+                 + a23*(a34*a42 - a32*a44)
+                 + a24*(a32*a43 - a33*a42);
+    cofactor[ 4] = a21*(a34*a43 - a33*a44)
+                 + a23*(a31*a44 - a34*a41)
+                 + a24*(a33*a41 - a31*a43);
+    cofactor[ 8] = a21*(a32*a44 - a34*a42)
+                 + a22*(a34*a41 - a31*a44)
+                 + a24*(a31*a42 - a32*a41);
+    cofactor[12] = a21*(a33*a42 - a32*a43)
+                 + a22*(a31*a43 - a33*a41)
+                 + a23*(a32*a41 - a31*a42);
+    cofactor[ 1] = a12*(a34*a43 - a33*a44)
+                 + a13*(a32*a44 - a34*a42)
+                 + a14*(a33*a42 - a32*a43);
+    cofactor[ 5] = a11*(a33*a44 - a34*a43)
+                 + a13*(a34*a41 - a31*a44)
+                 + a14*(a31*a43 - a33*a41);
+    cofactor[ 9] = a11*(a34*a42 - a32*a44)
+                 + a12*(a31*a44 - a34*a41)
+                 + a14*(a32*a41 - a31*a42);
+    cofactor[13] = a11*(a32*a43 - a33*a42)
+                 + a12*(a33*a41 - a31*a43)
+                 + a13*(a31*a42 - a32*a41);
+    cofactor[ 2] = a12*(a23*a44 - a24*a43)
+                 + a13*(a24*a42 - a22*a44)
+                 + a14*(a22*a43 - a23*a42);
+    cofactor[ 6] = a11*(a24*a43 - a23*a44)
+                 + a13*(a21*a44 - a24*a41)
+                 + a14*(a23*a41 - a21*a43);
+    cofactor[10] = a11*(a22*a44 - a24*a42)
+                 + a12*(a24*a41 - a21*a44)
+                 + a14*(a21*a42 - a22*a41);
+    cofactor[14] = a11*(a23*a42 - a22*a43)
+                 + a12*(a21*a43 - a23*a41)
+                 + a13*(a22*a41 - a21*a42);
+    cofactor[ 3] = a12*(a24*a33 - a23*a34)
+                 + a13*(a22*a34 - a24*a32)
+                 + a14*(a23*a32 - a22*a33);
+    cofactor[ 7] = a11*(a23*a34 - a24*a33)
+                 + a13*(a24*a31 - a21*a34)
+                 + a14*(a21*a33 - a23*a31);
+    cofactor[11] = a11*(a24*a32 - a22*a34)
+                 + a12*(a21*a34 - a24*a31)
+                 + a14*(a22*a31 - a21*a32);
+    cofactor[15] = a11*(a22*a33 - a23*a32)
+                 + a12*(a23*a31 - a21*a33)
+                 + a13*(a21*a32 - a22*a31);
 
-    for (int i__ = 1; i__ <= 4; ++i__)
+    for (int i = 1; i <= 4; ++i)
         for (int j = 1; j <= 4; ++j)
-            ainv[j + (i__ << 2)] = cofactor[i__ + (j << 2) - 5] / det;
+            ainv[j + (i << 2) - 5] = cofactor[i + (j << 2) - 5] / det;
 
-    *ok_flag__ = 0;
     return 0;
 }
 

@@ -36,8 +36,6 @@
 #include <ParallelMaterial.h>
 #include <ID.h>
 #include <Vector.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <stdlib.h>
 #include <string.h>
 #include <MaterialResponse.h>
@@ -176,6 +174,7 @@ ParallelMaterial::getInitialTangent()
   return E;
 }
 
+
 double 
 ParallelMaterial::getDampTangent()
 {
@@ -200,8 +199,8 @@ ParallelMaterial::commitState()
   for (int i=0; i<numMaterials; i++)
     if (theModels[i]->commitState() != 0) {
       opserr << "WARNING ParallelMaterial::commitState() ";
-      opserr << "MaterialModel failed to commitState():" ;
-      theModels[i]->Print(opserr);
+      opserr << "MaterialModel failed to commitState()" ;
+      theModels[i]->Print(opserr, OPS_PRINT_CURRENTSTATE);
     }
   
   return 0;    
@@ -216,7 +215,7 @@ ParallelMaterial::revertToLastCommit()
     if (theModels[i]->revertToLastCommit() != 0) {
       opserr << "WARNING ParallelMaterial::revertToLastCommit() ";
       opserr << "MaterialModel failed to revertToLastCommit():" ;
-      theModels[i]->Print(opserr);
+      theModels[i]->Print(opserr, OPS_PRINT_CURRENTSTATE);
     }
   
     return 0;    
@@ -224,7 +223,7 @@ ParallelMaterial::revertToLastCommit()
 
 
 int 
-ParallelMaterial::revertToStart(void)
+ParallelMaterial::revertToStart()
 {
     trialStrain = 0.0;
     trialStrainRate = 0.0;
@@ -234,7 +233,7 @@ ParallelMaterial::revertToStart(void)
 	if (theModels[i]->revertToStart() != 0) {
 	    opserr << "WARNING ParallelMaterial::revertToStart() ";
 	    opserr << "MaterialModel failed to revertToStart():" ;
-	    theModels[i]->Print(opserr);
+	    theModels[i]->Print(opserr, OPS_PRINT_CURRENTSTATE);
 	}
     
     return 0;    
@@ -255,168 +254,6 @@ ParallelMaterial::getCopy()
 }
 
 
-int 
-ParallelMaterial::sendSelf(int cTag, Channel &theChannel)
-{
-  int res = 0;
-
-  static ID data(3);
-
-  // send ID of size 3 so no possible conflict with classTags ID
-  int dbTag = this->getDbTag();
-  data(0) = this->getTag();
-  data(1) = numMaterials;
-  data(2) = 0;
-  if (theFactors != 0)
-      data(2) = 1;
-
-  res = theChannel.sendID(dbTag, cTag, data);
-  if (res < 0) {
-    opserr << "ParallelMaterial::sendSelf() - failed to send data\n";
-    return res;
-  }
-
-  // send the factors if not null
-  if (theFactors != 0) {
-    res = theChannel.sendVector(dbTag, cTag, *theFactors);
-    if (res < 0) {
-      opserr << "ParallelMaterial::sendSelf() - failed to send factors\n";
-      return res;
-    }
-  }
-
-  // now create an ID containing the class tags and dbTags of all
-  // the MaterialModel objects in this ParallelMaterial
-  // then send each of the MaterialModel objects
-  ID classTags(numMaterials*2);
-  for (int i=0; i<numMaterials; i++) {
-    classTags(i) = theModels[i]->getClassTag();
-    int matDbTag = theModels[i]->getDbTag();
-    if (matDbTag == 0) {
-      matDbTag  = theChannel.getDbTag();
-      if (matDbTag != 0)
-        theModels[i]->setDbTag(matDbTag);
-    }
-    classTags(i+numMaterials) = matDbTag;
-  }
-
-  res = theChannel.sendID(dbTag, cTag, classTags);
-  if (res < 0) {
-    opserr << "ParallelMaterial::sendSelf() - failed to send classTags\n";
-    return res;
-  }
-
-  for (int j=0; j<numMaterials; j++)
-    theModels[j]->sendSelf(cTag, theChannel);
-  
-  return 0;
-}
-
-
-int 
-ParallelMaterial::recvSelf(int cTag, Channel &theChannel, 
-				FEM_ObjectBroker &theBroker)
-{
-  int res = 0;
-  static ID data(3);
-  int dbTag = this->getDbTag();
-
-  res = theChannel.recvID(dbTag, cTag, data);
-  if (res < 0) {
-    opserr << "ParallelMaterial::recvSelf() - failed to receive data\n";
-    return res;
-  }
-
-  this->setTag(int(data(0)));
-  int numMaterialsSent = int(data(1));
-  if (numMaterials != numMaterialsSent) { 
-    numMaterials = numMaterialsSent;
-    if (theModels != 0) {
-      for (int i=0; i<numMaterials; i++)
-        delete theModels[i];
-
-      delete [] theModels;
-    }
-
-    theModels = new UniaxialMaterial *[numMaterials];
-    for (int i=0; i<numMaterials; i++)
-      theModels[i] = 0;
-  }
-
-  if (data(2) == 1) {
-    theFactors = new Vector(numMaterials);
-    res = theChannel.recvVector(dbTag, cTag, *theFactors);
-    if (res < 0) {
-      opserr << "ParallelMaterial::recvSelf() - failed to receive factors\n";
-      return res;
-    }
-  }
-
-  // create and receive an ID for the classTags and dbTags of the local 
-  // MaterialModel objects
-  ID classTags(numMaterials*2);
-  res = theChannel.recvID(dbTag, cTag, classTags);
-  if (res < 0) {
-    opserr << "ParallelMaterial::recvSelf() - failed to receive classTags\n";
-    return res;
-  }
-
-  // now for each of the MaterialModel objects, create a new object
-  // and invoke recvSelf() on it
-  for (int i=0; i<numMaterials; i++) {
-    int matClassTag = classTags(i);
-    if (theModels[i] == nullptr || theModels[i]->getClassTag() != matClassTag) {
-      if (theModels[i] != nullptr)
-        delete theModels[i];
-
-      UniaxialMaterial *theMaterialModel = 
-          theBroker.getNewUniaxialMaterial(matClassTag);
-
-      if (theMaterialModel != 0) {
-        theModels[i] = theMaterialModel;
-        theMaterialModel->setDbTag(classTags(i+numMaterials));
-      }
-      else {
-        opserr << "FATAL ParallelMaterial::recvSelf() ";
-        opserr << " could not get a UniaxialMaterial \n";
-        exit(-1);
-      }
-    }
-    theModels[i]->recvSelf(cTag, theChannel, theBroker);
-  }
-  return 0;
-}
-
-void 
-ParallelMaterial::Print(OPS_Stream &s, int flag)
-{
-  if (flag == OPS_PRINT_PRINTMODEL_MATERIAL) {
-    s << "ParallelMaterial tag: " << this->getTag() << endln;
-    for (int i = 0; i < numMaterials; i++) {
-        s << " ";
-        theModels[i]->Print(s, flag);
-    }
-    if (theFactors != 0)
-      opserr << " Factors: " << *theFactors;
-  }
-
-  if (flag == OPS_PRINT_PRINTMODEL_JSON) {
-    s << OPS_PRINT_JSON_MATE_INDENT << "{";
-    s << "\"name\": " << this->getTag() << ", ";
-    s << "\"type\": \"ParallelMaterial\", ";
-    s << "\"materials\": [";
-    for (int i = 0; i < numMaterials-1; i++)
-        s << "" << theModels[i]->getTag() << ", ";
-    s << "" << theModels[numMaterials-1]->getTag() << "]}";
-    if (theFactors != 0) {
-        s << "\"factors\": [";
-        for (int i = 0; i < numMaterials-1; i++)
-            s << (*theFactors)(i) << ", ";
-        s << (*theFactors)(numMaterials-1) << "]}";
-    }
-    return;
-  }
-}
 
 Response*
 ParallelMaterial::setResponse(const char **argv, int argc, OPS_Stream &theOutput)
@@ -489,5 +326,37 @@ ParallelMaterial::getResponse(int responseID, Information &info)
 
   default:
     return this->UniaxialMaterial::getResponse(responseID, info);
+  }
+}
+
+
+void 
+ParallelMaterial::Print(OPS_Stream &s, int flag)
+{
+  if (flag == OPS_PRINT_PRINTMODEL_MATERIAL) {
+    s << "ParallelMaterial tag: " << this->getTag() << endln;
+    for (int i = 0; i < numMaterials; i++) {
+        s << " ";
+        theModels[i]->Print(s, flag);
+    }
+    if (theFactors != 0)
+      opserr << " Factors: " << *theFactors;
+  }
+
+  else if (flag == OPS_PRINT_PRINTMODEL_JSON) {
+    s << OPS_PRINT_JSON_MATE_INDENT << "{";
+    s << "\"name\": " << this->getTag() << ", ";
+    s << "\"type\": \"ParallelMaterial\", ";
+    s << "\"materials\": [";
+    for (int i = 0; i < numMaterials-1; i++)
+        s << "" << theModels[i]->getTag() << ", ";
+    s << "" << theModels[numMaterials-1]->getTag() << "]}";
+    if (theFactors != 0) {
+        s << "\"factors\": [";
+        for (int i = 0; i < numMaterials-1; i++)
+            s << (*theFactors)(i) << ", ";
+        s << (*theFactors)(numMaterials-1) << "]}";
+    }
+    return;
   }
 }

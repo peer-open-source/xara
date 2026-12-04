@@ -8,11 +8,9 @@
 // MultiYieldSurface.h
 // -------------------
 //
-
-#ifndef _MultiYieldSurface_H_
-#define _MultiYieldSurface_H_
-
+#pragma once
 #include <T2Vector.h>
+#include <Vector.h>
 #include <VectorND.h>
 
 #define LOCK_VALUE  1.0e+30
@@ -29,22 +27,31 @@ class MultiYieldSurface
 public:
   // constructors
   MultiYieldSurface();
+  MultiYieldSurface(const VectorND<6> & center_init,
+                    double size_init, 
+                    double plas_modul);
+  // obsolete
   MultiYieldSurface(const Vector & center_init,
                     double size_init, 
                     double plas_modul);
   ~MultiYieldSurface();
 	void setData(const Vector & center_init, double size_init,  double plas_modul);
 	void setData(const VectorND<6> & center_init, double size_init,  double plas_modul); 
-  const Vector & center() const {return theCenter; }
+  
+  const Vector & center() const {
+    return center_wrapper;
+  }
+
   double size() const {return theSize; }
   double modulus() const {return plastShearModulus; }
   void  setCenter(const Vector & newCenter); 
 
 private:
   double theSize;
-  Vector theCenter;  
+  VectorND<6> theCenter;
+  Vector center_wrapper;
   double plastShearModulus;
 };
 
 } // namespace OpenSees
-#endif
+

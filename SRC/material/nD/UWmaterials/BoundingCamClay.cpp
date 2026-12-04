@@ -33,8 +33,6 @@
 #include <MaterialResponse.h>
 #include <Parameter.h>
 
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <string.h>
 
 const double BoundingCamClay::one3   = 1.0/3.0 ;
@@ -121,7 +119,7 @@ BoundingCamClay::BoundingCamClay(int tag, int classTag, double mDen, double C, d
 
    
 // null constructor
-BoundingCamClay ::BoundingCamClay() 
+BoundingCamClay::BoundingCamClay() 
     : NDMaterial(),
 	mEpsilon(6), 
     mEpsilon_P(6),
@@ -258,7 +256,7 @@ BoundingCamClay::getCopy(const char *type)
 }
 
 int 
-BoundingCamClay::commitState(void)
+BoundingCamClay::commitState()
 {
 	// update state variables for next step
 	mEpsilon_n_P  = mEpsilon_P;
@@ -446,7 +444,6 @@ BoundingCamClay::plastic_integrator()
     
         	// recenter ellipse if stress reversal
         	if (!flagReversal) {
-                //opserr << "re-centering -------------- " << endln;
            	   	mSIGMAo = mSigma_n/mR_n;
         		flagReversal = true;
         	}
@@ -455,7 +452,6 @@ BoundingCamClay::plastic_integrator()
         	Vector sigma_o(6); 
         	Vector beta(6);
         	Vector temp(6);
-        	double a, b, c;
         
         	// projection center
         	sigma_o = R*mSIGMAo;
@@ -464,10 +460,10 @@ BoundingCamClay::plastic_integrator()
         
         	// terms for quadratic eqn in kappa
         	temp = DoubleDot2_4((sigma - sigma_o), mM);
-        	a = DoubleDot2_2(temp, (sigma - sigma_o));
-        	b = 2.0*(DoubleDot2_2(temp, (sigma - beta)));
+        	double a = DoubleDot2_2(temp, (sigma - sigma_o));
+        	double b = 2.0*(DoubleDot2_2(temp, (sigma - beta)));
         	temp = DoubleDot2_4((sigma - beta), mM);
-        	c = (DoubleDot2_2(temp, (sigma - beta))) - R*R;
+        	double c = (DoubleDot2_2(temp, (sigma - beta))) - R*R;
         
     		// update kappa
         	kappa = (-b + sqrt((b*b - 4.0*a*c)))/(2.0*a);
@@ -648,9 +644,6 @@ BoundingCamClay::plastic_integrator()
     
     		// update plastic strain
     		mEpsilon_P = mEpsilon - epsilonE;
-			//opserr << "updating plastic strain " << endln;
-			//opserr << "mEpsilon " << mEpsilon << endln;
-			//opserr << "epsilonE " << epsilonE << endln;
     
     		// compute elastic compliance tensor
     		Matrix De(6,6);
@@ -711,8 +704,6 @@ BoundingCamClay::GetElasticOperator(double p, double ev, double es, Vector n)
 
 	// elastic tangent operator (contravariant)
 	Ce = two3*De22*mIIcon + (De11 - (2.0/9.0)*De22)*mIIvol + root23*De12*temp;
-
-	//opserr << "elastic tangent " << Ce << endln;
 
 	return Ce;
 }
@@ -1057,66 +1048,16 @@ BoundingCamClay::getResponse(int responseID, Information &matInfo)
 	}
 }
 
-int
-BoundingCamClay::sendSelf(int commitTag, Channel &theChannel)
-{
-  // we place all the data needed to define material and it's state
-  // int a vector object
-  static Vector data(8);
-  int cnt = 0;
-  data(cnt++) = this->getTag();
-  data(cnt++) = iC;
-  data(cnt++) = iOCR;
-  data(cnt++) = ikappa;
-  data(cnt++) = imu_o;
-  data(cnt++) = ialpha;
-  data(cnt++) = ilambda;
-  data(cnt++) = ih;
-  data(cnt++) = im;
-  data(cnt++) = iepsE_vo;
 
-  // send the vector object to the channel
-  if (theChannel.sendVector(this->getDbTag(), commitTag, data) < 0) {
-    opserr << "BoundingCamClay::sendSelf - failed to send vector to channel\n";
-    return -1;
+void
+BoundingCamClay::Print(OPS_Stream &s, int flag )
+{
+  if (flag == OPS_PRINT_PRINTMODEL_JSON) {
+	NDMaterial::Print(s, flag);
+	return;
   }
-  
-
-  return 0;
- 
-}
-
-int 
-BoundingCamClay::recvSelf(int commitTag, Channel &theChannel, 
-                                         FEM_ObjectBroker &theBroker)    
-{
-  // recv the vector object from the channel which defines material param and state
-  static Vector data(7);
-  if (theChannel.recvVector(this->getDbTag(), commitTag, data) < 0) {
-    opserr << "BoundingCamClay::recvSelf - failed to recv vector from channel\n";
-    return -1;
-  }
-
-  // set the material parameters and state variables
-  int cnt = 0;
-  this->setTag(data(cnt++));
-  iC = data(cnt++);
-  iOCR = data(cnt++);
-  ikappa = data(cnt++);
-  imu_o = data(cnt++);
-  ialpha = data(cnt++);
-  ilambda = data(cnt++);
-  ih = data(cnt++);
-  im = data(cnt++);
-  iepsE_vo = data(cnt++);
-
-  return 0;
-
-}
-
-void BoundingCamClay::Print(OPS_Stream &s, int flag )
-{
-  s << "BoundingCamClay" << endln;
+  else
+    s << "BoundingCamClay" << "\n";
 }
 
 int

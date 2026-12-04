@@ -40,7 +40,7 @@ class FourNodeQuad3d : public Element
     FourNodeQuad3d(int tag, int nd1, int nd2, int nd3, int nd4,
 		   NDMaterial &m, const char *type,
 		   double t, 
-       double pressure = 0.0, 
+       double pressure = 0.0,
 		   double rho = 0.0,
 		   double b1 = 0.0, double b2 = 0.0);
     FourNodeQuad3d();
@@ -86,7 +86,7 @@ class FourNodeQuad3d : public Element
     // RWB; PyLiq1 & TzLiq1 need to see the excess pore pressure and initial stresses.
     friend class PyLiq1;
     friend class TzLiq1;
-    friend class QzLiq1; // Sumeet
+    friend class QzLiq1;
 
   private:
     constexpr static int NEN = 4; // number of nodes

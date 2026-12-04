@@ -17,15 +17,7 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
-// $Revision: 1.3 $
-// $Date: 2006-08-03 23:42:19 $
-// $Source: /usr/local/cvs/OpenSees/SRC/material/uniaxial/Steel03.h,v $
-                                                                        
-                                                                        
-#ifndef Steel03_h
-#define Steel03_h
-
+//
 // File: Steel03.h
 //
 // Written: mackie
@@ -48,7 +40,8 @@
 //
 //
 // What: "@(#) Steel03.h, revA"
-
+//
+#pragma once
 
 #include <UniaxialMaterial.h>
 
@@ -67,24 +60,21 @@ class Steel03 : public UniaxialMaterial
     Steel03();
     ~Steel03();
 
-    const char *getClassType(void) const {return "Steel03";}
+    const char *getClassType() const {return "Steel03";}
 
     int setTrialStrain(double strain, double strainRate = 0.0); 
     int setTrial (double strain, double &stress, double &tangent, double strainRate = 0.0);
-    double getStrain(void);              
-    double getStress(void);
-    double getTangent(void);
-    double getInitialTangent(void) {return E0;}
+    double getStrain();              
+    double getStress();
+    double getTangent();
+    double getInitialTangent() {return E0;}
 
-    int commitState(void);
-    int revertToLastCommit(void);    
+    int commitState();
+    int revertToLastCommit();    
     int revertToStart();        
 
     UniaxialMaterial *getCopy();
-    
-    int sendSelf(int commitTag, Channel &);  
-    int recvSelf(int commitTag, Channel &, FEM_ObjectBroker &);    
-    
+
     void Print(OPS_Stream &, int flag) final;
     
   private:
@@ -92,7 +82,7 @@ class Steel03 : public UniaxialMaterial
     double fy;  // Yield stress
     double E0;  // Initial stiffness
     double b;   // Hardening ratio (b = Esh/E0)
-    double r;	// radius of rounded corners
+    double r;	  // radius of rounded corners
     double cR1;
     double cR2;
     double a1;
@@ -115,13 +105,13 @@ class Steel03 : public UniaxialMaterial
     double CrStress;
     double Cplastic;
 
-    /*** CONVERGED State Variables ***/    
+    // CONVERGED State Variables
     double Cstrain;
     double Cstress;
     double Ctangent;
     double CcurR;
 
-    /*** TRIAL History Variables ***/
+    // TRIAL History Variables
     double TminStrain;
     double TmaxStrain;
     double TshiftP;
@@ -133,7 +123,7 @@ class Steel03 : public UniaxialMaterial
     double TrStress;
     double Tplastic;
     
-    /*** TRIAL State Variables ***/
+    // TRIAL State Variables
     double Tstrain;
     double Tstress;
     double Ttangent; // Not really a state variable, but declared here
@@ -145,5 +135,3 @@ class Steel03 : public UniaxialMaterial
     double getR (double x_in);
 
 };
-
-#endif

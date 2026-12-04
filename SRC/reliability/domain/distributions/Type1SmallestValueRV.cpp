@@ -90,13 +90,13 @@ Type1SmallestValueRV::getMean()
 double 
 Type1SmallestValueRV::getStdv()
 {
-	//double pi = 3.14159265358979;
 	return pi/(sqrt(6.0)*alpha);
 }
 
 
 const Vector &
-Type1SmallestValueRV::getParameters(void) {
+Type1SmallestValueRV::getParameters() 
+{
 	static Vector temp(2);
 	temp(0) = u;
 	temp(1) = alpha;
@@ -108,7 +108,6 @@ int
 Type1SmallestValueRV::setParameters(double mean, double stdv)
 {
 	//double gamma = 0.5772156649;
-	//double pi = 3.14159265358979;
 	u = mean + euler * stdv * sqrt(6.0) / pi;
 	alpha = pi / (stdv*sqrt(6.0));
 	

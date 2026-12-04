@@ -26,9 +26,7 @@
 //      element for general nonlinear analysis,
 //      Eng.Comput.,1,77-88,1984
 //
-#ifndef ShellMITC4_h
-#define ShellMITC4_h
-
+#pragma once
 #include <ID.h> 
 #include <array>
 #include <Vector.h>
@@ -47,7 +45,7 @@ class ShellMITC4 : public    Element,
  public:
   
     // null constructor
-    ShellMITC4( );
+    ShellMITC4();
     
     // full constructor
     ShellMITC4( int tag, 
@@ -55,7 +53,7 @@ class ShellMITC4 : public    Element,
                 int node2,
                 int node3,
                 int node4,
-                SectionForceDeformation &theMaterial,
+                SectionForceDeformation &,
                 bool updateBasis=false) ;
     
     virtual ~ShellMITC4();
@@ -93,13 +91,9 @@ class ShellMITC4 : public    Element,
     //get residual with inertia terms
     const Vector &getResistingForceIncInertia();
 
-    // public methods for element output
-    int sendSelf ( int commitTag, Channel &theChannel );
-    int recvSelf ( int commitTag, Channel &theChannel, FEM_ObjectBroker 
-		           &theBroker );
 
     Response* setResponse( const char **argv, int argc, OPS_Stream &output );
-    int getResponse( int responseID, Information &eleInfo );
+    int getResponse(int responseID, Information &);
 
     int setParameter(const char **argv, int argc, Parameter &param);
 
@@ -111,10 +105,10 @@ class ShellMITC4 : public    Element,
     static const int NEN = 4;
 
     //static data
-    static Matrix stiff ;
-    static Vector resid ;
+    static Matrix stiff;
+    static Vector resid;
     static Matrix mass ;
-    static Matrix damping ;
+    static Matrix damping;
 
     //node information
     ID connectedExternalNodes ;            // node tags
@@ -180,5 +174,3 @@ class ShellMITC4 : public    Element,
     Matrix *Ki;
     double init_disp[4][6];
 }; 
-
-#endif

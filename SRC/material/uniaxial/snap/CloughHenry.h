@@ -31,12 +31,9 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#ifndef CloughHenry_H
-#define CloughHenry_H
-
+#pragma once
 #include <UniaxialMaterial.h>
 #include <Vector.h>
-#include <stdio.h>
 
 class CloughHenry : public UniaxialMaterial
 {
@@ -44,26 +41,24 @@ class CloughHenry : public UniaxialMaterial
   CloughHenry();
   CloughHenry(int tag, Vector inputParam );
   virtual ~CloughHenry();
-  const char *getClassType(void) const {return "CloughHenry";};	
+  const char *getClassType() const override {return "CloughHenry";}
+  
   int setTrialStrain(double d, double strainRate = 0.0);
-  double getStrain(void);
+  double getStrain();
   
-  double getStress(void);
-  double getTangent(void);
-  double getInitialTangent(void);
-  int commitState(void);
-  int revertToLastCommit(void);    
-  int revertToStart(void);  
-	
-  //virtual
-  UniaxialMaterial *getCopy(void);
+  double getStress() override;
+  double getTangent() override;
+  double getInitialTangent() override;
+  int commitState() override;
+  int revertToLastCommit() override;    
+  int revertToStart() override;  
+
+  UniaxialMaterial *getCopy();
   
-  int sendSelf(int commitTag, Channel &theChannel);  
-  int recvSelf(int commitTag, Channel &theChannel,FEM_ObjectBroker &theBroker);
+
+  void Print(OPS_Stream &s, int flag);
   
-  void Print(OPS_Stream &s, int flag =0);
-  
- protected:
+protected:
   void envelPosCap(double fy, double alphaPos, double alphaCap,
 		   double cpDsp, double d, double *f, double *ek );
   
@@ -73,7 +68,7 @@ class CloughHenry : public UniaxialMaterial
   void recordInfo(int cond =0);
   
   
- private:
+private:
   // Input parameters
   double elstk,fyieldPos,fyieldNeg,alpha,Resfac;		//	Properties
   double capSlope,capDispPos,capDispNeg;	 // Cap
@@ -86,5 +81,3 @@ class CloughHenry : public UniaxialMaterial
   double hsTrial[24], hsCommit[24], hsLastCommit[24];
   
 };
-
-#endif

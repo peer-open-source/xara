@@ -17,7 +17,7 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
+//
 // $Revision: 1.4 $
 // $Date: 2003-02-14 23:01:25 $
 // $Source: /usr/local/cvs/OpenSees/SRC/material/nD/PlaneStressMaterial.h,v $
@@ -26,86 +26,64 @@
 //
 // Generic Plane Stress Material
 //
-
-
-#include <stdio.h> 
-#include <stdlib.h> 
-#include <math.h> 
-
+#pragma once
 #include <Vector.h>
 #include <Matrix.h>
 #include <ID.h> 
 #include <NDMaterial.h>
 
-
-
-class PlaneStressMaterial: public NDMaterial{
-
+class PlaneStressMaterial: public NDMaterial 
+{
 //-------------------Declarations-------------------------------
 
-  public : 
+  public:
+    // null constructor
+    PlaneStressMaterial();
 
-    //null constructor
-    PlaneStressMaterial( ) ;
+    // full constructor
+    PlaneStressMaterial(int tag,  NDMaterial &the3DMaterial);
 
-    //full constructor
-    PlaneStressMaterial(   int    tag, 
-                           NDMaterial &the3DMaterial ) ;
+    // destructor
+    virtual ~PlaneStressMaterial();
 
+  
+    NDMaterial *getCopy() override;
+    NDMaterial *getCopy(const char *type) override;
 
-    //destructor
-    virtual ~PlaneStressMaterial( ) ;
+    // send back order of strain in vector form
+    int getOrder() const override;
 
-    //make a clone of this material
-    NDMaterial *getCopy( ) ;
-    NDMaterial *getCopy( const char *type ) ;
+    // send back order of strain in vector form
+    const char *getType() const override;
 
-    //send back order of strain in vector form
-    int getOrder( ) const ;
+  
+    int commitState() override;
+    int revertToLastCommit() override;
+    int revertToStart() override;
 
-    //send back order of strain in vector form
-    const char *getType( ) const ;
+    // get the strain 
+    int setTrialStrain(const Vector &) override;
 
-    //swap history variables
-    int commitState( ) ; 
+    const Vector& getStrain() override;
+    const Vector& getStress() override;
 
-    //revert to last saved state
-    int revertToLastCommit( ) ;
+    const Matrix& getTangent() override;
+    const Matrix& getInitialTangent() override;
 
-    //revert to start
-    int revertToStart( ) ;
+    // density
+    double getRho() override;
 
-    //get the strain 
-    int setTrialStrain( const Vector &strainFromElement ) ;
-
-    //send back the strain
-    const Vector& getStrain( ) ;
-
-    //send back the stress 
-    const Vector& getStress( ) ;
-
-    //send back the tangent 
-    const Matrix& getTangent( ) ;
-    const Matrix& getInitialTangent( ) ;
-
-    //density
-    double getRho( ) ;
-
-    //print out data
-    void Print( OPS_Stream &s, int flag ) ;
-
-    int sendSelf(int commitTag, Channel &theChannel);
-    int recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker);
+    // print out data
+    void Print(OPS_Stream &s, int flag ) override;
 
     int setParameter(const char **argv, int argc, Parameter &param);
     Response* setResponse(const char** argv, int argc, OPS_Stream& s);
 
-    const Vector& getStressSensitivity(int gradIndex,
-				       bool conditional);
+    const Vector& getStressSensitivity(int gradIndex, bool conditional);
 
-  private :
+  private:
 
-    //out of plane strains .. trial and committed
+    // out of plane strains .. trial and committed
     double Tstrain22 ;
     double Tgamma02 ;
     double Tgamma12 ; 
@@ -115,14 +93,9 @@ class PlaneStressMaterial: public NDMaterial{
 
     NDMaterial *theMaterial ;  //pointer to three dimensional material
 
-    Vector strain ;
+    Vector strain;
 
-    static Vector stress ;
-
-    static Matrix tangent ;
-} ; //end of PlaneStressMaterial declarations
-
-
-
-
+    static Vector stress;
+    static Matrix tangent;
+};
 

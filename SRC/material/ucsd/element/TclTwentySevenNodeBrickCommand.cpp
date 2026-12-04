@@ -22,7 +22,6 @@
 #include <TwentySevenNodeBrick.h>
 #include <TclModelBuilder.h>
 
-extern void printCommand(int argc, TCL_Char **argv);
 
 int
 TclModelBuilder_addTwentySevenNodeBrick(ClientData clientData, Tcl_Interp *interp,  int argc,
@@ -31,13 +30,13 @@ TclModelBuilder_addTwentySevenNodeBrick(ClientData clientData, Tcl_Interp *inter
 {
   // ensure the destructor has not been called -
   if (theTclBuilder == 0) {
-      opserr << "command: element Brick27N - no modelbuilder\n";
+      opserr << "no modelbuilder\n";
       return TCL_ERROR;
   }
 
   // check the number of arguments is correct
   if ((argc-eleArgStart) < 34) {
-    opserr << "command: element Brick27N - insufficient args - want " <<
+    opserr << "insufficient args - want " <<
       "element Brick27N eleTag? node1? node2? .. node27?  matTag? bforce1? bforce2? bforce3? massDensity?\n";
       return TCL_ERROR;
   }
@@ -50,7 +49,7 @@ TclModelBuilder_addTwentySevenNodeBrick(ClientData clientData, Tcl_Interp *inter
 
   // read the eleTag
   if (Tcl_GetInt(interp, argv[1+eleArgStart], &eleID) != TCL_OK) {
-    opserr << "command: element Brick27N - invalid integer tag " << argv[1+eleArgStart] << endln;
+    opserr << "invalid integer tag " << argv[1+eleArgStart] << endln;
     return TCL_ERROR;
   }
 
@@ -58,25 +57,24 @@ TclModelBuilder_addTwentySevenNodeBrick(ClientData clientData, Tcl_Interp *inter
   int i;
   for (i=0; i<27; i++) {
       if (Tcl_GetInt(interp, argv[2+i+eleArgStart], &nodes[i]) != TCL_OK) {
-        opserr << "command: element Brick27N " << eleID << " - invalid integer tag " <<
-        argv[2+i+eleArgStart] << endln;
+        opserr << "invalid integer tag " 
+               << argv[2+i+eleArgStart] 
+               << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
   }
 
-  // read in material tag & check the material exists in the model builder
+  // read in material tag & check the material exists
   if (Tcl_GetInt(interp, argv[29+eleArgStart], &matID) != TCL_OK) {
-    opserr << "command: element Brick27N " << eleID << " - invalid matID tag " <<
-      argv[29+eleArgStart] << endln;
-
+    opserr << "invalid material tag " 
+           << argv[29+eleArgStart] 
+           << OpenSees::SignalMessageEnd;
     return TCL_ERROR;
   }
 
   NDMaterial *theMaterial = theTclBuilder->getTypedObject<NDMaterial>(matID);
 
-  if (theMaterial == 0) {
-    opserr << "command: element Brick27N " << eleID <<
-      " - no NDMaterial with tag " << argv[27+eleArgStart] << "exists\n";
+  if (theMaterial == nullptr) {
     return TCL_ERROR;
   }
 
@@ -108,10 +106,6 @@ TclModelBuilder_addTwentySevenNodeBrick(ClientData clientData, Tcl_Interp *inter
                                                       nodes[25], nodes[26],
                   theMaterial, bodyforces[0], bodyforces[1], bodyforces[2], massDensity, 0.0);
 
-  if (theEle == 0) {
-    opserr << "command: element Brick27N " << eleID << " - out of memory\n";
-      return TCL_ERROR;
-  }
 
   if (theTclDomain->addElement(theEle) == false) {
     opserr << "command: element Brick27N  - could not add ele: " << eleID << " to domain\n";
@@ -119,7 +113,6 @@ TclModelBuilder_addTwentySevenNodeBrick(ClientData clientData, Tcl_Interp *inter
     return TCL_ERROR;
   }
 
-  // if get here we have sucessfully created the node and added it to the domain
   return TCL_OK;
 }
 

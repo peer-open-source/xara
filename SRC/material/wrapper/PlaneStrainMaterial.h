@@ -24,69 +24,53 @@
 //
 #pragma once
 
-#include <math.h> 
-
 #include <Vector.h>
 #include <Matrix.h>
 #include <ID.h> 
 #include <NDMaterial.h>
 
 
+class PlaneStrainMaterial: public NDMaterial 
+{
+public:
+    PlaneStrainMaterial();
+    PlaneStrainMaterial(int tag, NDMaterial &);
 
-class PlaneStrainMaterial: public NDMaterial{
-  public : 
-    PlaneStrainMaterial( ) ;
-    PlaneStrainMaterial(int tag, 
-			NDMaterial &the3DMaterial ) ;
+    virtual ~PlaneStrainMaterial();
 
-    virtual ~PlaneStrainMaterial( ) ;
+    NDMaterial *getCopy() override;
+    NDMaterial *getCopy(const char *type) override;
 
-        NDMaterial *getCopy( ) ;
-    NDMaterial *getCopy( const char *type ) ;
+    int getOrder() const override;
 
-        int getOrder( ) const ;
+    const char *getType() const override;
 
-        const char *getType( ) const ;
+    // swap history variables
+    int commitState() override;
+    int revertToLastCommit() override;
+    int revertToStart() override;
 
-    //swap history variables
-    int commitState( ) ; 
+    // get the strain
+    int setTrialStrain(const Vector &strainFromElement ) override;
 
-        int revertToLastCommit( ) ;
+    const Vector& getStrain();
+    const Vector& getStress();
+    const Matrix& getTangent();
+    const Matrix& getInitialTangent();  // AV Not Sure if it works
 
-        int revertToStart( ) ;
+    // density
+    double getRho() override;
 
-    //get the strain 
-    int setTrialStrain( const Vector &strainFromElement ) ;
-
-    const Vector& getStrain( ) ;
-
-    const Vector& getStress( ) ;
-
-    const Matrix& getTangent( ) ;
-
-    const Matrix& getInitialTangent( ) ;  // AV Not Sure if it works
-
-    //density
-    double getRho( ) ;
-
-    void Print( OPS_Stream &s, int flag ) ;
-
-    int sendSelf(int commitTag, Channel &theChannel);
-    int recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker);
+    void Print(OPS_Stream &s, int flag) override;
 
     int setParameter(const char **argv, int argc, Parameter &param);
     Response* setResponse(const char** argv, int argc, OPS_Stream& s);
 
 private :
-    NDMaterial *theMaterial ;  //pointer to three dimensional material
+    NDMaterial *theMaterial;  // pointer to three dimensional material
 
     Vector strain ;
-    static Vector stress ;
-    static Matrix tangent ;
-
-} ;
-
-
-
-
+    static Vector stress;
+    static Matrix tangent;
+};
 

@@ -44,8 +44,9 @@
 
 namespace OpenSees {
 namespace DomainCommands {
+
 int
-domainChange(ClientData clientData, Tcl_Interp *interp, int argc,
+domainChange(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
              Tcl_Obj *const *objv)
 {
   assert(clientData != nullptr);
@@ -55,7 +56,7 @@ domainChange(ClientData clientData, Tcl_Interp *interp, int argc,
 
 
 int
-removeObject(ClientData clientData, Tcl_Interp *interp, int argc,
+removeObject(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
              Tcl_Obj *const *objv)
 {
   assert(clientData != nullptr);
@@ -72,13 +73,16 @@ removeObject(ClientData clientData, Tcl_Interp *interp, int argc,
   int tag;
   if ((strcmp(remove_type, "element") == 0) || 
       (strcmp(remove_type, "ele") == 0)) {
+    //
+    // remove element tag? 
+    //
     if (argc < 3) {
       opserr << "WARNING want - remove element eleTag?\n";
       return TCL_ERROR;
     }
 
     if (Tcl_GetIntFromObj(interp, objv[2], &tag) != TCL_OK) {
-      opserr << "WARNING remove element tag? failed to read tag: " 
+      opserr << "WARNING failed to read tag: " 
              << Tcl_GetString(objv[2]) << "\n";
       return TCL_ERROR;
     }
@@ -98,18 +102,18 @@ removeObject(ClientData clientData, Tcl_Interp *interp, int argc,
         ElementalLoad *theLoad;
 
         // go through all elemental loads in the pattern
-        while ((theLoad = theEleLoads()) != 0) {
+        while ((theLoad = theEleLoads()) != nullptr) {
 
           // remove & destroy elemental from elemental load if there
           // note - if last element in load, remove the load and delete it
 
-          /* *****************
+          /*
           int numLoadsLeft = theLoad->removeElement(tag);
           if (numLoadsLeft == 0) {
              thePattern->removeElementalLoad(theLoad->getTag());
              delete theLoad;
           }
-          *********************/
+          */
         }
       }
 #endif
@@ -120,12 +124,15 @@ removeObject(ClientData clientData, Tcl_Interp *interp, int argc,
 
   else if ((strcmp(remove_type, "loadPattern") == 0) ||
            (strcmp(remove_type, "pattern") == 0)) {
+    //
+    // remove loadPattern tag? 
+    //
     if (argc < 3) {
       opserr << "WARNING want - remove loadPattern patternTag?\n";
       return TCL_ERROR;
     }
     if (Tcl_GetIntFromObj(interp, objv[2], &tag) != TCL_OK) {
-      opserr << "WARNING remove loadPattern tag? failed to read tag: "
+      opserr << "WARNING failed to read tag: "
              << Tcl_GetString(objv[2]) << "\n";
       return TCL_ERROR;
     }
@@ -149,7 +156,7 @@ removeObject(ClientData clientData, Tcl_Interp *interp, int argc,
       return TCL_ERROR;
     }
     if (Tcl_GetIntFromObj(interp, objv[2], &tag) != TCL_OK) {
-      opserr << "WARNING remove loadPattern tag? failed to read tag: "
+      opserr << "WARNING failed to read tag: "
              << Tcl_GetString(objv[2]) << "\n";
       return TCL_ERROR;
     }
@@ -162,12 +169,15 @@ removeObject(ClientData clientData, Tcl_Interp *interp, int argc,
   }
 
   else if (strcmp(remove_type, "parameter") == 0) {
+    //
+    // remove parameter tag?
+    //
     if (argc < 3) {
       opserr << "WARNING want - remove parameter paramTag?\n";
       return TCL_ERROR;
     }
     if (Tcl_GetIntFromObj(interp, objv[2], &tag) != TCL_OK) {
-      opserr << "WARNING remove parameter tag? failed to read tag: " << Tcl_GetString(objv[2])
+      opserr << "WARNING failed to read tag: " << Tcl_GetString(objv[2])
              << "\n";
       return TCL_ERROR;
     }
@@ -178,12 +188,15 @@ removeObject(ClientData clientData, Tcl_Interp *interp, int argc,
   }
 
   else if (strcmp(remove_type, "node") == 0) {
+    //
+    // remove node tag? 
+    //
     if (argc < 3) {
       opserr << "WARNING want - remove node nodeTag?\n";
       return TCL_ERROR;
     }
     if (Tcl_GetIntFromObj(interp, objv[2], &tag) != TCL_OK) {
-      opserr << "WARNING remove node tag? failed to read tag: " 
+      opserr << "WARNING failed to read tag: " 
              << Tcl_GetString(objv[2]) << "\n";
       return TCL_ERROR;
     }
@@ -209,7 +222,7 @@ removeObject(ClientData clientData, Tcl_Interp *interp, int argc,
     int tag;
     if (Tcl_GetIntFromObj(interp, objv[2], &tag) != TCL_OK) {
         opserr << OpenSees::PromptValueError 
-               << "remove recorder tag? failed to read tag: " << Tcl_GetString(objv[2])
+               << "failed to read tag: " << Tcl_GetString(objv[2])
                << "\n";
       return TCL_ERROR;
     }
@@ -222,14 +235,17 @@ removeObject(ClientData clientData, Tcl_Interp *interp, int argc,
 
   else if ((strcmp(remove_type, "SPconstraint") == 0) ||
            (strcmp(remove_type, "sp") == 0)) {
-
+    //
+    // remove sp tag?
+    // remove SPconstraint nodeTag? dofTag?
+    //
     if (argc < 3) {
       opserr << "WARNING want - remove SPconstraint spTag? -or- remove SPconstraint nodeTag? dofTag? <patternTag?>\n";
       return TCL_ERROR;
     }    
     if (argc == 3) {
       if (Tcl_GetIntFromObj(interp, objv[2], &tag) != TCL_OK) {
-        opserr << "WARNING remove sp tag? failed to read tag: " << objv[2] << "\n";
+        opserr << "WARNING failed to read tag: " << objv[2] << "\n";
         return TCL_ERROR;
       }      
 
@@ -242,17 +258,17 @@ removeObject(ClientData clientData, Tcl_Interp *interp, int argc,
       int patternTag = -1;
       
       if (Tcl_GetIntFromObj(interp, objv[2], &nodeTag) != TCL_OK) {
-        opserr << "WARNING remove sp tag? failed to read node tag: " << objv[2] << "\n";
+        opserr << "WARNING failed to read node tag: " << objv[2] << "\n";
         return TCL_ERROR;
       }      
       if (Tcl_GetIntFromObj(interp, objv[3], &dofTag) != TCL_OK) {
-        opserr << "WARNING remove sp tag? failed to read dof tag: " << objv[3] << "\n";
+        opserr << "WARNING failed to read dof tag: " << objv[3] << "\n";
         return TCL_ERROR;
       }      
       
       if (argc == 5) {
         if (Tcl_GetIntFromObj(interp, objv[4], &patternTag) != TCL_OK) {
-          opserr << "WARNING remove sp tag? failed to read pattern tag: " << objv[4] << "\n";
+          opserr << "WARNING failed to read pattern tag: " << objv[4] << "\n";
           return TCL_ERROR;
         }
       }
@@ -269,13 +285,10 @@ removeObject(ClientData clientData, Tcl_Interp *interp, int argc,
 //  args[1] = objv[0];
 //  args[0] = strdup(objv[1]);
 //  args[1] = strdup(objv[0]);
-//  opserr << args[0] << " " << args[1] << " ";
 //  for (int i=2; i<argc; ++i) {
 //    args[i] = strdup(objv[i]);
-//    opserr << args[i] << " ";
 //  }
 //  args[argc] = nullptr;
- // opserr << "\n";
 
 //  Tcl_CmdInfo info;
 //  assert(Tcl_GetCommandInfo(interp, args[0], &info) == 1);
@@ -296,8 +309,9 @@ removeObject(ClientData clientData, Tcl_Interp *interp, int argc,
     int nodTag = 0;
     if (argc == 3) {
       if (Tcl_GetIntFromObj(interp, objv[2], &nodTag) != TCL_OK) {
-        opserr << "WARNING remove mp nodeTag? failed to read nodeTag: "
-               << Tcl_GetString(objv[2]) << "\n";
+        opserr << "WARNING failed to read node Tag: "
+               << Tcl_GetString(objv[2]) 
+               << "\n";
         return TCL_ERROR;
       }
 
@@ -306,8 +320,9 @@ removeObject(ClientData clientData, Tcl_Interp *interp, int argc,
     }
     if (strcmp(Tcl_GetString(objv[2]), "-tag") == 0 && argc > 3) {
       if (Tcl_GetIntFromObj(interp, objv[3], &nodTag) != TCL_OK) {
-        opserr << "WARNING remove mp -tag mpTag? failed to read mpTag: "
-               << Tcl_GetString(objv[3]) << "\n";
+        opserr << "WARNING failed to read mpTag: "
+               << Tcl_GetString(objv[3]) 
+               << "\n";
         return TCL_ERROR;
       }
 
@@ -325,7 +340,7 @@ removeObject(ClientData clientData, Tcl_Interp *interp, int argc,
 
 
 int
-fixedNodes(ClientData clientData, Tcl_Interp *interp, int argc, Tcl_Obj *const *objv)
+fixedNodes(ClientData clientData, Tcl_Interp *interp, ArgSize argc, Tcl_Obj *const *objv)
 {
   assert(clientData != nullptr);
   Domain * domain = (Domain*)clientData;
@@ -344,6 +359,7 @@ fixedNodes(ClientData clientData, Tcl_Interp *interp, int argc, Tcl_Obj *const *
   std::vector<int> tagv;
   tagv.assign(tags.begin(), tags.end());
   std::sort(tagv.begin(), tagv.end());
+
   // loop through unique, sorted tags, adding to output
   char buffer[20];
   for (int tag : tagv) {
@@ -355,7 +371,7 @@ fixedNodes(ClientData clientData, Tcl_Interp *interp, int argc, Tcl_Obj *const *
 }
 
 int
-fixedDOFs(ClientData clientData, Tcl_Interp *interp, int argc, Tcl_Obj *const *objv)
+fixedDOFs(ClientData clientData, Tcl_Interp *interp, ArgSize argc, Tcl_Obj *const *objv)
 {
   assert(clientData != nullptr);
   Domain * theDomain = (Domain*)clientData;
@@ -367,7 +383,7 @@ fixedDOFs(ClientData clientData, Tcl_Interp *interp, int argc, Tcl_Obj *const *o
 
   int fNode;
   if (Tcl_GetIntFromObj(interp, objv[1], &fNode) != TCL_OK) {
-    opserr << "WARNING fixedDOFs fNode? - could not read fNode? \n";
+    opserr << "WARNING could not read fNode? \n";
     return TCL_ERROR;
   }
 
@@ -376,7 +392,8 @@ fixedDOFs(ClientData clientData, Tcl_Interp *interp, int argc, Tcl_Obj *const *o
 
   Node *node = theDomain->getNode(fNode);
   if (node == nullptr) {
-    opserr << OpenSees::PromptValueError << " fixedDOFs fNode? - could not find node with tag " << fNode << "\n";
+    opserr << OpenSees::PromptValueError 
+           << "could not find node with tag " << fNode << "\n";
     return TCL_ERROR;
   }
 
@@ -400,7 +417,7 @@ fixedDOFs(ClientData clientData, Tcl_Interp *interp, int argc, Tcl_Obj *const *o
 }
 
 int
-constrainedNodes(ClientData clientData, Tcl_Interp *interp, int argc,
+constrainedNodes(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
                  Tcl_Obj *const *objv)
 {
   assert(clientData != nullptr);
@@ -442,9 +459,11 @@ constrainedNodes(ClientData clientData, Tcl_Interp *interp, int argc,
 }
 
 int
-constrainedDOFs(ClientData clientData, Tcl_Interp *interp, int argc,
+constrainedDOFs(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
                 Tcl_Obj *const *objv)
 {
+  // constrainedDOFs cNode? <rNode?> <rDOF?>
+  //
   assert(clientData != nullptr);
   Domain *theDomain = (Domain*)clientData;
 
@@ -455,7 +474,7 @@ constrainedDOFs(ClientData clientData, Tcl_Interp *interp, int argc,
 
   int cNode;
   if (Tcl_GetIntFromObj(interp, objv[1], &cNode) != TCL_OK) {
-    opserr << "WARNING constrainedDOFs cNode? <rNode?> <rDOF?> - could not "
+    opserr << "WARNING could not "
               "read cNode?\n";
     return TCL_ERROR;
   }
@@ -464,8 +483,7 @@ constrainedDOFs(ClientData clientData, Tcl_Interp *interp, int argc,
   bool allNodes = true;
   if (argc > 2) {
     if (Tcl_GetIntFromObj(interp, objv[2], &rNode) != TCL_OK) {
-      opserr << "WARNING constrainedDOFs cNode? <rNode?> <rDOF?> - could not "
-                "read rNode? \n";
+      opserr << "WARNING could not read rNode? \n";
       return TCL_ERROR;
     }
     allNodes = false;
@@ -475,8 +493,7 @@ constrainedDOFs(ClientData clientData, Tcl_Interp *interp, int argc,
   bool allDOFs = true;
   if (argc > 3) {
     if (Tcl_GetIntFromObj(interp, objv[3], &rDOF) != TCL_OK) {
-      opserr << "WARNING constrainedDOFs cNode? <rNode?> <rDOF?> - could not "
-                "read rDOF? \n";
+      opserr << "WARNING could not read rDOF? \n";
       return TCL_ERROR;
     }
     rDOF--;
@@ -496,8 +513,8 @@ constrainedDOFs(ClientData clientData, Tcl_Interp *interp, int argc,
         if (allDOFs) {
           for (int i = 0; i < n; ++i)
             constrained[cDOFs(i)] = true;
-
-        } else {
+        }
+        else {
           const ID &rDOFs = theMP->getRetainedDOFs();
           for (int i = 0; i < n; ++i)
             if (rDOF == rDOFs(i))
@@ -518,7 +535,7 @@ constrainedDOFs(ClientData clientData, Tcl_Interp *interp, int argc,
 }
 
 int
-retainedDOFs(ClientData clientData, Tcl_Interp *interp, int argc,
+retainedDOFs(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
              TCL_Char ** const argv)
 {
   //
@@ -599,7 +616,7 @@ retainedDOFs(ClientData clientData, Tcl_Interp *interp, int argc,
 }
 
 int
-updateElementDomain(ClientData clientData, Tcl_Interp *interp, int argc,
+updateElementDomain(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
                     TCL_Char ** const argv)
 {
   // Need to "setDomain" to make the change take effect.
@@ -613,5 +630,6 @@ updateElementDomain(ClientData clientData, Tcl_Interp *interp, int argc,
 
   return 0;
 }
+
 }
 }

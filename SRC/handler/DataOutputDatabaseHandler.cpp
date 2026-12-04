@@ -17,11 +17,7 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
-// $Revision: 1.2 $
-// $Date: 2004-11-24 22:40:16 $
-// $Source: /usr/local/cvs/OpenSees/SRC/handler/DataOutputDatabaseHandler.cpp,v $
-                                                                        
+//
 // Written: fmk 
 // Date: 10/04
 //
@@ -42,13 +38,9 @@ DataOutputDatabaseHandler::DataOutputDatabaseHandler(FE_Datastore *database, con
   //
   // create memory to store the dataDescription and make a copy of it
   //
-
   if (tName != 0) {
     tableName = new char [strlen(tName)+1];
     strcpy(tableName, tName);
-    if (tableName == 0) {
-      opserr << "DataOutputDatabaseHandler::DataOutputDatabaseHandler - out of memory creating copy of tableName: " << tName << endln;
-    }
   }
 }
 
@@ -89,7 +81,8 @@ DataOutputDatabaseHandler::open(char **dataDescription, int numData)
   if (numData < 0) {
     opserr << "DataOutputDatabaseHandler::open() - numColumns (" << numData << ") < 0\n";
     return -1;
-  } else
+  }
+  else
     numColumns = numData;
 
   //
@@ -154,10 +147,6 @@ DataOutputDatabaseHandler::setDatabase(FE_Datastore &database, const char *tName
   
   tableName = new char [strlen(tName)+1];
   strcpy(tableName, tName);
-  if (tableName == 0) {
-    opserr << "DataOutputDatabaseHandler::DataOutputDatabaseHandler - out of memory creating copy of tableName: " << tName << endln;
-    return -1;
-  }
 
   theDatabase = &database;
   return 0;
@@ -167,12 +156,11 @@ DataOutputDatabaseHandler::setDatabase(FE_Datastore &database, const char *tName
 int 
 DataOutputDatabaseHandler::sendSelf(int commitTag, Channel &theChannel)
 {
-  opserr << "DataOutputDatabaseHandler::sendSelf() - not yet implemented\n";
   return -1;
 }
+
 int 
 DataOutputDatabaseHandler::recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker)
 {
-  opserr << "DataOutputDatabaseHandler::sendSelf() - not yet implemented\n";
   return -1;
 }

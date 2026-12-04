@@ -24,8 +24,6 @@
 #include <Domain.h>
 #include <Element.h>
 #include <ElementIter.h>
-#include <Channel.h>
-#include <Message.h>
 
 ElementStateParameter::ElementStateParameter(int tag, double value, 
 					     const char **Argv, 
@@ -142,80 +140,4 @@ ElementStateParameter::setDomain(Domain *theDomain)
   delete theParameter;
 
   return;
-}
-  
-
-
-
-int 
-ElementStateParameter::sendSelf(int commitTag, Channel &theChannel)
-{
-  static ID iData(3);
-  iData(0) = flag;
-  iData(1) = argc;
-  if (theEleIDs != 0)
-    iData(2) = theEleIDs->Size();
-  else
-    iData(2) = 0;
-
-  theChannel.sendID(commitTag, 0, iData);
-
-  static Vector dData(1);
-  dData(0) = currentValue;
-  theChannel.sendVector(commitTag, 0, dData);
-
-  if (theEleIDs != 0)
-    theChannel.sendID(commitTag, 0, *theEleIDs);
-
-  ID argvData(argc);
-  for (int j=0; j<argc; j++)
-    argvData(j) = strlen(argv[j])+1;
-
-  theChannel.sendID(commitTag, 0, argvData);      
-
-  for (int j=0; j<argc; j++) {    
-    Message theMessage((char *)argv[j], argvData(j));
-    theChannel.sendMsg(commitTag, 0, theMessage);      
-  }  
-
-  return 0;
-}
-
-int 
-ElementStateParameter::recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker)
-{
-  static ID iData(3);
-  theChannel.recvID(commitTag, 0, iData);
-  flag = iData(0);
-  argc = iData(1);
-  int numEle = iData(2);
-
-
-  static Vector dData(1);
-  theChannel.recvVector(commitTag, 0, dData);
-  currentValue = dData(0);
-
-  fromFree = 1;
-
-  if (theEleIDs != 0) 
-    delete theEleIDs;
-
-  if (numEle != 0) {
-    theEleIDs = new ID(numEle);
-    theChannel.recvID(commitTag, 0, *theEleIDs);    
-  } else
-    theEleIDs = 0;
-
-  ID argvData(argc);
-  theChannel.recvID(commitTag, 0, argvData);      
-
-  argv = new char *[argc];
-  for (int j=0; j<argc; j++) {    
-    int argLength = argvData[j];
-    argv[j] = new char[argLength];
-    Message theMessage((char *)argv[j], argLength);
-    theChannel.recvMsg(commitTag, 0, theMessage);      
-  }
-
-  return 0;
 }

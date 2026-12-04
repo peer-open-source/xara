@@ -17,10 +17,7 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-
-#ifndef CorotTrussSection_h
-#define CorotTrussSection_h
-
+//
 // Written: MHS
 // Created: May 2001
 //
@@ -31,6 +28,7 @@
 //
 // [1] Crisfield, M.A. "Nonlinear Finite Element Analysis of Solids and Structures", Vol. 1, 1991, J.T. Wiley.
 //
+#pragma once
 #include <Element.h>
 #include <Matrix.h>
 #include <Vector.h>
@@ -40,7 +38,8 @@
 
 class Node;
 
-class CorotTrussSection : public Element {
+class CorotTrussSection : public Element 
+{
 public:
   CorotTrussSection(int tag, int dim, int Nd1, int Nd2, FrameSection&,
                     double rho = 0.0, int doRayleighDamping = 0, int cMass = 0);
@@ -48,7 +47,7 @@ public:
   ~CorotTrussSection();
 
   const char*
-  getClassType() const
+  getClassType() const override
   {
     return "CorotTrussSection";
   }
@@ -70,8 +69,8 @@ public:
   // public methods to obtain stiffness, mass, damping and residual information
   const Matrix& getTangentStiff();
   const Matrix& getInitialStiff();
-  const Matrix& getDamp();
-  const Matrix& getMass();
+  const Matrix& getDamp() override;
+  const Matrix& getMass() override;
 
   void zeroLoad();
   int addLoad(ElementalLoad* theLoad, double loadFactor);
@@ -85,7 +84,7 @@ public:
   int updateParameter(int parameterID, Information& info) final;
   int activateParameter(int param) final;
 
-  // public methods for element output
+  // TaggedObject
   void Print(OPS_Stream& s, int flag) final;
 
   Response* setResponse(const char** argv, int argc, OPS_Stream& s);
@@ -132,5 +131,3 @@ private:
   static Vector V6;
   static Vector V12;
 };
-
-#endif

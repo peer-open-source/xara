@@ -17,10 +17,7 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-
-#ifndef BoundingCamClay_h
-#define BoundingCamClay_h
-
+//
 // Written: Kathryn Petek	
 //          December 2004
 // Modified: Chris McGann
@@ -28,9 +25,8 @@
 
 // Description: This file contains the class definition for BoundingCamClay. 
 
-
+#pragma once
 #include <assert.h>
-#include <math.h>
 
 #include <NDMaterial.h>
 #include <Matrix.h>
@@ -65,9 +61,6 @@ class BoundingCamClay : public NDMaterial
 
     Response *setResponse (const char **argv, int argc, OPS_Stream &);
     int getResponse (int responseID, Information &);
-
-    int sendSelf(int commitTag, Channel &);  
-    int recvSelf(int commitTag, Channel &, FEM_ObjectBroker &); 
 
     void Print(OPS_Stream &s, int flag);
 
@@ -153,4 +146,4 @@ class BoundingCamClay : public NDMaterial
 	static const double two3 ;
 	static const double root23 ;
 };
-#endif
+

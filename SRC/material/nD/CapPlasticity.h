@@ -9,30 +9,27 @@
 ** Authors is strictly prohibited.                                    **
 **                                                                    **
 ** ****************************************************************** */
-
 //
-// Developed by:                                                    
-//   Quan Gu (quangu@xmu.edu.cn)                                    
 //
-// reference: Hofstetter, G., J.C. Simo and R.L. Taylor, \A modified
+// Implements the formulation with associated plastic flow and nonassociative hardening from Sections 2–3.
 //
-// cap-model: Closest point solution algorithms, 
-//            Computers & Structures, 46 (1993),203-214.                                   
+// Developed by:
+//   Quan Gu (quangu@xmu.edu.cn)
 //
-
-#ifndef CapPlasticity_h
-#define CapPlasticity_h
-
-#include <stdlib.h>
-#include <math.h>
-
+// Reference: 
+//
+// [1] Hofstetter, G., J.C. Simo and R.L. Taylor, 
+//     A modified cap-model: Closest point solution algorithms, 
+//     Computers & Structures, 46 (1993),203-214.                                   
+//
+#pragma once
 #include <Vector.h>
 #include <Matrix.h>
 #include <NDMaterial.h>
 
 
 class CapPlasticity : public NDMaterial {
- public :
+public:
   CapPlasticity(int    tag,
                 double G,
                 double K,
@@ -48,11 +45,12 @@ class CapPlasticity : public NDMaterial {
                 double T, 
                 int ndm,
                 double pTol_k
-                );
+  );
 
-  CapPlasticity( const CapPlasticity & a);
-  
-  ~CapPlasticity( );
+  CapPlasticity(const CapPlasticity & a);
+
+  ~CapPlasticity();
+  const char *getClassType() const override {return "CapPlasticity";}
   
   double getRho();
   int setTrialStrain(const Vector &v);
@@ -74,46 +72,49 @@ class CapPlasticity : public NDMaterial {
   
   const char *getType() const;
   int getOrder() const;
-  
-  int sendSelf(int commitTag, Channel &theChannel) ;
-  int recvSelf(int commitTag, Channel &theChannel,
-	       FEM_ObjectBroker &theBroker ) ;
-  
-  Response*setResponse (const char **argv, int argc, OPS_Stream &output);
 
-  int getResponse (int responseID, Information &matInformation);
   
-  void Print(OPS_Stream &s, int flag = 0) ;	
+  Response* setResponse (const char **argv, int argc, OPS_Stream &output);
+  int getResponse(int responseID, Information &matInformation);
   
- private:
-  
+  void Print(OPS_Stream &s, int flag);	
+
+  // Sensitivity
+public:
+  int            setParameter             (const char **argv, int argc, Parameter &) override;
+  int            updateParameter          (int parameterID, Information &info);
+  int            activateParameter        (int parameterID);
+  // const Vector & getStressSensitivity     (int gradNumber, bool conditional);
+  //	int            commitSensitivity        (Vector & strainGradient, int gradNumber, int numGrads);
+  //    const Matrix & getInitialTangentSensitivity(int gradNum);
+
+
+private:
   double CapBoundL(double k);
   double CapBoundX(double k); 
-  double failureEnvelop(double I1);                           //Fe
-  double CapSurface(double normS,double I1, double k);         //Fc
+  double failureEnvelop(double I1);                           // Fe
+  double CapSurface(double normS,double I1, double k);        // Fc
   double failureEnvelopDeriv(double I);
   double hardeningParameter_H(double k1, double k2); 
-  double Newton_k (double tol, int mode /*, double normS, double I1, double k*/); // mode = 1,or 2, or 5-2)
+  int    Newton_k (double tol, int mode, double& solution /*, double normS, double I1, double k*/); // mode = 1,or 2, or 5-2)
   double Newton_I1(double tol, int mode, double normTS, double I1_trial ); // mode =5-1, or 3
   double Bisection(double tol, double normTS, double I1_trial ); // mode = 3
   
   int    findMode(double normS, double I1, double k);
   
   //  for consistent tangent modulus ---------------
-  Matrix & dF2dSigma ( int mode);
-  Vector & dFdSigma (int mode);
-  double dFdk (int OrderOfDerivative);  // order one or two, depending on OrderOfDerivative
-  Vector dF2dSigmadk ( void);
+  Matrix & dF2dSigma( int mode);
+  Vector & dFdSigma(int mode);
+  double dFdk(int OrderOfDerivative);  // order one or two, depending on OrderOfDerivative
+  Vector dF2dSigmadk ();
   double dHdk(double k2); 
-  double dFdIdk(void);
+  double dFdIdk();
   
   int computeConsistentTangent(double gammar1, double gammar2, double gammar3, int mode);
   double tripleTensorProduct (Vector &A, Matrix &B, Vector &C);  // result = A:B:C
   
 private:
-  
-  
-  //int    tag;
+
   double shearModulus;
   double bulkModulus;
   double rho;
@@ -168,23 +169,11 @@ private:
   static Matrix tempMatrix;
   static Vector tempVector;
 
-
-	////////////////////add sensitivity ////////////////////////
-public:
-  int            setParameter             (const char **argv, int argc, Information &info);
-  int            updateParameter          (int parameterID, Information &info);
-  int            activateParameter        (int parameterID);
-  const Vector & getStressSensitivity     (int gradNumber, bool conditional);
-  //	int            commitSensitivity        (Vector & strainGradient, int gradNumber, int numGrads);
-  //    const Matrix & getInitialTangentSensitivity(int gradNum);
-
+  static constexpr bool ApplyCorrections = false;
 
 private:
-
 	Matrix *SHVs;
 	int parameterID;
-	bool isKAdjusted; // 6-14-2013    0: not adjusted; 1: adjusted
-
+	// bool isKAdjusted; // 6-14-2013    0: not adjusted; 1: adjusted
 }; 
 
-#endif

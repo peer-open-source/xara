@@ -17,7 +17,9 @@
 //
 // Adapted from DispBeamColumn3d?
 //
-// TODO: Get rid of q; its only really useful for the force formulation.
+// TODO:
+// - FrameLoad stiffness
+// - Get rid of q; its only really useful for the force formulation.
 //
 #include <EulerFrame3d.h>
 #include <Node.h>
@@ -28,8 +30,6 @@
 #include <Vector.h>
 #include <Domain.h>
 #include <Information.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <ElementResponse.h>
 #include <CompositeResponse.h>
 #include <ElementalLoad.h>
@@ -49,8 +49,48 @@
 using namespace OpenSees;
 
 
-EulerFrame3d::EulerFrame3d(int tag, std::array<int,2>& nodes,
-                           int numSec, FrameSection **s,
+template <int nsr, int nwm, int NBV, int NDF, const FrameStressLayout& scheme>
+class HermiteFrameInterpolation {
+public:
+  static constexpr double svy = -1.0;
+  static constexpr double svz = -svy;
+  enum : int {
+    imy =   3, //  4
+    imz =   1, //  5
+    iwx =   6, //
+    //
+    jnx =   0, //  6
+    jmx =   5, //  9
+    jmy =   4, // 10
+    jmz =   2, // 11
+    jwx =   7,
+  };
+
+  static void
+  expand(const VectorND<NBV>& q, VectorND<2*NDF>& p) 
+  noexcept
+  {
+
+    p.zero();
+
+    p[0]       = -q[jnx]; // N
+    p[NDF]     =  q[jnx];
+    p[3]       = -q[jmx]; // T
+    p[NDF+3]   =  q[jmx]; //
+    p[4]       =  q[imy];
+    p[NDF+4]   =  q[jmy];
+    p[5]       =  q[imz];
+    p[NDF+5]   =  q[jmz];
+
+    // expand_vector_warp<0>(q, p);
+  }
+};
+
+
+EulerFrame3d::EulerFrame3d(int tag, 
+                           const std::array<int,2>& nodes,
+                           int numSec, 
+                           FrameSection **s,
                            BeamIntegration &bi,
                            FrameTransformBuilder& tb,
                            double r, 
@@ -61,7 +101,7 @@ EulerFrame3d::EulerFrame3d(int tag, std::array<int,2>& nodes,
    numSections(numSec),
    stencil(nullptr),
    density(r), 
-   mass_flag(cm), 
+   mass_flag(cm),
    use_density(true),
    mass_initialized(false)
 {
@@ -134,7 +174,6 @@ EulerFrame3d::revertToLastCommit()
 int
 EulerFrame3d::revertToStart()
 {
-
   for (GaussPoint& point : points) {
     if (point.material->revertToStart() != 0)
       return -1;
@@ -312,21 +351,30 @@ EulerFrame3d::getResistingForce()
   pl[10] = q4;
   pl[11] = q2;
 
+  // 2) Element Loads
   thread_local VectorND<12> pf{0.0};
-  pf[0] = p0[0];
-  pf[1] = p0[1];
-  pf[7] = p0[2];
-  pf[2] = p0[3];
-  pf[8] = p0[4];
+  pf.zero();
+  pf[0] = this->BasicFrame3d::p0[0];
+  pf[1] = this->BasicFrame3d::p0[1];
+  pf[7] = this->BasicFrame3d::p0[2];
+  pf[2] = this->BasicFrame3d::p0[3];
+  pf[8] = this->BasicFrame3d::p0[4];
+
+  // 2.2 Frame load classes
+  double L = basic_system->getInitialLength();
+  for (auto load : frame_loads) {
+    load->template addParticularBoundary<NDF>(pf, L, 
+        basic_system->t.getInitialRotation(),
+        basic_system->t.getRotation());
+  }
 
 
-  static VectorND<12> pg;
+  static VectorND<12> pg{};
   static Vector wrapper(pg);
-//    const Vector p0Vec(p0);
-//    P = basic_system->getGlobalResistingForce(q, p0Vec);
 
   pg  = basic_system->t.pushResponse(pl);
-  pg += basic_system->linear.pushResponse(pf);
+  basic_system->linear.push(pf, Transform::Rotation);
+  pg += pf;
 
   // Subtract other external nodal loads ... P_res = P_int - P_ext
   // if (total_mass != 0.0)
@@ -405,11 +453,40 @@ EulerFrame3d::stateDetermination(State state, int rate)
       q[3] += (xi6-4.0)*s[2]*wt[i]; // Myi
       q[4] += (xi6-2.0)*s[2]*wt[i]; // Myj
       q[5] += s[3]*wt[i];
-    }  
+    }
   }
 
-  q += q0;
-  
+  // TODO: stop this
+  q += this->BasicFrame3d::q0;
+
+  //
+  //
+  //
+  VectorND<6> qw{};
+
+  for (FrameLoad* load : frame_loads) {
+    for (auto [xp, wp] : load->particular_quadrature()) {
+      VectorND<nsr> sp{};
+
+      load->template addParticularSolution<nsr, scheme>(
+          sp, xp*L, L,
+          basic_system->t.getInitialRotation(),
+          basic_system->t.getRotation());
+
+      const double xi6 = 6.0*xp;
+      //
+      // qw += Ae^sp(x) dx
+      //
+      qw[0] -= wp * sp[0];
+      qw[1] -= wp * (xi6 - 4.0) * sp[1];
+      qw[2] -= wp * (xi6 - 2.0) * sp[1];
+      qw[3] -= wp * (xi6 - 4.0) * sp[2];
+      qw[4] -= wp * (xi6 - 2.0) * sp[2];
+      qw[5] -= wp * sp[3];
+    }
+  }
+
+  q += qw;
   return kb;
 }
 
@@ -431,17 +508,6 @@ EulerFrame3d::getInitialStiff()
   return basic_system->getInitialGlobalStiffMatrix(Matrix(Ki)); // TODO
 }
 
-int
-EulerFrame3d::sendSelf(int tag, Channel &c)
-{
-  return -1;
-}
-
-int
-EulerFrame3d::recvSelf(int tag, Channel &c, FEM_ObjectBroker &b)
-{
-  return -1;
-}
 
 void
 EulerFrame3d::Print(OPS_Stream &s, int flag)
@@ -509,8 +575,6 @@ EulerFrame3d::Print(OPS_Stream &s, int flag)
         for (int i = 0; i < numSections; i++)
           points[i].material->Print(s, flag);
 
-        //  if (density != 0)
-        //    opserr << "Mass: \n" << this->getMass();
   }
 }
 

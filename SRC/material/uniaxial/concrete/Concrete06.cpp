@@ -1,8 +1,10 @@
-
+//
 // $Source: /usr/local/cvs/OpenSees/SRC/material/uniaxial/Concrete06.cpp,v $
 // Created: 07/06
 // Modified by: LMS 
+//
 // Description: This file contains the class implementation for Concrete06. Based on Concrete01.
+//
 // Envelope:	Compression:	Thorenfeldt base curve as presented by Collins and Porasz (1989)
 //				Tension:		linear pre-cracking and exponent (stiffening) post-cracking  by Belarbi and Hsu (1994)
 // Cyclic:		Compression:	linear unloading and reloading path with stiffness degradation (similar to Yassin (1994)) 
@@ -11,52 +13,17 @@
 //								plastic strain eq. to closely match Palermo (2003) alphaC=0.32
 //				Tension:		same linear loading and unloading path with stiffness degradation.
 //								plastic strain eq. to closely match Palermo (2003) alphaT=0.08
-  
+//
 #include <Concrete06.h>
-#include <Vector.h>
-#include <Matrix.h>
-#include <Channel.h>
 #include <Information.h>
 #include <math.h>
 #include <float.h>
-#include <elementAPI.h>
 #include <string.h>
 
 #define MIN(a, b)  (((a) < (b)) ? (a) : (b))
 #define MAX(a, b)  (((a) > (b)) ? (a) : (b))
 
-void * OPS_ADD_RUNTIME_VPV(OPS_Concrete06)
-{
-    int numdata = OPS_GetNumRemainingInputArgs();
-    if (numdata < 10) {
-	opserr << "WARNING insufficient arguments\n";
-	opserr << "Want: uniaxialMaterial Concrete06 ";
-	opserr << "tag? fc? eo? r? k? alphaC? fcr? ecr? b? alphaT?\n";
-	return 0;
-    }
 
-    int tag;
-    numdata = 1;
-    if (OPS_GetIntInput(&numdata,&tag) < 0) {
-	opserr << "WARNING invalid tag\n";
-	return 0;
-    }
-
-    double data[9];
-    numdata = 9;
-    if (OPS_GetDoubleInput(&numdata,data)) {
-	opserr << "WARNING invalid double data\n";
-	return 0;
-    }
-
-    UniaxialMaterial* mat = new Concrete06(tag,data[0],data[1],data[2],data[3],data[4],data[5],data[6],data[7],data[8]);
-    if (mat == 0) {
-	opserr << "WARNING: failed to create Concrete06 material\n";
-	return 0;
-    }
-
-    return mat;
-}
 
 Concrete06::Concrete06
 (int tag, double FC, double EO, double R, double K, double ALPHAC, double FCR, double ECR, double B, double ALPHAT)
@@ -79,7 +46,7 @@ Concrete06::Concrete06
 	Cstmax = fcr;
 	Cetmax= ecr;
 	CEt = fcr/ecr;
-   
+
 	// Initial tangent
 	double Ec0 = fc/eo*r/(r-1.0); // initial stiffness compression
 	Ctangent = Ec0;
@@ -124,12 +91,15 @@ Concrete06::Concrete06():UniaxialMaterial(0, MAT_TAG_Concrete06),
 // AddingSensitivity:END //////////////////////////////////////
 }
 
-Concrete06::~Concrete06 ()
+
+Concrete06::~Concrete06()
 {
    // Does nothing
 }
 
-int Concrete06::setTrialStrain (double strain, double strainRate)
+
+int
+Concrete06::setTrialStrain (double strain, double strainRate)
 {
   // Set trial strain
   this->revertToLastCommit();
@@ -199,7 +169,8 @@ int Concrete06::setTrialStrain (double strain, double strainRate)
 }
 
 
-void Concrete06::envelopeC (double e)
+void
+Concrete06::envelopeC(double e)
 {
 	double x = e/eo;
 	
@@ -210,13 +181,14 @@ void Concrete06::envelopeC (double e)
 	}
 	else {
 		double xkr = pow(x,k*r);
-		Tstress = fc*(r*x/(r-1.0+xkr));
+		Tstress  = fc*(r*x/(r-1.0+xkr));
 		Ttangent = fc/eo*(r/(r-1.0+xkr)-k*r*r*xkr/((r-1.0+xkr)*(r-1.0+xkr)));
 	}
 }
 
 
-void Concrete06::envelopeT (double e)
+void
+Concrete06::envelopeT(double e)
 {
 	if (e + DBL_EPSILON >= ecr) { 
 		double x = ecr/e;
@@ -232,7 +204,8 @@ void Concrete06::envelopeT (double e)
 }
 
 
-void Concrete06::DefLoop (double Erj)
+void
+Concrete06::DefLoop(double Erj)
 {
 	double sSup = scmax+Erj*(Tstrain-ecmax);
 	//double sInf = 0.5*Erj*(Tstrain-et);
@@ -256,22 +229,27 @@ void Concrete06::DefLoop (double Erj)
 }
 
 
-double Concrete06::getStress ()
+double
+Concrete06::getStress()
 {
    return Tstress;
 }
 
-double Concrete06::getStrain ()
+double
+Concrete06::getStrain()
 {
-   return Tstrain;
+  return Tstrain;
 }
 
-double Concrete06::getTangent ()
+double
+Concrete06::getTangent()
 {
-   return Ttangent;
+  return Ttangent;
 }
 
-int Concrete06::commitState ()
+
+int
+Concrete06::commitState()
 {
    // History variables
 	Cecmax=ecmax;
@@ -294,7 +272,8 @@ int Concrete06::commitState ()
    return 0;
 }
 
-int Concrete06::revertToLastCommit ()
+int
+Concrete06::revertToLastCommit()
 {
    // Reset trial history variables to last committed state
 	ecmax=Cecmax;
@@ -390,105 +369,7 @@ UniaxialMaterial* Concrete06::getCopy ()
    return theCopy;
 }
 
-int Concrete06::sendSelf (int commitTag, Channel& theChannel)
-{
-   int res = 0;
-   static Vector data(24);
-   data(0) = this->getTag();
 
-   // Material properties
-   data(1) = fc;
-   data(2) = eo;
-   data(3) = r;
-   data(4) = k;
-   data(5) = ecr;
-   data(6) = fcr;
-   data(7) = b;
-   data(8) = alphaC;
-   data(9) = alphaT;
-
-
-   // History variables from last converged state
-
-   data(10) = Cecmax;
-   data(11) = Cet;
-   data(12) = CetAccum;
-   data(13) = Cscmax;
-   data(14) = Cet1;
-   data(15) = Cet2;
-   data(16) = Cstmax;
-   data(17) = Cetmax;
-   data(18) = CEt;
-   data(19) = CEr1;
-   data(20) = CEr2;
-
-
-   // State variables from last converged state
-   data(21) = Cstrain;
-   data(22) = Cstress;
-   data(23) = Ctangent;
-
-   // Data is only sent after convergence, so no trial variables
-   // need to be sent through data vector
-
-   res = theChannel.sendVector(this->getDbTag(), commitTag, data);
-   if (res < 0) 
-      opserr << "Concrete06::sendSelf() - failed to send data\n";
-
-   return res;
-}
-
-int Concrete06::recvSelf (int commitTag, Channel& theChannel,
-                                 FEM_ObjectBroker& theBroker)
-{
-   int res = 0;
-   static Vector data(24);
-   res = theChannel.recvVector(this->getDbTag(), commitTag, data);
-
-   if (res < 0) {
-      opserr << "Concrete06::recvSelf() - failed to receive data\n";
-      this->setTag(0);      
-   }
-   else {
-      this->setTag(int(data(0)));
-
-      // Material properties 
-    fc = data(1);
-    eo = data(2);
-    r = data(3) ;
-    k = data(4) ;
-    ecr = data(5);
-    fcr = data(6);
-    b = data(7); 
-    alphaC = data(8);
-    alphaT = data(9);
-
-      // History variables from last converged state
-    Cecmax = data(10);
-    Cet = data(11) ;
-    CetAccum = data(12) ;
-    Cscmax = data(13) ;
-    Cet1 = data(14) ;
-    Cet2 = data(15);
-    Cstmax = data(16);
-    Cetmax = data(17) ;
-    CEt = data(18);
-    CEr1 = data(19);
-    CEr2 = data(20);
-
-      // State variables from last converged state
-    Cstrain = data(21);
-    Cstress = data(22);
-    Ctangent = data(23);
-
-      // Set trial state variables
-    Tstrain = Cstrain;
-    Tstress = Cstress;
-    Ttangent = Ctangent;
-   }
-
-   return res;
-}
 
 void
 Concrete06::Print(OPS_Stream& s, int flag)

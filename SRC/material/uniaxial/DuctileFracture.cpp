@@ -623,7 +623,7 @@ DuctileFracture::Print(OPS_Stream &s, int flag)
 	}
 		
 	if (flag == OPS_PRINT_PRINTMODEL_JSON) {
-		s << "\t\t\t{";
+		s << OPS_PRINT_JSON_MATE_INDENT << "{";
 		s << "\"name\": \"" << this->getTag() << "\", ";
 		s << "\"type\": \"DuctileFracture\", ";
 		s << "\"material\": \"" << theMaterial->getTag() << "\", ";

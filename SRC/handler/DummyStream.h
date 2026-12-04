@@ -22,9 +22,7 @@
 // $Date: 2006-08-03 23:34:32 $
 // $Source: /usr/local/cvs/OpenSees/SRC/handler/DummyStream.h,v $
 
-#ifndef _DummyStream
-#define _DummyStream
-
+#pragma once
 #include <OPS_Stream.h>
 
 #include <fstream>
@@ -67,11 +65,8 @@ class DummyStream : public OPS_Stream
   OPS_Stream& operator<<([[maybe_unused]] double n) {return *this;}
   OPS_Stream& operator<<([[maybe_unused]] float n) {return *this;}
 
-  int sendSelf(int commitTag, Channel &theChannel) {return 0;};  
-  int recvSelf(int commitTag, Channel &theChannel, 
-	       FEM_ObjectBroker &theBroker) {return 0;}
+  int sendSelf(int commitTag, Channel &) {return 0;};  
+  int recvSelf(int commitTag, Channel &, FEM_ObjectBroker &) {return 0;}
 
  private:
 };
-
-#endif

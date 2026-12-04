@@ -12,11 +12,11 @@
 ** redistribution,  and for a DISCLAIMER OF ALL WARRANTIES.           **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
+//
 // $Revision: 1 $
 // $Date: 2012-09-01 $
 // $Source: /usr/local/cvs/OpenSees/SRC/material/nD/soil/CycLiqCP3D.h,v $
-
+//
 // Written: Rui Wang, Tsinghua University, September, 2012
 //
 // Cyclic constitutive model for liquefaction of sand 
@@ -28,27 +28,21 @@
 //  Cutting Plane Integration Scheme 
 //
 //
-
-#ifndef CycLiqCP3D_h
-#define CycLiqCP3D_h
-
-
-#include <stdlib.h> 
-#include <math.h> 
-
+#pragma once
 #include <Vector.h>
 #include <Matrix.h>
 #include <NDMaterial.h>
 
 #include <CycLiqCP.h>
 
-class CycLiqCP3D : public CycLiqCP {
-  public : 
+class CycLiqCP3D : public CycLiqCP 
+{
+public : 
 
-  CycLiqCP3D() ;
+  CycLiqCP3D();
 
   //full constructor
-  CycLiqCP3D(    int    tag,
+  CycLiqCP3D(int    tag,
 	           double G01,
 	           double kappa1,
 	           double h1,
@@ -62,19 +56,14 @@ class CycLiqCP3D : public CycLiqCP {
 	           double ein1,      //initial void ratio
 		       double rho1=0.0) ;
 
-  //destructor
+
   ~CycLiqCP3D( ) ;
 
-  const char *getClassType(void) const {return "CycLiqCP3D";}
+  const char *getClassType() const {return "CycLiqCP3D";}
   
-  //make a clone of this material
   NDMaterial* getCopy ();
-
- //send back type of material
-  const char* getType( ) const ;
-
-  //send back order of strain in vector form
-  int getOrder( ) const ;
+  const char* getType( ) const override;
+  int getOrder( ) const override;
 
   //get the strain and integrate plasticity equations
   int setTrialStrain( const Vector &strain_from_element) ;
@@ -84,26 +73,17 @@ class CycLiqCP3D : public CycLiqCP {
   int setTrialStrainIncr( const Vector &v ) ;
   int setTrialStrainIncr( const Vector &v, const Vector &r ) ;
 
-  //send back the strain
-  const Vector& getStrain( ) ;
 
-  //send back the stress 
-  const Vector& getStress( ) ;
+  const Vector& getStrain();
+  const Vector& getStress();
+  const Matrix& getTangent();
+  const Matrix& getInitialTangent();
 
-  //send back the tangent 
-  const Matrix& getTangent( ) ;
-  const Matrix& getInitialTangent( ) ;
-    int sendSelf(int commitTag, Channel &theChannel);  
-    int recvSelf(int commitTag, Channel &theChannel, 
-		 FEM_ObjectBroker &theBroker);  
-
-  private:
+private:
 
   //static vectors and matrices sent back in get functions
   static Vector strain_vec ;     //strain in vector notation
   static Vector stress_vec ;     //stress in vector notation
   static Matrix tangent_matrix ; //material tangent in matrix notation
 
-} ; //end of CycLiqCP declarations
-
-#endif
+};

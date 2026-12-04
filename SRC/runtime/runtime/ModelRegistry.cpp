@@ -37,6 +37,9 @@
 #include <Parsing.h> // For TCL_OK/ERROR
 
 #include <InterpreterResponse.h>
+// for reset
+#include <TimeSeries.h>
+// #include <FrameTransformBuilder.h>
 
 using OpenSees::LoadCase;
 
@@ -73,6 +76,30 @@ ModelRegistry::~ModelRegistry()
   tclEnclosingPattern = nullptr;
 }
 
+
+void
+ModelRegistry::reset()
+{
+  // This method is invoked upon repeated calls to the `model`
+  // command. it resets storage of certain object types 
+  // in order to reproduce upstream behavior.
+  //
+  static const char* registries[] = {
+    typeid(TimeSeries).name(),
+    // typeid(FrameTransformBuilder).name()
+  };
+
+  for (const char* partition : registries) {
+    auto iter = m_registry.find(partition);
+    if (iter == m_registry.end())
+      continue;
+
+    for (const auto& [tag, obj] : iter->second)
+      delete obj;
+
+    m_registry.erase(iter);
+  }
+}
 
 
 int
@@ -208,6 +235,8 @@ ModelRegistry::addRegistryObject(const char* type, const char* specialize, int t
   if (specialize)
     partition += std::string{specialize};
 
+  int status = TCL_OK;
+
   // check for clobbering an existing object
   auto iter = m_registry.find(partition);
   if (iter != m_registry.end()) {
@@ -217,11 +246,14 @@ ModelRegistry::addRegistryObject(const char* type, const char* specialize, int t
              << "An object with tag \"" << tag << "\" of type \"" 
              << partition.c_str() << "\" already exists.\n";
       return TCL_ERROR;
+      // status = TCL_ERROR;
+      // delete iter_objs->second;
+      // iter->second.erase(tag);
     }
   }
 
   m_registry[partition][tag] = (TaggedObject*)obj;
-  return TCL_OK;
+  return status;
 }
 
 int
@@ -256,8 +288,8 @@ ModelRegistry::removeRegistryObject(const char* partition, int tag, int flags)
   }
   std::unordered_map<int, TaggedObject*>& table = iter->second;
   if (table.find(tag) != table.end()) {
-      table.erase(tag);
-      return 0;
+    table.erase(tag);
+    return 0;
   }
   return -1;
 }

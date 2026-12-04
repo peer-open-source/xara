@@ -99,6 +99,5 @@ private:
     int assemblyFlag;
     Vector independentRHS;
     Vector dUn, dVn, dAn;
-    //////////////////////
 
 };

@@ -17,21 +17,27 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
-// $Revision: 1.0 $
-// $Date: 2012/05/01 01:00:00 $
-// $Source: /usr/local/cvs/OpenSees/PACKAGES/NewElement/cpp/RotationShearCurve.cpp,v $
-                                                                        
+//
 // Written: MRL
 //
 // Description: This file contains the implementation for the rotation based shear curve.
 //
-// What: "RotationShearCurve.cpp Rev A"
+// References
+//
+// [1] M. R. LeBorgne, 
+//     "Modeling the post shear failure behavior of reinforced concrete columns",
+//     Ph.D., 2012. [Online]. 
+//     Available: https://repositories.lib.utexas.edu/items/04c7ff10-cc55-4774-b703-b825a34c73cd
+// [2] M. R. LeBorgne and W. M. Ghannoum, 
+//     "Analytical Element for Simulating Lateral-Strength Degradation in Reinforced Concrete Columns and Other Frame Members"
+//     J. Struct. Eng., vol. 140, no. 7, p. 04014038, Jul. 2014, 
+//     doi: 10.1061/(ASCE)ST.1943-541X.0000925.
+//
 #include <stdlib.h>
 
 #include "RotationShearCurve.h"
-#include <OPS_Globals.h>
-#include <math.h>
+#include <Logging.h>
+#include <cmath>
 #include <ElementResponse.h>
 #include <Element.h>
 #include <Node.h>
@@ -41,23 +47,16 @@
 #include <Channel.h>
 #include <float.h>
 #include <DummyStream.h>
-#include <elementAPI.h>
 
 
 static int shearCurveCount = 0;
 
-#ifndef max
-#define max(a,b) (((a)>(b)) ? (a) : (b))
-#endif
 
-#ifndef min
-#define min(a,b) (((a)<(b)) ? (a) : (b))
-#endif
-
+#include <elementAPI.h>
 void * OPS_ADD_RUNTIME_VPV(OPS_RotationShearCurve)
 {
   if (shearCurveCount == 0) {
-    //opserr << "RotationShearCurve limit curve - Written by MRL UT Austin Copyright 2012 -  Use at your Own Peril \n";
+    opslog << "RotationShearCurve limit curve - Written by MRL UT Austin Copyright 2012 -  Use at your Own Peril \n";
     shearCurveCount++;
   }
 
@@ -168,45 +167,41 @@ void * OPS_ADD_RUNTIME_VPV(OPS_RotationShearCurve)
 				      iNodeData[0], iNodeData[1], iNodeData[2], dKdegData[0], dKdegData[1], dKdegData[2], dRotLimData[0], 0,
 				      0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
 				      0.0, 0.0, 0.0, theDomain, theElement, theNodeI, theNodeJ);
-    if (theCurve == 0) {
-      opserr << "WARNING RotationShearCurve -- could not create limitCurve with constructor " << iTagData[0] << endln << endln;
-      return 0;
-    }
     return theCurve;
   } 
   else {
     numData = 3;
     if (OPS_GetDoubleInput(&numData, dKdegData) != 0) {
-      opserr << "WARNING RotationShearCurve -- invalid Vn? Vr? Kdeg?\n" << endln;
+      opserr << "WARNING invalid Vn? Vr? Kdeg?\n" << endln;
       return 0;
     }
     if (dKdegData[0] != -1 && !(dKdegData[0] >= 0)) {
-      opserr << "WARNING RotationShearCurve --  Vn input is invalid\n";
+      opserr << "WARNING Vn input is invalid\n";
       opserr << "Vn = -1 -- Shear critical limit is not used\n";
       opserr << "Vn = 0 -- Shear critical limit is calculated using ASCE 41 Eq. 6-4\n";
       opserr << "Vn > 0 -- Shear critical limit is the input value\n" << endln;
       return 0;
     }
     if (dKdegData[1] < -1) {
-      opserr << "WARNING RotationShearCurve -- Vr input is invalid\n";
+      opserr << "WARNING Vr input is invalid\n";
       opserr << "Vr = -1 -- Residual shear strength from regression\n";
       opserr << "-1 < Vr < 0 -- Residual shear strength = Vr*(maximum shear at failure)\n";
       opserr << "Vr >= 0 -- Residual shear strength is the input value\n" << endln;
       return 0;
     }
     if (dKdegData[2] > 0) {
-      opserr << "WARNING RotationShearCurve -- Kdeg input is invalid\n";
+      opserr << "WARNING Kdeg input is invalid\n";
       opserr << "Kdeg = 0 -- Degrading slope calculated by regressions\n";
       opserr << "Kdeg < 0 -- Degrading slope is the input value\n" << endln;
       return 0;
     }
     numData = 1;
     if (OPS_GetIntInput(&numData, iTypeData) != 0) {
-      opserr << "WARNING RotationShearCurve -- invalid defType?\n" << endln;
+      opserr << "WARNING invalid defType?\n" << endln;
       return 0;
     }
     if (iTypeData[0] > 5 || iTypeData[0] <= 0) {
-      opserr << "WARNING RotationShearCurve -- invalid defType input?\n" << endln;
+      opserr << "WARNING invalid defType input?\n" << endln;
       opserr << "1 -- Flexure-Shear capacity based on theta_f rotation capacity\n";
       opserr << "2 -- Flexure-Shear capacity based on theta_total rotation capacity\n";
       opserr << "3 -- Flexure-Shear capacity based on theta_flexural rotation capacity\n";
@@ -246,8 +241,7 @@ RotationShearCurve::RotationShearCurve(int crvTag, int eTag,
 {
 	if(revertToStart() != 0)
 	{
-		opserr << "FATAL ERROR RotationShearCurve -- could not initialize variables\n" << endln;
-		exit(-1);
+		opserr << "FATAL ERROR RotationShearCurve -- could not initialize variables\n" << "\n";
 	}
 }
 
@@ -260,7 +254,6 @@ RotationShearCurve::RotationShearCurve()
 	if(revertToStart() != 0)
 	{
 		opserr << "FATAL ERROR RotationShearCurve -- could not initialize variables\n" << endln;
-		exit(-1);
 	}
 }
 
@@ -270,7 +263,7 @@ RotationShearCurve::~RotationShearCurve()
 }
 
 LimitCurve*
-RotationShearCurve::getCopy(void)
+RotationShearCurve::getCopy()
 {
   RotationShearCurve *theCopy = new RotationShearCurve(this->getTag(), eleTag,
 						       ndI, ndJ, rotAxis, Vn, Vr, Kdeg, rotLim, defType,
@@ -331,70 +324,58 @@ RotationShearCurve::checkElementState(double springForce)
 }
 
 double
-RotationShearCurve::getDegSlope(void)
+RotationShearCurve::getDegSlope()
 {
 	return Kdeg;
 }
 
 
 double
-RotationShearCurve::getResForce(void)
+RotationShearCurve::getResForce()
 {
 	return Vr;  
 }
 
 double
-RotationShearCurve::getUnbalanceForce(void)
+RotationShearCurve::getUnbalanceForce()
 {
 	//Do nothing for this class
 	return 0.0;
 }
 
-int
-RotationShearCurve::sendSelf(int commitTag, Channel &theChannel)
-{
-	return -1;
-}
 
-int
-RotationShearCurve::recvSelf(int commitTag, Channel &theChannel, 
-			FEM_ObjectBroker &theBroker)
-{
-	return -1;
-}
-    
 void
 RotationShearCurve::Print(OPS_Stream &s, int flag)
 {
-	s << "Shear Limit Curve, tag: " << this->getTag() << endln;
-	s << "eleTag: " << eleTag << endln;
-	s << "thetaMin: " << thetaMin << endln;
-	s << "P: " << P << endln;
-	s << "M: " << M << endln;
-	s << "stateFlag: " << stateFlag << endln;
-	s << "ndI: " << ndI << endln;
-	s << "ndJ: " << ndJ << endln;
-	s << "rotAxis: " << rotAxis << endln;
-	s << "Vn: " << Vn << endln;
-	s << "Vr: " << Vr << endln;
-	s << "Kdeg: " << Kdeg << endln;
-	s << "rotLim: " << rotLim << endln;
-	s << "defType: " << defType << endln;
-	s << "b: " << b << endln;
-	s << "d: " << d << endln;
-	s << "h: " << h << endln;
-	s << "L: " << L << endln;
-	s << "st: " << st << endln;
-	s << "As: " << As << endln;
-	s << "Acc: " << Acc << endln;
-	s << "ld: " << ld << endln;
-	s << "db: " << db << endln;
-	s << "rhot: " << rhot << endln;	
-	s << "fc: " << fc << endln;
-	s << "fy: " << fy << endln;
-	s << "fyt: " << fyt << endln;
-	s << "delta: " << delta << endln;
-	s << endln;
+    s << "Shear Limit Curve, tag: " << this->getTag() << endln;
+    s << "eleTag: " << eleTag << endln;
+    s << "thetaMin: " << thetaMin << endln;
+    s << "P: " << P << endln;
+    s << "M: " << M << endln;
+    s << "stateFlag: " << stateFlag << endln;
+    s << "ndI: " << ndI << endln;
+    s << "ndJ: " << ndJ << endln;
+    s << "rotAxis: " << rotAxis << endln;
+    s << "Vn: " << Vn << endln;
+    s << "Vr: " << Vr << endln;
+    s << "Kdeg: " << Kdeg << endln;
+    s << "rotLim: " << rotLim << endln;
+    s << "defType: " << defType << endln;
+    s << "b: " << b << endln;
+    s << "d: " << d << endln;
+    s << "h: " << h << endln;
+    s << "L: " << L << endln;
+    s << "st: " << st << endln;
+    s << "As: " << As << endln;
+    s << "Acc: " << Acc << endln;
+    s << "ld: " << ld << endln;
+    s << "db: " << db << endln;
+    s << "rhot: " << rhot << endln;	
+    s << "fc: " << fc << endln;
+    s << "fy: " << fy << endln;
+    s << "fyt: " << fyt << endln;
+    s << "delta: " << delta << endln;
+    s << endln;
 }
 
 void
@@ -406,7 +387,7 @@ RotationShearCurve::setDegSlope(double V)
     }
     else {
       double ResShearRatio = 0.362283 + -0.170283*(st/d);
-      ResShearRatio = max(ResShearRatio,0.0);
+      ResShearRatio = std::fmax(ResShearRatio,0.0);
       Vr = V*ResShearRatio;
     }
   }
@@ -424,7 +405,7 @@ RotationShearCurve::setDegSlope(double V)
     double Ag = b*h;
     double v = V/(b*d);
     double ResDriftRatio = -0.158370 - 15.437656*rhot - 0.009391*(ld/db) + 0.697682*(Acc/Ag) + 0.582667*(fy*As/(fc*Ag));
-    ResDriftRatio = max(ResDriftRatio, 0.02);
+    ResDriftRatio = std::fmax(ResDriftRatio, 0.02);
     Kdeg = -V/(ResDriftRatio*L);
   } 
   else if (Kdeg < 0.0) {
@@ -484,7 +465,8 @@ RotationShearCurve::findCritLimit(double Vu, double Mu)
 	return V;
 }
 
-int RotationShearCurve::revertToStart(void)
+int
+RotationShearCurve::revertToStart(void)
 {
 	forceVec = 0;
 	thetaMin = 0.0;

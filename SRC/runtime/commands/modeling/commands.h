@@ -31,9 +31,8 @@ extern Tcl_CmdProc  XaraCmd_getNDF;
 extern Tcl_CmdProc  XaraCmd_node;
 extern Tcl_CmdProc  XaraCmd_mass;
 extern Tcl_CmdProc  XaraCmd_nodalLoad;
-extern Tcl_CmdProc  TclCommand_addSeries;
 extern Tcl_CmdProc  XaraCmd_pattern;
-extern Tcl_CmdProc  TclCommand_addTimeSeries;
+extern Tcl_CmdProc  XaraCmd_timeSeries;
 extern Tcl_CmdProc  XaraCmd_geomTransf;
 
 // element.cpp
@@ -48,24 +47,27 @@ extern Tcl_CmdProc  XaraCmd_uniaxialMaterial;
 
 // section.cpp
 extern Tcl_CmdProc  XaraCmd_section;
-extern Tcl_CmdProc  TclCommand_addPatch;
-extern Tcl_CmdProc  TclCommand_addFiberLayer;
+extern Tcl_CmdProc  XaraCmd_patch;
+extern Tcl_CmdProc  XaraCmd_fiber;
+extern Tcl_CmdProc  XaraCmd_layer;
 // extern Tcl_CmdProc  TclCommand_addRemoFiber;
-extern Tcl_CmdProc  TclCommand_addFiber;
 extern Tcl_CmdProc  TclCommand_addHFiber;
 //
 extern Tcl_CmdProc  TclCommand_addYS_PlasticMaterial;
 extern Tcl_CmdProc  TclCommand_addYS_EvolutionModel;
 extern Tcl_CmdProc  TclCommand_addYieldSurface_BC;
 
+// domain/recorder.cpp
+Tcl_CmdProc XaraCmd_recorder;
+
 // Constraints
 extern Tcl_CmdProc TclCommand_addMP;
 extern Tcl_CmdProc TclCommand_addSP;
 extern Tcl_CmdProc TclCommand_constrain;
-extern Tcl_CmdProc TclCommand_addHomogeneousBC;
-extern Tcl_CmdProc TclCommand_addHomogeneousBC_X;
-extern Tcl_CmdProc TclCommand_addHomogeneousBC_Y;
-extern Tcl_CmdProc TclCommand_addHomogeneousBC_Z;
+extern Tcl_CmdProc XaraCmd_fix;
+extern Tcl_CmdProc XaraCmd_fixX;
+extern Tcl_CmdProc XaraCmd_fixY;
+extern Tcl_CmdProc XaraCmd_fixZ;
 extern Tcl_CmdProc TclCommand_addEqualDOF_MP;
 extern Tcl_CmdProc TclCommand_addEqualDOF_MP_Mixed;
 extern Tcl_CmdProc XaraCmd_rigidLink;
@@ -86,8 +88,8 @@ Tcl_CmdProc TclCommand_addCyclicModel;
 Tcl_CmdProc TclCommand_addDamageModel;
 
 Tcl_CmdProc TclCommand_addParameter;
-Tcl_CmdProc TclCommand_mesh;
-Tcl_CmdProc TclCommand_remesh;
+Tcl_CmdProc XaraCmd_mesh;
+Tcl_CmdProc XaraCmd_remesh;
 Tcl_CmdProc TclCommand_backgroundMesh;
 Tcl_CmdProc XaraCmd_beamIntegration;
 
@@ -101,11 +103,11 @@ Tcl_CmdProc XaraCmd_invoke;
 
 // printing.cpp
 Tcl_CmdProc XaraCmd_print;
-Tcl_CmdProc TclCommand_classType;
+Tcl_CmdProc XaraCmd_classType;
 
 Tcl_CmdProc TclCommand_addMaterial;
 #ifdef XARA_ENABLE_CUDA
-extern Tcl_CmdProc XaraCmd_cuda;
+  extern Tcl_CmdProc XaraCmd_cuda;
 #endif
 
 namespace OpenSees {
@@ -122,14 +124,16 @@ constexpr ModelBuilderCommands[] =  {
   {"mass",                 XaraCmd_mass},
   {"element",              XaraCmd_element},
 
+  {"recorder",             &XaraCmd_recorder},
+
   {"print",                XaraCmd_print},
-  {"classType",            TclCommand_classType},
+  {"classType",            XaraCmd_classType},
   {"printModel",           XaraCmd_print},
 
-  {"fix",                  TclCommand_addHomogeneousBC},
-  {"fixX",                 TclCommand_addHomogeneousBC_X},
-  {"fixY",                 TclCommand_addHomogeneousBC_Y},
-  {"fixZ",                 TclCommand_addHomogeneousBC_Z},
+  {"fix",                  XaraCmd_fix},
+  {"fixX",                 XaraCmd_fixX},
+  {"fixY",                 XaraCmd_fixY},
+  {"fixZ",                 XaraCmd_fixZ},
 
 //
   {"with",                 XaraCmd_invoke},
@@ -144,9 +148,9 @@ constexpr ModelBuilderCommands[] =  {
   {"getResponse",          XaraCmd_getResponse},
 
   {"section",              XaraCmd_section},
-  {"patch",                TclCommand_addPatch},
-  {"fiber",                TclCommand_addFiber},
-  {"layer",                TclCommand_addFiberLayer},
+  {"patch",                XaraCmd_patch},
+  {"fiber",                XaraCmd_fiber},
+  {"layer",                XaraCmd_layer},
   {"Hfiber",               TclCommand_addHFiber},
 
   {"geomTransf",           XaraCmd_geomTransf},
@@ -155,7 +159,7 @@ constexpr ModelBuilderCommands[] =  {
   {"pattern",              XaraCmd_pattern},
 //   {"load",             XaraCmd_nodalLoad},
   {"nodalLoad",            XaraCmd_nodalLoad},
-  {"timeSeries",           TclCommand_addTimeSeries},
+  {"timeSeries",           XaraCmd_timeSeries},
 
   {"equalDOF",             TclCommand_addEqualDOF_MP},
   {"rigidLink",            XaraCmd_rigidLink},

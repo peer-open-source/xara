@@ -34,6 +34,7 @@
 #include <MatrixOperations.h>
 #include <Vector.h>
 #include <Matrix.h>
+#include <Logging.h>
 #include <math.h>
 #include <string.h>
 #include <stdlib.h>
@@ -820,8 +821,6 @@ MatrixOperations::getEigenvalue(int mode)
 int
 MatrixOperations::setSizeOfEigenVector(int newSize)
 {
-    
-
   if (eigenV == 0 || eigenV->Size() != newSize) {
     if (eigenV != 0)
       delete eigenV;

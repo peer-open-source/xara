@@ -23,17 +23,13 @@
 // University of Washington
 // Date:      Sep 2018
 // Last Modified: May 2019
-
+//
 // Description: This file contains the implementation for the PM4Silt class.
 // PM4Silt(Version 1): A Silt Plasticity Model For Earthquake Engineering Applications
 // by R.W.Boulanger and K.Ziotopoulou
 // Jan 2018
-
-#ifndef PM4Silt_h
-#define PM4Silt_h
-
-#include <stdio.h>
-#include <stdlib.h>
+//
+#pragma once
 #include <math.h>
 
 #include <NDMaterial.h>
@@ -41,15 +37,10 @@
 #include <Vector.h>
 
 #include <Information.h>
-//#include <MaterialResponse.h>
 #include <Parameter.h>
-
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <string.h>
 
 
-#include <elementAPI.h>
 
 class PM4Silt : public NDMaterial
 {
@@ -82,12 +73,27 @@ public:
 
 	int commitState(void);
 	int revertToLastCommit(void);
-	int revertToStart(void);
+	int revertToStart();
 
-	NDMaterial *getCopy(void);
+	NDMaterial *getCopy();
 	const char *getType(void) const;
 	int        getOrder(void) const;
 
+	const Matrix &getTangent();
+	const Matrix &getInitialTangent();
+	const Vector &getStress();
+	const Vector &getStrain();
+
+	Response *setResponse(const char **argv, int argc, OPS_Stream &);
+	int getResponse(int responseID, Information &);
+
+
+	void Print(OPS_Stream &s, int flag) override;
+
+	int setParameter(const char **argv, int argc, Parameter &param);
+	int updateParameter(int responseID, Information &info);
+
+private:
 	// Recorder functions
 	virtual const Vector& getStressToRecord() { return mSigma; };
 	double getDGamma();
@@ -99,23 +105,7 @@ public:
 	double getG();
 	double getKp();
 	const Vector getAlpha_in_p();
-	const Matrix &getTangent();
-	const Matrix &getInitialTangent();
-	const Vector &getStress();
-	const Vector &getStrain();
 	const Vector &getElasticStrain();
-
-	Response *setResponse(const char **argv, int argc, OPS_Stream &output);
-	int getResponse(int responseID, Information &matInformation);
-
-	int sendSelf(int commitTag, Channel &theChannel);
-	int recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker);
-
-	void Print(OPS_Stream &s, int flag = 0);
-
-	int setParameter(const char **argv, int argc, Parameter &param);
-	int updateParameter(int responseID, Information &info);
-
 
 protected:
 
@@ -323,4 +313,3 @@ protected:
 	Vector ToContraviant(const Vector& v1);
 	Vector ToCovariant(const Vector& v1);
 };
-#endif

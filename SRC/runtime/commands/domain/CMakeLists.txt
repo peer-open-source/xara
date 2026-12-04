@@ -7,25 +7,29 @@
 #
 
 target_sources(XaraCmds_Modeling PRIVATE
-    "commands.cpp"
-    "domain.cpp"
-    "element.cpp"
-    "response.cpp"
-    "region.cpp"
-    "nodes.cpp"
-    "runtime.cpp"
-    "rigid_links.cpp"
-    "recorder.cpp"
-    "TclUpdateMaterialStageCommand.cpp"
-    "TclUpdateMaterialCommand.cpp"
-    "parameter.cpp"
-    "sensitivity.cpp"
+    commands.cpp
+    domain.cpp
+    element.cpp
+    response.cpp
+    region.cpp
+    nodes.cpp
+    runtime.cpp
+    rigid_links.cpp
+    recorder.cpp
+    TclUpdateMaterialStageCommand.cpp
+    TclUpdateMaterialCommand.cpp
+    parameter.cpp
+    sensitivity.cpp
 
 # LOADS & PATTERNS
-    "loading/groundMotion.cpp"
-    "loading/element_load.cpp"
-    "loading/pattern.cpp"
-    "loading/series.cpp"
-    "loading/TclSeriesIntegratorCommand.cpp"
-    #"domain/pattern/drm/TclPatternCommand.cpp"
+    loading/groundMotion.cpp
+    loading/element_load.cpp
+    loading/pattern.cpp
+    loading/series.cpp
+    loading/TclSeriesIntegratorCommand.cpp
+    #domain/pattern/drm/TclPatternCommand.cpp
 )
+
+# target_sources(Xara_InterpreterMP PRIVATE
+#     partition.cpp
+# )

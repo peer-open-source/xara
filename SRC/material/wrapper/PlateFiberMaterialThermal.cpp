@@ -25,8 +25,6 @@
 // Ed "C++" Love
 //
 #include <PlateFiberMaterialThermal.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <Logging.h>
 
 //static vector and matrices
@@ -57,7 +55,10 @@ PlateFiberMaterialThermal::PlateFiberMaterialThermal(int tag, NDMaterial& the3DM
 
 
 //destructor
-PlateFiberMaterialThermal::~PlateFiberMaterialThermal() { delete theMaterial; }
+PlateFiberMaterialThermal::~PlateFiberMaterialThermal()
+{
+  delete theMaterial; 
+}
 
 
 NDMaterial*
@@ -140,20 +141,18 @@ int
 PlateFiberMaterialThermal::setTrialStrain(const Vector& strainFromElement)
 {
   static const double tolerance = 1.0e-08;
-  double dd22stiff, Stress22, strain33incr, stress1, stress2, strain11, strain22, strain12,
-      strain23, strain31;
+  double dd22stiff, Stress22, strain33incr, stress1, stress2;
 
   this->strain(0) = strainFromElement(0); //11
   this->strain(1) = strainFromElement(1); //22
   this->strain(2) = strainFromElement(2); //12
   this->strain(3) = strainFromElement(3); //23
   this->strain(4) = strainFromElement(4); //31
-  strain11        = this->strain(0);
-  strain22        = this->strain(1);
-  strain12        = this->strain(2);
-  strain23        = this->strain(3);
-  strain31        = this->strain(4);
-  double norm;
+  double strain11 = this->strain(0);
+  double strain22 = this->strain(1);
+  double strain12 = this->strain(2);
+  double strain23 = this->strain(3);
+  double strain31 = this->strain(4);
   static Vector outOfPlaneStress(1);
   static Vector strainIncrement(1);
   static Vector threeDstress(6);
@@ -164,13 +163,11 @@ PlateFiberMaterialThermal::setTrialStrain(const Vector& strainFromElement)
   static Matrix threeDtangentCopy(6, 6);
   static Matrix dd22(1, 1);
 
-  int i, j;
-  int ii, jj;
-
   Ttemp = theMaterial->getTempAndElong()(0);
 
+  double norm;
   int count = 0;
-  //newton loop to solve for out-of-plane strains
+  // newton loop to solve for out-of-plane strains
   do {
 
     //set three dimensional strain
@@ -203,15 +200,15 @@ PlateFiberMaterialThermal::setTrialStrain(const Vector& strainFromElement)
     //PlateFiberMaterialThermal strain order =  11, 22, 12, 23, 31, 33
 
     //swap matrix indices to sort out-of-plane components
-    for (i = 0; i < 6; i++) {
+    for (int i = 0; i < 6; i++) {
 
-      ii = this->indexMap(i);
+      int ii = this->indexMap(i);
 
       threeDstressCopy(ii) = threeDstress(i);
 
-      for (j = 0; j < 6; j++) {
+      for (int j = 0; j < 6; j++) {
 
-        jj = this->indexMap(j);
+        int jj = this->indexMap(j);
 
         threeDtangentCopy(ii, jj) = threeDtangent(i, j);
 
@@ -251,11 +248,6 @@ PlateFiberMaterialThermal::setTrialStrain(const Vector& strainFromElement)
     // if(count>5&&count<10){
     //this->Tstrain22 += strainIncrement(0);
     //}
-#ifdef _SDEBUG
-    if (strainFromElement(5) == 1110) {
-      // opserr<<"Eps22 "<<this->Tstrain22<< "  Eps11: "<<strain11<< "  Eps22: "<<strain22<< "  Eps12: "<<strain12<<" norm "<<norm<<endln;
-    }
-#endif
 
     count++;
   } while (norm > tolerance && count < 10);
@@ -412,97 +404,5 @@ PlateFiberMaterialThermal::Print(OPS_Stream& s, int flag)
   theMaterial->Print(s, flag);
 
   return;
-}
-
-
-int
-PlateFiberMaterialThermal::sendSelf(int commitTag, Channel& theChannel)
-{
-  int res = 0;
-
-  // put tag and associated materials class and database tags into an id and send it
-  static ID idData(3);
-  idData(0)    = this->getTag();
-  idData(1)    = theMaterial->getClassTag();
-  int matDbTag = theMaterial->getDbTag();
-  if (matDbTag == 0) {
-    matDbTag = theChannel.getDbTag();
-    theMaterial->setDbTag(matDbTag);
-  }
-  idData(2) = matDbTag;
-
-  res = theChannel.sendID(this->getDbTag(), commitTag, idData);
-  if (res < 0) {
-    // opserr << "PlateFiberMaterialThermal::sendSelf() - failed to send id data\n";
-    return res;
-  }
-
-  // put the strains in a vector and send it
-  static Vector vecData(1);
-  vecData(0) = Cstrain22;
-
-  res = theChannel.sendVector(this->getDbTag(), commitTag, vecData);
-  if (res < 0) {
-    // opserr << "PlateFiberMaterialThermal::sendSelf() - failed to send vector data\n";
-    return res;
-  }
-
-  // now send the materials data
-  res = theMaterial->sendSelf(commitTag, theChannel);
-  if (res < 0) {
-    // opserr << "PlateFiberMaterialThermal::sendSelf() - failed to send vector material\n";
-    return res;
-  }
-
-  return res;
-}
-
-int
-PlateFiberMaterialThermal::recvSelf(int commitTag, Channel& theChannel, FEM_ObjectBroker& theBroker)
-{
-  int res = 0;
-
-  // recv an id containing the tag and associated materials class and db tags
-  static ID idData(3);
-  res = theChannel.recvID(this->getDbTag(), commitTag, idData);
-  if (res < 0) {
-    // opserr << "PlateFiberMaterialThermal::sendSelf() - failed to send id data\n";
-    return res;
-  }
-
-  this->setTag(idData(0));
-  int matClassTag = idData(1);
-
-  // if the associated material has not yet been created or is of the wrong type
-  // create a new material for recvSelf later
-  if (theMaterial == 0 || theMaterial->getClassTag() != matClassTag) {
-    if (theMaterial != 0)
-      delete theMaterial;
-    theMaterial = theBroker.getNewNDMaterial(matClassTag);
-    if (theMaterial == nullptr) {
-      // opserr << "PlateFiberMaterialThermal::recvSelf() - failed to get a material of type: " << matClassTag << endln;
-      return -1;
-    }
-  }
-  theMaterial->setDbTag(idData(2));
-
-  // recv a vector containing strains and set the strains
-  static Vector vecData(1);
-  res = theChannel.recvVector(this->getDbTag(), commitTag, vecData);
-  if (res < 0) {
-    // opserr << "PlateFiberMaterialThermal::sendSelf() - failed to send vector data\n";
-    return res;
-  }
-
-  Cstrain22 = vecData(0);
-  Tstrain22 = Cstrain22;
-
-  // now receive the associated materials data
-  res = theMaterial->recvSelf(commitTag, theChannel, theBroker);
-  if (res < 0) {
-    // opserr << "PlateFiberMaterialThermal::sendSelf() - failed to send vector material\n";
-    return res;
-  }
-  return res;
 }
 

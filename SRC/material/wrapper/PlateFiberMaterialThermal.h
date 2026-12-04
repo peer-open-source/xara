@@ -28,13 +28,8 @@
 //Modified for SIF modelling by Liming Jiang [http://openseesforfire.github.io]
 
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <math.h>
-
 #include <Vector.h>
 #include <Matrix.h>
-#include <ID.h>
 #include <NDMaterial.h>
 
 class PlateFiberMaterialThermal : public NDMaterial {
@@ -48,15 +43,13 @@ public:
   //full constructor
   PlateFiberMaterialThermal(int tag, NDMaterial& the3DMaterial);
 
-
-  //destructor
   virtual ~PlateFiberMaterialThermal();
 
-  virtual const char*
-  getClassType(void) const
+  const char*
+  getClassType() const override
   {
     return "PlateFiberMaterialThermal";
-  };
+  }
 
   NDMaterial* getCopy();
   NDMaterial* getCopy(const char* type);
@@ -68,29 +61,23 @@ public:
 
   //swap history variables
   int commitState();
-
   int revertToLastCommit();
-
   int revertToStart();
 
-  //get the strain
+  // get the strain
   int setTrialStrain(const Vector& strainFromElement);
 
   const Vector& getStrain();
-
   const Vector& getStress();
 
   const Matrix& getTangent();
-  const Matrix& getInitialTangent(void);
+  const Matrix& getInitialTangent();
   const Vector& getTempAndElong();
 
   //density
-  double getRho();
+  double getRho() override;
 
   void Print(OPS_Stream& s, int flag);
-
-  int sendSelf(int commitTag, Channel& theChannel);
-  int recvSelf(int commitTag, Channel& theChannel, FEM_ObjectBroker& theBroker);
 
 
 private:
@@ -112,4 +99,4 @@ private:
 
   int indexMap(int i);
 
-}; //end of PlateFiberMaterialThermal declarations
+};

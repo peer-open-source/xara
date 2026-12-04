@@ -65,13 +65,10 @@ public:
         TimeSeries* actionz);
     virtual ~ASDAbsorbingBoundary3D();
 
-    // class type
-    const char* getClassType(void) const;
+    const char* getClassType() const;
 
-    // domain
     void setDomain(Domain* theDomain);
 
-    // print
     void Print(OPS_Stream& s, int flag);
 
     // methods dealing with nodes and number of external dof
@@ -85,10 +82,10 @@ public:
 
     // methods to return the current linearized stiffness,
     // damping and mass matrices
-    const Matrix& getTangentStiff(void);
-    const Matrix& getInitialStiff(void);
-    const Matrix& getDamp(void);
-    const Matrix& getMass(void);
+    const Matrix& getTangentStiff();
+    const Matrix& getInitialStiff();
+    const Matrix& getDamp();
+    const Matrix& getMass();
 
     // methods for applying loads
     int addInertiaLoadToUnbalance(const Vector& accel);
@@ -100,9 +97,6 @@ public:
     // computation of reactions
     int addResistingForceToNodalReaction(int flag);
 
-    // public methods for element output
-    int sendSelf(int commitTag, Channel& theChannel);
-    int recvSelf(int commitTag, Channel& theChannel, FEM_ObjectBroker& theBroker);
 
     // parameters
     int setParameter(const char** argv, int argc, Parameter& param);

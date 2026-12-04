@@ -29,8 +29,6 @@
 #  define OPS_GetUniaxialMaterial(tag) G3_getUniaxialMaterialInstance(rt, (tag))
 #  define OPS_getUniaxialMaterial(tag) G3_getUniaxialMaterialInstance(rt, (tag))
 
-// Time series
-#  define OPS_getTimeSeries(tag) G3_getTimeSeries(rt, (tag))
 
 
 // Coordinate Transforms
@@ -50,8 +48,6 @@ SectionForceDeformation *G3_getSectionForceDeformation(G3_Runtime *, int);
 NDMaterial *G3_GetNDMaterial(G3_Runtime *, int);
 #  undef  OPS_getNDMaterial
 #  define OPS_getNDMaterial(tag) G3_GetNDMaterial(rt, (tag))
-#  undef  OPS_GetNDMaterial
-#  define OPS_GetNDMaterial(tag) G3_GetNDMaterial(rt, (tag))
 
 typedef int G3_Tag;
 #  define G3_Char TCL_Char
@@ -114,9 +110,6 @@ LinearSOE **G3_getLinearSoePtr(G3_Runtime* );
 //
 // RUNTIME
 //
-// Time Series
-TimeSeries *G3_getTimeSeries(G3_Runtime *, G3_Tag);
-// int         G3_removeTimeSeries(G3_Runtime *, G3_Tag);
 
 // Analysis
 AnalysisModel **G3_getAnalysisModelPtr(G3_Runtime *);

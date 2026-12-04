@@ -67,12 +67,12 @@ public:
 
   ~J2PlaneStress( ) ;
 
-  const char *getClassType() const {return "J2PlaneStress";}
+  const char *getClassType() const override {return "J2PlaneStress";}
 
-  NDMaterial* getCopy( ) final;
+  NDMaterial* getCopy() final;
 
   //send back type of material
-  const char* getType( ) const final;
+  const char* getType() const final;
 
   int getOrder( ) const ;
 

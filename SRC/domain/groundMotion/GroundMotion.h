@@ -28,9 +28,7 @@
 // in a dynamic analysis.
 //
 // What: "@(#) GroundMotion.h, revA"
-
-#ifndef GroundMotion_h
-#define GroundMotion_h
+#pragma once
 
 #include <MovableObject.h>
 #include <TimeSeries.h>
@@ -39,52 +37,47 @@
 
 class GroundMotion : public MovableObject
 {
-  public:
-    GroundMotion(TimeSeries *dispSeries, 
-		 TimeSeries *velSeries, 
-		 TimeSeries *accelSeries,
-		 TimeSeriesIntegrator *theIntegrator = 0,
-		 double dTintegration = 0.01, 
-     double fact = 1.0);
-    
-    GroundMotion(int classTag);
-    virtual ~GroundMotion();
+public:
+  GroundMotion(TimeSeries *dispSeries, 
+    TimeSeries *velSeries, 
+    TimeSeries *accelSeries,
+    TimeSeriesIntegrator *theIntegrator = 0,
+    double dTintegration = 0.01, 
+    double fact = 1.0);
 
-    virtual double getDuration();
+  GroundMotion(int classTag);
+  virtual ~GroundMotion();
 
-    virtual double getPeakAccel();
-    virtual double getPeakVel();
-    virtual double getPeakDisp();
+  virtual double getDuration();
 
-    virtual double getAccel(double time);
-    virtual double getVel(double time);
-    virtual double getDisp(double time);
-    virtual const  Vector &getDispVelAccel(double time);
-    
-    void setIntegrator(TimeSeriesIntegrator *integrator);
-    TimeSeries *integrate(TimeSeries *theSeries, double delta = 0.01); 
+  virtual double getPeakAccel();
+  virtual double getPeakVel();
+  virtual double getPeakDisp();
 
-    int sendSelf(int commitTag, Channel &);
-    int recvSelf(int commitTag, Channel &, FEM_ObjectBroker &);    
-    
-    const TimeSeries *getAccelSeries() const {return theAccelSeries;}
-	
-    // AddingSensitivity:BEGIN //////////////////////////////////////////
-    virtual double getAccelSensitivity(double time);
-    virtual int setParameter(const char **argv, int argc, Parameter &param);
-    //    virtual int updateParameter(int parameterID, Information &info);
-    // virtual int activateParameter(int parameterID);
-    // AddingSensitivity:END ///////////////////////////////////////////
+  virtual double getAccel(double time);
+  virtual double getVel(double time);
+  virtual double getDisp(double time);
+  virtual const  Vector &getDispVelAccel(double time);
+  
+  void setIntegrator(TimeSeriesIntegrator *integrator);
+  TimeSeries *integrate(TimeSeries *theSeries, double delta = 0.01); 
 
-  private:
-    TimeSeries *theAccelSeries;  // Ground acceleration
-    TimeSeries *theVelSeries;	 // Ground velocity
-    TimeSeries *theDispSeries;	 // Ground displacement
-    TimeSeriesIntegrator *theIntegrator;
-    
-    Vector data;
-    double delta;
-    double fact;
+  const TimeSeries *getAccelSeries() const {return theAccelSeries;}
+
+
+  virtual double getAccelSensitivity(double time);
+  virtual int setParameter(const char **argv, int argc, Parameter &param);
+  //    virtual int updateParameter(int parameterID, Information &info);
+  // virtual int activateParameter(int parameterID);
+
+
+private:
+  TimeSeries *theAccelSeries;  // Ground acceleration
+  TimeSeries *theVelSeries;	 // Ground velocity
+  TimeSeries *theDispSeries;	 // Ground displacement
+  TimeSeriesIntegrator *theIntegrator;
+  
+  Vector data;
+  double delta;
+  double fact;
 };
-
-#endif

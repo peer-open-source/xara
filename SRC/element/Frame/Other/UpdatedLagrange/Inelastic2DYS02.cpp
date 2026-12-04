@@ -147,5 +147,5 @@ void Inelastic2DYS02::getLocalStiff(Matrix &K)
 	K(2,4) = K(4,2) = K(4,5) = K(5,4) = (-6/L)*(EIbyL);
 	K(2,2) = K(5,5) = 4*(EIbyL);
 	K(2,5) = K(5,2) = 2*(EIbyL);
-}//getLocalStiff
+}
 

@@ -1,6 +1,13 @@
-#ifndef BilinearCyclic_H
-#define BilinearCyclic_H
-
+//===----------------------------------------------------------------------===//
+//
+//        OpenSees - Open System for Earthquake Engineering Simulation
+//
+//===----------------------------------------------------------------------===//
+//
+//  Rohit Kaul       (rkaul@stanford.edu)
+//  Greg Deierlein   (ggd@stanford.edu)
+//
+#pragma once
 #include <CyclicModel.h>
 
 class BilinearCyclic : public CyclicModel
@@ -15,6 +22,3 @@ protected:
 	double getTaskFactor();
 	double weightFactor;
 };
-
-#endif
-

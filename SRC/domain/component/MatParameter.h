@@ -39,9 +39,6 @@ class MatParameter : public Parameter
   virtual ~MatParameter();
 
   virtual void Print(OPS_Stream &s, int flag) override;
-  
-  virtual int sendSelf(int commitTag, Channel &) override;  
-  virtual int recvSelf(int commitTag, Channel &, FEM_ObjectBroker &) override;
 
   virtual void setDomain(Domain *);
 

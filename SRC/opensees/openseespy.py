@@ -34,6 +34,8 @@ from collections import defaultdict
 
 from .tcl import Interpreter, _lift
 
+XARA_DEBUG = False
+
 # something to compare the output of model.analyze to:
 successful = 0
 
@@ -99,44 +101,82 @@ def _split_iter(source, sep=None, regex=False):
             start = idx + sepsize
 
 
-def _obj_to_tcl(arg, name: str = None)->str:
+def _obj_to_tcl(arg, model=None)->str:
     """
     Convert arg to a string that represents
     Tcl semantics.
     """
     import numpy as np
     if isinstance(arg, (list,np.ndarray)):
-        return f"{{{' '.join(_obj_to_tcl(a) for a in arg)}}}"
+        return f"{{{' '.join(_obj_to_tcl(a, model=model) for a in arg)}}}"
 
     elif isinstance(arg, tuple):
-        return " ".join(map(str, arg))
+        # return " ".join(map(str, arg))
+        return ' '.join(_obj_to_tcl(a, model=model) for a in arg)
 
     # parse commands like `section Fiber {...}`
     elif isinstance(arg, dict):
         return "{\n" + "\n".join([
-          f"{cmd} " + " ".join(_obj_to_tcl(a) for a in val)
+          f"{cmd} " + " ".join(_obj_to_tcl(a, model=model) for a in val)
               for cmd, val in arg.items()
         ]) + "}"
 
-    elif hasattr(arg, "tag"):
-        return str(arg.tag)
+    elif _is_model_object(arg) and model is not None:
+        if not model._has_object(arg):
+            tag = model.add_object(arg)
+        else:
+            tag = model._get_object_tag(arg)
+        return str(tag)
+
+    elif isinstance(arg, pathlib.Path):
+        return "{" + arg.as_posix() + "}"
+
+    # elif hasattr(arg, "tag"):
+    #     return str(arg.tag)
 
     else:
         return str(arg)
 
+def _obj_to_tcl_obj(arg, model):
+    """
+    """
+    import numpy as np
+    if isinstance(arg, (list,np.ndarray)):
+        return list(_obj_to_tcl_obj(a, model=model) for a in arg)
 
-def _args_to_cmds(proc_name: str, *args, _final=None, **kwds):
+    elif isinstance(arg, tuple):
+        return tuple(_obj_to_tcl_obj(a, model=model) for a in arg)
 
-    tcl_args = (_obj_to_tcl(i) for i in args)
+    elif _is_model_object(arg) and model is not None:
+        if not model._has_object(arg):
+            tag = model.add_object(arg)
+        else:
+            tag = model._get_object_tag(arg)
+        return int(tag)
+
+    elif isinstance(arg, pathlib.Path):
+        return str(arg)
+
+    elif isinstance(arg, (float, int)):
+        return arg 
+
+    else:
+        return str(arg)
+
+def _args_to_cmds(proc_name: str, *args, _final=None, _xara_model=None, **kwds):
+
+    tcl_args = (_obj_to_tcl(i, model=_xara_model) for i in args)
+
     tcl_kwds = (
         (f"-{key.replace('_','-')}" if val else "") if isinstance(val, bool)
-        else f"-{key} " + _obj_to_tcl(val)
+        else f"-{key} " + _obj_to_tcl(val, model=_xara_model)
             for key, val in kwds.items()
     )
     cmd = f"{proc_name} {' '.join(tcl_args)} {' '.join(tcl_kwds)}"
 
     if _final is not None:
-        cmd += _obj_to_tcl(_final)
+        cmd += _obj_to_tcl(_final, model=_xara_model)
+
     return cmd
 
 
@@ -147,8 +187,10 @@ class _ModelObject:
     def _add_to_model(self, model: "OpenSeesPy", tag: int):
         raise NotImplementedError("Must be implemented by subclass")
 
+
 def _is_model_object(obj):
     return hasattr(obj, "_add_to_model") and hasattr(obj, "_tag_space")
+
 
 class _Surface:
     def __init__(self, nodes, cells, child, points, split):
@@ -224,6 +266,7 @@ class _TagRegistry:
         return tag
 
 
+
 class OpenSeesPy:
     """
     This class is meant to be instantiated as a global singleton
@@ -255,6 +298,7 @@ class OpenSeesPy:
         self._mesh = {"line": {}, "quad": {}}
 
         self._tags = _TagRegistry()
+        self._xara_model = None
 
         # Enable OpenSeesPy command behaviors
         self.eval("pragma openseespy")
@@ -262,7 +306,10 @@ class OpenSeesPy:
 
 
 
-    def _invoke_proc(self, proc_name: str, *args, _final=None, _return_string=False, **kwds)->object:
+    def _invoke_proc(self, proc_name: str, *args, 
+                     _final=None, 
+                     _return_string=False,
+                     **kwds)->object:
         """
         Invoke the Interpreter's eval method, calling
         a procedure named `proc_name` with arguments
@@ -275,7 +322,7 @@ class OpenSeesPy:
 
         """
         if False:
-            do_call = True 
+            do_call = True
             for arg in args:
                 if isinstance(arg, (list, dict, tuple)):
                     do_call = False
@@ -292,7 +339,10 @@ class OpenSeesPy:
             else:
                 raise TypeError(f"Invalid type for comment: {type(comment)}")
 
-        cmd = _args_to_cmds(proc_name, *args, _final=_final, **kwds)
+        cmd = _args_to_cmds(proc_name, *args, 
+                            _final=_final,
+                            _xara_model=self._xara_model, 
+                            **kwds)
         cmd += comment
 
         #
@@ -300,6 +350,8 @@ class OpenSeesPy:
         try:
             ret = self.eval(cmd)
         except Exception as e:
+            if XARA_DEBUG:
+                raise e
             from .errors import XaraError
             raise XaraError(f"{e}").with_traceback(None) from None
         #
@@ -327,6 +379,7 @@ class OpenSeesPy:
             except: return ret
 
 
+
     def echo(self, *args):
         print(*args)
         for arg in args:
@@ -342,15 +395,29 @@ class OpenSeesPy:
             pass
         return self._interp.eval(cmd)
 
-    def _call(self, proc_name: str, *args, **kwds):
+
+    def _call(self, proc_name: str, *args, comment=None, **kwds):
         """
         EXPERIMENTAL (2025-07-04)
         """
+
+        args = [
+            _obj_to_tcl_obj(arg, model=self._xara_model) for arg in args
+        ]
+        for key, val in kwds.items():
+            if not isinstance(val, bool) or val:
+                args.append(f"-{key}")
+            if not isinstance(val, bool):
+                args.append(_obj_to_tcl_obj(val, model=self._xara_model))
+
+
         if self._echo is not None and proc_name not in _EXCLUDE_ECHO:
-            print(_args_to_cmds(proc_name, *args, **kwds),
+            print(_args_to_cmds(proc_name, *args),
                   file=self._echo)
 
-        return self._interp._tcl.call(proc_name, *args, **kwds)
+        return self._interp._tcl.call(proc_name, *args)
+
+
 
     def block3D(self, *args, **kwds):
         if isinstance(args[6], list) or isinstance(args[7], dict):
@@ -380,7 +447,7 @@ class OpenSeesPy:
     def block2D(self, *args, **kwds):
         if isinstance(args[5], list):
             return self._invoke_proc("block2D", *args, **kwds)
-        from ._model.block import block2D
+        from ._model.mesh import block2D
         return block2D(self, *args, **kwds)
 
     def getNodeTags(self)->list[int]:
@@ -389,6 +456,8 @@ class OpenSeesPy:
             return []
         elif isinstance(tags, int):
             return [tags]
+        elif isinstance(tags, str):
+            return list(map(int, tags.split()))
         else:
             return tags
         
@@ -398,15 +467,18 @@ class OpenSeesPy:
             return []
         elif isinstance(tags, int):
             return [tags]
+        elif isinstance(tags, str):
+            return list(map(int, tags.split()))
         else:
             return tags
 
     def timeSeries(self, *args, **kwds):
         """
-        ['Path', 1, '-values', 0.0, 5.0, 8.0, 7.0, 5.0, 3.0, 2.0, 1.0, 0.0, '-time', 0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8]
-        ['Path', 1, '-values', [0.0, 5.0, 8.0, 7.0, 5.0, 3.0, 2.0, 1.0, 0.0], '-time', [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8]]
+        ['Path', 1, '-values', 0.0, 5.0, 8.0, 7.0, 5.0, 3.0, '-time', 0.0, 0.1, 0.2, 0.3, 0.4, 0.5]
+        ['Path', 1, '-values', [0.0, 5.0, 8.0, 7.0, 5.0, 3.0], '-time', [0.0, 0.1, 0.2, 0.3, 0.4, 0.5]]
         """
-        return self._invoke_proc("timeSeries", *args, **kwds)
+        # return self._invoke_proc("timeSeries", *args, **kwds)
+        return self._call("timeSeries", *args, **kwds)
 
 
     def pattern(self, *args, load=None, **kwds):
@@ -423,6 +495,7 @@ class OpenSeesPy:
             return self._invoke_proc("pattern", *args, **kwds, _final=loads)
         else:
             return self._invoke_proc("pattern", *args, **kwds)
+
 
     def load(self, *args, pattern=None, load=None, **kwds):
         if pattern is None:
@@ -473,7 +546,7 @@ class OpenSeesPy:
         self._mesh["line"][tag] = nodes
 
 
-    def add_object(self, obj: _ModelObject, tag: int=None):
+    def add_object(self, obj: _ModelObject, tag: int=None)->int:
         if tag is None:
             if hasattr(obj, "tag") and obj.tag is not None:
                 tag = obj.tag
@@ -481,14 +554,18 @@ class OpenSeesPy:
                 tag = self._tags.get(obj._tag_space)
 
         self._tags.set(obj._tag_space, obj, tag)
-        obj._add_to_model(self, tag)
+
+        model = self._xara_model if self._xara_model is not None else self
+        obj._add_to_model(model, tag)
+        return tag
 
 
     def material(self, type, tag: int, *args, **kwds):
-        if not isinstance(type, str):
+        if False: #_is_model_object(type): #not isinstance(type, str):
             return type._add_to_model(self, tag)
         else:
             return self._invoke_proc("material", type, tag, *args, **kwds)
+
 
     def section(self, type: str, sec_tag: int, *args, **kwds):
         self._current_section = sec_tag
@@ -497,11 +574,8 @@ class OpenSeesPy:
 
         if not isinstance(type, str):
             return type._add_to_model(self, sec_tag)
-        elif len(args) > 0 and not isinstance(args[0], (int, float, str)):
-            # model.section(name, tag, shape, materials, args)
-            return self._add_section_shape(type, sec_tag, *args, **kwds)
 
-        # Undocumented feature
+        # Undocumented deprecated feature
         if "shape" in kwds:
             from opensees.section import from_shape
             ndm = int(self.eval("getNDM"))
@@ -521,7 +595,8 @@ class OpenSeesPy:
                 self._invoke_proc("fiber", *fiber.coord, fiber.area, fiber.material, section=sec_tag)
 
         return ret
-    
+
+
     def _add_section_shape(self, name, tag, materials, shape=None,  **kwds):
         from xara import Section, ShellSection
         if shape is None:
@@ -536,10 +611,12 @@ class OpenSeesPy:
         section._add_to_model(self, tag)
         return section
 
+
     def patch(self, *args, **kwds):
         if "section" not in kwds:
             kwds["section"] = self._current_section
         return self._invoke_proc("patch", *args, **kwds)
+
 
     def layer(self, *args, **kwds):
         if "section" not in kwds:
@@ -551,6 +628,12 @@ class OpenSeesPy:
             kwds["section"] = self._current_section
         return self._invoke_proc("fiber", *args, **kwds)
 
+    def __del__(self):
+        # Wont have _echo attribute if the interpreter construction fails, since that
+        # happens before self._echo is set in self.__init__
+        if hasattr(self, "_echo") and self._echo is not None and hasattr(self._echo, 'close'):
+            self._echo.close()
+
 
 
 
@@ -561,6 +644,7 @@ class Model:
                  echo_file=None, **kwds):
 
         self._openseespy = OpenSeesPy(echo_file=echo_file)
+        self._openseespy._xara_model = self
 
         if len(kwds) > 0 or len(args) > 0:
             self._openseespy._invoke_proc("model", type, *args, **kwds)
@@ -572,6 +656,8 @@ class Model:
 
         # Apr 2026
         self._objects = defaultdict(dict)
+        # Oct 2026
+        self._added_objects = dict()
 
 
     @property
@@ -580,6 +666,8 @@ class Model:
 
 
     def eval(self, *args, **kwds):
+        """Evaluate a Tcl command.
+        """
         return self._openseespy.eval(*args, **kwds)
 
     def _call(self, proc_name: str, *args, **kwds):
@@ -595,9 +683,6 @@ class Model:
     def lift(self, type_name: str, tag: int):
         return _lift(self._openseespy._interp._tcl.interpaddr(), type_name, tag)
 
-    def _has_object(self, obj):
-        return obj.tag is not None
-
     # def invoke(self, *args, **kwds):
     #     if len(args) == 2:
     #         from ._invoke import _Handle
@@ -607,28 +692,58 @@ class Model:
 
     
     def asdict(self):
-        """April 2024"""
+        """
+        Return the model as a dictionary.
+        """
+        # April 2024
         return self._openseespy._interp.serialize()
 
 
+    def to_dict(self):
+        """
+        Return the model as a dictionary.
+        """
+        # Nov 2026
+        data = self.asdict()["StructuralAnalysisModel"]
+        return {
+            "mesh": {
+                "nodes": data["geometry"]["nodes"],
+                "elements": data["geometry"]["elements"]
+            },
+            "objects": data["properties"]
+        }
+
+
     def node(self, tag: int, *args, **kwds):
-        return self._openseespy._invoke_proc("node", tag, *args, **kwds)
+        return self._invoke_proc("node", tag, *args, **kwds)
+
+    def add_object(self, obj, tag: int=None)->int:
+        #
+        tag = self._openseespy.add_object(obj, tag)
+
+        self._objects[obj._tag_space][tag] = obj
+        self._added_objects[id(obj)] = tag
+        return tag
+
+    def _has_object(self, obj):
+        # return obj.tag is not None
+        return id(obj) in self._added_objects
     
-    def add_object(self, obj, tag: int=None):
-        r = self._openseespy.add_object(obj, tag)
-        self._objects[obj._tag_space][obj.tag] = obj
-        return r
+    def _get_object_tag(self, obj)->int:
+        return self._added_objects[id(obj)]
+
+    def _invoke_proc(self, proc_name: str, *args, **kwds):
+        return self._openseespy._invoke_proc(proc_name, *args, **kwds)
 
     def material(self, type_or_object, *args, **kwds):
         if _is_model_object(type_or_object):
-            # return self._openseespy.add_object(type_or_object)
             return self.add_object(type_or_object, tag=kwds.get("tag", None))
         else:
             return self._openseespy.material(type_or_object, *args, **kwds)
-    
+
+
     def section(self, type_or_object, *args, **kwds):
         if _is_model_object(type_or_object):
-            # return self._openseespy.add_object(type_or_object)
             return self.add_object(type_or_object, tag=kwds.get("tag", None))
         else:
             return self._openseespy.section(type_or_object, *args, **kwds)
@@ -651,6 +766,8 @@ class Model:
         try:
             self._openseespy._invoke_proc("element", type, tag, *args, **kwds)
         except Exception as e:
+            if XARA_DEBUG:
+                raise e
             raise e.with_traceback(None) from None
         return tag
 
@@ -1348,6 +1465,7 @@ class StateView:
                         )
 
                 return SectionStateView(self._model, self._tag, tag)
+
         return ElementStateView(self._model, tag)
 
 

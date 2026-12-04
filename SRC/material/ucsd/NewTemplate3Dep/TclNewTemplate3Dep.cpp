@@ -587,7 +587,8 @@ ElasticState *EvaluateElasticState(ClientData clientData, Tcl_Interp *interp, TC
 
 //**************************************************************************************
 // Function - to create a Yield Function
-YieldFunction *EvaluateYieldFunction(ClientData clientData, Tcl_Interp *interp, TCL_Char *tclString)
+YieldFunction *
+EvaluateYieldFunction(ClientData clientData, Tcl_Interp *interp, TCL_Char *tclString)
 {
   int argc;
   TCL_Char **argv;

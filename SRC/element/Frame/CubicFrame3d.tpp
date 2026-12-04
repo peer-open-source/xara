@@ -58,7 +58,7 @@ namespace OpenSees {
 
 template <bool shear, int nwm>
 CubicFrame3d<shear,nwm>::CubicFrame3d(int tag, 
-                           std::array<int, 2>& nodes, 
+                           const std::array<int, 2>& nodes, 
                            std::vector<FrameSection*>& sections,
                            BeamIntegration& bi,
                            CrdTransf& coordTransf, 
@@ -831,21 +831,6 @@ CubicFrame3d<shear,nwm>::getResistingForceIncInertia()
   }
 
   return P_wrap;
-}
-
-
-template <bool shear, int nwm>
-int
-CubicFrame3d<shear,nwm>::sendSelf(int commitTag, Channel& theChannel)
-{
-  return -1;
-}
-
-template <bool shear, int nwm>
-int
-CubicFrame3d<shear,nwm>::recvSelf(int commitTag, Channel& theChannel, FEM_ObjectBroker& theBroker)
-{
-  return -1;
 }
 
 

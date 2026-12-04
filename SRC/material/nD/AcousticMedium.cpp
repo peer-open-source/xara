@@ -52,12 +52,6 @@ void * OPS_ADD_RUNTIME_VPV(OPS_AcousticMedium)
     return 0;
   }
 
-  // print input
-  //  printf("The material tag is %d!\n", iData[0]);
-  //  printf("Kf is %g!\n", dData[0]);
-  //  printf("Rho is %g!\n", dData[1]);
-  //  printf("Gamma is %g!\n", dData[2]);
-
   theMaterial = new AcousticMedium(iData[0], dData[0], dData[1], dData[2]);
   
   return theMaterial;
@@ -71,7 +65,6 @@ AcousticMedium::AcousticMedium
   //============Sensitivity 
     SHVs =0;
     parameterID =0;
-
 }
 
 AcousticMedium::AcousticMedium
@@ -178,10 +171,6 @@ const Vector&
 AcousticMedium::getStress (void)
 {
   sigma = epsilon/rho;
-  
-
- //opserr<< "sigma is "<<sigma<<endln;
-
   return sigma;
 }
 
@@ -404,7 +393,6 @@ const Vector &  AcousticMedium::getStressSensitivity (int gradNumber, bool condi
 	sigmaSensitivity.addVector(1.0, epsilon, -1.0*rhoSensitivity); 
 	sigmaSensitivity.addVector(0.0, sigmaSensitivity, 1.0/rho/rho); 
 
-	//opserr<<"sigmaSensitivity in water is "<<sigmaSensitivity<<endln;
 	return sigmaSensitivity;
 
 }

@@ -16,8 +16,6 @@
 #include <MatrixND.h>
 #include <VectorND.h>
 
-// integrate(Rigid, [AEGM], [012], [012])
-
 
 namespace OpenSees {
 
@@ -75,7 +73,7 @@ struct Shape {
     Energetic,
     Equilibrium
   };
-  // using MixedType = Shape::MixedType;
+
   MixedType mixed_form = MixedType::Energetic;
 
   //
@@ -83,7 +81,6 @@ struct Shape {
   double thermal_coeff = 0.0,
          thermal_depth = 0.0;
 
-  // Prism() = default;
 
   Shape(int ndm, int ndf)
    : ndm(ndm), ndf(ndf)

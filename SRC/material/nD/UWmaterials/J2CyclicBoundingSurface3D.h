@@ -24,49 +24,39 @@
 //          March 2020
 //
 // Description: This file contains the class definition for J2CyclicBoundingSurface3D.
-#ifndef J2CyclicBoundingSurface3D_h
-#define J2CyclicBoundingSurface3D_h
-
-#include <stdio.h> 
-#include <stdlib.h> 
-#include <math.h> 
-
+//
+#pragma once
 #include <J2CyclicBoundingSurface.h>
 
 class J2CyclicBoundingSurface3D : public J2CyclicBoundingSurface
 {
-  public : 
-
-  //full constructor
+public:
   J2CyclicBoundingSurface3D(int tag, double G, double K, 
-                            double su, double rho, double h, double m, double h0, double chi, double beta);
+                            double su, 
+                            double rho,
+                            double h,
+                            double m, double h0, double chi, double beta);
 
-  //null constructor
-  J2CyclicBoundingSurface3D();
-
-  //destructor
+  // destructor
   ~J2CyclicBoundingSurface3D();
 
   NDMaterial *getCopy() override;
   const char *getType() const;
   int getOrder() const;
 
-  int setTrialStrain(const Vector &strain_from_element);
+  int setTrialStrain(const Vector &);
 
   // Unused trialStrain functions
   int setTrialStrain(const Vector &v, const Vector &r);
-    
+
   const Vector& getStrain();
-  
   const Vector& getStress();
-  const Vector& getStressToRecord();
+  // const Vector& getStressToRecord();
 
   const Matrix& getTangent();
   const Matrix& getInitialTangent();
 
-  private :
-  static Matrix tangent;
+  Response *setResponse (const char **argv, int argc, OPS_Stream &);
+  int getResponse (int responseID, Information &);
+
 };
-
-
-#endif

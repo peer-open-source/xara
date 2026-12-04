@@ -1,4 +1,4 @@
-# intel_fortran_toolchain.cmake
+#
 
 set(CMAKE_SYSTEM_NAME Windows)
 set(CMAKE_GENERATOR "Ninja")
@@ -16,9 +16,6 @@ add_link_options("/NODEFAULTLIB:ifconsol.lib")
 # Library paths
 set(CMAKE_PREFIX_PATH "${CONDA_PREFIX}/Library/lib/")
 set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)
-
-#set(Dependencies "Conda")
-
 
 # BLAS and LAPACK
 add_link_options("/LIBPATH:${CONDA_PREFIX}/Library/lib")

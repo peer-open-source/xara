@@ -50,7 +50,7 @@ class WrapperNDMaterial : public NDMaterial
   int revertToStart (void);        
 
 
-  virtual const char *getType(void) const;  
+  virtual const char *getType() const;  
   NDMaterial *getCopy (void);
   NDMaterial *getCopy (const char *code);
 

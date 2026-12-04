@@ -17,17 +17,22 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
-// $Revision: 1.7 $
-// $Date: 2009-04-30 23:23:04 $
-// $Source: /usr/local/cvs/OpenSees/SRC/handler/OPS_Stream.h,v $
-
-#ifndef _OPS_Stream
-#define _OPS_Stream
-
+//
+//
+#pragma once
 #include <string>
 #include <MovableObject.h>
 enum class openMode  {OVERWRITE, APPEND};
+
+#define OPS_PRINT_CURRENTSTATE 0
+#define OPS_PRINT_PRINTMODEL_SECTION  1
+#define OPS_PRINT_PRINTMODEL_MATERIAL 2
+#define OPS_PRINT_PRINTMODEL_JSON   25000
+
+#define OPS_PRINT_JSON_ELEM_INDENT "       "
+#define OPS_PRINT_JSON_NODE_INDENT "       "
+#define OPS_PRINT_JSON_MATE_INDENT "       "
+
 class Vector;
 class ID;
 
@@ -39,10 +44,13 @@ class OPS_Stream:  public MovableObject
 
   enum class Float { Fixed, Scientific };
 
+  const char *getClassType() const override {return "OPS_Stream";}
+
   // output format
   virtual int setFile([[maybe_unused]] const char *fileName, 
                       [[maybe_unused]] openMode mode = openMode::OVERWRITE, 
                       [[maybe_unused]] bool echo = false) {return 0;}
+
   virtual int setPrecision([[maybe_unused]] int precision) {return 0;}
   virtual int setFloatField(Float) {return 0;}
   virtual int precision([[maybe_unused]] int precision) {return 0;}
@@ -86,9 +94,9 @@ class OPS_Stream:  public MovableObject
   // parallel stuff
   virtual void setAddCommon(int);
   virtual int setOrder(const ID &order);
-  virtual int sendSelf(int commitTag, Channel &theChannel) =0;  
-  virtual int recvSelf(int commitTag, Channel &theChannel, 
-		       FEM_ObjectBroker &theBroker) =0;
+
+  virtual int sendSelf(int ctag, Channel &) {return -1;};  
+  virtual int recvSelf(int ctag, Channel &, FEM_ObjectBroker &) {return -1;};
 
  protected:
   int addCommonFlag;
@@ -97,5 +105,3 @@ class OPS_Stream:  public MovableObject
   void indent();
   int numIndent;
 };
-
-#endif

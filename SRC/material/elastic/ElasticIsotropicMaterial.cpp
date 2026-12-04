@@ -29,7 +29,7 @@
 //
 // What: "@(#) ElasticIsotropicMaterial.C, revA"
 
-#include <string.h>
+#include <cstring>
 
 #include <ElasticIsotropicMaterial.h>
 #include <ElasticIsotropicPlaneStress2D.h>
@@ -41,7 +41,6 @@
 #include "ElasticIsotropicBeamThread.h"
 #include <ElasticIsotropicBeamFiber2d.h>
 
-#include <Channel.h>
 #include <Information.h>
 #include <Parameter.h>
 
@@ -54,7 +53,8 @@ using namespace OpenSees;
 
 ElasticIsotropicMaterial::ElasticIsotropicMaterial(int tag, int classTag, double e, double nu, double r)
   : NDMaterial(tag, classTag), 
-  E(e), v(nu), rho(r), parameterID(0)
+  E(e), v(nu), rho(r), 
+  parameterID(0)
 {
 
 }
@@ -68,21 +68,22 @@ ElasticIsotropicMaterial::~ElasticIsotropicMaterial()
 double
 ElasticIsotropicMaterial::getRho() 
 { 
-  return rho ;
+  return rho;
 }
+
 
 NDMaterial*
 ElasticIsotropicMaterial::getCopy(const char *type)
 {
   if (strcmp(type,"PlaneStress2D") == 0 || strcmp(type,"PlaneStress") == 0) {
     ElasticIsotropicPlaneStress2D *theModel;
-    theModel = new ElasticIsotropicPlaneStress2D (this->getTag(), E, v, rho);
+    theModel = new ElasticIsotropicPlaneStress2D(this->getTag(), E, v, rho);
     return theModel;
   } 
 
   else if (strcmp(type,"PlaneStrain2D") == 0 || strcmp(type,"PlaneStrain") == 0) {
     ElasticIsotropicPlaneStrain2D *theModel;
-    theModel = new ElasticIsotropicPlaneStrain2D (this->getTag(), E, v, rho);
+    theModel = new ElasticIsotropicPlaneStrain2D(this->getTag(), E, v, rho);
     return theModel;
   }
 
@@ -122,16 +123,6 @@ ElasticIsotropicMaterial::getCopy(const char *type)
 }
 
 
-const Matrix&
-ElasticIsotropicMaterial::getTangent()
-{
-  opserr << "ElasticIsotropicMaterial::getTangent -- subclass responsibility\n";
-  exit(-1);
-
-  // Just to make it compile
-  Matrix *ret = new Matrix();
-  return *ret;
-}
 
 const Matrix&
 ElasticIsotropicMaterial::getInitialTangent()
@@ -141,110 +132,82 @@ ElasticIsotropicMaterial::getInitialTangent()
 
 
 
-const char*
-ElasticIsotropicMaterial::getType() const
-{
-  opserr << "ElasticIsotropicMaterial::getType -- subclass responsibility\n";
-  exit(-1);
-  return 0;
-}
-
-
-int
-ElasticIsotropicMaterial::sendSelf(int commitTag, Channel &theChannel)
-{
-  int res = 0;
-
-  static Vector data(4);
-  
-  data(0) = this->getTag();
-  data(1) = E;
-  data(2) = v;
-  data(3) = rho;
-
-  res += theChannel.sendVector(this->getDbTag(), commitTag, data);
-  if (res < 0) {
-    opserr << "ElasticIsotropicMaterial::sendSelf -- could not send Vector\n";
-    return res;
-  }
-
- return res;
-}
-
-
-int
-ElasticIsotropicMaterial::recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker)
-{
-  int res = 0;
-  
-  static Vector data(4);
-  
-  res += theChannel.recvVector(this->getDbTag(), commitTag, data);
-  if (res < 0) {
-   opserr << "ElasticIsotropicMaterial::recvSelf -- could not recv Vector\n";
-   return res;
-  }
-
-  this->setTag((int)data(0));
-  E = data(1);
-  v = data(2);
-  rho = data(3);
-  return res;
-}
-
-
 void
 ElasticIsotropicMaterial::Print(OPS_Stream &s, int flag)
 {
   if (flag == OPS_PRINT_PRINTMODEL_MATERIAL) {
-    s << "Elastic Isotropic Material Model" << endln;
-    s << "\tE:  " << E << endln;
-    s << "\tv:  " << v << endln;
-    s << "\trho:  " << rho << endln;
+    s << "Elastic Isotropic Material Model" << "\n";
+    s << "\tE:  " << E << "\n";
+    s << "\tv:  " << v << "\n";
+    s << "\trho:  " << this->getRho() << "\n";
     return;
   } 
   else if (flag == OPS_PRINT_PRINTMODEL_JSON) {
     s << OPS_PRINT_JSON_MATE_INDENT << "{";
-    s << "\"name\": \"" << this->getTag() << "\", ";
+    s << "\"name\": "   << this->getTag() << ", ";
     s << "\"type\": \"" << this->getClassType() << "\", ";
     s << "\"E\": "   << E   << ", ";
     s << "\"nu\": "  << v   << ", ";
-    s << "\"rho\": " << rho << "}";
+    s << "\"density\": " << this->getRho();
+    s << "}";
     return;
   }
 }
 
+
 int
-ElasticIsotropicMaterial::setParameter(const char **argv, int argc,
-				      Parameter &param)
+ElasticIsotropicMaterial::setParameter(const char **argv, int argc, Parameter &param)
 {
-  if (strcmp(argv[0],"E") == 0) {
+  if (argc < 1)
+    return -1;
+
+  if ((std::strcmp(argv[0],"E") == 0) || std::strcmp(argv[0], "YoungModulus") == 0) {
     param.setValue(E);
-    return param.addObject(1, this);
+    return param.addObject((int)MaterialParameters::YoungModulus, this);
   }
-  else if (strcmp(argv[0],"nu") == 0 || strcmp(argv[0],"v") == 0) {
+  else if (std::strcmp(argv[0], "nu") == 0 || 
+           std::strcmp(argv[0], "PoissonRatio") == 0 ||
+           std::strcmp(argv[0], "v") == 0) {
     param.setValue(v);
-    return param.addObject(2, this);
+    return param.addObject((int)MaterialParameters::PoissonRatio, this);
   }
-  else if (strcmp(argv[0],"rho") == 0) {
+  else if (std::strcmp(argv[0],"rho") == 0) {
     param.setValue(rho);
-    return param.addObject(3, this);
+    return param.addObject((int)MaterialParameters::Density, this);
   }
 
   return -1;
 }
 
+
+int
+ElasticIsotropicMaterial::getParameter(MaterialParameters parameter, double& value) const
+{
+  switch (parameter) {
+    case MaterialParameters::Density:
+      value = this->rho; break;
+    case MaterialParameters::YoungModulus:
+      value = this->E; break;
+    case MaterialParameters::PoissonRatio:
+      value = this->v; break;
+    default:
+      return -1;
+  }
+
+  return 0;
+}
+
 int 
 ElasticIsotropicMaterial::updateParameter(int parameterID, Information &info)
 { 
-  switch(parameterID) {
-  case 1:
+  switch (parameterID) {
+  case (int)MaterialParameters::YoungModulus:
     E = info.theDouble;
     return 0;
-  case 2:
+  case (int)MaterialParameters::PoissonRatio:
     v = info.theDouble;
     return 0;
-  case 3:
+  case (int)MaterialParameters::Density:
     rho = info.theDouble;
     return 0;
   default:
@@ -257,6 +220,5 @@ int
 ElasticIsotropicMaterial::activateParameter(int paramID)
 {
   parameterID = paramID;
-
   return 0;
 }

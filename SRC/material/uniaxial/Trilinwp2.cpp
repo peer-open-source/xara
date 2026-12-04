@@ -21,17 +21,16 @@
 // $Revision: 1.7 $
 // $Date: 2009/03/23 23:17:04 $
 // $Source: /usr/local/cvs/OpenSees/PACKAGES/NewMaterial/cpp/Trilinwp.cpp,v $
-                                                                        
-#include <elementAPI.h>
+//
 #include <Trilinwp2.h>
 #include <cstdlib>
 
 #include <Vector.h>
-#include <Channel.h>
 #include <math.h>
 #include <float.h>
 
 
+#include <elementAPI.h>
 void * OPS_ADD_RUNTIME_VPV(OPS_Trilinwp2)
 {
   // print out some KUDO's
@@ -688,166 +687,11 @@ Trilinwp2::getCopy(void)
 
 	return theCopy;
 }
-int
-Trilinwp2::sendSelf(int commitTag, Channel &theChannel)
-{
-  int res = 0;
-  
-  static Vector data(32);
-  
-  data(0) = this->getTag();
-  data(1) = mom1p;
-  data(2) = rot1p;
-  data(3) = mom2p;
-  data(4) = rot2p;
-  data(5) = mom3p;
-  data(6) = rot3p;
-  data(7) = mom1n;
-  data(8) = rot1n;
-  data(9) = mom2n;
-  data(10) = rot2n;
-  data(11) = mom3n;
-  data(12) = rot3n;
-  data(13) = pinchX;
-  data(14) = pinchY;
-  data(15) = damfc1;
-  data(16) = damfc2;
-  data(17) = beta;
-  data(18) = CrotMax;
-  data(19) = CrotMin;
-  data(20) = CrotPu;
-  data(21) = CrotNu;
-  data(22) = CenergyD;
-  data(23) = CloadIndicator;
-  data(24) = Cstress;
-  data(25) = Cstrain;
-  data(26) = Ttangent;
-  data(27) = pt;
-  data(28) = pb;
-  data(29) = pc;
-  data(30) = mb;
-  data(31)=itype;
-
-  res = theChannel.sendVector(this->getDbTag(), commitTag, data);
-  if (res < 0) 
-    opserr << "Trilinwp2::sendSelf() - failed to send data\n";
 
 
-  return res;
-}
-
-int
-Trilinwp2::recvSelf(int commitTag, Channel &theChannel, 
-			FEM_ObjectBroker &theBroker)
-{
-  int res = 0;
-  
-  static Vector data(32);
-  res = theChannel.recvVector(this->getDbTag(), commitTag, data);
-  
-  if (res < 0) {
-      opserr << "Trilinwp2::recvSelf() - failed to receive data\n";
-      return res;
-  }
-  else {
-    this->setTag((int)data(0));
-    mom1p = data(1);
-    rot1p = data(2);
-    mom2p = data(3);
-    rot2p = data(4);
-    mom3p = data(5);
-    rot3p = data(6);
-    mom1n = data(7);
-    rot1n = data(8);
-    mom2n = data(9);
-    rot2n = data(10);
-    mom3n = data(11);
-    rot3n = data(12);
-    pinchX = data(13);
-    pinchY = data(14);
-    damfc1 = data(15);
-    damfc2 = data(16);
-    beta = data(17);
-
-    CrotMax = data(18);
-    CrotMin = data(19);
-    CrotPu = data(20);
-    CrotNu = data(21);
-    CenergyD = data(22);
-    CloadIndicator = int(data(23));
-    Cstress = data(24);
-    Cstrain = data(25);
-    Ttangent = data(26);
-	pt = data(27);
-	pb = data(28);
-	pc = data(29);
-	mb = data(30);
-	itype=data(31);
-    // set the trial values
-    TrotMax = CrotMax;
-    TrotMin = CrotMin;
-    TrotPu = CrotPu;
-    TrotNu = CrotNu;
-    TenergyD = CenergyD;
-    TloadIndicator = CloadIndicator;
-    Tstress = Cstress;
-    Tstrain = Cstrain;
-  }
-
-  // Set envelope slopes
-  this->setEnvelope();
-  
-  return 0;
-}
 
 void
-Trilinwp2::Print(OPS_Stream &s, int flag)
-{
-	s << "Trilineal with pinching material - GST(2017), tag: " << this->getTag() << endln;
-	s << "mom1p: " << mom1p << endln;
-	s << "rot1p: " << rot1p << endln;
-	s << "E1p: " << E1p << endln;
-	s << "mom2p: " << mom2p << endln;
-	s << "rot2p: " << rot2p << endln;
-	s << "E2p: " << E2p << endln;
-	s << "mom3p: " << mom3p << endln;
-	s << "rot3p: " << rot3p << endln;
-	s << "E3p: " << E3p << endln;
-
-	s << "mom1n: " << mom1n << endln;
-	s << "rot1n: " << rot1n << endln;
-	s << "E1n: " << E1n << endln;
-	s << "mom2n: " << mom2n << endln;
-	s << "rot2n: " << rot2n << endln;
-	s << "E2n: " << E2n << endln;
-	s << "mom3n: " << mom3n << endln;
-	s << "rot3n: " << rot3n << endln;
-	s << "E3n: " << E3n << endln;
-
-	s << "pinchX: " << pinchX << endln;
-	s << "pinchY: " << pinchY << endln;
-	s << "damfc1: " << damfc1 << endln;
-	s << "damfc2: " << damfc2 << endln;
-	s << "energyA: " << energyA << endln;
-	s << "beta: " << beta << endln;
-	s << "Pt: " << pt << endln;	
-	s << "Pb: " << pb << endln;
-	s << "Pc: " << pc << endln;
-	s << "Mb: " << mb << endln;
-	s << "itype "<< itype<< endln;
-	if(itype==1){
-	s << "Type: Flexure" << endln;
-	}
-	else if(itype==2){
-	s << "Type: Shear" << endln;
-	}
-	else {
-	s << "Shear and flexure with no Axial Interaction" << endln;
-	}
-}
-
-void
-Trilinwp2::setEnvelope(void)
+Trilinwp2::setEnvelope()
 {
 	E1p = mom1p/rot1p;
 	E2p = (mom2p-mom1p)/(rot2p-rot1p);
@@ -864,8 +708,6 @@ Trilinwp2::setEnvelope(void)
 	Eun = E1n;
 	if (E2n > Eun) Eun = E2n;
 	if (E3n > Eun) Eun = E3n;
-
-
 }
 
 double
@@ -966,4 +808,56 @@ Trilinwp2::negEnvlpRotlim(double strain)
     return NEG_INF_STRAIN;
   else
     return strainLimit;
+}
+
+
+void
+Trilinwp2::Print(OPS_Stream &s, int flag)
+{
+	if (flag == OPS_PRINT_PRINTMODEL_JSON) {
+		this->UniaxialMaterial::Print(s, flag);
+		return;
+	}
+
+	s << "Trilineal with pinching material - GST(2017), tag: " << this->getTag() << "\n";
+	s << "mom1p: " << mom1p << "\n";
+	s << "rot1p: " << rot1p << "\n";
+	s << "E1p: " << E1p << "\n";
+	s << "mom2p: " << mom2p << "\n";
+	s << "rot2p: " << rot2p << "\n";
+	s << "E2p: " << E2p << "\n";
+	s << "mom3p: " << mom3p << "\n";
+	s << "rot3p: " << rot3p << "\n";
+	s << "E3p: " << E3p << "\n";
+
+	s << "mom1n: " << mom1n << "\n";
+	s << "rot1n: " << rot1n << "\n";
+	s << "E1n: " << E1n << "\n";
+	s << "mom2n: " << mom2n << "\n";
+	s << "rot2n: " << rot2n << "\n";
+	s << "E2n: " << E2n << "\n";
+	s << "mom3n: " << mom3n << "\n";
+	s << "rot3n: " << rot3n << "\n";
+	s << "E3n: " << E3n << "\n";
+
+	s << "pinchX: " << pinchX << "\n";
+	s << "pinchY: " << pinchY << "\n";
+	s << "damfc1: " << damfc1 << "\n";
+	s << "damfc2: " << damfc2 << "\n";
+	s << "energyA: " << energyA << "\n";
+	s << "beta: " << beta << "\n";
+	s << "Pt: " << pt << "\n";	
+	s << "Pb: " << pb << "\n";
+	s << "Pc: " << pc << "\n";
+	s << "Mb: " << mb << "\n";
+	s << "itype "<< itype<< "\n";
+	if(itype==1){
+		s << "Type: Flexure" << "\n";
+	}
+	else if(itype==2){
+		s << "Type: Shear" << "\n";
+	}
+	else {
+		s << "Shear and flexure with no Axial Interaction" << "\n";
+	}
 }

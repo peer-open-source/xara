@@ -20,10 +20,12 @@
 //
 // Modified by: Won Lee
 // Created: 10/3/05
+//
 // Modified from Concrete01.h (see details below)
 // Description: This file contains the class definition for Concrete01WithSITC
 // Description: Concrete01 model modified to include SITC effect (ref. Prof. 
-//	John Stanton of Univ. of Washington).  Use modified rules from his paper to include this 
+//	John Stanton of Univ. of Washington).  
+// Use modified rules from his paper to include this 
 //	effect (J.F. Stanton and H.D. McNiven, "The Development of a Mathematical
 //	Model to Predict the Flexural Response of Reinforced Concrete Beams to Cyclic
 //	Loads, Using System Identification", EERC Report Number 79/02, January 1979.
@@ -65,17 +67,13 @@ class Concrete01WithSITC : public UniaxialMaterial
       double getTangent(void);
       double getInitialTangent(void) {return 2.0*fpc/epsc0;}
 
-      int commitState(void);
-      int revertToLastCommit(void);    
-      int revertToStart(void);        
+      int commitState();
+      int revertToLastCommit();    
+      int revertToStart();        
 
-      UniaxialMaterial *getCopy(void);
+      UniaxialMaterial *getCopy();
     
-      int sendSelf(int commitTag, Channel &theChannel);  
-      int recvSelf(int commitTag, Channel &theChannel, 
-	  	 FEM_ObjectBroker &theBroker);    
-    
-      void Print(OPS_Stream &s, int flag =0);
+      void Print(OPS_Stream &s, int flag);
 
    private:
       /*** Material Properties ***/
@@ -127,5 +125,3 @@ class Concrete01WithSITC : public UniaxialMaterial
 
 
 #endif
-
-

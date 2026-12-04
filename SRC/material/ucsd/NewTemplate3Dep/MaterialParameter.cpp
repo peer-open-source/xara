@@ -66,10 +66,7 @@ MaterialParameter::MaterialParameter(const double *Material_Parameter_in,
     // Material Constants
     if (Num_Material_Parameter_in > 0) {
         Material_Parameter = new double [Num_Material_Parameter = Num_Material_Parameter_in];
-        if (!Material_Parameter) {
-            opserr << "MaterialParameter::Insufficient memory! " << endln;
-            exit (1);
-        }
+
         for (int i = 0; i < Num_Material_Parameter; i++)
             Material_Parameter[i] = Material_Parameter_in[i];
     }
@@ -81,10 +78,7 @@ MaterialParameter::MaterialParameter(const double *Material_Parameter_in,
     // Scalar (Isotropic) Internal Variables
     if (Num_Internal_Scalar_in > 0) {
         Internal_Scalar = new double [Num_Internal_Scalar = Num_Internal_Scalar_in];
-        if (!Internal_Scalar) {
-            opserr << "MaterialParameter::Insufficient memory! " << endln;
-            exit (1);
-        }
+
         for (int i = 0; i < Num_Internal_Scalar; i++)
             Internal_Scalar[i] = Internal_Scalar_in[i];
     }
@@ -96,10 +90,7 @@ MaterialParameter::MaterialParameter(const double *Material_Parameter_in,
     // Tensor (Kinematic) Internal Variables
     if (Num_Internal_Tensor_in > 0) {
         Internal_Tensor = new stresstensor[Num_Internal_Tensor = Num_Internal_Tensor_in];
-        if (!Internal_Tensor) {
-            opserr << "MaterialParameter::Insufficient memory! " << endln;
-            exit (1);
-        }
+
         for (int i = 0; i < Num_Internal_Tensor; i++)
             Internal_Tensor[i] = Internal_Tensor_in[i];
     }
@@ -120,10 +111,7 @@ MaterialParameter::MaterialParameter(const double *Material_Parameter_in,
     // Material Constants
     if (Num_Material_Parameter_in > 0) {
         Material_Parameter = new double [Num_Material_Parameter = Num_Material_Parameter_in];
-        if (!Material_Parameter) {
-            opserr << "MaterialParameter::Insufficient memory! " << endln;
-            exit (1);
-        }        
+     
         for (int i = 0; i < Num_Material_Parameter; i++)
             Material_Parameter[i] = Material_Parameter_in[i];
     }
@@ -135,10 +123,7 @@ MaterialParameter::MaterialParameter(const double *Material_Parameter_in,
     // Tensor (Kinematic) Internal Variables
     if (Num_Internal_Tensor_in > 0) {
         Internal_Tensor = new stresstensor[Num_Internal_Tensor = Num_Internal_Tensor_in];
-        if (!Internal_Tensor) {
-            opserr << "MaterialParameter::Insufficient memory! " << endln;
-            exit (1);
-        }        
+      
         for (int i = 0; i < Num_Internal_Tensor; i++)
             Internal_Tensor[i] = Internal_Tensor_in[i];
     }

@@ -30,7 +30,6 @@
 #include <AnalysisModel.h>
 #include <LinearSOE.h>
 #include <Vector.h>
-#include <Channel.h>
 #include <FE_Element.h>
 #include <FE_EleIter.h>
 #include <Node.h> // getDOF_GroupPtr

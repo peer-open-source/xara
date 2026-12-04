@@ -27,7 +27,7 @@
 
 int
 TclCommand_addPlaneSection(ClientData clientData, Tcl_Interp *interp,
-                           int argc, TCL_Char ** const argv)
+                           ArgSize argc, TCL_Char ** const argv)
 {
   ModelRegistry *builder = static_cast<ModelRegistry*>(clientData);
   enum class Positions : int {
@@ -59,10 +59,9 @@ TclCommand_addPlaneSection(ClientData clientData, Tcl_Interp *interp,
         return TCL_ERROR;
       }
       tracker.consume(Positions::Material);
-
     }
     else if (strcmp(argv[i], "-thickness") == 0) {
-      if (argc == ++i || Tcl_GetDouble(interp, argv[i], &thickness) != TCL_OK) {
+      if (argc == ++i || ReadFloat(interp, argv[i], &thickness) != TCL_OK) {
         opserr << OpenSees::PromptValueError
                << "failed to read thickness\n";
         return TCL_ERROR;
@@ -86,7 +85,7 @@ TclCommand_addPlaneSection(ClientData clientData, Tcl_Interp *interp,
         break;
 
       case Positions::Thickness:
-        if (Tcl_GetDouble(interp, argv[i], &thickness) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &thickness) != TCL_OK) {
           opserr << OpenSees::PromptValueError
                  << "failed to read thickness\n";
           return TCL_ERROR;

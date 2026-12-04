@@ -98,11 +98,6 @@ SimpsonTimeSeriesIntegrator::integrate(TimeSeries *theSeries, double delta)
     // set the method return value
     PathSeries *returnSeries = new PathSeries(0, *theInt, delta, true);
     
-    if (returnSeries == 0)  {
-        opserr << "SimpsonTimeSeriesIntegrator::integrate() - ran out of memory creating PathSeries.\n";
-        return 0;
-    }
-    
     return returnSeries;
 }
 

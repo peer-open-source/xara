@@ -20,7 +20,6 @@
 // Created: 07/99
 //
 #include <Logging.h>
-#include <iostream>
 #include <ModelRegistry.h>
 #include "uniaxial.hpp"
 #include <packages.h>
@@ -44,9 +43,11 @@
 
 class G3_Runtime;
 
-extern "C" int OPS_ResetInputNoBuilder(ClientData clientData,
-                                       Tcl_Interp *interp, int cArg, int mArg,
-                                       TCL_Char ** const argv, Domain *domain);
+
+int OPS_ResetInputNoBuilder(Tcl_Interp *interp,
+                            ArgSize cArg, 
+                            ArgSize mArg,
+                            TCL_Char ** const argv);
 
 
 
@@ -75,18 +76,12 @@ static UniaxialPackageCommand *theUniaxialPackageCommands = NULL;
 //
 // external functions
 //
-UniaxialMaterial *TclBasicBuilder_addPyTzQzMaterial(ClientData,
-                                                    Tcl_Interp *,
-                                                    int argc, TCL_Char ** const argv,
-                                                    Domain *);
 
 UniaxialMaterial *TclBasicBuilder_FRPCnfinedConcrete(ClientData,
                                                      Tcl_Interp *,
-                                                     int argc, TCL_Char ** const argv,
+                                                     ArgSize argc, TCL_Char ** const argv,
                                                      Domain *);
 
-UniaxialMaterial *TclBasicBuilder_addDegradingMaterial(ClientData, Tcl_Interp *,
-                                                       int, TCL_Char **);
 
 
 
@@ -110,7 +105,7 @@ XaraCmd_uniaxialMaterial(ClientData clientData,
     return TCL_ERROR;
   }
 
-  OPS_ResetInputNoBuilder(clientData, interp, 2, argc, argv, theDomain);
+  OPS_ResetInputNoBuilder(interp, 2, argc, argv);
 
 
   auto tcl_cmd = UniaxialLibrary.find(std::string(argv[1]));
@@ -151,11 +146,6 @@ XaraCmd_uniaxialMaterial(ClientData clientData,
         TclBasicBuilder_addFedeasMaterial(clientData, interp, argc, argv);
 #endif
 
-
-
-  // Py, Tz, Qz models
-  if (theMaterial == nullptr)
-    theMaterial = TclBasicBuilder_addPyTzQzMaterial(clientData, interp, argc, argv, theDomain);
 
   // // LimitState
   // if (theMaterial == 0)

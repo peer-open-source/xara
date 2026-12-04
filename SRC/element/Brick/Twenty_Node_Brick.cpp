@@ -34,7 +34,6 @@
 #include <Domain.h>
 #include <Logging.h>
 #include <Twenty_Node_Brick.h>
-#include <shp3d.h>
 #include <shp3dv.h>
 #include <ElementResponse.h>
 #include <ElementalLoad.h>
@@ -384,8 +383,6 @@ Twenty_Node_Brick::getStiff(int flag)
     else
       D = materialPointers[i]->getTangent();
 
-
-
     for (int j = 0; j < NEN; j++) {
 
       const int j3 = 3 * j + 2;
@@ -529,7 +526,6 @@ Twenty_Node_Brick::addLoad(ElementalLoad* theLoad, double loadFactor)
     appliedB[1] += loadFactor * data(1) * b[1];
     appliedB[2] += loadFactor * data(2) * b[2];
     return 0;
-
   }
   
   else {
@@ -1043,8 +1039,6 @@ Twenty_Node_Brick::Jacobian3d(int gaussPoint, double& xsj, int mode)
       printf("%5d %15.6e %15.6e %15.6e %15.6e\n", i,
              shp[0][i], shp[1][i], shp[2][i], shp[3][i]);
     }
-
-
     exit(-1);
   }
 
@@ -1057,9 +1051,7 @@ Twenty_Node_Brick::Jacobian3d(int gaussPoint, double& xsj, int mode)
 
   for (int j = 0; j < 3; j++) {
     for (int i = 0; i < 3; i++)
-
       xs[i][j] = ad[i][j] * rxsj;
-
   }
 
 
@@ -1076,7 +1068,7 @@ Twenty_Node_Brick::Jacobian3d(int gaussPoint, double& xsj, int mode)
     shp[1][k] = c2;
     shp[2][k] = c3;
 
-  } // end for k
+  }
 
 
   for (int j = 0; j < nen; j++) {
@@ -1089,7 +1081,7 @@ Twenty_Node_Brick::Jacobian3d(int gaussPoint, double& xsj, int mode)
       else {
         opserr << "Twenty_Node_Brick::Jacobian3d - illegal mode: " << mode << "\n";
         exit(-1);
-      } //end if
+      }
     }
   }
 }

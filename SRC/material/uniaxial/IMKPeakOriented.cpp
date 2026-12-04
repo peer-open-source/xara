@@ -18,29 +18,28 @@
 **                                                                    **
 ** ****************************************************************** */
 
-#include <math.h>
+#include <cmath>
 #include <IMKPeakOriented.h>
-#include <elementAPI.h>
 #include <Vector.h>
-#include <Channel.h>
-#include <OPS_Globals.h>
+#include <Logging.h>
 #include <algorithm>
 
 #include <cstdlib>
 #include <iomanip>
-#include <iostream>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string>
+
 using namespace std;
 
-static int numIMKPeakOrientedMaterials = 0;
 
+#include <elementAPI.h>
 void * OPS_ADD_RUNTIME_VPV(OPS_IMKPeakOriented)
 {
+    static int numIMKPeakOrientedMaterials = 0;
     if (numIMKPeakOrientedMaterials == 0) {
         numIMKPeakOrientedMaterials++;
-        opserr << "IMK with Peak-Oriented Response - Code by AE_KI (Sep23)\n";
+        opslog << "IMK with Peak-Oriented Response - Code by AE_KI (Sep23)\n";
     }
 
     // Pointer to a uniaxial material that will be returned
@@ -399,33 +398,28 @@ int IMKPeakOriented::setTrialStrain(double strain, double strainRate)
     return 0;
 }
 
-double IMKPeakOriented::getStress(void)
+double IMKPeakOriented::getStress()
 {
-    //cout << " getStress" << endln;
     return (Fi);
 }
 
-double IMKPeakOriented::getTangent(void)
+double IMKPeakOriented::getTangent()
 {
-    //cout << " getTangent" << endln;
     return (KgetTangent);
 }
 
 double IMKPeakOriented::getInitialTangent(void)
 {
-    //cout << " getInitialTangent" << endln;
     return (Ke);
 }
 
 double IMKPeakOriented::getStrain(void)
 {
-    //cout << " getStrain" << endln;
     return (Ui);
 }
 
 int IMKPeakOriented::commitState(void)
 {
-    //cout << " commitState" << endln;
 
     //commit trial  variables
 // 12 Pos U and F
@@ -471,7 +465,6 @@ int IMKPeakOriented::commitState(void)
 
 int IMKPeakOriented::revertToLastCommit(void)
 {
-    //cout << " revertToLastCommit" << endln;
     //the opposite of commit trial history variables
 // 12 Positive U and F
     posUy = cPosUy;
@@ -514,7 +507,7 @@ int IMKPeakOriented::revertToLastCommit(void)
     return 0;
 }
 
-int IMKPeakOriented::revertToStart(void)
+int IMKPeakOriented::revertToStart()
 {
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////\\
     //////////////////////////////////////////////////////////////////// ONE TIME CALCULATIONS ////////////////////////////////////////////////////////////////////\\
@@ -577,7 +570,7 @@ int IMKPeakOriented::revertToStart(void)
 }
 
 UniaxialMaterial *
-IMKPeakOriented::getCopy(void)
+IMKPeakOriented::getCopy()
 {
     IMKPeakOriented *theCopy = new IMKPeakOriented(this->getTag(), Ke,
         posUy_0, posUcap_0, posUu_0, posFy_0, posFcapFy_0, posFresFy_0,
@@ -589,273 +582,12 @@ IMKPeakOriented::getCopy(void)
     return theCopy;
 }
 
-int IMKPeakOriented::sendSelf(int cTag, Channel &theChannel)
-{
-    int res = 0;
 
-    static Vector data(70);
-    data(0) = this->getTag();
-// 23 Fixed Input Material Parameters 1-25
-    data(1) = Ke;
-    data(2) = posUp_0;
-    data(3) = posUpc_0;
-    data(4) = posUu_0;
-    data(5) = posFy_0;
-    data(6) = posFcapFy_0;
-    data(7) = posFresFy_0;
-    data(8) = negUp_0;
-    data(9) = negUpc_0;
-    data(10) = negUu_0;
-    data(11) = negFy_0;
-    data(12) = negFcapFy_0;
-    data(13) = negFresFy_0;
-    data(14) = LAMBDA_S;
-    data(15) = LAMBDA_C;
-    data(16) = LAMBDA_A;
-    data(17) = LAMBDA_K;
-    data(18) = c_S;
-    data(19) = c_C;
-    data(20) = c_A;
-    data(21) = c_K;
-    data(22) = D_pos;
-    data(23) = D_neg;
-// 14 Initial Values 31-44
-    data(24) = posUy_0;
-    data(25) = posUcap_0;
-    data(26) = posFcap_0;
-    data(27) = posKp_0;
-    data(28) = posKpc_0;
-    data(29) = negUy_0;
-    data(30) = negUcap_0;
-    data(31) = negFcap_0;
-    data(32) = negKp_0;
-    data(33) = negKpc_0;
-    data(34) = engRefS;
-    data(35) = engRefC;
-    data(36) = engRefA;
-    data(37) = engRefK;
-// 12 Positive U and F 51-62
-    /*
-    data(51) = posUy;
-    data(52) = posFy;
-    data(53) = posUcap;
-    data(54) = posFcap;
-    data(55) = posUlocal;
-    data(56) = posFlocal;
-    data(57) = posUglobal;
-    data(58) = posFglobal;
-    data(59) = posUres;
-    data(60) = posFres;
-    data(51) = posKp;
-    data(62) = posKpc;
-// 3 State Variables 63-65
-    data(64) = Ui;
-    data(65) = Fi;
-// 2 Stiffness 66 67
-    data(66) = Kreload;
-    data(67) = Kunload;
-// 2 Energy 68 69
-    data(68) = engAcml;
-    data(69) = engDspt;
-// 12 Negative U and F 71-82
-    data(71) = negUy;
-    data(72) = negFy;
-    data(73) = negUcap;
-    data(74) = negFcap;
-    data(75) = negUlocal;
-    data(76) = negFlocal;
-    data(77) = negUglobal;
-    data(78) = negFglobal;
-    data(79) = negUres;
-    data(80) = negFres;
-    data(81) = negKp;
-    data(82) = negKpc;
-// 2 Flag 85 86
-    data(85) = Failure_Flag;
-    data(86) = Branch;
-    */
-// 12 Positive U and F 101-112
-    data(38) = cPosUy;
-    data(39) = cPosFy;
-    data(40) = cPosUcap;
-    data(41) = cPosFcap;
-    data(42) = cPosUlocal;
-    data(43) = cPosFlocal;
-    data(44) = cPosUglobal;
-    data(45) = cPosFglobal;
-    data(46) = cPosUres;
-    data(47) = cPosFres;
-    data(48) = cPosKp;
-    data(49) = cPosKpc;
-// 3 State Variables 113-115
-    data(50) = cUi;
-    data(51) = cFi;
-// 2 Stiffness 116 117
-    data(52) = cKreload;
-    data(53) = cKunload;
-// 2 Energy 118 119
-    data(54) = cEngAcml;
-    data(55) = cEngDspt;
-// 12 Negative U and F 121-132
-    data(56) = cNegUy;
-    data(57) = cNegFy;
-    data(58) = cNegUcap;
-    data(59) = cNegFcap;
-    data(60) = cNegUlocal;
-    data(61) = cNegFlocal;
-    data(62) = cNegUglobal;
-    data(63) = cNegFglobal;
-    data(64) = cNegUres;
-    data(65) = cNegFres;
-    data(66) = cNegKp;
-    data(67) = cNegKpc;
-// 2 Flag 135 136
-    data(68) = cFailure_Flag;
-    data(69) = cBranch;
-
-    res = theChannel.sendVector(this->getDbTag(), cTag, data);
-    if (res < 0)
-        opserr << "IMKPeakOriented::sendSelf() - failed to send data\n";
-    return res;
-}
-
-int IMKPeakOriented::recvSelf(int cTag, Channel &theChannel, FEM_ObjectBroker &theBroker)
-{
-    int res = 0;
-    static Vector data(70);
-    res = theChannel.recvVector(this->getDbTag(), cTag, data);
-
-    if (res < 0) {
-        opserr << "IMKPeakOriented::recvSelf() - failed to receive data\n";
-        this->setTag(0);
+void
+IMKPeakOriented::Print(OPS_Stream &s, int flag)
+{    if (flag == OPS_PRINT_PRINTMODEL_JSON) {
+        this->UniaxialMaterial::Print(s, flag);
     }
-    else {
-        this->setTag((int)data(0));
-    // 23 Fixed Input Material Parameters
-        Ke = data(1);
-        posUp_0 = data(2);
-        posUpc_0 = data(3);
-        posUu_0 = data(4);
-        posFy_0 = data(5);
-        posFcapFy_0 = data(6);
-        posFresFy_0 = data(7);
-        negUp_0 = data(8);
-        negUpc_0 = data(9);
-        negUu_0 = data(10);
-        negFy_0 = data(11);
-        negFcapFy_0 = data(12);
-        negFresFy_0 = data(13);
-        LAMBDA_S = data(14);
-        LAMBDA_C = data(15);
-        LAMBDA_A = data(16);
-        LAMBDA_K = data(17);
-        c_S = data(18);
-        c_C = data(19);
-        c_A = data(20);
-        c_K = data(21);
-        D_pos = data(22);
-        D_neg = data(23);
-    // 14 Initial Values
-        posUy_0 = data(24);
-        posUcap_0 = data(25);
-        posFcap_0 = data(26);
-        posKp_0 = data(27);
-        posKpc_0 = data(28);
-        negUy_0 = data(29);
-        negUcap_0 = data(30);
-        negFcap_0 = data(31);
-        negKp_0 = data(32);
-        negKpc_0 = data(33);
-        engRefS = data(34);
-        engRefC = data(35);
-        engRefA = data(36);
-        engRefK = data(37);
-    // 12 Positive U and F
-	/*
-        posUy = data(51);
-        posFy = data(52);
-        posUcap = data(53);
-        posFcap = data(54);
-        posUlocal = data(55);
-        posFlocal = data(56);
-        posUglobal = data(57);
-        posFglobal = data(58);
-        posUres = data(59);
-        posFres = data(60);
-        posKp = data(61);
-        posKpc = data(62);
-    // 3 State Variables
-        Ui = data(64);
-        Fi = data(65);
-    // 2 Stiffness
-        Kreload = data(66);
-        Kunload = data(67);
-    // 2 Energy
-        engAcml = data(68);
-        engDspt = data(69);
-    // 12 Negative U and F
-        negUy = data(71);
-        negFy = data(72);
-        negUcap = data(73);
-        negFcap = data(74);
-        negUlocal = data(75);
-        negFlocal = data(76);
-        negUglobal = data(77);
-        negFglobal = data(78);
-        negUres = data(79);
-        negFres = data(80);
-        negKp = data(81);
-        negKpc = data(82);
-    // 2 Flag
-        Failure_Flag = data(85);
-        Branch = data(86);
-	*/
-    // 12 Positive U and F
-        cPosUy = data(38);
-        cPosFy = data(39);
-        cPosUcap = data(40);
-        cPosFcap = data(41);
-        cPosUlocal = data(42);
-        cPosFlocal = data(43);
-        cPosUglobal = data(44);
-        cPosFglobal = data(45);
-        cPosUres = data(46);
-        cPosFres = data(47);
-        cPosKp = data(48);
-        cPosKpc = data(49);
-    // 3 State Variables
-        cUi = data(50);
-        cFi = data(51);
-    // 2 Stiffness
-        cKreload = data(52);
-        cKunload = data(53);
-    // 2 Energy
-        cEngAcml = data(54);
-        cEngDspt = data(55);
-    // 12 Negative U and F
-        cNegUy = data(56);
-        cNegFy = data(57);
-        cNegUcap = data(58);
-        cNegFcap = data(59);
-        cNegUlocal = data(60);
-        cNegFlocal = data(61);
-        cNegUglobal = data(62);
-        cNegFglobal = data(63);
-        cNegUres = data(64);
-        cNegFres = data(65);
-        cNegKp = data(66);
-        cNegKpc = data(67);
-    // 2 Flag
-        cFailure_Flag = data(68);
-        cBranch = data(69);
-
-	this->revertToLastCommit();
-    }
-
-    return res;
-}
-
-void IMKPeakOriented::Print(OPS_Stream &s, int flag)
-{
-    cout << "IMKPeakOriented tag: " << this->getTag() << endln;
+    else
+        s << "IMKPeakOriented tag: " << this->getTag() << endln;
 }

@@ -460,37 +460,34 @@ int ShellNLDKGQ::getResponse(int responseID, Information &eleInfo)
   //return 0;
 }
 
-//return stiffness matrix
-const Matrix &ShellNLDKGQ::getTangentStiff()
+
+const Matrix &
+ShellNLDKGQ::getTangentStiff()
 {
-  int tang_flag = 1; //get the tangent
+  int tang_flag = 1;
 
-  //do tangent and residual here
   formResidAndTangent(tang_flag);
-
-  //opserr<<stiff<<endln;
   return stiff;
 }
 
-//return secant matrix
-const Matrix &ShellNLDKGQ::getInitialStiff()
+
+const Matrix &
+ShellNLDKGQ::getInitialStiff()
 {
   if (Ki != 0)
     return *Ki;
 
-  static const int ndf = 6;     // two membrane + 3 moment +drill
-  static const int nstress = 8; // 3 membrane , 3 moment, 2 shear
-  static const int ngauss = 4;
-  static const int numnodes = 4;
+  static constexpr int ndf = 6;     // two membrane + 3 moment +drill
+  static constexpr int nstress = 8; // 3 membrane , 3 moment, 2 shear
+  static constexpr int ngauss = 4;
+  static constexpr int numnodes = 4;
 
-  int i, j, k, p, q;
+  int j, k, p, q;
   int jj, kk;
   int jlast, jnew; //add for geometric nonlinearity
 
   int p1, q1;
-  int p2, q2;
   int p3, q3;
-  int pp, qq;
 
   int success;
 
@@ -596,12 +593,12 @@ const Matrix &ShellNLDKGQ::getInitialStiff()
   Pmat(3, 2) = one;
   Pmat(4, 3) = one;
   Pmat(5, 4) = one;
-  //transpose PmatTran=transpose(Pmat)
+  // transpose PmatTran=transpose(Pmat)
   for (p1 = 0; p1 < 6; p1++) {
     for (q1 = 0; q1 < 6; q1++) {
       PmatTran(p1, q1) = Pmat(q1, p1);
     }
-  } //end for p1
+  } 
 
   //define Tmat xl=Tmat * x from global to local coordinates
   Tmat.Zero();
@@ -682,15 +679,15 @@ const Matrix &ShellNLDKGQ::getInitialStiff()
       BGJ = computeBG(j, shpBend);
 
       //nodal "displacements"  - need to be modified for geometric nonlinearity
-      //delta displacements
-      //in global coordinates
+      // delta displacements
+      // in global coordinates
       const Vector &TrialDisp  = nodePointers[j]->getTrialDisp();
       const Vector &CommitDisp = nodePointers[j]->getDisp();
 
       //incrDisp = TrialDisp - CommitDisp;
       for (p = 0; p < ndf; p++) {
         incrDisp(p) = TrialDisp(p) - CommitDisp(p);
-      } // end for p
+      }
 
       //dispIncLocal = Tmat * dul
       dispIncLocal.addMatrixVector(0.0, Tmat, incrDisp, 1.0);
@@ -758,9 +755,8 @@ const Matrix &ShellNLDKGQ::getInitialStiff()
     dd *= dvol[i]; //for stiffJKlinear integration
 
 
-    //residual and tangent calculations node loops
+    // residual and tangent calculations node loops
 
-    //jj loop----------------
     jj = 0;
     for (j = 0; j < numnodes; j++) {
 
@@ -768,19 +764,19 @@ const Matrix &ShellNLDKGQ::getInitialStiff()
       for (p = 0; p < nstress; p++) {
         for (q = 0; q < ndf; q++)
           BJ(p, q) = saveB[p][q][j];
-      } // end for p
+      }
       //multiply bending terms by -1.0 for correct statement of equilibrium
-      for (p = 3; p < 6; p++) {
-        for (q = 3; q < 6; q++)
+      for (int p = 3; p < 6; p++) {
+        for (int q = 3; q < 6; q++)
           BJ(p, q) *= (-1.0);
-      } //end for p
+      }
 
-      for (p = 0; p < ndf; p++) {
-        for (q = 0; q < nstress; q++)
+      for (int p = 0; p < ndf; p++) {
+        for (int q = 0; q < nstress; q++)
           BJtran(p, q) = BJ(q, p);
-      } //end for p
+      }
 
-      //add for geometric nonlinearity
+      // add for geometric nonlinearity
       BGJ = computeBG(j, shpBend);
       //transpose BGJ
       for (p3 = 0; p3 < 3; p3++) {
@@ -791,7 +787,6 @@ const Matrix &ShellNLDKGQ::getInitialStiff()
 
       BJtranD.addMatrixProduct(0.0, BJtran, dd, 1.0);
 
-      //k loop------------
       kk = 0;
       for (k = 0; k < numnodes; k++) {
 
@@ -799,7 +794,7 @@ const Matrix &ShellNLDKGQ::getInitialStiff()
         for (p = 0; p < nstress; p++) {
           for (q = 0; q < ndf; q++)
             BK(p, q) = saveB[p][q][k];
-        } // end for p
+        }
 
         //stiffJKlinear = BJtranD * BK - modify for geometric nonlinearity
         stiffJKlinear.addMatrixProduct(0.0, BJtranD, BK, 1.0);
@@ -810,30 +805,30 @@ const Matrix &ShellNLDKGQ::getInitialStiff()
         //stiffGeo = BGJtran * membraneForce *BGK
         stiffJKgeo.addMatrixProduct(0.0, stiffBGM, BGK, 1.0);
 
-        //opserr<<stiffJKlinear<<endln;
-        //opserr<<stiffJKgeo<<endln;
 
         //stiffJKlocal = stiffJKlinear + stiffJKgeo
         stiffJKlocal = stiffJKlinear;
-        /*for(pp=3;pp<6;pp++){
+        /*
+        for(pp=3;pp<6;pp++){
 					for(qq=3;qq<6;qq++)
 						stiffJKlocal(pp,qq) += stiffJKgeo(pp-3,qq-3);
-				}//end for pp*/
+				}
+        */
 
         //transpose dof and coordinates
         stiffJK1.addMatrixProduct(0.0, PmatTran, stiffJKlocal, 1.0);
         stiffJK2.addMatrixProduct(0.0, stiffJK1, Pmat, 1.0);
         stiffJK3.addMatrixProduct(0.0, TmatTran, stiffJK2, 1.0);
         stiffJK.addMatrixProduct(0.0, stiffJK3, Tmat, 1.0);
-        //opserr<<Bbend<<endln;
+
 
         //generate stiff
         //modify for geometric nonlinearity
         for (p = 0; p < ndf; p++) {
           for (q = 0; q < ndf; q++) {
             stiff(jj + p, kk + q) += stiffJK(p, q);
-          } //end for q
-        }   //end for p
+          }
+        }
 
         kk += ndf;
       } //end for k loop
@@ -850,7 +845,8 @@ const Matrix &ShellNLDKGQ::getInitialStiff()
 }
 
 //return mass matrix
-const Matrix &ShellNLDKGQ::getMass()
+const Matrix &
+ShellNLDKGQ::getMass()
 {
   int tangFlag = 1;
 
@@ -1221,7 +1217,7 @@ void ShellNLDKGQ::formResidAndTangent(int tang_flag)
     for (q1 = 0; q1 < 6; q1++) {
       PmatTran(p1, q1) = Pmat(q1, p1);
     }
-  } //end for p1
+  }
 
   //define Tmat xl=Tmat * x from global to local coordinates
   Tmat.Zero();
@@ -1291,19 +1287,18 @@ void ShellNLDKGQ::formResidAndTangent(int tang_flag)
 
       BJ = assembleB(Bmembrane, Bbend, Bshear);
 
-      //save the B-matrix
+      // save the B-matrix
       for (p = 0; p < nstress; p++) {
         for (q = 0; q < ndf; q++) {
           saveB[p][q][j] = BJ(p, q);
         }
-      } //end for p
+      }
 
       //add for geometric nonlinearity
       //BGJ
       BGJ = computeBG(j, shpBend);
-      //opserr<<BGJ<<endln;
 
-      //nodal "displacements"  - need to be modified for geometric nonlinearity
+      //nodal displacements  - need to be modified for geometric nonlinearity
       //delta displacements
       //in global coordinates
       /*const Vector &TrialDisp = nodePointers[j]->getTrialDisp( );
@@ -1679,14 +1674,14 @@ const Matrix &ShellNLDKGQ::assembleB(const Matrix &Bmembrane,
   for (int p = 0; p < 3; p++) {
     for (int q = 0; q < 3; q++)
       B(p, q) = Bmembrane(p, q);
-  } //end for p
+  } 
 
   //bending parts
   for (int p = 3; p < 6; p++) {
     int pp = p - 3;
     for (int q = 3; q < 6; q++)
       B(p, q) = Bbend(pp, q - 3);
-  } //end for p
+  } 
 
   //shear parts
   for (int p = 0; p < 2; p++) {
@@ -1694,7 +1689,7 @@ const Matrix &ShellNLDKGQ::assembleB(const Matrix &Bmembrane,
 
     for (int q = 3; q < 6; q++)
       B(pp, q) = Bshear(p, q - 3);
-  } //end for p
+  } 
 
   return B;
 }

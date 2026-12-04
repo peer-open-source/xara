@@ -12,22 +12,13 @@
 ** redistribution,  and for a DISCLAIMER OF ALL WARRANTIES.           **
 **                                                                    **
 ** ****************************************************************** */
-
-
-// $Revision: 1.1 $
-// $Date: 2010-02-04 00:44:04 $
-// $Source: /usr/local/cvs/OpenSees/SRC/material/nD/DruckerPrager3D.h,v $
-
+//
 // Written: K.Petek, U.Washington
 
 //
 // DruckerPrager3D isotropic hardening material class
 // 
-
-#include <stdio.h>
-#include <stdlib.h> 
-#include <math.h> 
-
+#pragma once
 #include <NDMaterial.h>
 #include <Vector.h>
 #include <Matrix.h>
@@ -36,39 +27,34 @@
 
 class DruckerPrager3D : public DruckerPrager {
 
-//-------------------Declarations-------------------------------
+public:
 
-  public : 
+  // null constructor
+  DruckerPrager3D();
 
-  //null constructor
-  DruckerPrager3D( ) ;
-
-  //full constructor
+  // full constructor
   DruckerPrager3D(int tag, double bulk, double shear,
 		  double s_y, double r, double r_bar, double Kinfinity, double Kinit, 
 		  double d1, double d2, double H, double t, double massDen, double atm);
 
 
-  //destructor
-  ~DruckerPrager3D( ) ;
+  // destructor
+  ~DruckerPrager3D();
 
   NDMaterial* getCopy( ) ;
   const char* getType( ) const ;
-  int getOrder( ) const ;
+  int getOrder( ) const;
 
   int setTrialStrain(const Vector &strain_from_element);
 
   // Unused trialStrain functions
   int setTrialStrain(const Vector &v, const Vector &r);
     
-  const Vector& getStrain( ) ;
+  const Vector& getStrain();
 
-  const Vector& getStress( ) ;
+  const Vector& getStress();
 
-  const Matrix& getTangent( ) ;
-  const Matrix& getInitialTangent( ) ;
+  const Matrix& getTangent();
+  const Matrix& getInitialTangent();
 
-  private :
-
-
-} ; //end of DruckerPrager3D declarations
+};

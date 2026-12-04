@@ -45,6 +45,160 @@
 #include <stdlib.h>
 #include <float.h>
 
+#ifdef _WIN32
+
+// Declarations for the Hardening subroutines
+extern "C" int FILL00(double *data, double *hstv, double *stateP);
+extern "C" int RESP00(int *kresis, int *ksave, int *kgem, int *kstep,
+							   int *ndof, int *kst, int *kenr,
+							   double *ener, double *ened, double *enso, double *beto,
+							   double *relas, double *rdamp, double *rinit,
+							   double *ddise, double *dise, double *vele);
+extern "C" int STIF00(int *kstt, int *ktype, int *ndof, double *fk);
+extern "C" int GET00(double *hstv);
+
+#define fill00_		FILL00
+#define resp00_		RESP00
+#define stif00_		STIF00
+#define get00_		GET00
+
+
+// I don't know which subroutines to call, so fill in the XX for Bilinear later -- MHS
+// Declarations for the Bilinear subroutines
+//extern "C" int _stdcall FILLXX(double *data, double *hstv, double *stateP);
+//extern "C" int _stdcall RESPXX(int *kresis, int *ksave, int *kgem, int *kstep,
+//							   int *ndof, int *kst, int *kenr,
+//							   double *ener, double *ened, double *enso, double *beto,
+//							   double *relas, double *rdamp, double *rinit,
+//							   double *ddise, double *dise, double *vele);
+//extern "C" int _stdcall STIFXX(int *kstt, int *ktype, int *ndof, double *fk);
+//extern "C" int _stdcall GETXX(double *hstv);
+
+//#define fillXX_		FILLXX
+//#define respXX_		RESPXX
+//#define stifXX_		STIFXX
+//#define getXX_		GETXX
+
+
+// I don't know which subroutines to call, so fill in the XX for Clough1 later -- MHS
+// Declarations for the Clough1 subroutines
+//extern "C" int _stdcall FILLXX(double *data, double *hstv, double *stateP);
+//extern "C" int _stdcall RESPXX(int *kresis, int *ksave, int *kgem, int *kstep,
+//							   int *ndof, int *kst, int *kenr,
+//							   double *ener, double *ened, double *enso, double *beto,
+//							   double *relas, double *rdamp, double *rinit,
+//							   double *ddise, double *dise, double *vele);
+//extern "C" int _stdcall STIFXX(int *kstt, int *ktype, int *ndof, double *fk);
+//extern "C" int _stdcall GETXX(double *hstv);
+
+//#define fillXX_		FILLXX
+//#define respXX_		RESPXX
+//#define stifXX_		STIFXX
+//#define getXX_		GETXX
+
+
+// I don't know which subroutines to call, so fill in the XX for Clough2 later -- MHS
+// Declarations for the Clough2 subroutines
+//extern "C" int _stdcall FILLXX(double *data, double *hstv, double *stateP);
+//extern "C" int _stdcall RESPXX(int *kresis, int *ksave, int *kgem, int *kstep,
+//							   int *ndof, int *kst, int *kenr,
+//							   double *ener, double *ened, double *enso, double *beto,
+//							   double *relas, double *rdamp, double *rinit,
+//							   double *ddise, double *dise, double *vele);
+//extern "C" int _stdcall STIFXX(int *kstt, int *ktype, int *ndof, double *fk);
+//extern "C" int _stdcall GETXX(double *hstv);
+
+//#define fillXX_		FILLXX
+//#define respXX_		RESPXX
+//#define stifXX_		STIFXX
+//#define getXX_		GETXX
+
+
+// I don't know which subroutines to call, so fill in the XX for Pinch1 later -- MHS
+// Declarations for the Pinch1 subroutines
+//extern "C" int _stdcall FILLXX(double *data, double *hstv, double *stateP);
+//extern "C" int _stdcall RESPXX(int *kresis, int *ksave, int *kgem, int *kstep,
+//							   int *ndof, int *kst, int *kenr,
+//							   double *ener, double *ened, double *enso, double *beto,
+//							   double *relas, double *rdamp, double *rinit,
+//							   double *ddise, double *dise, double *vele);
+//extern "C" int _stdcall STIFXX(int *kstt, int *ktype, int *ndof, double *fk);
+//extern "C" int _stdcall GETXX(double *hstv);
+
+//#define fillXX_		FILLXX
+//#define respXX_		RESPXX
+//#define stifXX_		STIFXX
+//#define getXX_		GETXX
+
+
+// Add more declarations as needed
+
+#else
+
+// Declarations for the Hardening subroutines
+extern "C" int fill00_(double *data, double *hstv, double *stateP);
+extern "C" int resp00_(int *kresis, int *ksave, int *kgem, int *kstep,
+								int *ndof, int *kst, int *kenr,
+								double *ener, double *ened, double *enso, double *beto,
+								double *relas, double *rdamp, double *rinit,
+								double *ddise, double *dise, double *vele);
+extern "C" int stif00_(int *kstt, int *ktype, int *ndof, double *fk);
+extern "C" int get00_(double *hstv);
+
+
+// I don't know which subroutines to call, so fill in the XX for Bilinear later -- MHS
+// Declarations for the Bilinear subroutines
+//extern "C" int fillXX_(double *data, double *hstv, double *stateP);
+//extern "C" int respXX_(int *kresis, int *ksave, int *kgem, int *kstep,
+//								int *ndof, int *kst, int *kenr,
+//								double *ener, double *ened, double *enso, double *beto,
+//								double *relas, double *rdamp, double *rinit,
+//								double *ddise, double *dise, double *vele);
+//extern "C" int stifXX_(int *kstt, int *ktype, int *ndof, double *fk);
+//extern "C" int getXX_(double *hstv);
+
+
+// I don't know which subroutines to call, so fill in the XX for Clough1 later -- MHS
+// Declarations for the Clough1 subroutines
+//extern "C" int fillXX_(double *data, double *hstv, double *stateP);
+//extern "C" int respXX_(int *kresis, int *ksave, int *kgem, int *kstep,
+//								int *ndof, int *kst, int *kenr,
+//								double *ener, double *ened, double *enso, double *beto,
+//								double *relas, double *rdamp, double *rinit,
+//								double *ddise, double *dise, double *vele);
+//extern "C" int stifXX_(int *kstt, int *ktype, int *ndof, double *fk);
+//extern "C" int getXX_(double *hstv);
+
+
+// I don't know which subroutines to call, so fill in the XX for Clough2 later -- MHS
+// Declarations for the Clough2 subroutines
+//extern "C" int fillXX_(double *data, double *hstv, double *stateP);
+//extern "C" int respXX_(int *kresis, int *ksave, int *kgem, int *kstep,
+//								int *ndof, int *kst, int *kenr,
+//								double *ener, double *ened, double *enso, double *beto,
+//								double *relas, double *rdamp, double *rinit,
+//								double *ddise, double *dise, double *vele);
+//extern "C" int stifXX_(int *kstt, int *ktype, int *ndof, double *fk);
+//extern "C" int getXX_(double *hstv);
+
+
+// I don't know which subroutines to call, so fill in the XX for Pinch1 later -- MHS
+// Declarations for the Pinch1 subroutines
+//extern "C" int fillXX_(double *data, double *hstv, double *stateP);
+//extern "C" int respXX_(int *kresis, int *ksave, int *kgem, int *kstep,
+//								int *ndof, int *kst, int *kenr,
+//								double *ener, double *ened, double *enso, double *beto,
+//								double *relas, double *rdamp, double *rinit,
+//								double *ddise, double *dise, double *vele);
+//extern "C" int stifXX_(int *kstt, int *ktype, int *ndof, double *fk);
+//extern "C" int getXX_(double *hstv);
+
+
+// Add more declarations as needed
+
+#endif
+
+
 DrainMaterial::DrainMaterial(int tag, int classTag, int nhv, int ndata, double b)
 :UniaxialMaterial(tag,classTag), data(0), hstv(0),
 numData(ndata), numHstv(nhv), epsilonP(0.0), sigmaP(0.0), tangentP(0.0), beto(b),
@@ -314,161 +468,8 @@ DrainMaterial::Print(OPS_Stream &s, int flag)
 	}
 }
 
-#ifdef _WIN32
-
-// Declarations for the Hardening subroutines
-extern "C" int FILL00(double *data, double *hstv, double *stateP);
-extern "C" int RESP00(int *kresis, int *ksave, int *kgem, int *kstep,
-							   int *ndof, int *kst, int *kenr,
-							   double *ener, double *ened, double *enso, double *beto,
-							   double *relas, double *rdamp, double *rinit,
-							   double *ddise, double *dise, double *vele);
-extern "C" int STIF00(int *kstt, int *ktype, int *ndof, double *fk);
-extern "C" int GET00(double *hstv);
-
-#define fill00_		FILL00
-#define resp00_		RESP00
-#define stif00_		STIF00
-#define get00_		GET00
-
-
-// I don't know which subroutines to call, so fill in the XX for Bilinear later -- MHS
-// Declarations for the Bilinear subroutines
-//extern "C" int _stdcall FILLXX(double *data, double *hstv, double *stateP);
-//extern "C" int _stdcall RESPXX(int *kresis, int *ksave, int *kgem, int *kstep,
-//							   int *ndof, int *kst, int *kenr,
-//							   double *ener, double *ened, double *enso, double *beto,
-//							   double *relas, double *rdamp, double *rinit,
-//							   double *ddise, double *dise, double *vele);
-//extern "C" int _stdcall STIFXX(int *kstt, int *ktype, int *ndof, double *fk);
-//extern "C" int _stdcall GETXX(double *hstv);
-
-//#define fillXX_		FILLXX
-//#define respXX_		RESPXX
-//#define stifXX_		STIFXX
-//#define getXX_		GETXX
-
-
-// I don't know which subroutines to call, so fill in the XX for Clough1 later -- MHS
-// Declarations for the Clough1 subroutines
-//extern "C" int _stdcall FILLXX(double *data, double *hstv, double *stateP);
-//extern "C" int _stdcall RESPXX(int *kresis, int *ksave, int *kgem, int *kstep,
-//							   int *ndof, int *kst, int *kenr,
-//							   double *ener, double *ened, double *enso, double *beto,
-//							   double *relas, double *rdamp, double *rinit,
-//							   double *ddise, double *dise, double *vele);
-//extern "C" int _stdcall STIFXX(int *kstt, int *ktype, int *ndof, double *fk);
-//extern "C" int _stdcall GETXX(double *hstv);
-
-//#define fillXX_		FILLXX
-//#define respXX_		RESPXX
-//#define stifXX_		STIFXX
-//#define getXX_		GETXX
-
-
-// I don't know which subroutines to call, so fill in the XX for Clough2 later -- MHS
-// Declarations for the Clough2 subroutines
-//extern "C" int _stdcall FILLXX(double *data, double *hstv, double *stateP);
-//extern "C" int _stdcall RESPXX(int *kresis, int *ksave, int *kgem, int *kstep,
-//							   int *ndof, int *kst, int *kenr,
-//							   double *ener, double *ened, double *enso, double *beto,
-//							   double *relas, double *rdamp, double *rinit,
-//							   double *ddise, double *dise, double *vele);
-//extern "C" int _stdcall STIFXX(int *kstt, int *ktype, int *ndof, double *fk);
-//extern "C" int _stdcall GETXX(double *hstv);
-
-//#define fillXX_		FILLXX
-//#define respXX_		RESPXX
-//#define stifXX_		STIFXX
-//#define getXX_		GETXX
-
-
-// I don't know which subroutines to call, so fill in the XX for Pinch1 later -- MHS
-// Declarations for the Pinch1 subroutines
-//extern "C" int _stdcall FILLXX(double *data, double *hstv, double *stateP);
-//extern "C" int _stdcall RESPXX(int *kresis, int *ksave, int *kgem, int *kstep,
-//							   int *ndof, int *kst, int *kenr,
-//							   double *ener, double *ened, double *enso, double *beto,
-//							   double *relas, double *rdamp, double *rinit,
-//							   double *ddise, double *dise, double *vele);
-//extern "C" int _stdcall STIFXX(int *kstt, int *ktype, int *ndof, double *fk);
-//extern "C" int _stdcall GETXX(double *hstv);
-
-//#define fillXX_		FILLXX
-//#define respXX_		RESPXX
-//#define stifXX_		STIFXX
-//#define getXX_		GETXX
-
-
-// Add more declarations as needed
-
-#else
-
-// Declarations for the Hardening subroutines
-extern "C" int fill00_(double *data, double *hstv, double *stateP);
-extern "C" int resp00_(int *kresis, int *ksave, int *kgem, int *kstep,
-								int *ndof, int *kst, int *kenr,
-								double *ener, double *ened, double *enso, double *beto,
-								double *relas, double *rdamp, double *rinit,
-								double *ddise, double *dise, double *vele);
-extern "C" int stif00_(int *kstt, int *ktype, int *ndof, double *fk);
-extern "C" int get00_(double *hstv);
-
-
-// I don't know which subroutines to call, so fill in the XX for Bilinear later -- MHS
-// Declarations for the Bilinear subroutines
-//extern "C" int fillXX_(double *data, double *hstv, double *stateP);
-//extern "C" int respXX_(int *kresis, int *ksave, int *kgem, int *kstep,
-//								int *ndof, int *kst, int *kenr,
-//								double *ener, double *ened, double *enso, double *beto,
-//								double *relas, double *rdamp, double *rinit,
-//								double *ddise, double *dise, double *vele);
-//extern "C" int stifXX_(int *kstt, int *ktype, int *ndof, double *fk);
-//extern "C" int getXX_(double *hstv);
-
-
-// I don't know which subroutines to call, so fill in the XX for Clough1 later -- MHS
-// Declarations for the Clough1 subroutines
-//extern "C" int fillXX_(double *data, double *hstv, double *stateP);
-//extern "C" int respXX_(int *kresis, int *ksave, int *kgem, int *kstep,
-//								int *ndof, int *kst, int *kenr,
-//								double *ener, double *ened, double *enso, double *beto,
-//								double *relas, double *rdamp, double *rinit,
-//								double *ddise, double *dise, double *vele);
-//extern "C" int stifXX_(int *kstt, int *ktype, int *ndof, double *fk);
-//extern "C" int getXX_(double *hstv);
-
-
-// I don't know which subroutines to call, so fill in the XX for Clough2 later -- MHS
-// Declarations for the Clough2 subroutines
-//extern "C" int fillXX_(double *data, double *hstv, double *stateP);
-//extern "C" int respXX_(int *kresis, int *ksave, int *kgem, int *kstep,
-//								int *ndof, int *kst, int *kenr,
-//								double *ener, double *ened, double *enso, double *beto,
-//								double *relas, double *rdamp, double *rinit,
-//								double *ddise, double *dise, double *vele);
-//extern "C" int stifXX_(int *kstt, int *ktype, int *ndof, double *fk);
-//extern "C" int getXX_(double *hstv);
-
-
-// I don't know which subroutines to call, so fill in the XX for Pinch1 later -- MHS
-// Declarations for the Pinch1 subroutines
-//extern "C" int fillXX_(double *data, double *hstv, double *stateP);
-//extern "C" int respXX_(int *kresis, int *ksave, int *kgem, int *kstep,
-//								int *ndof, int *kst, int *kenr,
-//								double *ener, double *ened, double *enso, double *beto,
-//								double *relas, double *rdamp, double *rinit,
-//								double *ddise, double *dise, double *vele);
-//extern "C" int stifXX_(int *kstt, int *ktype, int *ndof, double *fk);
-//extern "C" int getXX_(double *hstv);
-
-
-// Add more declarations as needed
-
-#endif
-
 int
-DrainMaterial::invokeSubroutine(void)
+DrainMaterial::invokeSubroutine()
 {
 	// Number of degrees of freedom
 	static const int NDOF = 2;

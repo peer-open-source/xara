@@ -24,7 +24,6 @@
 #include <TzLiq1.h>
 #include <NDMaterial.h>
 #include <Vector.h>
-#include <Channel.h>
 #include <math.h>
 #include <Parameter.h>
 #include <stdlib.h>
@@ -32,7 +31,6 @@
 #include <InitialStateAnalysisWrapper.h>
 #include <community/UWelements/SSPquadUP.h>
 #include <community/UWelements/SSPquad.h>
-#include <elementAPI.h>
 #include <FluidSolidPorousMaterial.h>
 #include <TzSimple1.h>
 #include <iostream>
@@ -46,68 +44,7 @@ int TzLiq1::loadStage = 0;
 Vector TzLiq1::stressV3(3);
 int TzConstructorType = 0;
 
-void * OPS_ADD_RUNTIME_VPV(OPS_TzLiq1)
-{
-    UniaxialMaterial* theMat = 0;
-    
-    int numdata = OPS_GetNumRemainingInputArgs();
-    if (numdata < 7) {
-	opserr << "WARNING insufficient arguments\n";
-	opserr << "Want: uniaxialMaterial TzLiq1 tag? tzType? tult? z50? dashpot? solidElem1? solidElem2?\n";
-	opserr << "or: uniaxialMaterial TzLiq1 tag? tzType? tult? z50? dashpot? -timeSeries seriesTag?\n";
-	return 0;
-    }
 
-    int idata[2];
-    numdata = 2;
-    if (OPS_GetIntInput(&numdata, idata) < 0) {
-	opserr << "WARNING invalid int inputs\n";
-	return 0;
-    }
-
-    double ddata[3];
-    numdata = 3;
-    if (OPS_GetDoubleInput(&numdata, ddata) < 0) {
-	opserr << "WARNING invalid double inputs\n";
-	return 0;
-    }
-
-    const char* arg = OPS_GetString();
-    Domain* theDomain = OPS_GetDomain();
-    if (theDomain == 0) return 0;
-    
-    if (strcmp(arg, "-timeSeries") == 0) {
-	int tsTag;
-	numdata = 1;
-	if (OPS_GetIntInput(&numdata, &tsTag) < 0) {
-	    opserr << "WARNING invalid time series tag\n";
-	    return 0;
-	}
-	TimeSeries* theSeries = OPS_getTimeSeries(tsTag);
-	theMat = new TzLiq1(idata[0], MAT_TAG_TzLiq1,idata[1], ddata[0], ddata[1], ddata[2],
-			    theDomain,theSeries);
-	
-				 
-    } else {
-
-	// back one arg
-	OPS_ResetCurrentInputArg(-1);
-	
-	int eleTags[2];
-	numdata = 2;
-	if (OPS_GetIntInput(&numdata, eleTags) < 0) {
-	    opserr << "WARNING invalid element tags\n";
-	    return 0;
-	}
-
-	theMat = new TzLiq1(idata[0], MAT_TAG_TzLiq1,idata[1], ddata[0], ddata[1], ddata[2],
-			    eleTags[0],eleTags[1],theDomain);
-    }
-
-    return theMat;
-}
-
-/////////////////////////////////////////////////////////////////////
 //	Constructor with data
 
 TzLiq1::TzLiq1(int tag, int classtag, int tz_type, double t_ult, double z_50,
@@ -121,10 +58,12 @@ solidElem1(solid_elem1), solidElem2(solid_elem2), theDomain(the_Domain)
     initialTangent = Tangent;
 	TzConstructorType = 1;
 }
+
 TzLiq1::TzLiq1(int tag, int classtag, int tz_type, double t_ult, double z_50,
-		double dash_pot, Domain *the_Domain, TimeSeries *the_Series)
-:TzSimple1(tag, classtag, tz_type, t_ult, z_50, dash_pot),
-theDomain(the_Domain), theSeries(the_Series)
+		double dash_pot, Domain &the_Domain, TimeSeries &the_Series)
+: TzSimple1(tag, classtag, tz_type, t_ult, z_50, dash_pot),
+  theDomain(&the_Domain), 
+  theSeries(the_Series.getCopy())
 {
 	// Initialize TzSimple variables and history variables
 	//
@@ -132,23 +71,27 @@ theDomain(the_Domain), theSeries(the_Series)
     initialTangent = Tangent;
 	TzConstructorType = 2;
 }
-/////////////////////////////////////////////////////////////////////
+
 //	Default constructor
 
 TzLiq1::TzLiq1()
   :TzSimple1(0, MAT_TAG_TzLiq1), solidElem1(0), solidElem2(0), theDomain(0)
 {
+
 }
-/////////////////////////////////////////////////////////////////////
+
+
 //	Default destructor
 TzLiq1::~TzLiq1()
 {
   // Call TzSimple1 destructor even though it does nothing.
   //
   // TzSimple1::~TzSimple1();
+  if (theSeries != nullptr)
+    delete theSeries;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 int 
 TzLiq1::setTrialStrain (double newz, double zRate)
 {
@@ -161,7 +104,7 @@ TzLiq1::setTrialStrain (double newz, double zRate)
 	//		Note: currently assuming y-axis is vertical, and that the
 	//		out-of-plane normal stress equals sigma-xx.
 	//
-	if(lastLoadStage ==0 && loadStage ==1){
+	if (lastLoadStage == 0 && loadStage == 1){
 
 		if(TzConstructorType==2)
 			meanConsolStress = getEffectiveStress(theSeries);
@@ -217,10 +160,10 @@ TzLiq1::setTrialStrain (double newz, double zRate)
 
 		//  If unloading, follow the old scaled t-z relation until t=0.
 		//
-		if(Cz>0.0 && Tz<Cz && baseT>0.0){
+		if (Cz>0.0 && Tz<Cz && baseT>0.0){
 			Hru = Cru;
 		}
-		if(Cz<0.0 && Tz>Cz && baseT<0.0){
+		if (Cz<0.0 && Tz>Cz && baseT<0.0){
 			Hru = Cru;
 		}
 		
@@ -239,7 +182,7 @@ TzLiq1::setTrialStrain (double newz, double zRate)
 	
 
 	Tt = baseT*(1.0-Hru);
-	if(Hru==Cru || Hru==Tru){
+	if (Hru==Cru || Hru==Tru){
 		Tangent = (1.0-Hru)*baseTangent;
 	}
 	else {
@@ -248,9 +191,9 @@ TzLiq1::setTrialStrain (double newz, double zRate)
 
 	return 0;
 }
-/////////////////////////////////////////////////////////////////////
+
 double 
-TzLiq1::getStress(void)
+TzLiq1::getStress()
 {
   const double TZtolerance = 1.0e-12;
 
@@ -264,22 +207,24 @@ TzLiq1::getStress(void)
 	else return Tt + dashForce;
 
 }
-/////////////////////////////////////////////////////////////////////
+
 double 
-TzLiq1::getTangent(void)
+TzLiq1::getTangent()
 {
 	return this->Tangent;
-
 }
-/////////////////////////////////////////////////////////////////////
+
+
+
 double 
-TzLiq1::getInitialTangent(void)
+TzLiq1::getInitialTangent()
 {
     return this->initialTangent;
 }
-/////////////////////////////////////////////////////////////////////
+
+
 double 
-TzLiq1::getDampTangent(void)
+TzLiq1::getDampTangent()
 {
 	// Call the base class TzSimple1 to get basic t-z response,
 	//    and then scale by (1-ru).
@@ -287,21 +232,22 @@ TzLiq1::getDampTangent(void)
 	double dampTangent = TzSimple1::getDampTangent();
 	return dampTangent*(1.0-Hru);
 }
-/////////////////////////////////////////////////////////////////////
+
 double 
-TzLiq1::getStrain(void)
+TzLiq1::getStrain()
 {
 	double strain = TzSimple1::getStrain();
     return strain;
 }
-/////////////////////////////////////////////////////////////////////
+
+
 double 
 TzLiq1::getStrainRate(void)
 {
     double strainrate = TzSimple1::getStrainRate();
 	return strainrate;
 }
-/////////////////////////////////////////////////////////////////////
+
 int 
 TzLiq1::commitState(void)
 {
@@ -315,7 +261,7 @@ TzLiq1::commitState(void)
     return 0;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 int 
 TzLiq1::revertToLastCommit(void)
 {
@@ -329,7 +275,7 @@ TzLiq1::revertToLastCommit(void)
 	return 0;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 int 
 TzLiq1::revertToStart(void)
 {
@@ -356,7 +302,7 @@ TzLiq1::revertToStart(void)
     return 0;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 double
 TzLiq1::getEffectiveStress(TimeSeries *theSeries)
 {
@@ -604,7 +550,7 @@ int TzLiq1::setParameter(const char **argv, int argc, Parameter &param)
   return -1;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 int 
 TzLiq1::updateParameter(int snum,Information &eleInformation)
 {
@@ -628,9 +574,9 @@ TzLiq1::updateParameter(int snum,Information &eleInformation)
   return 0;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 UniaxialMaterial *
-TzLiq1::getCopy(void)
+TzLiq1::getCopy()
 {
 	// Make a new instance of this class and then assign it "this" to make a copy.
 	//
@@ -641,100 +587,7 @@ TzLiq1::getCopy(void)
 	return clone;
 }
 
-/////////////////////////////////////////////////////////////////////
-int 
-TzLiq1::sendSelf(int cTag, Channel &theChannel)
-{
-	// I'm following an example by Frank here.
-	//
-	int res =0;
 
-	static Vector data(16);
-
-	TzSimple1::sendSelf(cTag, theChannel);
-
-	data(0)  = this->getTag();
-	data(1)  = Tz;
-	data(2)  = Cz;
-	data(3)  = Tt;
-	data(4)  = Ct;
-	data(5)  = Tangent;
-	data(6)  = maxTangent;
-	data(7)  = Tru;
-	data(8)  = Cru;
-	data(9)  = Hru;
-	if(TzConstructorType==2)
-	{
-		data(10) = theSeriesTag;
-		data(11) = 0.0;
-	}
-	if(TzConstructorType==1)
-	{
-		data(10) = solidElem1;
-		data(11) = solidElem2;
-	}
-	data(12) = meanConsolStress;
-	data(13) = loadStage;
-	data(14) = lastLoadStage;
-	data(15) = initialTangent;
-	
-  res = theChannel.sendVector(this->getDbTag(), cTag, data);
-  if (res < 0) 
-    opserr << "TzLiq1::sendSelf() - failed to send data\n";
-
-  return res;
-}
-
-/////////////////////////////////////////////////////////////////////
-int 
-TzLiq1::recvSelf(int cTag, Channel &theChannel, 
-			       FEM_ObjectBroker &theBroker)
-{
-  int res = 0;
-
-  static Vector data(16);
-  res = theChannel.recvVector(this->getDbTag(), cTag, data);
-  
-  if (res < 0) {
-      opserr << "TzLiq1::recvSelf() - failed to receive data\n";
-      this->setTag(0);      
-  }
-  else {
-    this->setTag((int)data(0));
-
-	TzSimple1::recvSelf(cTag, theChannel, theBroker);
-
-	Tz    = data(1);
-	Cz    = data(2);
-	Tt    = data(3);
-	Ct    = data(4);
-	Tangent    = data(5);
-	maxTangent =data(6);
-	Tru        = data(7);
-	Cru        = data(8);
-	Hru        = data(9);
-	if(TzConstructorType==1)
-	{
-		solidElem1        = (int)data(10);
-		solidElem2        = (int)data(11);
-	}
-	if(TzConstructorType==2)
-	{
-		theSeriesTag = (int)data(10);
-	}
-	meanConsolStress  = data(12);
-	loadStage         = (int)data(13);
-	lastLoadStage     = (int)data(14);
-	initialTangent    = data(15);
-
-	// set the trial quantities
-	this->revertToLastCommit();
-  }
- 
-  return res;
-}
-
-/////////////////////////////////////////////////////////////////////
 void 
 TzLiq1::Print(OPS_Stream &s, int flag)
 {

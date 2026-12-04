@@ -23,7 +23,7 @@
 #include <Vector.h>
 #include <Channel.h>
 #include <Logging.h>
-#include <math.h>
+#include <cmath>
 #include <Matrix.h>
 #include <Information.h>
 #include <Parameter.h>
@@ -80,7 +80,7 @@ BWBF::setTrialStrain(double strain, double strainRate)
   double z = past.z; // 0.01;
   int count = 0;
   
-  double W, a, h, u, az, hz, ue, e;
+  double W, a, h, az, hz, ue, e;
   double Ae, nu, eta;
   double g,  Dz = 0;
   do {
@@ -94,11 +94,12 @@ BWBF::setTrialStrain(double strain, double strainRate)
     double Psi = gamma + beta*signum(dStrain*z);
     W = wen(z, Psi, Ae, nu);
     a = W/eta;
+    double u = std::pow(Ae/(nu*(beta + gamma)), 1./n);
     h = pinch.update(sgn, z, e, u);
-    u = std::pow(Ae/(nu*(beta + gamma)), 1./n);
     
     double ve = delta_v;
-    ue = -(beta + gamma)/n*std::pow(Ae/(nu*(beta + gamma)), 1+1./n)*ve;
+//  ue = -(beta + gamma)/n*std::pow(Ae/(nu*(beta + gamma)), 1+1./n)*ve;
+    ue = 1./n*std::pow(Ae/(nu*(beta + gamma)), 1./n - 1.)*(-delta_a*nu - Ae*ve)/(nu*nu*(beta + gamma));
 
     // set hz, az;
     {
@@ -106,7 +107,6 @@ BWBF::setTrialStrain(double strain, double strainRate)
       double vz   =   delta_v * ez;
       double nz   =   delta_n * ez;
       double Az   = - delta_a * ez;
-      double pow1 = (z==0.0) ? 0.0 : std::pow(std::fabs(z), (n-1));
       double Wz = dwen(z, Psi, Ae, nu, 1, Az, vz);
       hz = pinch.tangent(ez,ue,1);
       az = (Wz*eta - W*nz)/(eta*eta);
@@ -117,10 +117,10 @@ BWBF::setTrialStrain(double strain, double strainRate)
 
     double gz = 1.0 - (az*h + a*hz)*dStrain;
 
-    // Issue warning if derivative is zero
+    //
     if (std::fabs(gz) < 1.0e-10 ) {
-        opserr << "WARNING: zero derivative in BWBF Newton-Raphson scheme\n";
-        return -1;
+      opserr << "WARNING: zero derivative in BWBF Newton-Raphson scheme\n";
+      return -1;
     }
 
     // Take a Newton step
@@ -130,9 +130,9 @@ BWBF::setTrialStrain(double strain, double strainRate)
     count++;
 
     if (count == maxNumIter) {
-        opserr << "WARNING: Failed to find root after " << maxNumIter << " iterations"
-                << " with norm: " << std::fabs(g) << "\n";
-        return -2;
+      opserr << "WARNING: Failed to find root after " << maxNumIter << " iterations"
+              << " with norm: " << std::fabs(g) << "\n";
+      return -2;
     }
 
   } while ( ( std::fabs(g) > tolerance ) && count<maxNumIter);
@@ -179,7 +179,7 @@ BWBF::setTrialStrain(double strain, double strainRate)
 double 
 BWBF::getStress()
 {
-    return Tstress;
+  return Tstress;
 }
 
 double 

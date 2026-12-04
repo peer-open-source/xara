@@ -17,11 +17,7 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
-// $Revision$
-// $Date$
-// $Source$
-                                                                        
+
 #ifndef Beam2dPartialUniformLoad_h
 #define Beam2dPartialUniformLoad_h
 
@@ -44,12 +40,12 @@ class Beam2dPartialUniformLoad : public ElementalLoad
 
   int sendSelf(int commitTag, Channel &theChannel);  
   int recvSelf(int commitTag, Channel &theChannel,  FEM_ObjectBroker &theBroker);
-  void Print(OPS_Stream &s, int flag =0);       
-  
+  void Print(OPS_Stream &s, int flag);
+
   int setParameter(const char **argv, int argc, Parameter &param);
   int updateParameter(int parameterID, Information &info);
   int activateParameter(int paramID);
-  
+
   const Vector &getSensitivityData(int gradNumber);
   
  private:

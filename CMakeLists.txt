@@ -120,10 +120,10 @@ if (UNIX)
 
 elseif (WIN32) # NOTE: this will execute for both 32-bit and 64-bit builds.
   message(STATUS ":: Windows")
-  add_compile_definitions(_WIN32 _TCL85)
+  add_compile_definitions(_WIN32)
+  add_compile_definitions($<$<COMPILE_LANG_AND_ID:CXX,MSVC>:_CRT_SECURE_NO_WARNINGS>)
   # Optimize for Architecture Specifics
   add_compile_options($<$<COMPILE_LANG_AND_ID:CXX,MSVC>:/favor:INTEL64>)
-  set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL")
 endif()
 
 if (CMAKE_BUILD_TYPE STREQUAL "RELEASE")

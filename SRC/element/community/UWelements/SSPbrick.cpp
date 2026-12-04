@@ -603,6 +603,9 @@ Response*
 SSPbrick::setResponse(const char **argv, int argc, OPS_Stream &eleInfo)
 {
 	// no special recorders for this element, call the method in the material class
+  if (strcmp(argv[0],"material") == 0) {
+    return theMaterial->setResponse(&argv[2], argc-2, eleInfo);
+  }
 	return theMaterial->setResponse(argv, argc, eleInfo);
 }
 

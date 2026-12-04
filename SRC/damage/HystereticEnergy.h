@@ -17,15 +17,11 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-  
-
+//
 // $Revision: 1.3 $
 // $Date: 2008-04-14 22:38:26 $
 // $Source: /usr/local/cvs/OpenSees/SRC/damage/HystereticEnergy.h,v $
-                                                                        
-#ifndef HystereticEnergy_h
-#define HystereticEnergy_h         
-                                                               
+//
 // Written: Arash Altoontash, Gregory Deierlein
 // Created: 06/03
 // Revision: AA
@@ -33,8 +29,7 @@
 // Description: This file contains the class definition for 
 // Cimbined damage model. It is a subclass of DamageModel
 //
-
-#include <ErrorHandler.h>
+#pragma once
 #include <DamageModel.h>
 class Element;
 class DamageResponse;
@@ -42,46 +37,42 @@ class DamageResponse;
 
 class HystereticEnergy : public DamageModel
 {
-  public:
-    HystereticEnergy(int tag, double Etot , double Cpow);
-    HystereticEnergy();  
-    ~HystereticEnergy();
-    
-    int setTrial (const Vector &trialVector );
-    int setTrial (); 
-    
-    int setInputResponse ( Element *elem , const char **argv , int argc, int ndof );
-    
-    double getDamage(void);
-    double getPosDamage (void);
-    double getNegDamage (void);
-    
-    int commitState(void);
-    int revertToLastCommit (void);
-    int revertToStart (void);
-    
-    DamageModel *getCopy (void);
-    
-    Response *setResponse(const char **argv, int argc, OPS_Stream &info);
-    int getResponse(int responseID, Information &info);
-    
-    int sendSelf(int commitTag, Channel &theChannel);  
-    int recvSelf(int commitTag, Channel &theChannel, 
-		 FEM_ObjectBroker &theBroker);
-    void Print(OPS_Stream &s, int flag =0);    
-    
-    // method for this damage model to update itself according to its new parameters
-    void update(void) {return;}
-    
- private:
-    
-    double Etotal,Cpower;
-    
-    // Trial step
-    double TrialInfo[8];
-    double CommitInfo[8];
-    double LastCommitInfo[8];
+public:
+  HystereticEnergy(int tag, double Etot , double Cpow);
+  HystereticEnergy();  
+  ~HystereticEnergy();
+  const char *getClassType() const override {return "HystereticEnergy";}
+  
+  int setTrial(const Vector &trialVector );
+  int setTrial(); 
+  
+  int setInputResponse(Element *elem , const char **argv , int argc, int ndof );
+  
+  double getDamage();
+  double getPosDamage();
+  double getNegDamage();
+  
+  int commitState();
+  int revertToLastCommit();
+  int revertToStart();
+  
+  DamageModel *getCopy();
+  
+  Response *setResponse(const char **argv, int argc, OPS_Stream &info);
+  int getResponse(int responseID, Information &info);
+  
+
+  void Print(OPS_Stream &s, int flag);    
+  
+  // method for this damage model to update itself according to its new parameters
+  void update() {return;}
+  
+private:
+  
+  double Etotal,Cpower;
+  
+  // Trial step
+  double TrialInfo[8];
+  double CommitInfo[8];
+  double LastCommitInfo[8];
 };
-
-
-#endif

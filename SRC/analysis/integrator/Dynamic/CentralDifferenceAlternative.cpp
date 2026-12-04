@@ -32,8 +32,6 @@
 #include <Vector.h>
 #include <DOF_Group.h>
 #include <AnalysisModel.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 
 
 CentralDifferenceAlternative::CentralDifferenceAlternative()
@@ -113,25 +111,6 @@ CentralDifferenceAlternative::domainChanged()
     Ut = new Vector(size);
     Utp1 = new Vector(size);
     Udot = new Vector(size);
-
-    // cheack we obtained the new
-    if (Ut == 0 || Ut->Size() != size ||
-        Utp1 == 0 || Utp1->Size() != size ||
-        Udot == 0 || Udot->Size() != size) {
-      
-      opserr << "CentralDifferenceAlternative::domainChanged - ran out of memory\n";
-
-      // delete the old
-      if (Ut != 0)
-        delete Ut;
-      if (Utp1 != 0)
-        delete Utp1;
-      if (Udot != 0)
-        delete Udot;
-
-      Ut = 0; Utp1 = 0; Udot = 0;
-      return -1;
-    }
   }        
     
   // now go through and populate U and Udot by iterating through
@@ -240,26 +219,16 @@ CentralDifferenceAlternative::getVel()
   return *Udot;
 }
 
-int
-CentralDifferenceAlternative::sendSelf(int cTag, Channel &theChannel)
-{
-  return 0;
-}
-
-int
-CentralDifferenceAlternative::recvSelf(int cTag, Channel &theChannel, FEM_ObjectBroker &theBroker)
-{
-    return 0;
-}
 
 void
 CentralDifferenceAlternative::Print(OPS_Stream &s, int flag)
 {
-    AnalysisModel *theModel = this->getAnalysisModel();
-    if (theModel != 0) {
-        double currentTime = theModel->getCurrentDomainTime();
-        s << "\t CentralDifferenceAlternative - currentTime: " << currentTime;
-    } else 
-        s << "\t CentralDifferenceAlternative - no associated AnalysisModel\n";
+  AnalysisModel *theModel = this->getAnalysisModel();
+  if (theModel != 0) {
+    double currentTime = theModel->getCurrentDomainTime();
+    s << "\t CentralDifferenceAlternative - currentTime: " << currentTime;
+  }
+  else 
+    s << "\t CentralDifferenceAlternative - no associated AnalysisModel\n";
 }
 

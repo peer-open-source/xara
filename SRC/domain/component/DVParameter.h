@@ -17,11 +17,11 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
+//
 // $Revision: 1.7 $
 // $Date: 2008-08-26 15:38:37 $
 // $Source: /usr/local/cvs/OpenSees/SRC/domain/component/Parameter.h,v $
-
+//
 #ifndef DVParameter_h
 #define DVParameter_h
 
@@ -55,8 +55,6 @@ class DVParameter : public Parameter
   virtual int getPointerTag(void);
 
   virtual void setDomain(Domain *theDomain);
-  virtual int sendSelf(int commitTag, Channel &theChannel);  
-  virtual int recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker);
 
  private:
   DesignVariable *myDV;

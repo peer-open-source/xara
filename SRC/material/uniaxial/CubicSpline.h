@@ -1,4 +1,5 @@
 #pragma once
+
 class CubicSpline
 {
     
@@ -35,7 +36,5 @@ private:
     double* b;
     double* xOrig;
     double* yOrig;*/
-
-
 };
 

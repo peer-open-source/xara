@@ -17,14 +17,11 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-//                                                                        
+//
 // 9-node lagrandian shell element with membrane and drill
 //
 // Written: Leopoldo Tesser, Diego Talledo
 //
-#include <stdio.h> 
-#include <stdlib.h> 
-#include <math.h> 
 
 #include <ID.h> 
 #include <Vector.h>
@@ -90,12 +87,7 @@ class ShellMITC9 : public Element,
     const Vector &getResistingForce( ) ;
     
     //get residual with inertia terms
-    const Vector &getResistingForceIncInertia( ) ;
-
-    // public methods for element output
-    int sendSelf (int commitTag, Channel &theChannel);
-    int recvSelf (int commitTag, Channel &theChannel, FEM_ObjectBroker 
-                  &theBroker);
+    const Vector &getResistingForceIncInertia();
 
 
     Response* setResponse(const char **argv, int argc, OPS_Stream &output);

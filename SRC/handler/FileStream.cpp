@@ -32,6 +32,7 @@
 using std::cerr;
 using std::ios;
 using std::setiosflags;
+using std::ofstream;
 
 FileStream::FileStream(int indent)
   :OPS_Stream(OPS_STREAM_TAGS_FileStream), 
@@ -84,12 +85,8 @@ FileStream::setFile(const char *name, openMode mode, bool echo)
     fileName = 0;
   }
 
-  if (fileName == 0) {
+  if (fileName == nullptr) {
     fileName = new char[strlen(name)+5];
-    if (fileName == 0) {
-      std::cerr << "FileStream::setFile() - out of memory copying name: " << name << std::endl;
-      return -1;
-    }
     
     // copy the strings
     strcpy(fileName, name);
@@ -100,21 +97,6 @@ FileStream::setFile(const char *name, openMode mode, bool echo)
     theFile.close();
     fileOpen = 0;
   }
-
-  /* *************************************************************
-  if (mode == openMode::OVERWRITE) 
-    theFile.open(fileName, ios::out);
-  else
-    theFile.open(fileName, ios::out| ios::app);
-
-  if (theFile.bad()) {
-    std::cerr << "WARNING - FileStream::setFile()";
-    std::cerr << " - could not open file " << fileName << std::endl;
-
-    return -1;
-  } else
-    fileOpen = 1;
-  *************************************************************** */
 
   if (mode == openMode::OVERWRITE)
     theOpenMode = openMode::OVERWRITE;
@@ -572,13 +554,9 @@ FileStream::recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBr
     theOpenMode = openMode::APPEND;
 
   if (fileNameLength != 0) {
-    if (fileName != 0)
+    if (fileName != nullptr)
       delete [] fileName;
     fileName = new char[fileNameLength+5];
-    if (fileName == 0) {
-      std::cerr << "FileStream::recvSelf() - out of memory\n";
-      return -1;
-    }
 
     Message theMessage(fileName, fileNameLength);
     if (theChannel.recvMsg(0, commitTag, theMessage) < 0) {
@@ -589,9 +567,9 @@ FileStream::recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBr
 
     if (this->setFile(fileName, theOpenMode) < 0) {
       std::cerr << "FileStream::FileStream() - setFile() failed\n";
-      if (fileName != 0) {
-	delete [] fileName;
-	fileName = 0;
+      if (fileName != nullptr) {
+        delete [] fileName;
+        fileName = nullptr;
       }
     }
   }

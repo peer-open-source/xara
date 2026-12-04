@@ -251,22 +251,8 @@ DomainPartitioner::partition(int numParts, bool usingMain, int mainPartitionTag,
     delete [] theBoundaryElements;
   
   theBoundaryElements = new Graph * [numParts];
-  if (theBoundaryElements == 0) {
-    opserr << "DomainPartitioner::partition(int numParts)";
-    opserr << " - ran out of memory\n";
-    numPartitions = 0;  
-    return -1;
-  }
-
   for (int l=0; l<numParts; l++) {
     theBoundaryElements[l] = new Graph(2048); // graphs can grow larger; just an estimate
-    
-    if (theBoundaryElements[l] == 0) {
-      opserr << "DomainPartitioner::partition(int numParts)";
-      opserr << " - ran out of memory\n";
-      numPartitions = 0;
-      return -1;
-    }
   }
   
   numPartitions = numParts;
@@ -283,12 +269,6 @@ DomainPartitioner::partition(int numParts, bool usingMain, int mainPartitionTag,
   Node *nodePtr;
   while ((nodePtr = theNodes()) != 0) {
     NodeLocations *theNodeLocation = new NodeLocations(nodePtr->getTag());
-    if (theNodeLocation == 0) {
-      opserr << "DomainPartitioner::partition(int numParts)";
-      opserr << " - ran out of memory creating NodeLocation for node: " << nodePtr->getTag() << endln;
-      numPartitions = 0;
-      return -1;
-    }
     if (theNodeLocations->addComponent(theNodeLocation) == false) {
       opserr << "DomainPartitioner::partition(int numParts)";
       opserr << " - failed to add NodeLocation to Map for Node: " << nodePtr->getTag() << endln;

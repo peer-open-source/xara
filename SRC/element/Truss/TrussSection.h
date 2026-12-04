@@ -39,7 +39,8 @@ class Channel;
 class FrameSection;
 
 
-class TrussSection : public Element {
+class TrussSection : public Element 
+{
 public:
   TrussSection(int tag, 
                int dimension, 
@@ -80,10 +81,6 @@ public:
   void zeroLoad() override;
   int addLoad(ElementalLoad*, double loadFactor) override;
 
-
-  // MovableObject interface
-  int sendSelf(int commitTag, Channel&) override;
-  int recvSelf(int commitTag, Channel&, FEM_ObjectBroker&) override;
 
   // TaggedObject interface
   void Print(OPS_Stream& s, int flag) override;

@@ -38,6 +38,7 @@
 #include <MP_Constraint.h>
 #include <MP_ConstraintIter.h>
 
+using namespace Xara;
 
 int
 XaraCmd_getNodeTags(ClientData clientData,
@@ -65,6 +66,9 @@ XaraCmd_getNodeTags(ClientData clientData,
 int
 XaraCmd_findID(ClientData clientData, Tcl_Interp *interp, ArgSize argc, TCL_Char ** const argv)
 {
+  //
+  // ?? findNodesWithID eleTag? dof?
+  //
   assert(clientData != nullptr);
   Domain *theDomain = (Domain*)clientData;
 
@@ -75,7 +79,7 @@ XaraCmd_findID(ClientData clientData, Tcl_Interp *interp, ArgSize argc, TCL_Char
 
   int tag;
   if (Tcl_GetInt(interp, argv[1], &tag) != TCL_OK) {
-    opserr << "WARNING findNodesWithID eleTag? dof? - could not read nodeTag? \n";
+    opserr << "WARNING could not read node Tag? \n";
     return TCL_ERROR;
   }
 
@@ -121,7 +125,7 @@ XaraCmd_setNodeCoord(ClientData clientData,
   Xara::Tag tag;
   if (Tcl_GetInt(interp, argv[1], &tag) != TCL_OK) {
     opserr << OpenSees::PromptValueError
-           << "could not read nodeTag"
+           << "could not read node Tag"
            << OpenSees::SignalMessageEnd;
     return TCL_ERROR;
   }
@@ -135,8 +139,8 @@ XaraCmd_setNodeCoord(ClientData clientData,
     return TCL_ERROR;
   }
   if (Tcl_GetDouble(interp, argv[3], &value) != TCL_OK) {
-    opserr << "WARNING setNodeCoord nodeTag? dim? value? - could not read "
-              "value? \n";
+    opserr << "WARNING could not read value"
+           << OpenSees::SignalMessageEnd;
     return TCL_ERROR;
   }
 
@@ -204,7 +208,7 @@ nodeResponseTemplate(ClientData clientData, Tcl_Interp *interp, ArgSize argc, TC
     return TCL_ERROR;
   }
 
-  Tcl_Size size = response->Size();
+  ArgSize size = response->Size();
 
   if (dof >= 0) {
     if (dof >= size) {
@@ -389,8 +393,7 @@ XaraCmd_setNodeVel(ClientData clientData, Tcl_Interp *interp, ArgSize argc, TCL_
   bool commit = false;
 
   if (Tcl_GetInt(interp, argv[1], &tag) != TCL_OK) {
-    opserr << "WARNING setNodeVel nodeTag? dof? value?- could not read "
-              "nodeTag? \n";
+    opserr << "WARNING could not read nodeTag? \n";
     return TCL_ERROR;
   }
 
@@ -408,13 +411,13 @@ XaraCmd_setNodeVel(ClientData clientData, Tcl_Interp *interp, ArgSize argc, TCL_
            << OpenSees::SignalMessageEnd;
     return TCL_ERROR;
   }
-  if (Tcl_GetDouble(interp, argv[3], &value) != TCL_OK) {
+  if (ReadFloat(interp, argv[3], &value) != TCL_OK) {
     opserr << OpenSees::PromptValueError 
            << "Invalid value " << argv[3] 
            << OpenSees::SignalMessageEnd;
     return TCL_ERROR;
   }
-  if (argc > 4 && strcmp(argv[4], "-commit") == 0)
+  if (argc > 4 && ArgMatch(argv[4], "-commit"))
     commit = true;
 
   dof--;
@@ -454,8 +457,7 @@ setNodeDisp(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
   bool increment = false;
 
   if (Tcl_GetInt(interp, argv[1], &tag) != TCL_OK) {
-    opserr << "WARNING setNodeDisp nodeTag? dof? value?- could not read "
-              "nodeTag? \n";
+    opserr << "WARNING could not read nodeTag? \n";
     return TCL_ERROR;
   }
 
@@ -503,10 +505,10 @@ setNodeDisp(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
   return TCL_OK;
 }
 
-#else 
+#else
 int
 XaraCmd_setNodeDisp(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
-            TCL_Char ** const argv)
+                    TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
   Domain *the_domain = static_cast<Domain*>(clientData);
@@ -517,14 +519,16 @@ XaraCmd_setNodeDisp(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
   // First pass: separate optional flags from positional arguments.
   // Flags are permitted anywhere after the command name.
   constexpr int MAX_POS = 8;
-  Tcl_Size pos[MAX_POS];
+  ArgSize pos[MAX_POS];
   int npos = 0;
-  for (Tcl_Size i = 1; i < argc; ++i) {
-    if (strcmp(argv[i], "-commit") == 0) {
+  for (ArgSize i = 1; i < argc; ++i) {
+    if (ArgMatch(argv[i], "-commit")) {
       commit = true;
-    } else if (strcmp(argv[i], "-increment") == 0) {
+    }
+    else if (ArgMatch(argv[i], "-increment")) {
       increment = true;
-    } else {
+    }
+    else {
       if (npos >= MAX_POS) {
         opserr << "WARNING setNodeDisp - too many arguments\n";
         return TCL_ERROR;
@@ -535,13 +539,13 @@ XaraCmd_setNodeDisp(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
 
   if (npos != 2 && npos != 3) {
     opserr << "WARNING want - setNodeDisp nodeTag? nodeValues? <-commit> <-increment>\n"
-           << "       or   - setNodeDisp nodeTag? dof? value? <-commit> <-increment>\n";
+           << "        or   - setNodeDisp nodeTag? dof? value? <-commit> <-increment>\n";
     return TCL_ERROR;
   }
 
   int tag;
   if (Tcl_GetInt(interp, argv[pos[0]], &tag) != TCL_OK) {
-    opserr << "WARNING setNodeDisp - could not read nodeTag\n";
+    opserr << "WARNING could not read nodeTag\n";
     return TCL_ERROR;
   }
 
@@ -557,7 +561,7 @@ XaraCmd_setNodeDisp(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
 
   if (npos == 2) {
     // List form:  setNodeDisp nodeTag {v1 v2 ... vN}
-    Tcl_Size listLen;
+    ArgSize listLen;
     TCL_Char **listArgv;
     if (Tcl_SplitList(interp, argv[pos[1]], &listLen, &listArgv) != TCL_OK) {
       opserr << OpenSees::PromptValueError
@@ -575,9 +579,9 @@ XaraCmd_setNodeDisp(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
     }
 
     Vector vel(numDOF);
-    for (Tcl_Size i = 0; i < listLen; ++i) {
+    for (ArgSize i = 0; i < listLen; ++i) {
       double v;
-      if (Tcl_GetDouble(interp, listArgv[i], &v) != TCL_OK) {
+      if (ReadFloat(interp, listArgv[i], &v) != TCL_OK) {
         opserr << OpenSees::PromptValueError
                << "invalid value '" << listArgv[i] << "' in nodeValues"
                << OpenSees::SignalMessageEnd;
@@ -592,8 +596,8 @@ XaraCmd_setNodeDisp(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
       theNode->incrTrialDisp(vel);
     else
       theNode->setTrialDisp(vel);
-
-  } else {
+  }
+  else {
     // Single-DOF form:  setNodeDisp nodeTag dof value
     int    dof;
     double value;
@@ -603,7 +607,7 @@ XaraCmd_setNodeDisp(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
              << OpenSees::SignalMessageEnd;
       return TCL_ERROR;
     }
-    if (Tcl_GetDouble(interp, argv[pos[2]], &value) != TCL_OK) {
+    if (ReadFloat(interp, argv[pos[2]], &value) != TCL_OK) {
       opserr << OpenSees::PromptValueError
              << "Invalid value " << argv[pos[2]]
              << OpenSees::SignalMessageEnd;
@@ -632,7 +636,7 @@ XaraCmd_setNodeDisp(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
 
 int
 XaraCmd_setNodeAccel(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
-             TCL_Char ** const argv)
+                     TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
 
@@ -649,8 +653,7 @@ XaraCmd_setNodeAccel(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
   bool commit = false;
 
   if (Tcl_GetInt(interp, argv[1], &tag) != TCL_OK) {
-    opserr << "WARNING setNodeAccel nodeTag? dof? value?- could not read "
-              "nodeTag? \n";
+    opserr << "WARNING could not read nodeTag? \n";
     return TCL_ERROR;
   }
 
@@ -668,14 +671,14 @@ XaraCmd_setNodeAccel(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
            << OpenSees::SignalMessageEnd;
     return TCL_ERROR;
   }
-  if (Tcl_GetDouble(interp, argv[3], &value) != TCL_OK) {
+  if (ReadFloat(interp, argv[3], &value) != TCL_OK) {
     opserr << OpenSees::PromptValueError 
            << "Invalid value " << argv[3] 
            << OpenSees::SignalMessageEnd;
     return TCL_ERROR;
   }
 
-  if (argc > 4 && strcmp(argv[4], "-commit") == 0)
+  if (argc > 4 && ArgMatch(argv[4], "-commit"))
     commit = true;
 
   dof--;
@@ -695,8 +698,10 @@ XaraCmd_setNodeAccel(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
 }
 
 int 
-XaraCmd_setNodePressure(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
-              TCL_Char ** const argv)
+XaraCmd_setNodePressure(ClientData clientData, 
+                        Tcl_Interp *interp, 
+                        ArgSize argc,
+                        TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
   Domain *the_domain = static_cast<Domain*>(clientData);
@@ -708,14 +713,13 @@ XaraCmd_setNodePressure(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
 
   int tag;
   double value;
-
   if (Tcl_GetInt(interp, argv[1], &tag) != TCL_OK) {
     opserr << OpenSees::PromptValueError
            << "Invalid tag " << argv[1] 
            << OpenSees::SignalMessageEnd;
     return TCL_ERROR;
   }
-  if (Tcl_GetDouble(interp, argv[2], &value) != TCL_OK) {
+  if (ReadFloat(interp, argv[2], &value) != TCL_OK) {
     opserr << OpenSees::PromptValueError
            << "Invalid value " << argv[2] 
            << OpenSees::SignalMessageEnd;
@@ -737,8 +741,10 @@ XaraCmd_setNodePressure(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
 
 
 int
-XaraCmd_nodeRotation(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
-             TCL_Char ** const argv)
+XaraCmd_nodeRotation(ClientData clientData, 
+                     Tcl_Interp *interp, 
+                     ArgSize argc,
+                     TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
   Domain *the_domain = static_cast<Domain*>(clientData);
@@ -766,6 +772,7 @@ XaraCmd_nodeRotation(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
   Tcl_Obj* list = Tcl_NewListObj(4, nullptr);
   for (int i = 0; i < 3; ++i)
     Tcl_ListObjAppendElement(interp, list, Tcl_NewDoubleObj(rotation.vector[i]));
+
   Tcl_ListObjAppendElement(interp, list, Tcl_NewDoubleObj(rotation.scalar));
 
   Tcl_SetObjResult(interp, list);
@@ -800,15 +807,15 @@ XaraCmd_nodeResponse(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
   }
 
   if (Tcl_GetInt(interp, argv[3], &responseID) != TCL_OK) {
-    if (strcmp(argv[3], "displacement") == 0)
+    if (ArgMatch(argv[3], "displacement"))
       responseID = (int)NodeData::Disp;
-    else if (strcmp(argv[3], "velocity") == 0)
+    else if (ArgMatch(argv[3], "velocity"))
       responseID = (int)NodeData::Vel;
-    else if (strcmp(argv[3], "acceleration") == 0)
+    else if (ArgMatch(argv[3], "acceleration"))
       responseID = (int)NodeData::Accel;
-    else if (strcmp(argv[3], "residual") == 0)
+    else if (ArgMatch(argv[3], "residual"))
       responseID = (int)NodeData::UnbalancedLoad;
-    else if (strcmp(argv[3], "reactionForce") == 0)
+    else if (ArgMatch(argv[3], "reactionForce"))
       responseID = (int)NodeData::Reaction;
     else {
       opserr << "WARNING unknown response " << argv[3] << "\n";
@@ -826,8 +833,8 @@ XaraCmd_nodeResponse(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
       return TCL_ERROR;
 
     nodalResponse = theNode->getResponse((NodeData)responseID);
-
-  } else
+  }
+  else
     nodalResponse = the_domain->getNodeResponse(tag, (NodeData)responseID);
 
 
@@ -844,11 +851,14 @@ int
 XaraCmd_nodeEigenvector(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
                 TCL_Char ** const argv)
 {
+  // 
+  // nodeEigenvector nodeTag? mode? dof?
+  //
   assert(clientData != nullptr);
   Domain *domain = (Domain*)clientData;
 
   if (argc < 3) {
-    opserr << "WARNING want - nodeEigenVector nodeTag? eigenVector? <dof?>\n";
+    opserr << "WARNING want - nodeEigenVector nodeTag? mode? <dof?>\n";
     return TCL_ERROR;
   }
 
@@ -857,20 +867,18 @@ XaraCmd_nodeEigenvector(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
   int dof = -1;
 
   if (Tcl_GetInt(interp, argv[1], &tag) != TCL_OK) {
-    opserr
-        << "WARNING nodeEigenvector nodeTag? dof? - could not read nodeTag? \n";
+    opserr << "WARNING could not read node tag? \n";
     return TCL_ERROR;
   }
 
   if (Tcl_GetInt(interp, argv[2], &eigenvector) != TCL_OK) {
-    opserr << "WARNING nodeEigenvector nodeTag? dof? - could not read dof? \n";
+    opserr << "WARNING could not read mode \n";
     return TCL_ERROR;
   }
 
   if (argc > 3) {
     if (Tcl_GetInt(interp, argv[3], &dof) != TCL_OK) {
-      opserr
-          << "WARNING nodeEigenvector nodeTag? dof? - could not read dof? \n";
+      opserr << "WARNING could not read dof \n";
       return TCL_ERROR;
     }
   }
@@ -884,13 +892,13 @@ XaraCmd_nodeEigenvector(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
   int numEigen = theEigenvectors.noCols();
 
   if (eigenvector < 0 || eigenvector >= numEigen) {
-    opserr << "WARNING nodeEigenvector nodeTag? dof? - eigenvecor too large\n";
+    opserr << "WARNING mode too large\n";
     return TCL_ERROR;
   }
 
   if (dof >= 0) {
     if (dof >= size) {
-      opserr << "WARNING nodeEigenvector nodeTag? dof? - dofTag? too large\n";
+      opserr << "WARNING dof too large\n";
       return TCL_ERROR;
     }
 
@@ -900,10 +908,9 @@ XaraCmd_nodeEigenvector(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
     char buffer[40];
     sprintf(buffer, "%35.20f", value);
     Tcl_SetResult(interp, buffer, TCL_VOLATILE);
-
-  } else {
-
-    char buffer[40];
+  }
+  else {
+    char buffer[40]; // TODO
     for (int i = 0; i < size; ++i) {
       double value = theEigenvectors(i, eigenvector);
       sprintf(buffer, "%35.20f", value);
@@ -917,7 +924,8 @@ XaraCmd_nodeEigenvector(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
 
 int
 XaraCmd_reactions(ClientData clientData, 
-                  Tcl_Interp *interp, ArgSize argc,
+                  Tcl_Interp *interp, 
+                  ArgSize argc,
                   TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
@@ -934,7 +942,6 @@ XaraCmd_reactions(ClientData clientData,
       incInertia = 1;
 
     else if ((strcmp(argv[1], "-rayleigh") == 0))
-
       incInertia = 2;
   }
 
@@ -957,7 +964,9 @@ XaraCmd_nodeCoord(ClientData clientData, Tcl_Interp *interp, ArgSize argc, TCL_C
 
   Xara::Tag tag;
   if (Tcl_GetInt(interp, argv[1], &tag) != TCL_OK) {
-    opserr << OpenSees::PromptValueError << "Invalid node tag, expected integer" << OpenSees::SignalMessageEnd;
+    opserr << OpenSees::PromptValueError 
+           << "Invalid node tag, expected integer" 
+           << OpenSees::SignalMessageEnd;
     return TCL_ERROR;
   }
 
@@ -992,7 +1001,7 @@ XaraCmd_nodeCoord(ClientData clientData, Tcl_Interp *interp, ArgSize argc, TCL_C
 
   const Vector &coords = theNode->getCrds();
 
-  char buffer[40];
+  char buffer[40]; // TODO
   int size = coords.Size();
   if (dim == -1) {
     for (int i = 0; i < size; ++i) {
@@ -1046,7 +1055,7 @@ retainedNodes(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
   std::sort(tagv.begin(), tagv.end());
 
   // loop through unique, sorted tags, adding to output
-  char buffer[20];
+  char buffer[20]; // TODO
   for (int tag : tagv) {
     sprintf(buffer, "%d ", tag);
     Tcl_AppendResult(interp, buffer, NULL);

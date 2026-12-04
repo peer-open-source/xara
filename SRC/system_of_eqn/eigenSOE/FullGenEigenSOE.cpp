@@ -172,7 +172,7 @@ FullGenEigenSOE::addA(const Matrix &m, const ID &id, double fact)
                     }
                 }  // for j
             } 
-        }  // for i
+        } // for i
     }
 
     return 0;

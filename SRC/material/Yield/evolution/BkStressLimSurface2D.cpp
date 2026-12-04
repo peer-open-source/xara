@@ -94,7 +94,8 @@ int BkStressLimSurface2D::commitState()
 	return res;
 }
 
-int BkStressLimSurface2D::revertToLastCommit(void)
+int 
+BkStressLimSurface2D::revertToLastCommit()
 {
 	this->YS_Evolution2D::revertToLastCommit();
 
@@ -118,9 +119,6 @@ void BkStressLimSurface2D::setTrialPlasticStrains(double lamda, const Vector &f,
 	double epx = lamda*g(0);
 	double epy = lamda*g(1);
 
-//	opserr << "epx = " << epx << ", epy = " << epy << endln;
-//	opserr << "gx  = " << g(0)  << ", gy  = " << g(1)  << endln;
-//	opserr << "\a";
 
 	if(epx > 0)
 		defPosX = true;
@@ -231,14 +229,13 @@ int resType = resAlgo;
 	default:
 	{
 		opserr << "WARNING - Unknown residual algo\n";
-		opserr << *this;
-		if(drift >= 0.0)
+		if (drift >= 0.0)
 			dR = 0.0;
 	}
 	
 	} // switch - algo
 
-double sfactor = 1.0;
+	double sfactor = 1.0;
 	
 	resHardening = false;
 	resApproach  = false;
@@ -257,8 +254,6 @@ double sfactor = 1.0;
 				sfactor = appFactor;
 
 		}
-
-//		opserr << "----- Drift > 0 --- ( " << sfactor << ")\n";
     }
     
 	// absolute values - no need to have history 
@@ -266,7 +261,8 @@ double sfactor = 1.0;
 	kinMatY->setTrialValue(dR, sfactor);
 }
 
-const Vector &BkStressLimSurface2D::getEquiPlasticStiffness()
+const Vector &
+BkStressLimSurface2D::getEquiPlasticStiffness()
 {	
 	double kp_kin_x =  kinMatX->getTrialPlasticStiffness();
 	double kp_kin_y =  kinMatY->getTrialPlasticStiffness();
@@ -278,8 +274,6 @@ const Vector &BkStressLimSurface2D::getEquiPlasticStiffness()
 	if(!defPosY)
 		kp_iso_y =  isoMatYNeg->getTrialPlasticStiffness();
 
-//	opserr << *isoMatYPos;
-//	opserr << *isoMatXPos;
 		
 	v2(0) =isotropicRatio*kp_iso_x + kinematicRatio*kp_kin_x;
 	v2(1) =isotropicRatio*kp_iso_y + kinematicRatio*kp_kin_y;

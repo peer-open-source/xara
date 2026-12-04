@@ -40,62 +40,9 @@
 #include <ElementalLoad.h>
 #include <Information.h>
 #include <Parameter.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 
 #define ELEM_NAME "20_8_BrickUP"
 
-#if 0
-void * OPS_ADD_RUNTIME_VPV(OPS_TwentyEightNodeBrickUP)
-{
-    if (OPS_GetNDM() != 3 ) {
-      opserr << "WARNING -- model dimensions and/or nodal DOF not compatible with 20_8_BrickUP element\n";
-      return 0;
-    }
-    if (OPS_GetNumRemainingInputArgs() < 27) {
-      opserr << "WARNING insufficient arguments\n";
-      opserr << "Want: element 20_8_BrickUP eleTag? Node1? ... Node20? thk? type? matTag? bulk? rho? perm_x? perm_y? <b1? b2? pressure? dM? dK?>\n";
-      return 0;
-    }
-    // brickUPId, Node[20], matID
-    int tags[22];
-    int num = 22;
-    if (OPS_GetIntInput(&num,tags) < 0) {
-      opserr<<"WARNING: invalid integer input\n";
-      return 0;
-    }
-    NDMaterial* mat = OPS_getNDMaterial(tags[21]);
-    if (mat == 0) {
-      opserr << "WARNING material not found\n";
-      opserr << "material tag: " << tags[21];
-      opserr << "\nBrick element: " << tags[0] << endln;
-    }
-    // bk, r, perm1, perm2, perm3
-    double data[5];
-    num = 5;
-    if (OPS_GetDoubleInput(&num,data) < 0) {
-      opserr<<"WARNING: invalid double input\n";
-    return 0;
-    }
-    double opt[3] = {0,0,0};
-    num = OPS_GetNumRemainingInputArgs();
-    if (num > 3) {
-      num = 3;
-    }
-    if (num > 0) {
-      if (OPS_GetDoubleInput(&num,opt) < 0) {
-          opserr<<"WARNING: invalid double input\n";
-          return 0;
-      }
-    }
-    return new TwentyEightNodeBrickUP(tags[0],tags[1],tags[2],tags[3],tags[4],
-                      tags[5],tags[6],tags[7],tags[8],tags[9],
-                      tags[10],tags[11],tags[12],tags[13],tags[14],
-                      tags[15],tags[16],tags[17],tags[18],tags[19],tags[20],
-                      *mat,data[0],data[1],data[2],data[3],data[4],
-                      opt[0],opt[1],opt[2]);
-}
-#endif
 
 //static data
 double  TwentyEightNodeBrickUP::xl[3][20] ;
@@ -650,11 +597,6 @@ const Matrix&  TwentyEightNodeBrickUP::getStiff( int flag )
         return stiff;
     }
     Ki = new Matrix(stiff);
-    if (Ki == 0) {
-        opserr << "FATAL TwentyEightNodeBrickUP::getStiff() -";
-        opserr << "ran out of memory\n";
-        exit(-1);
-    }
 
     return *Ki;
 }
@@ -1110,175 +1052,24 @@ double TwentyEightNodeBrickUP::mixtureRho(int i)
 //************************************************************************
 //compute local coordinates and basis
 
-void   TwentyEightNodeBrickUP::computeBasis( )
+void
+TwentyEightNodeBrickUP::computeBasis()
 {
 
-    //nodal coordinates
+    // nodal coordinates
 
-    int i ;
-    for ( i = 0; i < nenu; i++ ) {
+    for (int i = 0; i < nenu; i++ ) {
 
-        const Vector &coorI = nodePointers[i]->getCrds( ) ;
+        const Vector &coorI = nodePointers[i]->getCrds();
 
         xl[0][i] = coorI(0) ;
         xl[1][i] = coorI(1) ;
         xl[2][i] = coorI(2) ;
 
-    }  //end for i
+    }
 
 }
 
-
-//**********************************************************************
-
-int  TwentyEightNodeBrickUP::sendSelf (int commitTag, Channel &theChannel)
-{
-  int res = 0;
-  // note: we don't check for dataTag == 0 for Element
-  // objects as that is taken care of in a commit by the Domain
-  // object - don't want to have to do the check if sending data
-  int dataTag = this->getDbTag();
-  // TwentyEightNodeBrickUP packs its data into a Vector and sends this to theChannel
-  // along with its dbTag and the commitTag passed in the arguments
-  static Vector data(13);
-  data(0) = this->getTag();
-  data(1) = rho;
-  data(2) = b[0];
-  data(3) = b[1];
-  data(4) = b[2];
-  data(5) = alphaM;
-  data(6) = betaK;
-  data(7) = betaK0;
-  data(8) = betaKc;
-  data(9) = kc;
-  data(10) = perm[0];
-  data(11) = perm[1];
-  data(12) = perm[2];
-  res += theChannel.sendVector(dataTag, commitTag, data);
-  if (res < 0) {
-    opserr << "WARNING TwentyEightNodeBrickUP::sendSelf() - " << this->getTag() << " failed to send Vector\n";
-    return res;
-  }
-  // Now TwentyEightNodeBrickUP sends the ids of its materials
-  int matDbTag;
-  static ID idData(74);
-  int i;
-  for (i = 0; i < nintu; i++) {
-    idData(i) = materialPointers[i]->getClassTag();
-    matDbTag = materialPointers[i]->getDbTag();
-    // NOTE: we do have to ensure that the material has a database
-    // tag if we are sending to a database channel.
-    if (matDbTag == 0) {
-      matDbTag = theChannel.getDbTag();
-        if (matDbTag != 0)
-          materialPointers[i]->setDbTag(matDbTag);
-    }
-    idData(i+nintu) = matDbTag;
- }
- for( i = 0; i < 20; i++)
-   idData(54+i) = connectedExternalNodes(i);
- res += theChannel.sendID(dataTag, commitTag, idData);
- if (res < 0) {
-   opserr << "WARNING TwentyEightNodeBrickUP::sendSelf() - " << this->getTag() << " failed to send ID\n";
-   return res;
- }
- // Finally, TwentyEightNodeBrickUP asks its material objects to send themselves
- for (i = 0; i < nintu; i++) {
-   res += materialPointers[i]->sendSelf(commitTag, theChannel);
-   if (res < 0) {
-     opserr << "WARNING TwentyEightNodeBrickUP::sendSelf() - " << this->getTag() << " failed to send its Material\n";
-     return res;
-   }
- }
- return res;
-}
-
-int  TwentyEightNodeBrickUP::recvSelf (int commitTag,
-                                       Channel &theChannel,
-                                       FEM_ObjectBroker &theBroker)
-{
-  int res = 0;
-  int dataTag = this->getDbTag();
-  // TwentyEightNodeBrickUP creates a Vector, receives the Vector and then sets the
-  // internal data with the data in the Vector
-  static Vector data(13);
-  res += theChannel.recvVector(dataTag, commitTag, data);
-  if (res < 0) {
-    opserr << "WARNING TwentyEightNodeBrickUP::recvSelf() - failed to receive Vector\n";
-    return res;
-  }
-  this->setTag((int)data(0));
-  rho = data(1);
-  b[0] = data(2);
-  b[1] = data(3);
-  b[2] = data(4);
-  alphaM = data(5);
-  betaK = data(6);
-  betaK0 = data(7);
-  betaKc = data(8);
-  kc = data(9);
-  perm[0] = data(10);
-  perm[1] = data(11);
-  perm[2] = data(12);
-  static ID idData(74);
-  // TwentyEightNodeBrickUP now receives the tags of its four external nodes
-  res += theChannel.recvID(dataTag, commitTag, idData);
-  if (res < 0) {
-    opserr << "WARNING TwentyEightNodeBrickUP::recvSelf() - " << this->getTag() << " failed to receive ID\n";
-    return res;
-  }
-  int i;
-  for( i = 0; i < 20; i++)
-    connectedExternalNodes(i) = idData(54+i);
-  if (materialPointers == 0) {
-    // Allocate new materials
-    materialPointers = new NDMaterial* [nintu];
-    for (i = 0; i < nintu; i++) {
-      int matClassTag = idData(i);
-      int matDbTag = idData(i+nintu);
-      // Allocate new material with the sent class tag
-      materialPointers[i] = theBroker.getNewNDMaterial(matClassTag);
-      if (materialPointers[i] == 0) {
-        opserr << "TwentyEightNodeBrickUP::recvSelf() - Broker could not create NDMaterial of class type " << matClassTag << endln;
-        return -1;
-      }
-      // Now receive materials into the newly allocated space
-      materialPointers[i]->setDbTag(matDbTag);
-      res += materialPointers[i]->recvSelf(commitTag, theChannel, theBroker);
-      if (res < 0) {
-        opserr << "TwentyEightNodeBrickUP::recvSelf() - material " << i << "failed to recv itself\n";
-        return res;
-      }
-    }
-  }
-  // materials exist , ensure materials of correct type and recvSelf on them
-  else {
-    for (int i = 0; i < nintu; i++) {
-      int matClassTag = idData(i);
-      int matDbTag = idData(i+nintu);
-      // Check that material is of the right type; if not,
-      // delete it and create a new one of the right type
-      if (materialPointers[i]->getClassTag() != matClassTag) {
-        delete materialPointers[i];
-        materialPointers[i] = theBroker.getNewNDMaterial(matClassTag);
-        if (materialPointers[i] == 0) {
-          opserr << "TwentyEightNodeBrickUP::recvSelf() - Broker could not create NDMaterial of class type " <<
-          matClassTag << endln;
-          exit(-1);
-        }
-      }
-      // Receive the material
-      materialPointers[i]->setDbTag(matDbTag);
-      res += materialPointers[i]->recvSelf(commitTag, theChannel, theBroker);
-      if (res < 0) {
-        opserr << "TwentyEightNodeBrickUP::recvSelf() - material " << i << "failed to recv itself\n";
-        return res;
-      }
-    }
-  }
-  return res;
-}
-//**************************************************************************
 
 
 int

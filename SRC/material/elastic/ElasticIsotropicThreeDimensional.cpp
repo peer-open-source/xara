@@ -18,8 +18,7 @@
 **                                                                    **
 ** ****************************************************************** */
                                                                         
-#include <ElasticIsotropicThreeDimensional.h>           
-#include <Channel.h>
+#include <ElasticIsotropicThreeDimensional.h>
 
 using namespace OpenSees;
 
@@ -180,63 +179,9 @@ ElasticIsotropicThreeDimensional::getOrder() const
   return 6;
 }
 
-int 
-ElasticIsotropicThreeDimensional::sendSelf(int commitTag, Channel &theChannel)
-{
-  static Vector data(10);
-  
-  data(0) = this->getTag();
-  data(1) = E;
-  data(2) = v;
-  data(3) = rho;
-  data(4) = Cepsilon(0);
-  data(5) = Cepsilon(1);
-  data(6) = Cepsilon(2);
-  data(7) = Cepsilon(3);
-  data(8) = Cepsilon(4);
-  data(9) = Cepsilon(5);
-  
-  int res = theChannel.sendVector(this->getDbTag(), commitTag, data);
-  if (res < 0) {
-    opserr << "ElasticIsotropicThreeDimensional::sendSelf -- could not send Vector\n";
-    return res;
-  }
-  
-  return res;
-}
-
-int 
-ElasticIsotropicThreeDimensional::recvSelf(int commitTag, Channel &theChannel, 
-					FEM_ObjectBroker &theBroker)
-{
-  static Vector data(10);
-  
-  int res = theChannel.recvVector(this->getDbTag(), commitTag, data);
-  if (res < 0) {
-    opserr << "ElasticIsotropicThreeDimensional::sendSelf -- could not send Vector\n";
-    return res;
-  }
-
-  this->setTag((int)data(0));
-  E = data(1);
-  v = data(2);
-  rho = data(3);
-  epsilon(0)=data(4);
-  epsilon(1)=data(5);
-  epsilon(2)=data(6);
-  epsilon(3)=data(7);
-  epsilon(4)=data(8);
-  epsilon(5)=data(9);
-
-  Cepsilon = epsilon;
-
-  return res;
-}
-
 
 const Vector&
-ElasticIsotropicThreeDimensional::getStressSensitivity(int gradIndex,
-						       bool conditional)
+ElasticIsotropicThreeDimensional::getStressSensitivity(int gradIndex, bool conditional)
 {
   if (parameterID < 1 || parameterID > 2) {
     sigma.Zero();
@@ -248,13 +193,13 @@ ElasticIsotropicThreeDimensional::getStressSensitivity(int gradIndex,
 
   //double lam = v*mu2/(1.0-2.0*v);
 
-  if (parameterID == 1) { // E
+  if (parameterID == (int)MaterialParameters::YoungModulus) {
     //double mu2 = E/(1.0+v);
     dmu2dh = 1.0/(1.0+v);
     dlamdh = dmu2dh*v/(1-2*v);
   }
 
-  if (parameterID == 2) { // nu
+  if (parameterID == (int)MaterialParameters::PoissonRatio) {
     double mu2 = E/(1.0+v);
     dmu2dh = -E/(1.0 + 2*v + v*v);
     dlamdh = mu2/(1.0 - 4*v + 4*v*v) + dmu2dh*v/(1-2*v);

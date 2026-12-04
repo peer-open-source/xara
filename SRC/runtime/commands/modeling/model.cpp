@@ -18,15 +18,16 @@
 //
 // Author: cmp
 //
-#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#ifdef _MSC_VER 
+
+#if defined(_MSC_VER) && !defined(strcasecmp)
 #  include <string.h>
 #  define strcasecmp _stricmp
 #else
 #  include <strings.h>
 #endif
+
 #include <Logging.h>
 #include <Parsing.h>
 #include <runtimeAPI.h>
@@ -50,7 +51,7 @@ extern int RemoveTclDomainCommands(Tcl_Interp* interp);
 
 // 
 int
-XaraCmd_model(ClientData clientData, Tcl_Interp *interp, int argc, TCL_Char *argv[])
+XaraCmd_model(ClientData clientData, Tcl_Interp *interp, ArgSize argc, TCL_Char *argv[])
 {
   G3_Runtime *rt = G3_getRuntime(interp);
   Domain *theNewDomain = (Domain*)clientData;
@@ -149,7 +150,9 @@ XaraCmd_model(ClientData clientData, Tcl_Interp *interp, int argc, TCL_Char *arg
         argPos++;
         posArg++;
       }
-      else if (strcmp(argv[argPos], "-rotation") == 0) {
+
+      else if ((strcmp(argv[argPos], "-rotation") == 0) ||
+               (strcmp(argv[argPos], "-rotations") == 0)) {
         argPos++;
         if (argPos >= argc) {
           opserr << OpenSees::PromptValueError 
@@ -170,7 +173,9 @@ XaraCmd_model(ClientData clientData, Tcl_Interp *interp, int argc, TCL_Char *arg
           rotationType = Rotations::Parameters::Init;
         }
         else {
-          opserr << OpenSees::PromptValueError << "invalid rotation type '" << argv[argPos] << "'\n";
+          opserr << OpenSees::PromptValueError 
+                 << "invalid rotation type '" << argv[argPos] << "'"
+                 << OpenSees::SignalMessageEnd;
           return TCL_ERROR;
         }
       } 
@@ -217,8 +222,9 @@ XaraCmd_model(ClientData clientData, Tcl_Interp *interp, int argc, TCL_Char *arg
       else if (ndm == 3)
         ndf = 6;
       else {
-        opserr << OpenSees::PromptValueError << "specified ndm, " << ndm << ", will not work\n";
-        opserr << "        with any elements in BasicBuilder\n";
+        opserr << OpenSees::PromptValueError 
+               << "specified ndm, " << ndm << ", will not work "
+               << "with any elements in BasicBuilder\n";
         return TCL_ERROR;
       }
     }
@@ -227,10 +233,12 @@ XaraCmd_model(ClientData clientData, Tcl_Interp *interp, int argc, TCL_Char *arg
     int G3_setDomain(G3_Runtime*, Domain*);
     G3_setDomain(rt, theNewDomain);
     // create the model builder
+
 #if 1
     if (!isNewModel) {
       theNewBuilder = G3_getModelBuilder(rt); //static_cast<ModelRegistry*>(clientData);
       theNewBuilder->setDimension(ndm, ndf);
+      theNewBuilder->reset();
     }
     else
 #endif
@@ -278,7 +286,7 @@ XaraCmd_model(ClientData clientData, Tcl_Interp *interp, int argc, TCL_Char *arg
 
 
 int
-XaraCmd_wipe(ClientData clientData, Tcl_Interp *interp, int argc, TCL_Char *argv[])
+XaraCmd_wipe(ClientData clientData, Tcl_Interp *interp, ArgSize argc, TCL_Char *argv[])
 {
   Tcl_Eval(interp, "_clearAnalysis");
 

@@ -53,7 +53,7 @@
 template <typename Position>
 int
 TclCommand_newElasticParser(ClientData clientData, Tcl_Interp *interp,
-                            int argc, TCL_Char ** const argv)
+                            ArgSize argc, TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
 
@@ -99,7 +99,7 @@ TclCommand_newElasticParser(ClientData clientData, Tcl_Interp *interp,
           opserr << "Missing value for option " << argv[i-1] << OpenSees::SignalMessageEnd;  
           return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &density) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &density) != TCL_OK) {
           opserr << "Invalid density value for option " << argv[i-1] << OpenSees::SignalMessageEnd;  
           return TCL_ERROR;
       }
@@ -125,47 +125,47 @@ TclCommand_newElasticParser(ClientData clientData, Tcl_Interp *interp,
         tracker.increment();
         break;
       case Position::E:
-        if (Tcl_GetDouble (interp, argv[i], &consts.E) != TCL_OK) {
-            opserr << OpenSees::PromptParseError << "invalid E.\n";
-            return TCL_ERROR;
+        if (ReadFloat(interp, argv[i], &consts.E) != TCL_OK) {
+          opserr << OpenSees::PromptParseError << "invalid E.\n";
+          return TCL_ERROR;
         }
         tracker.increment();
         break;
 
       case Position::G:
-        if (Tcl_GetDouble (interp, argv[i], &consts.G) != TCL_OK) {
-            opserr << OpenSees::PromptParseError << "invalid G.\n";
-            return TCL_ERROR;
+        if (ReadFloat(interp, argv[i], &consts.G) != TCL_OK) {
+          opserr << OpenSees::PromptParseError << "invalid G.\n";
+          return TCL_ERROR;
         }
         tracker.increment();
         break;
 
       case Position::K:
-        if (Tcl_GetDouble (interp, argv[i], &consts.K) != TCL_OK) {
-            opserr << OpenSees::PromptParseError << "invalid K.\n";
-            return TCL_ERROR;
+        if (ReadFloat(interp, argv[i], &consts.K) != TCL_OK) {
+          opserr << OpenSees::PromptParseError << "invalid K.\n";
+          return TCL_ERROR;
         } 
         tracker.increment();
         break;
 
       case Position::Nu:
-        if (Tcl_GetDouble (interp, argv[i], &consts.nu) != TCL_OK) {
-            opserr << OpenSees::PromptParseError << "invalid nu.\n";
-            return TCL_ERROR;
+        if (ReadFloat(interp, argv[i], &consts.nu) != TCL_OK) {
+          opserr << OpenSees::PromptParseError << "invalid nu.\n";
+          return TCL_ERROR;
         } 
         tracker.increment();
         break;
       
       case Position::Lambda:
-        if (Tcl_GetDouble (interp, argv[i], &consts.lambda) != TCL_OK) {
-            opserr << OpenSees::PromptParseError << "invalid Lame lambda.\n";
-            return TCL_ERROR;
+        if (ReadFloat(interp, argv[i], &consts.lambda) != TCL_OK) {
+          opserr << OpenSees::PromptParseError << "invalid Lame lambda.\n";
+          return TCL_ERROR;
         } 
         tracker.increment();
         break;
       
       case Position::Eta:
-        if (Tcl_GetDouble (interp, argv[i], &eta) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &eta) != TCL_OK) {
             opserr << OpenSees::PromptParseError << "invalid eta.\n";
             return TCL_ERROR;
         } 
@@ -173,9 +173,9 @@ TclCommand_newElasticParser(ClientData clientData, Tcl_Interp *interp,
         break;
 
       case Position::Density:
-        if (Tcl_GetDouble (interp, argv[i], &density) != TCL_OK) {
-            opserr << OpenSees::PromptParseError << "invalid density.\n";
-            return TCL_ERROR;
+        if (ReadFloat(interp, argv[i], &density) != TCL_OK) {
+          opserr << OpenSees::PromptParseError << "invalid density.\n";
+          return TCL_ERROR;
         } 
         tracker.increment();
         break;
@@ -333,7 +333,7 @@ TclCommand_newElasticUniaxialMaterial(ClientData clientData,
                << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &Epos) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &Epos) != TCL_OK) {
         opserr << "Invalid value for option " << argv[i-1] << OpenSees::SignalMessageEnd;  
         return TCL_ERROR;
       }
@@ -347,7 +347,7 @@ TclCommand_newElasticUniaxialMaterial(ClientData clientData,
         opserr << "Missing value for option " << argv[i-1] << OpenSees::SignalMessageEnd;  
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &Eneg) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &Eneg) != TCL_OK) {
         opserr << "Invalid value for option " << argv[i-1] << OpenSees::SignalMessageEnd;  
         return TCL_ERROR;
       }
@@ -355,23 +355,23 @@ TclCommand_newElasticUniaxialMaterial(ClientData clientData,
     }
     else if (strcmp(argv[i], "-rho") == 0 || strcmp(argv[i], "-density") == 0) {
       if (++i >= argc) {
-          opserr << "Missing value for option " << argv[i-1] << OpenSees::SignalMessageEnd;  
-          return TCL_ERROR;
+        opserr << "Missing value for option " << argv[i-1] << OpenSees::SignalMessageEnd;  
+        return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &density) != TCL_OK) {
-          opserr << "Invalid density value for option " << argv[i-1] << OpenSees::SignalMessageEnd;  
-          return TCL_ERROR;
+      if (ReadFloat(interp, argv[i], &density) != TCL_OK) {
+        opserr << "Invalid density value for option " << argv[i-1] << OpenSees::SignalMessageEnd;  
+        return TCL_ERROR;
       }
       tracker.consume(Position::Density);
     }
     else if (strcmp(argv[i], "-eta") == 0 || strcmp(argv[i], "-viscosity") == 0) {
       if (++i >= argc) {
-          opserr << "Missing value for option " << argv[i-1] << OpenSees::SignalMessageEnd;  
-          return TCL_ERROR;
+        opserr << "Missing value for option " << argv[i-1] << OpenSees::SignalMessageEnd;  
+        return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &eta) != TCL_OK) {
-          opserr << "Invalid value for option " << argv[i-1] << OpenSees::SignalMessageEnd;  
-          return TCL_ERROR;
+      if (ReadFloat(interp, argv[i], &eta) != TCL_OK) {
+        opserr << "Invalid value for option " << argv[i-1] << OpenSees::SignalMessageEnd;  
+        return TCL_ERROR;
       }
       tracker.consume(Position::Eta);
     }
@@ -392,7 +392,7 @@ TclCommand_newElasticUniaxialMaterial(ClientData clientData,
         tracker.increment();
         break;
       case Position::Epos:
-        if (Tcl_GetDouble (interp, argv[i], &Epos) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &Epos) != TCL_OK) {
             opserr << OpenSees::PromptParseError << "invalid Epos.\n";
             return TCL_ERROR;
         }
@@ -400,21 +400,21 @@ TclCommand_newElasticUniaxialMaterial(ClientData clientData,
         tracker.increment();
         break;
       case Position::Eneg:
-        if (Tcl_GetDouble (interp, argv[i], &Eneg) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &Eneg) != TCL_OK) {
           opserr << OpenSees::PromptParseError << "invalid Eneg.\n";
           return TCL_ERROR;
         }
         tracker.increment();
         break;
       case Position::Density:
-        if (Tcl_GetDouble (interp, argv[i], &density) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &density) != TCL_OK) {
           opserr << OpenSees::PromptParseError << "invalid density.\n";
           return TCL_ERROR;
         }
         tracker.increment();
         break;
       case Position::Eta:
-        if (Tcl_GetDouble (interp, argv[i], &eta) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &eta) != TCL_OK) {
           opserr << OpenSees::PromptParseError << "invalid eta.\n";
           return TCL_ERROR;
         }
@@ -431,7 +431,7 @@ TclCommand_newElasticUniaxialMaterial(ClientData clientData,
   // Check that all required arguments have been provided;
   if (tracker.current() < Position::EndRequired) {
     opserr << OpenSees::PromptParseError
-            << "missing required arguments: ";
+           << "missing required arguments: ";
 
     while (tracker.current() != Position::EndRequired) {
       switch (tracker.current()) {
@@ -493,7 +493,7 @@ enum class MaterialSymmetry {
 int 
 TclCommand_newElasticOrthotropic(ClientData clientData, 
                                 Tcl_Interp *interp,
-                                int argc, 
+                                ArgSize argc, 
                                 TCL_Char ** const argv)
 {
   // nDMaterial ElasticOrthotropic $tag $Ex $Ey $Ez $vxy $vyz $vzx $Gxy $Gyz $Gzx <$rho>
@@ -518,7 +518,7 @@ TclCommand_newElasticOrthotropic(ClientData clientData,
           opserr << "Missing value for option " << argv[i-1] << OpenSees::SignalMessageEnd;  
           return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &data.density) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &data.density) != TCL_OK) {
           opserr << "Invalid density value for option " << argv[i-1] << OpenSees::SignalMessageEnd;  
           return TCL_ERROR;
       }
@@ -529,7 +529,7 @@ TclCommand_newElasticOrthotropic(ClientData clientData,
           opserr << "Missing value for option " << argv[i-1] << OpenSees::SignalMessageEnd;  
           return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &data.Ex) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &data.Ex) != TCL_OK) {
           opserr << "Invalid value for option " << argv[i-1] << OpenSees::SignalMessageEnd;  
           return TCL_ERROR;
       }
@@ -537,89 +537,89 @@ TclCommand_newElasticOrthotropic(ClientData clientData,
     }
     else if (strcmp(argv[i], "-Ey") == 0) {
       if (++i >= argc) {
-          opserr << "Missing value for option " << argv[i-1] << OpenSees::SignalMessageEnd;  
-          return TCL_ERROR;
+        opserr << "Missing value for option " << argv[i-1] << OpenSees::SignalMessageEnd;  
+        return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &data.Ey) != TCL_OK) {
-          opserr << "Invalid value for option " << argv[i-1] << OpenSees::SignalMessageEnd;  
-          return TCL_ERROR;
+      if (ReadFloat(interp, argv[i], &data.Ey) != TCL_OK) {
+        opserr << "Invalid value for option " << argv[i-1] << OpenSees::SignalMessageEnd;  
+        return TCL_ERROR;
       }
       tracker.consume(Position::Ey);
     }
     else if (strcmp(argv[i], "-Ez") == 0) {
       if (++i >= argc) {
-          opserr << "Missing value for option " << argv[i-1] << OpenSees::SignalMessageEnd;  
-          return TCL_ERROR;
+        opserr << "Missing value for option " << argv[i-1] << OpenSees::SignalMessageEnd;  
+        return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &data.Ez) != TCL_OK) {
-          opserr << "Invalid value for option " << argv[i-1] << OpenSees::SignalMessageEnd;  
-          return TCL_ERROR;
+      if (ReadFloat(interp, argv[i], &data.Ez) != TCL_OK) {
+        opserr << "Invalid value for option " << argv[i-1] << OpenSees::SignalMessageEnd;  
+        return TCL_ERROR;
       }
       tracker.consume(Position::Ez);
     }
     else if (strcmp(argv[i], "-vxy") == 0) {
       if (++i >= argc) {
-          opserr << "Missing value for option " << argv[i-1] << OpenSees::SignalMessageEnd;  
-          return TCL_ERROR;
+        opserr << "Missing value for option " << argv[i-1] << OpenSees::SignalMessageEnd;  
+        return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &data.vxy) != TCL_OK) {
-          opserr << "Invalid value for option " << argv[i-1] << OpenSees::SignalMessageEnd;  
-          return TCL_ERROR;
+      if (ReadFloat(interp, argv[i], &data.vxy) != TCL_OK) {
+        opserr << "Invalid value for option " << argv[i-1] << OpenSees::SignalMessageEnd;  
+        return TCL_ERROR;
       }
       tracker.consume(Position::vxy);
     }
     else if (strcmp(argv[i], "-vyz") == 0) {
       if (++i >= argc) {
-          opserr << "Missing value for option " << argv[i-1] << OpenSees::SignalMessageEnd;  
-          return TCL_ERROR;
+        opserr << "Missing value for option " << argv[i-1] << OpenSees::SignalMessageEnd;  
+        return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &data.vyz) != TCL_OK) {
-          opserr << "Invalid value for option " << argv[i-1] << OpenSees::SignalMessageEnd;  
-          return TCL_ERROR;
+      if (ReadFloat(interp, argv[i], &data.vyz) != TCL_OK) {
+        opserr << "Invalid value for option " << argv[i-1] << OpenSees::SignalMessageEnd;  
+        return TCL_ERROR;
       }
       tracker.consume(Position::vyz);
     }
     else if (strcmp(argv[i], "-vzx") == 0) {
       if (++i >= argc) {
-          opserr << "Missing value for option " << argv[i-1] << OpenSees::SignalMessageEnd;  
-          return TCL_ERROR;
+        opserr << "Missing value for option " << argv[i-1] << OpenSees::SignalMessageEnd;  
+        return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &data.vzx) != TCL_OK) {
-          opserr << "Invalid value for option " << argv[i-1] << OpenSees::SignalMessageEnd;  
-          return TCL_ERROR;
+      if (ReadFloat(interp, argv[i], &data.vzx) != TCL_OK) {
+        opserr << "Invalid value for option " << argv[i-1] << OpenSees::SignalMessageEnd;  
+        return TCL_ERROR;
       }
       tracker.consume(Position::vzx);
     }
     else if (strcmp(argv[i], "-Gxy") == 0) {
       if (++i >= argc) {
-          opserr << "Missing value for option " << argv[i-1] << OpenSees::SignalMessageEnd;  
-          return TCL_ERROR;
+        opserr << "Missing value for option " << argv[i-1] << OpenSees::SignalMessageEnd;  
+        return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &data.Gxy) != TCL_OK) {
-          opserr << "Invalid value for option " << argv[i-1] << OpenSees::SignalMessageEnd;  
-          return TCL_ERROR;
+      if (ReadFloat(interp, argv[i], &data.Gxy) != TCL_OK) {
+        opserr << "Invalid value for option " << argv[i-1] << OpenSees::SignalMessageEnd;  
+        return TCL_ERROR;
       }
       tracker.consume(Position::Gxy);
     }
     else if (strcmp(argv[i], "-Gyz") == 0) {
       if (++i >= argc) {
-          opserr << "Missing value for option " << argv[i-1] << OpenSees::SignalMessageEnd;  
-          return TCL_ERROR;
+        opserr << "Missing value for option " << argv[i-1] << OpenSees::SignalMessageEnd;  
+        return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &data.Gyz) != TCL_OK) {
-          opserr << "Invalid value for option " << argv[i-1] << OpenSees::SignalMessageEnd;  
-          return TCL_ERROR;
+      if (ReadFloat(interp, argv[i], &data.Gyz) != TCL_OK) {
+        opserr << "Invalid value for Gyz: " << argv[i] << OpenSees::SignalMessageEnd;  
+        return TCL_ERROR;
       }
       tracker.consume(Position::Gyz);
     }
     else if (strcmp(argv[i], "-Gzx") == 0) {
       if (++i >= argc) {
-          opserr << "Missing value for option " << argv[i-1] << OpenSees::SignalMessageEnd;  
-          return TCL_ERROR;
+        opserr << "Missing value for option " << argv[i-1] << OpenSees::SignalMessageEnd;  
+        return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &data.Gzx) != TCL_OK) {
-          opserr << "Invalid value for option " << argv[i-1] << OpenSees::SignalMessageEnd;  
-          return TCL_ERROR;
+      if (ReadFloat(interp, argv[i], &data.Gzx) != TCL_OK) {
+        opserr << "Invalid value for option " << argv[i-1] << OpenSees::SignalMessageEnd;  
+        return TCL_ERROR;
       }
       tracker.consume(Position::Gzx);
     }
@@ -640,70 +640,70 @@ TclCommand_newElasticOrthotropic(ClientData clientData,
         tracker.increment();
         break;
       case Position::Ex:
-        if (Tcl_GetDouble (interp, argv[i], &data.Ex) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &data.Ex) != TCL_OK) {
           opserr << OpenSees::PromptParseError << "invalid Ex.\n";
           return TCL_ERROR;
         }
         tracker.increment();
         break;
       case Position::Ey:
-        if (Tcl_GetDouble (interp, argv[i], &data.Ey) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &data.Ey) != TCL_OK) {
           opserr << OpenSees::PromptParseError << "invalid Ey.\n";
           return TCL_ERROR;
         }
         tracker.increment();
         break;
       case Position::Ez:
-        if (Tcl_GetDouble (interp, argv[i], &data.Ez) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &data.Ez) != TCL_OK) {
           opserr << OpenSees::PromptParseError << "invalid Ez.\n";
           return TCL_ERROR;
         }
         tracker.increment();
         break;
       case Position::vxy:
-        if (Tcl_GetDouble (interp, argv[i], &data.vxy) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &data.vxy) != TCL_OK) {
           opserr << OpenSees::PromptParseError << "invalid vxy.\n";
           return TCL_ERROR;
         }
         tracker.increment();
         break;
       case Position::vyz:
-        if (Tcl_GetDouble (interp, argv[i], &data.vyz) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &data.vyz) != TCL_OK) {
           opserr << OpenSees::PromptParseError << "invalid vyz.\n";
           return TCL_ERROR;
         }
         tracker.increment();
         break;
       case Position::vzx:
-        if (Tcl_GetDouble (interp, argv[i], &data.vzx) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &data.vzx) != TCL_OK) {
           opserr << OpenSees::PromptParseError << "invalid vzx.\n";
           return TCL_ERROR;
         } 
         tracker.increment();
         break;
       case Position::Gxy:
-        if (Tcl_GetDouble (interp, argv[i], &data.Gxy) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &data.Gxy) != TCL_OK) {
           opserr << OpenSees::PromptParseError << "invalid Gxy.\n";
           return TCL_ERROR;
         }
         tracker.increment();
         break;
       case Position::Gyz:
-        if (Tcl_GetDouble (interp, argv[i], &data.Gyz) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &data.Gyz) != TCL_OK) {
           opserr << OpenSees::PromptParseError << "invalid Gyz.\n";
           return TCL_ERROR;
         }
         tracker.increment();
         break;
       case Position::Gzx:
-        if (Tcl_GetDouble (interp, argv[i], &data.Gzx) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &data.Gzx) != TCL_OK) {
           opserr << OpenSees::PromptParseError << "invalid Gzx.\n";
           return TCL_ERROR;
         }
         tracker.increment();
         break;
       case Position::Density:
-        if (Tcl_GetDouble (interp, argv[i], &data.density) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &data.density) != TCL_OK) {
           opserr << OpenSees::PromptParseError << "invalid density.\n";
           return TCL_ERROR;
         }
@@ -785,122 +785,4 @@ TclCommand_newElasticOrthotropic(ClientData clientData,
   }
   return TCL_OK;
 }
-
-
-#if 0
-int
-TclCommand_newElasticAnisotropic(ClientData clientData, Tcl_Interp* interp, int argc, const char**const argv)
-{
-  ModelRegistry* builder = static_cast<ModelRegistry*>(clientData);
-
-//MaterialSymmetry symm = MaterialSymmetry::Isotropic;
-//PlaneType type = PlaneType::None;
-
-  if ((strcmp(argv[1], "ElasticIsotropic") == 0) || 
-      (strcmp(argv[1], "Elastic") == 0) ||
-      (strcmp(argv[1], "ElasticBeamFiber") == 0) ||
-      (strcmp(argv[1], "ElasticIsotropic3D") == 0))
-  {
-
-    int tag;
-    double E, v;
-    double rho = 0.0;
-
-    int loc = 2;
-    if (Tcl_GetInt(interp, argv[loc], &tag) != TCL_OK) {
-      opserr << "WARNING invalid ElasticIsotropic tag" << OpenSees::SignalMessageEnd;  
-      return TCL_ERROR;
-    }
-    loc++;
-
-    if (Tcl_GetDouble(interp, argv[loc], &E) != TCL_OK) {
-      opserr << "WARNING invalid E\n";
-      return TCL_ERROR;
-    }
-    loc++;
-
-    if (Tcl_GetDouble(interp, argv[loc], &v) != TCL_OK) {
-      opserr << "WARNING invalid v\n";
-      return TCL_ERROR;
-    }
-    loc++;
-
-    if (argc > loc && Tcl_GetDouble(interp, argv[loc], &rho) != TCL_OK) {
-      opserr << "WARNING invalid rho\n";
-      return TCL_ERROR;
-    }
-    loc++;
-
-
-    builder->addTaggedObject<UniaxialMaterial>(*new ElasticMaterial(tag, E, 0.0, E));
-    builder->addTaggedObject<NDMaterial>(*new ElasticIsotropicMaterial(tag, E, v, rho));
-    builder->addTaggedObject<Mate<3>>   (*new ElasticIsotropic<3>(tag, E, v, rho));
-
-    // builder->addTaggedObject<NDMaterial,"PlaneFrame" >(*new ElasticIsotropicBeamFiber(tag, E, v, rho));
-    // builder->addTaggedObject<NDMaterial,"PlaneStrain">(*new ElasticIsotropicPlaneStrain2D(tag, E, v, rho));
-    // builder->addTaggedObject<Mate<2>,   "PlaneStrain">(*new ElasticIsotropic<2,PlaneType::Strain>(tag, E, v, rho));
-    // builder->addTaggedObject<NDMaterial,"PlaneStress">(*new ElasticIsotropicPlaneStress2D(tag, E, v, rho));
-    // builder->addTaggedObject<Mate<2>,   "PlaneStress">(*new ElasticIsotropic<2,PlaneType::Stress>(tag, E, v, rho));
-
-    return TCL_OK;
-  }
-
-  else if (strcmp(argv[1], "ElasticCrossAnisotropic") == 0)
-  {
-    if (argc < 8) {
-      opserr << "WARNING insufficient arguments\n";
-      opserr << "Want: nDMaterial ElasticCrossAnisotropic tag? Ehh? Ehv? nuhv? nuvv? Ghv? <rho?>"
-             << OpenSees::SignalMessageEnd;  
-      return TCL_ERROR;
-    }
-
-    int tag;
-    double Eh, Ev, nuhv, nuhh, Ghv;
-    double rho = 0.0;
-
-    if (Tcl_GetInt(interp, argv[2], &tag) != TCL_OK) {
-      opserr << "WARNING invalid ElasticCrossAnisotropic tag" << OpenSees::SignalMessageEnd;  
-      return TCL_ERROR;
-    }
-
-    if (Tcl_GetDouble(interp, argv[3], &Eh) != TCL_OK) {
-      opserr << "WARNING invalid Eh\n";
-      opserr << "nDMaterial ElasticCrossAnisotropic: " << tag << OpenSees::SignalMessageEnd;  
-      return TCL_ERROR;
-    }
-
-    if (Tcl_GetDouble(interp, argv[4], &Ev) != TCL_OK) {
-      opserr << "WARNING invalid Ev\n";
-      opserr << "nDMaterial ElasticCrossAnisotropic: " << tag << OpenSees::SignalMessageEnd;  
-      return TCL_ERROR;
-    }
-
-    if (Tcl_GetDouble(interp, argv[5], &nuhv) != TCL_OK) {
-      opserr << "WARNING invalid nuhv\n";
-      opserr << "nDMaterial ElasticCrossAnisotropic: " << tag << OpenSees::SignalMessageEnd;  
-      return TCL_ERROR;
-    }
-
-    if (Tcl_GetDouble(interp, argv[6], &nuhh) != TCL_OK) {
-      opserr << "WARNING invalid nuhh\n";
-      opserr << "nDMaterial ElasticCrossAnisotropic: " << tag << OpenSees::SignalMessageEnd;  
-      return TCL_ERROR;
-    }
-
-    if (Tcl_GetDouble(interp, argv[7], &Ghv) != TCL_OK) {
-      opserr << "WARNING invalid Ghv\n";
-      opserr << "nDMaterial ElasticCrossAnisotropic: " << tag << OpenSees::SignalMessageEnd;  
-      return TCL_ERROR;
-    }
-
-    if (argc > 8 && Tcl_GetDouble(interp, argv[8], &rho) != TCL_OK) {
-      opserr << "WARNING invalid rho\n";
-      opserr << "nDMaterial ElasticCrossAnisotropic: " << tag << OpenSees::SignalMessageEnd;  
-      return TCL_ERROR;
-    }
-
-    // theMaterial = new ElasticCrossAnisotropic(tag, Eh, Ev, nuhv, nuhh, Ghv, rho);
-  }
-}
-#endif
 

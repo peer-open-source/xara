@@ -18,12 +18,12 @@
  **                                                                    **
  ** ****************************************************************** */
 //
-// Description: This file contains the class definition for DisplacementControl.
-// DisplacementControl is an algorithmic class for performing a static analysis
+// Description: DisplacementControl is an algorithmic class for 
+// performing a static analysis
 // using the arc length scheme, that is within a load step the following
 // constraint is enforced: 
-//  i=1        delta U^T delta U + alpha^2 delta lambda^2 = delta s^2
-//  i>1        dU^T delta U + alpha^2 dLambda delta lambda = 0
+//   i=1        delta U^T delta U + alpha^2 delta lambda^2 = delta s^2
+//   i>1        dU^T delta U + alpha^2 dLambda delta lambda = 0
 // where dU is change in nodal displacements for step, dLambda is
 // change in applied load and DisplacementControl is a control parameter.
 //
@@ -117,8 +117,6 @@ class DisplacementControl : public StaticIntegrator
       // adding sensitivity
 //    int gradNumber;
 //    int sensitivityFlag;
-//    FE_Element *theEle;
 };
 
 #endif
-

@@ -41,7 +41,7 @@ class FeapMaterial : public NDMaterial
   FeapMaterial(int classTag);
   virtual ~FeapMaterial();
 
-  virtual const char *getClassType() const {return "FeapMaterial";}
+  const char *getClassType() const override {return "FeapMaterial";}
   
   virtual int setTrialStrain(const Vector &strain);
   virtual const Vector &getStrain();

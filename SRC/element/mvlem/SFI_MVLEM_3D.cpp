@@ -337,7 +337,7 @@ SFI_MVLEM_3D::SFI_MVLEM_3D(int tag,
 			exit(-1);
 		}
 
-		theMaterial[i] = materials[i]->getCopy("PlaneStress2D");
+		theMaterial[i] = materials[i]->getCopy("PlaneStress");
 
 		if (theMaterial[i] == 0) {
 			opserr << "SFI_MVLEM_3D::SFI_MVLEM_3D() - "

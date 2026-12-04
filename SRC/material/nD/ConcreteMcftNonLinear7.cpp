@@ -34,6 +34,7 @@
 #include <ConcreteMcftNonLinear7.h>
 #include <Matrix.h>
 #include <Vector.h>
+#include <Constants.h>
 #include <math.h> 
 #include <Parameter.h>
 #include <Information.h>
@@ -575,12 +576,11 @@ ConcreteMcftNonLinear7 ::Loadf(void)
 
 
 void 
-ConcreteMcftNonLinear7 ::ForwardAngleSearch(void)
+ConcreteMcftNonLinear7 ::ForwardAngleSearch()
 {
-  //opserr << "ForwardAngleSearch" << endln;
   InitCrackAngle = 0.000001;
   int counter1 = 0;
-  double pi = 3.141592654;
+	using Xara::Constants::pi;
   double degreetorad = 3.141592654*2/360.0;
   nE  = Ec/(Ec-fcu/ecu);
   
@@ -1053,7 +1053,7 @@ if(SHVs != 0) {
 		}
 
 
-	//gradient required for each ParamID 
+	// gradient required for each ParamID 
 	nEsens  = Ecsens/(Ec-fcu/ecu)-Ec*(Ecsens-fcusens/ecu)/(Ec-fcu/ecu)/(Ec-fcu/ecu);
 
 
@@ -1062,12 +1062,12 @@ if(SHVs != 0) {
 	  loadpath = 4.1;
 
 	 
-	//Update the principle axis Angle LOOP
-	//this->ForwardAngleSearch();
+	// Update the principle axis Angle LOOP
+	// this->ForwardAngleSearch();
 
 	InitCrackAngle = 0.000001;
 	int counter1 = 0;
-    double pi = 3.141592654;
+	using Xara::Constants::pi;
 	double degreetorad = 3.141592654*2/360.0;
 	nE  = Ec/(Ec-fcu/ecu);
 
@@ -1097,12 +1097,11 @@ if(SHVs != 0) {
 				//CASE 1 formulation 
 				e2 = ex - exy * tan(theta) / 2;		
 				e2sens = exsens - exysens*tan(theta)/2;
-				//////////opserr << "e2sens (1583)= " <<  e2sens << endln;
-			} else if (exy < 0 ) {
+			}
+      else if (exy < 0 ) {
 				//CASE 2 formulation
 				e2 = ex + exy * tan(theta) / 2;
 				e2sens = exsens+exysens*tan(theta)/2;
-				//////////opserr << "e2sens (1589)= " <<  e2sens << endln;
 			}
 
 		if (e2<0) {

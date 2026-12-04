@@ -314,7 +314,7 @@ E_SFI_MVLEM_3D::E_SFI_MVLEM_3D(int tag,
 			exit(-1);
 		}
 
-		theMaterial[i] = materials[i]->getCopy("PlaneStress2D");
+		theMaterial[i] = materials[i]->getCopy("PlaneStress");
 
 		if (theMaterial[i] == 0) {
 			opserr << "E_SFI_MVLEM_3D::E_SFI_MVLEM_3D() - "
@@ -2709,7 +2709,8 @@ int E_SFI_MVLEM_3D::getResponse(int responseID, Information& eleInfo)
 }
 
 // Return element local forces 
-Vector E_SFI_MVLEM_3D::getResistingForce_24DOF_local(void)
+Vector
+E_SFI_MVLEM_3D::getResistingForce_24DOF_local()
 {
 	for (int i = 0; i < 24; i++) {
 		P_24DOF_local(i) = E_SFI_MVLEM_3DRlocal(i);
@@ -2719,7 +2720,9 @@ Vector E_SFI_MVLEM_3D::getResistingForce_24DOF_local(void)
 }
 
 // Compute element transformation matrix
-void  E_SFI_MVLEM_3D::setTransformationMatrix(void) {
+void
+E_SFI_MVLEM_3D::setTransformationMatrix()
+{
 
 	T.Zero(); // element transformation matrix
 	Tt.Zero(); // 3 x 3 - basic transformation matrix
@@ -2804,5 +2807,4 @@ void  E_SFI_MVLEM_3D::setTransformationMatrix(void) {
 		T(j + 1, j + 2) = Yez;
 		T(j + 2, j + 2) = Zez;
 	}
-
-};
+}

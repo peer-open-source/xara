@@ -28,10 +28,8 @@
 // Description: This file contains the interface for MaterialState,
 // which is the base for classes which model states of hysteretic
 // degradation.
-
-#ifndef MaterialState_h
-#define MaterialState_h
-
+//
+#pragma once
 #include <DomainComponent.h>
 #include <MovableObject.h>
 
@@ -50,5 +48,3 @@ class MaterialState : public TaggedObject, public MovableObject
  private:
 
 };
-
-#endif

@@ -28,8 +28,9 @@
 //
 #include <CycLiqCP.h>
 
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
+#include <stdlib.h> 
+#include <math.h> 
+#include <cassert>
 
 #include <Information.h>
 #include <MaterialResponse.h>
@@ -73,10 +74,22 @@ void * OPS_ADD_RUNTIME_VPV(OPS_CycLiqCPMaterial)
   
   int tag;
   double dData[12];
+  double& G01 = dData[0];
+  double& kappa1 = dData[1];
+  double& h1 = dData[2];
+  double& Mfc1 = dData[3];       //critical state
+  double& dre11 = dData[4];
+  double& Mdc1 = dData[5];
+  double& dre21 = dData[6];
+  double& rdr1 = dData[7];
+  double& eta1 = dData[8];
+  double& dir1 = dData[9];
+  double& ein1 = dData[10];      //initial void ratio
+  double& rho1 = dData[11];
 
   int numData = 1;
   if (OPS_GetInt(&numData, &tag) != 0) {
-    opserr << "WARNING invalid nDMaterial CycLiqCP material  tag" << endln;
+    opserr << "WARNING invalid nDMaterial CycLiqCP material  tag" << "\n";
     return 0;
   }
   if (numArgs == 12) {
@@ -85,8 +98,8 @@ void * OPS_ADD_RUNTIME_VPV(OPS_CycLiqCPMaterial)
       opserr << "WARNING invalid material data for nDMaterial CycLiqCP  with tag: " << tag << endln;
       return 0;
     }
-    theMaterial = new CycLiqCP(tag, 0, dData[0], dData[1], dData[2], dData[3], dData[4], dData[5], 
-                                            dData[6], dData[7], dData[8], dData[9], dData[10],  0.0);
+    theMaterial = new CycLiqCP(tag, 0, G01, dData[1], dData[2], Mfc1, dData[4], dData[5], 
+                                dData[6], dData[7], dData[8], dData[9], dData[10],  0.0);
   }
   else if (numArgs > 12) {
     numData = 12;
@@ -94,8 +107,8 @@ void * OPS_ADD_RUNTIME_VPV(OPS_CycLiqCPMaterial)
       opserr << "WARNING invalid material data for nDMaterial CycLiqCP  with tag: " << tag << endln;
       return 0;
     }
-    theMaterial = new CycLiqCP(tag, 0, dData[0], dData[1], dData[2], dData[3], dData[4], dData[5], 
-                                            dData[6], dData[7], dData[8], dData[9], dData[10],  dData[11]);
+    theMaterial = new CycLiqCP(tag, 0, G01, dData[1], dData[2], Mfc1, dData[4], dData[5], 
+                                dData[6], dData[7], dData[8], dData[9], dData[10],  dData[11]);
   }
 
   return theMaterial;
@@ -142,14 +155,14 @@ CycLiqCP::zero()
 
 //null constructor
 CycLiqCP::CycLiqCP() 
- : NDMaterial( ),
-strain_n(3,3),
-alpha_n(3,3),
-r(3,3),
-stress_n(3,3),
-strain_nplus1(3,3),
-alpha_nplus1(3,3),
-stress_nplus1(3,3)
+ : NDMaterial(),
+   strain_n(3,3),
+   alpha_n(3,3),
+   r(3,3),
+   stress_n(3,3),
+   strain_nplus1(3,3),
+   alpha_nplus1(3,3),
+   stress_nplus1(3,3)
 { 
   G0=0.0;
   kappa=0.0;
@@ -333,7 +346,7 @@ CycLiqCP::~CycLiqCP( )
 }
 
 //send back type of material
-const char* CycLiqCP :: getType( ) const 
+const char* CycLiqCP::getType( ) const 
 {
   opserr << "CycLiqCP::getCopy -- subclass responsibility\n"; 
   exit(-1);
@@ -479,7 +492,7 @@ CycLiqCP::plastic_integrator()
         index_map( ii, i, j ) ;
         index_map( jj, k, l ) ;
 
-        //elastic terms
+        // elastic terms
         tangent[i][j][k][l]  = K * IbunI[i][j][k][l] ;
 
         tangent[i][j][k][l] += (2.0*G) * IIdev[i][j][k][l] ;
@@ -1008,103 +1021,6 @@ CycLiqCP::revertToStart( )
   return 0;
 }
 
-int
-CycLiqCP::sendSelf(int commitTag, Channel &theChannel)
-{
-  // we place all the data needed to define material and it's state
-  // int a vector object
-  static Vector data(20+9*3);
-  int cnt = 0;
-  data(cnt++) = this->getTag();
-
-  data(cnt++) =	   G0;
-  data(cnt++) =	   kappa;
-  data(cnt++) =	   h;
-  data(cnt++) =	   Mfc;   
-  data(cnt++) =	   dre1;
-  data(cnt++) =	   Mdc;
-  data(cnt++) =	   dre2;
-  data(cnt++) =	   rdr;
-  data(cnt++) =	   eta;
-  data(cnt++) =	   dir;
-  data(cnt++) =	   ein;   
-  data(cnt++) =	   rho;
-  data(cnt++) =	   epsvir_nplus1;
-  data(cnt++) =	   epsvre_nplus1;
-  data(cnt++) =	   gammamonos;   
-  data(cnt++) =	   epsvc_nplus1;
-  data(cnt++) =	   etam;
-  data(cnt++) =	   epsvc0;
-  data(cnt++) =	   p0;
-
-
-  for (int i=0; i<3; i++)
-  {
-    for (int j=0; j<3; j++) 
-    {
-      data(cnt+9)   = strain_nplus1(i,j);
-      data(cnt+9*2) = alpha_nplus1(i,j);
-      data(cnt+9*3) = stress_nplus1(i,j);
-      cnt=cnt+1;
-    }
-  }
-
-  // send the vector object to the channel
-  if (theChannel.sendVector(this->getDbTag(), commitTag, data) < 0) {
-    opserr << "CycLiqCP::sendSelf - failed to send vector to channel\n";
-    return -1;
-  }
-
-  return 0;
-}
-
-
-int
-CycLiqCP::recvSelf(int commitTag, Channel &theChannel, 
-			 FEM_ObjectBroker &theBroker)
-{
-
-  // recv the vector object from the channel which defines material param and state
-  static Vector data(20+9*3);
-  if (theChannel.recvVector(this->getDbTag(), commitTag, data) < 0) {
-    opserr << "CycLiqCP::recvSelf - failed to recv vector from channel\n";
-    return -1;
-  }
-
-  // set the material parameters and state variables
-  int cnt = 0;
-  this->setTag(data(cnt++));
-  G0 =	data(cnt++);    
-  kappa =	data(cnt++);    
-  h =	data(cnt++);    
-  Mfc    =	data(cnt++);    
-  dre1 =	data(cnt++);    
-  Mdc =	data(cnt++);    
-  dre2 =	data(cnt++);    
-  rdr =	data(cnt++);    
-  eta =	data(cnt++);    
-  dir =	data(cnt++);    
-  ein    =	data(cnt++);    
-  rho =	data(cnt++);    
-  epsvir_n =	data(cnt++);    
-  epsvre_n =	data(cnt++);    
-  gammamono  =	data(cnt++);      
-  epsvc_n =	data(cnt++);    
-  etam =	data(cnt++);    
-  epsvc0 =	data(cnt++);    
-  p0 =	data(cnt++);  
-
-  for (int i=0; i<3; i++) {
-    for (int j=0; j<3; j++) {
-      strain_n(i,j) = data(cnt+9);
-      alpha_n(i,j) = data(cnt+9*2);
-      stress_n(i,j) = data(cnt+9*3);
-      cnt=cnt+1;
-    }
-  }
-
-  return 0;
-}
 
 
 int

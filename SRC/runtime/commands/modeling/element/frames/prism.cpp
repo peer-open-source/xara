@@ -96,7 +96,7 @@ CheckTransformation(Domain& domain, int iNode, int jNode, CrdTransf& transform)
 
 template <typename Position, typename Section>
 int
-Parse_ElasticBeam(ClientData clientData, Tcl_Interp *interp, int argc,
+Parse_ElasticBeam(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
                                TCL_Char ** const argv)
 {
 
@@ -160,7 +160,7 @@ Parse_ElasticBeam(ClientData clientData, Tcl_Interp *interp, int argc,
   }
 
   {
-    int list_argc;
+    ArgSize list_argc;
     TCL_Char **list_argv;
     if (Tcl_SplitList(interp, argv[3], &list_argc, &list_argv) == TCL_OK && list_argc >= 2) {
       argi -= 1;
@@ -193,14 +193,6 @@ Parse_ElasticBeam(ClientData clientData, Tcl_Interp *interp, int argc,
       }
     }
   }
-  // if (Tcl_GetInt(interp, argv[3], &iNode) != TCL_OK) {
-  //   opserr << OpenSees::PromptValueError << "invalid iNode " << argv[3] << "\n";
-  //   return TCL_ERROR;
-  // }
-  // if (Tcl_GetInt(interp, argv[4], &jNode) != TCL_OK) {
-  //   opserr << OpenSees::PromptValueError << "invalid jNode " << argv[4] << "\n";
-  //   return TCL_ERROR;
-  // }
 
   //
   // Parse keyword arguments
@@ -291,35 +283,6 @@ Parse_ElasticBeam(ClientData clientData, Tcl_Interp *interp, int argc,
       argi += 1;
       tracker.consume(Position::Transform);
     }
-#if 0
-    else if (strcmp(argv[argi], "-vertical") == 0) {
-      //
-      // -vertical {$x $y $z}
-      //
-      if (argc < argi + 2) {
-        opserr << OpenSees::PromptValueError
-               << "not enough arguments, expected -vertical $vertical?\n";
-        return TCL_ERROR;
-      }
-      int yargc;
-      TCL_Char ** yargv;
-      if (Tcl_SplitList(interp, argv[argi+1], &yargc, &yargv) != TCL_OK) {
-        opserr << OpenSees::PromptValueError << "could not split list\n";
-        return TCL_ERROR;
-      }
-      Vector3D vertical;
-      for (int j=0; j<3; j++)
-        if (Tcl_GetDouble(interp, yargv[j], &vertical[j]) != TCL_OK) {
-          opserr << OpenSees::PromptValueError << "could not read vector\n";
-          return TCL_ERROR;
-        }
-      theTrans3d = new BasicFrameTransf3d(new LinearFrameTransf<2,6>(0, vertical));
-      builder->addTaggedObject<CrdTransf>(*theTrans3d);
-      Tcl_Free((char *)yargv);
-      argi += 1;
-      tracker.consume(Position::Transform);
-    }
-#endif 
 
     // Mass density
     else if (strcmp(argv[argi], "-mass") == 0) {
@@ -726,7 +689,7 @@ Parse_ElasticBeam(ClientData clientData, Tcl_Interp *interp, int argc,
 
 
 int
-TclBasicBuilder_addElasticBeam(ClientData clientData, Tcl_Interp *interp, int argc,
+TclBasicBuilder_addElasticBeam(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
                                TCL_Char ** const argv)
 {
   assert(clientData != nullptr);

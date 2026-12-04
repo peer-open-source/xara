@@ -36,35 +36,35 @@
 
 class Concrete07 : public UniaxialMaterial
 {
-	public:
-		Concrete07 (int tag, double FPC, double EPSC0, double EC, double FPT, double ESPT0, double XCRP, double XCRN, double R);
-		Concrete07 ();
-		~Concrete07();
+public:
+	Concrete07(int tag, double FPC, double EPSC0, double EC, double FPT, double ESPT0, double XCRP, double XCRN, double R);
+	Concrete07();
+	~Concrete07();
 
     const char* getClassType() const {
       return "Concrete07";
     }
 
-		int setTrialStrain(double strain, double strainRate = 0.0); 
-		int setTrial (double strain, double &stress, double &tangent, double strainRate = 0.0);
-		double getStrain(void);      
-		double getStress(void);
-		double getTangent(void);
-		double getInitialTangent(void) {return Ec;}
+	int setTrialStrain(double strain, double strainRate = 0.0); 
+	int setTrial (double strain, double &stress, double &tangent, double strainRate = 0.0);
+	double getStrain(void);      
+	double getStress(void);
+	double getTangent(void);
+	double getInitialTangent(void) {return Ec;}
 
-		int commitState(void);
-		int revertToLastCommit(void);    
-		int revertToStart(void);        
+	int commitState(void);
+	int revertToLastCommit(void);    
+	int revertToStart(void);        
 
-		UniaxialMaterial *getCopy(void);
-    
-		int sendSelf(int commitTag, Channel &theChannel);  
-		int recvSelf(int commitTag, Channel &theChannel, 
-	  	 FEM_ObjectBroker &theBroker);    
-    
-		void Print(OPS_Stream &, int flag) final;
-	
-	protected:
+	UniaxialMaterial *getCopy(void);
+
+	int sendSelf(int commitTag, Channel &theChannel);  
+	int recvSelf(int commitTag, Channel &theChannel, 
+		FEM_ObjectBroker &theBroker);    
+
+	void Print(OPS_Stream &, int flag) final;
+
+protected:
 
 	private:
       /*** Material Properties ***/
@@ -156,7 +156,6 @@ class Concrete07 : public UniaxialMaterial
 
 	  // Calculate the stress-strain curve for Rule 13
 	  void calculate13Stress(double &fc, double &Et, double ec, double eI, double eF, double fF, double EF);
-
 
 };
 

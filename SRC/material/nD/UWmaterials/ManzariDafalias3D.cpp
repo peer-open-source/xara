@@ -34,6 +34,7 @@ ManzariDafalias3D::ManzariDafalias3D(int tag, double G0, double nu, double e_ini
 :ManzariDafalias(tag, ND_TAG_ManzariDafalias3D, G0, nu, e_init, Mc, c, lambda_c, e0, ksi, P_atm, m, h0, ch, nb, A0, nd, z_max, cz, mDen,
 				integrationScheme, tangentType, JacoType, TolF, TolR)
 {
+
 }
 
 
@@ -151,14 +152,14 @@ ManzariDafalias3D::getInitialTangent()
 //send back the state parameters
 const Vector 
 ManzariDafalias3D::getState()
- {
-	 Vector result(26);
-	 result.Assemble(mEpsilonE,0,1.0);
-	 result.Assemble(mAlpha,6,1.0);
-	 result.Assemble(mFabric,12,1.0);
-	 result.Assemble(mAlpha_in,18,1.0);
-	 result(24) = mVoidRatio;
-	 result(25) = mDGamma;
+{
+	Vector result(26);
+	result.Assemble(mEpsilonE,0,1.0);
+	result.Assemble(mAlpha,6,1.0);
+	result.Assemble(mFabric,12,1.0);
+	result.Assemble(mAlpha_in,18,1.0);
+	result(24) = mVoidRatio;
+	result(25) = mDGamma;
 
-	 return result;
- }
+	return result;
+}

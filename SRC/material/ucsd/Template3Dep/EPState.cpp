@@ -26,9 +26,6 @@
 //================================================================================
 */
 
-#ifndef EPState_CPP
-#define EPState_CPP
-
 #include "EPState.h"
 
 //stresstensor EPState::TensorVar[ 4 ];
@@ -123,11 +120,6 @@ EPState::EPState(
       }
 
       NTensorVar = NTensorp;
-      //TensorVar = new stresstensor[ NTensorVar ];
-      //if ( !TensorVar ) {
-      //   g3ErrorHandler->fatal("EPState::EPState insufficient memory for Tensor hardening vars");
-      //   ::exit(1);
-      //}
 
       if ( (!Tensorp ) && ( NTensorVar)) {
          //ScalarVar = new double[ NScalarVar ];
@@ -370,11 +362,6 @@ EPState::EPState(
       }
 
       NTensorVar = NTensorp;
-      //TensorVar = new stresstensor[ NTensorVar ];
-      //if ( !TensorVar ) {
-      //   g3ErrorHandler->fatal("EPState::EPState insufficient memory for Tensor hardening vars");
-      //   ::exit(1);
-      //}
       if ( (!Scalarp) && ( NTensorVar != 0 )) {
          opserr << "EPState::EPState   No initial values for tensorial hardening vars, set to zero\n";
          //::exit(1);
@@ -438,12 +425,9 @@ EPState::EPState( )
 //create a clone of itself
 //================================================================================
 
-EPState* EPState::newObj() {
+EPState* EPState::newObj() 
+{
 
-//ZC05/2004      EPState * eps = new  EPState(this->getEo(),
-//ZC05/2004                 this->getE(),
-//ZC05/2004                 this->getnu(),
-//ZC05/2004                 this->getrho(),
       EPState * eps = new  EPState(
                  this->getStress(),
                  this->getStrain(),
@@ -489,12 +473,8 @@ EPState* EPState::newObj() {
 //================================================================================
 // Copy constructor
 //================================================================================
-EPState::EPState( const EPState &rhs ) {
-
-//ZC05/2004       Eo               = rhs.getEo();
-//ZC05/2004       E_Young          = rhs.getE();
-//ZC05/2004       nu_Poisson       = rhs.getnu();
-//ZC05/2004       rho_mass_density = rhs.getrho();
+EPState::EPState( const EPState &rhs ) 
+{
       CurrentStress    = rhs.getStress();
       CurrentStrain    = rhs.getStrain();
       ElasticStrain    = rhs.getElasticStrain();
@@ -588,13 +568,11 @@ EPState::~EPState() {
 //================================================================================
 //Overloading the assignment sign
 //================================================================================
-const EPState & EPState::operator=(const EPState &rhs ) {
+const EPState & 
+EPState::operator=(const EPState &rhs )
+{
 
       if ( this != &rhs ) {
-//ZC05/2004          Eo               = rhs.getEo();
-//ZC05/2004          E_Young          = rhs.getE();
-//ZC05/2004          nu_Poisson       = rhs.getnu();
-//ZC05/2004          rho_mass_density = rhs.getrho();
 
          CurrentStress    = rhs.getStress();
          //opserr << "Current stress " << CurrentStress;
@@ -702,10 +680,7 @@ const EPState & EPState::operator=(const EPState &rhs ) {
 //ZC05/2004       return Ghv;
 //ZC05/2004 }
 
-//ZC05/2004 //================================================================================
-//ZC05/2004 double EPState::getrho() const {
-//ZC05/2004       return rho_mass_density;
-//ZC05/2004 };
+
 
 //================================================================================
 int EPState::getNScalarVar() const {
@@ -1409,8 +1384,7 @@ int EPState::revertToStart () {
 // prints an EPState's contents
 //================================================================================
 OPS_Stream & operator<< (OPS_Stream& os, const EPState & EPS)
-//ostream & operator<< (ostream& os, const EPState & EPS)
-    {
+{
       //        os.setf( ios::showpos | ios::scientific);
       os.precision(4);
         os.width(10);
@@ -1430,14 +1404,6 @@ OPS_Stream & operator<< (OPS_Stream& os, const EPState & EPS)
 //ZC05/2004      os << " elastic portion code not correct. Flag must be 1, 2, 3 or 4." << endln;
 
 
-//ZC05/2004         os << "\tEo = " << EPS.getEo() << ";";
-//ZC05/2004         os << " E_Young = " << EPS.getE() << ";";
-//ZC05/2004         //os.width(10);
-//ZC05/2004   os << " nu_Poisson = " << EPS.getnu() << ";";
-//ZC05/2004         os << " \tE_v = " << EPS.getEv() << ";";
-//ZC05/2004         os << " nu_hv = " << EPS.getnuhv() << ";";
-//ZC05/2004   os << " G_hv = " << EPS.getGhv() << ";";
-//ZC05/2004   os << " rho = " << EPS.getrho() << endln;
 //ZC05/2004 
 //ZC05/2004         os << "\teo = " << EPS.geteo() << ";";
 //ZC05/2004         os << " ec = " << EPS.getec() << ";";
@@ -1486,6 +1452,3 @@ OPS_Stream & operator<< (OPS_Stream& os, const EPState & EPS)
         os << endln;
         return os;
     }
-
-#endif
-

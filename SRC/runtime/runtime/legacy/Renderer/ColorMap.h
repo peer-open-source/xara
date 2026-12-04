@@ -17,40 +17,17 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
-// $Revision: 1.2 $
-// $Date: 2001-07-26 00:56:05 $
-// $Source: /usr/local/cvs/OpenSees/SRC/renderer/ColorMap.h,v $
-                                                                        
-                                                                        
-// File: ~/graphics/ColorMap.h
 //
-// Written: fmk 
-// Created: 10/98
-// Revision: A
-//
-// Description: This file contains the class definition for ColorMap.
-// ColorMap is an abstract base class. An ColorMap object is used
-// to determine the r,g,b values given an input value.
-//
-// What: "@(#) ColorMap.h, revA"
 
-#ifndef ColorMap_h
-#define ColorMap_h
-
+#pragma once
 class ColorMap
 {
-  public:
-    ColorMap() {};
-    virtual ~ColorMap() {};
-    virtual float getRed(float value) =0;
-    virtual float getGreen(float value) =0;
-    virtual float getBlue(float value) =0;
-    virtual int   getRGB(float value, float &red, float &green, float &blue) =0;
-    virtual int   startImage() =0;
-  private:
+public:
+  ColorMap() {};
+  virtual ~ColorMap() {};
+  virtual float getRed(float value) =0;
+  virtual float getGreen(float value) =0;
+  virtual float getBlue(float value) =0;
+  virtual int   getRGB(float value, float &red, float &green, float &blue) =0;
+  virtual int   startImage() =0;
 };
-
-
-#endif
-

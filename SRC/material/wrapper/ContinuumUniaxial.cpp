@@ -29,28 +29,20 @@
 #include <ContinuumUniaxial.h>
 #include <Logging.h>
 #include <NDMaterial.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <VectorND.h>
 #include <MatrixND.h>
 #include <domain/DomainStatus.h>
 
 using namespace OpenSees;
 
-ContinuumUniaxial::ContinuumUniaxial():
-  UniaxialMaterial(0, MAT_TAG_ContinuumUniaxial), strain11(0.0),
-  Tstrain22(0.0),Tstrain33(0.0),Tgamma12(0.0),Tgamma23(0.0),Tgamma31(0.0),
-  Cstrain22(0.0),Cstrain33(0.0),Cgamma12(0.0),Cgamma23(0.0),Cgamma31(0.0),
-  initialTangent(0.0), theMaterial(0)
-{
-  // Nothing to do
-}
 
 ContinuumUniaxial::ContinuumUniaxial(int tag, MaterialBuilder &theMat):
-  UniaxialMaterial(tag, MAT_TAG_ContinuumUniaxial), strain11(0.0),
-  Tstrain22(0.0),Tstrain33(0.0),Tgamma12(0.0),Tgamma23(0.0),Tgamma31(0.0),
-  Cstrain22(0.0),Cstrain33(0.0),Cgamma12(0.0),Cgamma23(0.0),Cgamma31(0.0),
-  initialTangent(0.0), theMaterial(0)
+  UniaxialMaterial(tag, MAT_TAG_ContinuumUniaxial)
+  , strain11(0.0)
+  , Tstrain22(0.0),Tstrain33(0.0),Tgamma12(0.0),Tgamma23(0.0),Tgamma31(0.0)
+  , Cstrain22(0.0),Cstrain33(0.0),Cgamma12(0.0),Cgamma23(0.0),Cgamma31(0.0)
+  , initialTangent(0.0)
+  , theMaterial(0)
 {
   // Get a copy of the material
   theMaterial = theMat.getCopy("ThreeDimensional");
@@ -204,11 +196,13 @@ ContinuumUniaxial::setTrialStrain(double strain, double strainRate)
   return 0;
 }
 
+
 double
 ContinuumUniaxial::getStrain()
 {
   return strain11;
 }
+
 
 double
 ContinuumUniaxial::getStress()
@@ -216,6 +210,7 @@ ContinuumUniaxial::getStress()
   const Vector &threeDstress = theMaterial->getStress();
   return threeDstress(0);
 }
+
 
 double
 ContinuumUniaxial::getTangent()
@@ -271,113 +266,9 @@ ContinuumUniaxial::Print(OPS_Stream &s, int flag)
   }
 }
 
-int 
-ContinuumUniaxial::sendSelf(int commitTag, Channel &theChannel) 
-{
-  int res = 0;
-
-  // put tag and associated materials class and database tags into an id and send it
-  static ID idData(3);
-  idData(0) = this->getTag();
-  idData(1) = theMaterial->getClassTag();
-  int matDbTag = theMaterial->getDbTag();
-  if (matDbTag == 0) {
-    matDbTag = theChannel.getDbTag();
-    theMaterial->setDbTag(matDbTag);
-  }
-  idData(2) = matDbTag;
-
-  res = theChannel.sendID(this->getDbTag(), commitTag, idData);
-  if (res < 0) {
-    opserr << "ContinuumUniaxial::sendSelf() - failed to send id data\n";
-    return res;
-  }
-
-  // put the strains in a vector and send it
-  static Vector vecData(6);
-  vecData(0) = Cstrain22;
-  vecData(1) = Cstrain33;
-  vecData(2) = Cgamma12;
-  vecData(3) = Cgamma23;
-  vecData(4) = Cgamma31;
-  vecData(5) = initialTangent;
-
-  res = theChannel.sendVector(this->getDbTag(), commitTag, vecData);
-  if (res < 0) {
-    opserr << "ContinuumUniaxial::sendSelf() - failed to send vector data" << endln;
-    return res;
-  }
-
-  // now send the materials data
-  res = theMaterial->sendSelf(commitTag, theChannel);
-  if (res < 0) 
-    opserr << "ContinuumUniaxial::sendSelf() - failed to send vector material" << "\n";
-
-  return res;
-}
-
-int 
-ContinuumUniaxial::recvSelf(int commitTag, Channel &theChannel,
-			     FEM_ObjectBroker &theBroker)
-{
-  int res = 0;
-
-  // recv an id containing the tag and associated materials class and db tags
-  static ID idData(3);
-  res = theChannel.recvID(this->getDbTag(), commitTag, idData);
-  if (res < 0) {
-    opserr << "ContinuumUniaxial::sendSelf() - failed to send id data" << "\n";
-    return res;
-  }
-
-  this->setTag(idData(0));
-  int matClassTag = idData(1);
-  
-  // if the associated material has not yet been created or is of the wrong type
-  // create a new material for recvSelf later
-  if (theMaterial == 0 || theMaterial->getClassTag() != matClassTag) {
-    if (theMaterial != 0)
-      delete theMaterial;
-    theMaterial = theBroker.getNewNDMaterial(matClassTag);
-    if (theMaterial == 0) {
-      opserr << "ContinuumUniaxial::recvSelf() - failed to get a material of type: " << matClassTag << "\n";
-      return -1;
-    }
-  }
-  theMaterial->setDbTag(idData(2));
-
-  // recv a vector containing strains and set the strains
-  static Vector vecData(6);
-  res = theChannel.recvVector(this->getDbTag(), commitTag, vecData);
-  if (res < 0) {
-    opserr << "ContinuumUniaxial::sendSelf() - failed to send vector data" << endln;
-    return res;
-  }
-
-  Cstrain22 = vecData(0);
-  Cstrain33 = vecData(1);
-  Cgamma12  = vecData(2);
-  Cgamma23  = vecData(3);
-  Cgamma31  = vecData(4);
-  initialTangent = vecData(5);
-  
-  Tstrain22 = Cstrain22;
-  Tstrain33 = Cstrain33;
-  Tgamma12  = Cgamma12;
-  Tgamma23  = Cgamma23;
-  Tgamma31  = Cgamma31;
-
-  // now receive the materials data
-  res = theMaterial->recvSelf(commitTag, theChannel, theBroker);
-  if (res < 0) 
-    opserr << "ContinuumUniaxial::sendSelf() - failed to send vector material" << endln;
-  
-  return res;
-}
 
 int
-ContinuumUniaxial::setParameter(const char **argv, int argc,
-				Parameter &param)
+ContinuumUniaxial::setParameter(const char **argv, int argc, Parameter &param)
 {
   return theMaterial->setParameter(argv, argc, param);
 }
@@ -443,6 +334,7 @@ ContinuumUniaxial::getStressSensitivity(int gradIndex, bool conditional)
 
   return stress;
 }
+
 
 int 
 ContinuumUniaxial::commitSensitivity(double depsdh, int gradIndex, int numGrads)

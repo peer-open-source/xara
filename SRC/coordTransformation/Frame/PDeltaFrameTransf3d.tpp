@@ -84,6 +84,7 @@ PDeltaFrameTransf<nn,ndf>::update() noexcept
   return linear.update();
 }
 
+
 template <int nn, int ndf>
 int
 PDeltaFrameTransf<nn,ndf>::getLocalAxes(Vector3D &XAxis, Vector3D &YAxis, Vector3D &ZAxis) const
@@ -91,12 +92,14 @@ PDeltaFrameTransf<nn,ndf>::getLocalAxes(Vector3D &XAxis, Vector3D &YAxis, Vector
   return linear.getLocalAxes(XAxis, YAxis, ZAxis);
 }
 
+
 template <int nn, int ndf>
 double
 PDeltaFrameTransf<nn,ndf>::getInitialLength()
 {
   return linear.getInitialLength();
 }
+
 
 template <int nn, int ndf>
 double
@@ -110,8 +113,10 @@ template <int nn, int ndf>
 int
 PDeltaFrameTransf<nn,ndf>::push(VectorND<nn*ndf>&pl, int op)
 {
+  static constexpr int i=0;
+  static constexpr int j=nn-1;
   // Axial force
-  const double N = pl[1*ndf+0];
+  const double N = pl[j*ndf+0];
   //
   // 1) let linear.push do redistribution (isometry only)
   //
@@ -122,11 +127,11 @@ PDeltaFrameTransf<nn,ndf>::push(VectorND<nn*ndf>&pl, int op)
     // Include leaning column effects (P-Delta)
     const Vector3D Du = linear.getDelta()/linear.getInitialLength();
 
-    pl[0*ndf+1] -= Du[1] * N;
-    pl[1*ndf+1] += Du[1] * N;
+    pl[i*ndf+1] -= Du[1] * N;
+    pl[j*ndf+1] += Du[1] * N;
 
-    pl[0*ndf+2] -= Du[2] * N;
-    pl[1*ndf+2] += Du[2] * N;
+    pl[i*ndf+2] -= Du[2] * N;
+    pl[j*ndf+2] += Du[2] * N;
   }
 
   linear.push(pl, op&~Transform::Adjoint);
@@ -135,46 +140,19 @@ PDeltaFrameTransf<nn,ndf>::push(VectorND<nn*ndf>&pl, int op)
 }
 
 
-// template <int nn, int ndf>
-// int
-// PDeltaFrameTransf<nn,ndf>::push(MatrixND<nn*ndf,nn*ndf>& kl, 
-//                                 const VectorND<nn*ndf> &pl, int op)
-// {
-//   double NoverL = pl[6] / linear.getInitialLength();
 
-//   //
-//   if (op & Transform::Adjoint) {
-//     linear.push(kl, pl, Transform::Adjoint);
-
-//     //
-//     // Include geometric stiffness effects in local system;
-//     //
-//     // Kl += [ ]
-//     kl(1, 1) += NoverL;
-//     kl(2, 2) += NoverL;
-//     kl(7, 7) += NoverL;
-//     kl(8, 8) += NoverL;
-
-//     kl(1, 7) -= NoverL;
-//     kl(7, 1) -= NoverL;
-//     kl(2, 8) -= NoverL;
-//     kl(8, 2) -= NoverL;
-//   }
-
-//   return linear.push(kl, pl, op&~Transform::Adjoint);
-// }
 template <int nn, int ndf>
 int
 PDeltaFrameTransf<nn,ndf>::push(MatrixND<nn*ndf,nn*ndf>& kl,
                                 const VectorND<nn*ndf> &pl,
                                 int op)
 {
-  static_assert(nn == 2, "PDelta equivalence here assumes a two-node frame.");
+  // static_assert(nn == 2, "PDelta equivalence here assumes a two-node frame.");
   static_assert(ndf >= 6, "PDeltaFrameTransf requires at least 6 dofs per node.");
 
   if (op & Transform::Adjoint) {
     constexpr int i  = 0;
-    constexpr int j  = 1;
+    constexpr int j  = nn-1;
 
     // const int ix = i*ndf + 0;
     constexpr int iy = i*ndf + 1;
@@ -196,7 +174,7 @@ PDeltaFrameTransf<nn,ndf>::push(MatrixND<nn*ndf,nn*ndf>& kl,
       dNdu[a] = kl(jx, a);
 
     // Classical geometric stiffness:
-    // (N/L) * (hy hy^T + hz hz^T).
+    //   (N/L) * (hy hy^T + hz hz^T).
     const double NoverL = N / L;
 
     kl(iy, iy) += NoverL;
@@ -248,6 +226,13 @@ PDeltaFrameTransf<nn,ndf>::getNodePosition(int tag)
 
 template <int nn, int ndf>
 Vector3D
+PDeltaFrameTransf<nn,ndf>::getNodeLocation(int tag)
+{
+  return linear.getNodeLocation(tag);
+}
+
+template <int nn, int ndf>
+Vector3D
 PDeltaFrameTransf<nn,ndf>::getNodeRotationLogarithm(int tag)
 {
   return linear.getNodeRotationLogarithm(tag);
@@ -257,11 +242,8 @@ template <int nn, int ndf>
 FrameTransform<nn,ndf> *
 PDeltaFrameTransf<nn,ndf>::getCopy() const
 {
-  Vector3D e1, e2, e3;
-  linear.getLocalAxes(e1, e2, e3);
-
   return new PDeltaFrameTransf(this->getTag(), 
-                               e3, 
+                               vz,
                                linear.getRigidOffsets(),
                                offset_flags,
                                consistent_tangent);

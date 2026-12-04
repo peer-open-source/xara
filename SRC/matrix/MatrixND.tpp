@@ -10,10 +10,10 @@
 //
 #pragma once
 #include "MatrixND.h"
-
 #include "routines/xblas.h"
 #include "routines/cmx.h"
 #include <routines/small_solve.hpp>
+#include <cmath>
 
 
 //  NOTE: Currently MATRIX_BRANCHING is NECCESSARY to avoid undefined behavior
@@ -257,10 +257,11 @@ MatrixND<nr,nc,T>::invert(MatrixND<nr,nc,T> &M) const
   }
 
   // Use Lapack
+  MatrixND<nr, nc, T> work = *this;
+
   M.zero();
   M.addDiagonal(1.0); // Identity matrix 
 
-  MatrixND<nr, nc, T> work = *this;
 
   int pivot_ind[nr];
   int nrhs = nr;
@@ -277,6 +278,8 @@ MatrixND<nr,nc,T>::invert(MatrixND<nr,nc,T> &M) const
 
   if (info != 0)
     status = -std::abs(info);
+  else
+    status = 0;
   return status;
 }
 
@@ -287,7 +290,8 @@ MatrixND<NR,NC,T>::rsolve(const VectorND<NR> &V, VectorND<NR> &res) const noexce
 {
   static_assert(std::is_same_v<T,double>, "Only double storage is supported");
   static_assert(NR == NC);
-  static_assert(NR <= 8, "rsolve only supports matrices of size 6 or smaller");
+  static_assert(NR > 0);
+  static_assert(NR <= 8, "rsolve only supports matrices of size 8 or smaller");
 
   if constexpr (NR == 1) {
     return small_solve<1>(&(*this)(0,0), V.values, res.values);
@@ -340,7 +344,7 @@ MatrixND<NR,NC,T>::solve(const VectorND<NR> &V, VectorND<NR> &res) const noexcep
     int info = 0;
     res = V; // X will be overwritten with the solution
     DGESV(&nr, &nrhs, &work(0,0), &nr, pivot_ind, res.values, &nc, &info);
-    return -abs(info);
+    return -std::abs(info);
   }
 }
 
@@ -373,7 +377,7 @@ MatrixND<NR,NC,T>::solve(const MatrixND<n, n>& M, MatrixND<n, n>& X) const noexc
   int ldb   = NR;               // leading dim of X
   int info  = 0;
 
-  X = M;                               // copy RHS, DGESV overwrites
+  X = M;                        // copy RHS, DGESV overwrites
   DGESV(&n_eq, &nrhs,
         &work(0,0), &lda,
         &ipiv[0],
@@ -722,6 +726,10 @@ MatrixND<nr, nc, T>::addMatrixTransposeProduct(double scale,
     return;
   }
   else {
+    //
+    if (scale == 0.0)
+      this->zero();
+
     double *RESTRICT aijPtr =this->data();
     for (int j=0; j<nc; j++) {
       for (int i=0; i<nr; i++) {
@@ -731,7 +739,7 @@ MatrixND<nr, nc, T>::addMatrixTransposeProduct(double scale,
         for (int k=0; k<nk; k++) {
           sum += *bkiPtr++ * *cjkPtr++;
         }
-        *aijPtr = *aijPtr * scale + sum;
+        *aijPtr = *aijPtr*scale + sum;
         aijPtr++;
       }
     }
@@ -883,9 +891,9 @@ MatrixND<NR,NC,T>::addSpin(const VecT& v) noexcept
 {
   static_assert(NR == 3 && NC == 3, "addSpin requires a 3x3 matrix");
 
-   const double v0 = v[0],
-                v1 = v[1],
-                v2 = v[2];
+  const double v0 = v[0],
+               v1 = v[1],
+               v2 = v[2];
 
   (*this)(0, 0) += 0.0;   (*this)(0, 1) += -v2;     (*this)(0, 2) +=  v1;
   (*this)(1, 0) +=  v2;   (*this)(1, 1) +=  0.0;    (*this)(1, 2) += -v0;
@@ -900,9 +908,10 @@ template<class VecT>
 constexpr MatrixND<NR,NC,T>&
 MatrixND<NR,NC,T>::addSpin(const VecT& v, double mult) noexcept
 {
-   const double v0 = mult*v[0],
-                v1 = mult*v[1],
-                v2 = mult*v[2];
+  static_assert(NR == 3 && NC == 3, "addSpin requires a 3x3 matrix");
+  const double v0 = mult*v[0],
+              v1 = mult*v[1],
+              v2 = mult*v[2];
 
   (*this)(0, 0) += 0.0;   (*this)(0, 1) += -v2;     (*this)(0, 2) +=  v1;
   (*this)(1, 0) +=  v2;   (*this)(1, 1) += 0.00;    (*this)(1, 2) += -v0;
@@ -946,9 +955,9 @@ MatrixND<NR,NC,T>::addSpinAtRow(const VectorND<NR>& V, size_t row_index) noexcep
   double v0 = V(i0);
   double v1 = V(i1);
   double v2 = V(i2);
-                            (*this)(i0, 1) += -v2;     (*this)(i0, 2) +=  v1;
-  (*this)(i1, 0) +=  v2;                               (*this)(i1, 2) += -v0;
-  (*this)(i2, 0) += -v1;    (*this)(i2, 1) +=  v0;                          ;
+                             (*this)(i0, 1u) += -v2;     (*this)(i0, 2u) +=  v1;
+  (*this)(i1, 0u) +=  v2;                                (*this)(i1, 2u) += -v0;
+  (*this)(i2, 0u) += -v1;    (*this)(i2, 1u) +=  v0;                           ;
 }
 
 
@@ -961,12 +970,12 @@ MatrixND<NR,NC,T>::addSpinAtRow(const TVec& V, double mult, size_t vector_index,
   size_t i1 = 1 + matrix_row_index;
   size_t i2 = 2 + matrix_row_index;
   const double v0 = mult * V(vector_index);
-  const double v1 = mult * V(vector_index + 1);
-  const double v2 = mult * V(vector_index + 2);
+  const double v1 = mult * V(vector_index + 1u);
+  const double v2 = mult * V(vector_index + 2u);
 
-                             (*this)(i0, 1) += -v2;    (*this)(i0, 2) += v1;
-  (*this)(i1, 0) +=  v2;                               (*this)(i1, 2) += -v0;
-  (*this)(i2, 0) += -v1;     (*this)(i2, 1) +=  v0;
+                             (*this)(i0, 1u) += -v2;    (*this)(i0, 2u) += v1;
+  (*this)(i1, 0u) +=  v2;                               (*this)(i1, 2u) += -v0;
+  (*this)(i2, 0u) += -v1;    (*this)(i2, 1u) +=  v0;
 }
 
 

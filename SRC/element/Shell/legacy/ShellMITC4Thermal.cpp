@@ -229,34 +229,36 @@ void  ShellMITC4Thermal::setDomain( Domain *theDomain )
   //basis vectors and local coordinates
   computeBasis( ) ;
 
-  if (in != nullptr)
-    this->Element::link(*in);
+  if (theDomain != nullptr)
+    this->Element::link(*theDomain);
 
 }
 
 
 //get the number of external nodes
-int  ShellMITC4Thermal::getNumExternalNodes( ) const
+int
+ShellMITC4Thermal::getNumExternalNodes( ) const
 {
   return 4 ;
 } 
  
 
-//return connected external nodes
-const ID&  ShellMITC4Thermal::getExternalNodes( ) 
+
+const ID& 
+ShellMITC4Thermal::getExternalNodes( ) 
 {
-  return connectedExternalNodes ;
-} 
+  return connectedExternalNodes;
+}
 
 
 Node **
-ShellMITC4Thermal::getNodePtrs(void) 
+ShellMITC4Thermal::getNodePtrs() 
 {
   return nodePointers;
 } 
 
 //return number of dofs
-int  ShellMITC4Thermal::getNumDOF( ) 
+int  ShellMITC4Thermal::getNumDOF() 
 {
   return 24 ;
 }

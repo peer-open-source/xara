@@ -13,6 +13,7 @@
 //
 //===----------------------------------------------------------------------===//
 //
+#include <XCP.h>
 #include <assert.h>
 #include <Matrix.h>
 #include <ID.h>
@@ -26,7 +27,6 @@
 
 #include <Vector3D.h>
 #include <SP_Constraint.h>
-#include <SP_ConstraintIter.h>
 #include <MP_Constraint.h>
 
 #include <LoadPattern.h>
@@ -37,8 +37,10 @@
 
 
 int
-TclCommand_addHomogeneousBC(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
-                            TCL_Char ** const argv)
+XaraCmd_fix(ClientData clientData, 
+            Tcl_Interp *interp,
+            ArgSize argc,
+            TCL_Char ** const argv)
 {
   // fix tag <fixities>
   assert(clientData != nullptr);
@@ -79,8 +81,8 @@ TclCommand_addHomogeneousBC(ClientData clientData, Tcl_Interp *interp, ArgSize a
 
     // add it to the domain
     if (theTclDomain->addSP_Constraint(theSP) == false) {
-      opserr << OpenSees::PromptValueError << "could not add SP_Constraint to domain using fix "
-                "command - node may already be constrained\n";
+      opserr << OpenSees::PromptValueError 
+             << "failed to fix node; node may already be constrained\n";
       delete theSP;
       return TCL_ERROR;
     }
@@ -108,29 +110,32 @@ TclCommand_addHomogeneousBC(ClientData clientData, Tcl_Interp *interp, ArgSize a
              << " - load " << tag;
       opserr << " " << ndf << " fixities\n";
       return TCL_ERROR;
+    } 
 
-    } else {
-      if (i+1 > builder->getNDF()) {
-        opserr << OpenSees::PromptValueError
-               << "dof " << i + 1 << " not allowed with NDF = "
-               << builder->getNDF() << "\n";
-        continue;
-      }
-      if (theFixity != 0) {
-        // create a homogeneous constraint
-        SP_Constraint *theSP = new SP_Constraint(tag, i, 0.0, true, true);
+    if (i+1 > builder->getNDF()) {
+      opserr << OpenSees::PromptValueError
+              << "dof " << i + 1 << " not allowed with NDF = "
+              << builder->getNDF() << "\n";
+      continue;
+    }
+    if (theFixity != 0) {
+      // create a homogeneous constraint
+      SP_Constraint *theSP = new SP_Constraint(tag, i, 0.0, true, true);
 
-        // add it to the domain
-        if (theTclDomain->addSP_Constraint(theSP) == false) {
-          opserr << OpenSees::PromptValueError << "could not add SP_Constraint to domain using fix "
-                    "command - node may already be constrained\n";
-          delete theSP;
+      // add it to the domain
+      if (theTclDomain->addSP_Constraint(theSP) == false) {
+        opserr << OpenSees::PromptValueError 
+               << "could not add SP_Constraint to domain using fix "
+                  "command - node may already be constrained\n";
+        delete theSP;
+
+        if (Xara::CheckPolicy(interp, XCP::XCP0005))
+          continue;
+        else
           return TCL_ERROR;
-
-        } else {
-          Tcl_ListObjAppendElement(interp, list, Tcl_NewDoubleObj(theSP->getTag()));
-        }
       }
+
+      Tcl_ListObjAppendElement(interp, list, Tcl_NewDoubleObj(theSP->getTag()));
     }
   }
 
@@ -141,7 +146,7 @@ TclCommand_addHomogeneousBC(ClientData clientData, Tcl_Interp *interp, ArgSize a
 
 
 int
-TclCommand_addHomogeneousBC_X(ClientData clientData, Tcl_Interp *interp,
+XaraCmd_fixX(ClientData clientData, Tcl_Interp *interp,
                                 ArgSize argc, TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
@@ -196,7 +201,7 @@ TclCommand_addHomogeneousBC_X(ClientData clientData, Tcl_Interp *interp,
 }
 
 int
-TclCommand_addHomogeneousBC_Y(ClientData clientData, Tcl_Interp *interp,
+XaraCmd_fixY(ClientData clientData, Tcl_Interp *interp,
                               ArgSize argc, TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
@@ -223,7 +228,8 @@ TclCommand_addHomogeneousBC_Y(ClientData clientData, Tcl_Interp *interp,
   ID fixity(ndf);
   for (int i=0; i<ndf; ++i) {
     if (Tcl_GetInt(interp, argv[2+i], &fixity(i)) != TCL_OK) {
-      opserr << OpenSees::PromptValueError << "invalid fixity " << i+1 << " - fixY " << yLoc;
+      opserr << OpenSees::PromptValueError 
+             << "invalid fixity " << i+1 << " - fixY " << yLoc;
       opserr << " " << ndf << " fixities\n";
       return TCL_ERROR;
     }
@@ -248,8 +254,8 @@ TclCommand_addHomogeneousBC_Y(ClientData clientData, Tcl_Interp *interp,
 }
 
 int
-TclCommand_addHomogeneousBC_Z(ClientData clientData, Tcl_Interp *interp,
-                              ArgSize argc, TCL_Char ** const argv)
+XaraCmd_fixZ(ClientData clientData, Tcl_Interp *interp,
+              ArgSize argc, TCL_Char ** const argv)
 {
 
   assert(clientData != nullptr);
@@ -287,7 +293,7 @@ TclCommand_addHomogeneousBC_Z(ClientData clientData, Tcl_Interp *interp,
   // what the value user specified to see if node is constrained or not
   double tol = 1.0e-10;
   if (argc >= (4 + ndf)) {
-    if (strcmp(argv[2+ndf],"-tol") == 0)
+    if (strcmp(argv[2+ndf], "-tol") == 0)
       if (Tcl_GetDouble(interp, argv[3+ndf], &tol) != TCL_OK) {
         opserr << OpenSees::PromptValueError 
                << "invalid tol specified - fixZ " << zLoc 
@@ -305,7 +311,7 @@ TclCommand_addHomogeneousBC_Z(ClientData clientData, Tcl_Interp *interp,
 
 int
 TclCommand_addSP(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
-                  TCL_Char ** const argv)
+                 TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
   ModelRegistry* builder = static_cast<ModelRegistry*>(clientData);
@@ -340,7 +346,8 @@ TclCommand_addSP(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
         return TCL_ERROR;
       }
       if (Tcl_GetInt(interp, argv[3], &dofTag) != TCL_OK) {
-        opserr << OpenSees::PromptValueError << "remove sp tag? failed to read dof tag: " << argv[3]
+        opserr << OpenSees::PromptValueError 
+               << "remove sp tag? failed to read dof tag: " << argv[3]
                << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
@@ -433,12 +440,14 @@ TclCommand_addSP(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
   // if load pattern tag has not changed - get the pattern tag from current one
   if (userSpecifiedPattern == false) {
     if (theTclLoadPattern == nullptr) {
-      opserr << OpenSees::PromptValueError << "no current pattern - sp " 
-             << nodeId << " dofID value\n"; 
+      opserr << OpenSees::PromptValueError 
+             << "no current pattern - sp " 
+             << nodeId << " dofID value"
+             << OpenSees::SignalMessageEnd;
       return TCL_ERROR;
-    } else {
-      loadPatternTag = theTclLoadPattern->getTag();
     }
+
+    loadPatternTag = theTclLoadPattern->getTag();
   }
 
   // LoadPattern *thePattern = theTclDomain->getLoadPattern(loadPatternTag);
@@ -457,7 +466,7 @@ TclCommand_addSP(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
 
 int
 TclCommand_addEqualDOF_MP(ClientData clientData, Tcl_Interp *interp,
-                                Tcl_Size argc, TCL_Char ** const argv)
+                                ArgSize argc, TCL_Char ** const argv)
 {
     ModelRegistry *builder = static_cast<ModelRegistry*>(clientData);
     Domain     *theTclDomain   = builder->getDomain();
@@ -529,7 +538,7 @@ TclCommand_addEqualDOF_MP(ClientData clientData, Tcl_Interp *interp,
 
 int
 TclCommand_constrain(ClientData clientData, Tcl_Interp *interp,
-                     Tcl_Size argc, TCL_Char ** const argv)
+                     ArgSize argc, TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
   ModelRegistry *builder = static_cast<ModelRegistry*>(clientData);
@@ -541,7 +550,7 @@ TclCommand_constrain(ClientData clientData, Tcl_Interp *interp,
   // where v is a rotation vector (axis * angle in radians), R = Exp(Hat(v)),
   // and the enforced relation is Uc = R * Ur on the selected DOFs.
 
-  Tcl_Size argi = 1;
+  ArgSize argi = 1;
 
   if (argc < 3) {
     opserr << OpenSees::PromptValueError
@@ -597,7 +606,7 @@ TclCommand_constrain(ClientData clientData, Tcl_Interp *interp,
   bool doRotate = false;
   Vector3D v{}; // rotation vector
 
-  for (Tcl_Size a = argi + 2; a < argc; ++a) {
+  for (ArgSize a = argi + 2; a < argc; ++a) {
     if (strcmp(argv[a], "-rotate") == 0) {
       if (a + 1 >= argc) {
         opserr << OpenSees::PromptValueError
@@ -610,7 +619,7 @@ TclCommand_constrain(ClientData clientData, Tcl_Interp *interp,
         continue; // no rotation
       }
 
-      Tcl_Size nvec = 0;
+      ArgSize nvec = 0;
       const char **vec = nullptr;
       if (Tcl_SplitList(interp, argv[a + 1], &nvec, &vec) != TCL_OK) {
         opserr << OpenSees::PromptValueError
@@ -703,7 +712,7 @@ TclCommand_constrain(ClientData clientData, Tcl_Interp *interp,
 #if 0
 int
 TclCommand_addEqualDOF_MP_Mixed(ClientData clientData, Tcl_Interp *interp,
-                                Tcl_Size argc, TCL_Char ** const argv)
+                                ArgSize argc, TCL_Char ** const argv)
 {
   // Ensure the destructor has not been called
   ModelRegistry *builder = static_cast<ModelRegistry*>(clientData);
@@ -794,7 +803,7 @@ TclCommand_addEqualDOF_MP_Mixed(ClientData clientData, Tcl_Interp *interp,
 
 int
 TclCommand_addImposedMotionSP(ClientData clientData, Tcl_Interp *interp,
-                              Tcl_Size argc, TCL_Char ** const argv)
+                              ArgSize argc, TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
   ModelRegistry *builder = static_cast<ModelRegistry*>(clientData);

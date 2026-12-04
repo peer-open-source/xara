@@ -98,14 +98,8 @@ class BeamColumnJoint3d : public Element
   
   // commit state
   int commitState(void);
-  
-  // revert to last commit
-  int revertToLastCommit(void);        
-  
-  // revert to start
-  int revertToStart();        
-  
-  // determine current strain and set strain in material
+  int revertToLastCommit(void);
+  int revertToStart();
   int update();
   
   //////////////////////// public methods to obtain stiffness, mass, damping and 
@@ -129,11 +123,7 @@ class BeamColumnJoint3d : public Element
   
   // get converged residual with inertia terms
   const Vector &getResistingForceIncInertia(void);            
-  
-  // public methods for element output for parallel and database processing
-  int sendSelf(int commitTag, Channel &theChannel);
-  int recvSelf(int commitTag, Channel &theChannel, 
-	       FEM_ObjectBroker &theBroker);
+
 
   // print out element data
   void Print(OPS_Stream &, int flag) final;    

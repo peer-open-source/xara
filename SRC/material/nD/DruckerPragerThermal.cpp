@@ -278,7 +278,8 @@ void DruckerPragerThermal::initialize()
 }
 
 
-NDMaterial * DruckerPragerThermal::getCopy(const char *type)
+NDMaterial * 
+DruckerPragerThermal::getCopy(const char *type)
 {
 	if (strcmp(type, "PlaneStrain2D") == 0 || strcmp(type, "PlaneStrain") == 0) {
 		DruckerPragerPlaneStrain *clone;
@@ -298,7 +299,7 @@ NDMaterial * DruckerPragerThermal::getCopy(const char *type)
 	}
 }
 
-int DruckerPragerThermal::commitState(void)
+int DruckerPragerThermal::commitState()
 {
 	mEpsilon_n_p = mEpsilon_n1_p;
 	mAlpha1_n = mAlpha1_n1;

@@ -17,11 +17,8 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-#pragma once
-// $Revision: 1.3 $
-// $Date: 2007-06-08 00:38:39 $
-// $Source: /usr/local/cvs/OpenSees/SRC/material/uniaxial/Concrete02.h,v $
-                                                                      
+//
+//
 // Written: fmk
 // Created: 03/06
 //
@@ -35,7 +32,7 @@
 ! by D. Sze and Filip C. Filippou in 1994
 -----------------------------------------------------------------------*/
 
-
+#pragma once
 #include <UniaxialMaterial.h>
 
 class Concrete02 : public UniaxialMaterial
@@ -57,14 +54,11 @@ class Concrete02 : public UniaxialMaterial
     double getStrain();      
     double getStress();
     double getTangent();
-    
+
     int commitState();
     int revertToLastCommit();    
     int revertToStart();        
-    
-    int sendSelf(int commitTag, Channel &);  
-    int recvSelf(int commitTag, Channel &, FEM_ObjectBroker &);    
-    
+  
     void Print(OPS_Stream &s, int flag);
 
     int getVariable(const char *variable, Information &);

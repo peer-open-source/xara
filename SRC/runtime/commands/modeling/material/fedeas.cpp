@@ -22,7 +22,7 @@
 #include <ArgumentTracker.h>
 #include <string.h>
 
-#ifdef _MSC_VER
+#if defined(_MSC_VER) && !defined(strcasecmp)
 #  define strcasecmp _stricmp
 #else
 #  include <strings.h>
@@ -32,17 +32,20 @@
 #include <Steel01Thermal.h>
 #include <Steel2.h>
 #include <Steel02.h>
+#include <SteelGPF.h>
 #include <Steel02Thermal.h>
 
 #include <Concrete01.h>
 #include <Concrete02.h>
 #include <Concrete04.h>
 
+using namespace Xara;
+
 
 template <typename Positions>
 static int
 FedeasConcrParse(ClientData clientData, Tcl_Interp *interp,
-                  int argc, TCL_Char ** const argv)
+                  ArgSize argc, TCL_Char ** const argv)
 {
 
   ModelRegistry *builder = static_cast<ModelRegistry *>(clientData);
@@ -52,14 +55,16 @@ FedeasConcrParse(ClientData clientData, Tcl_Interp *interp,
 
 
   int tag;
-  // Piecewise
-  double fpc, epsc0, fpcu, epscu;
+  // Piecewise, Todeschini
+  double fpc, epsc0, fpcu=0.0, epscu=0.0;
   // Popovics/Mander (Concrete04)
   double Ec = 0.0;
   //
   double rat=0.1, ft=0, Ets=0;
-  // double beta =0.1, epstu = 0.0;
   double density = 0.0;
+  // Concrete04
+  double beta = 0.1;
+  double epstu = 0.0;
 
   if (Tcl_GetInt(interp, argv[2], &tag) != TCL_OK) {
     opserr << "WARNING invalid uniaxialMaterial tag\n";
@@ -75,7 +80,7 @@ FedeasConcrParse(ClientData clientData, Tcl_Interp *interp,
                << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &fpc) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &fpc) != TCL_OK) {
         opserr << OpenSees::PromptValueError
                << "Invalid value for option " << argv[i-1] 
                << ": " << argv[i]
@@ -94,7 +99,7 @@ FedeasConcrParse(ClientData clientData, Tcl_Interp *interp,
                << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &epsc0) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &epsc0) != TCL_OK) {
         opserr << OpenSees::PromptValueError
                << "Invalid value for option " << argv[i-1] 
                << ": " << argv[i]
@@ -110,7 +115,7 @@ FedeasConcrParse(ClientData clientData, Tcl_Interp *interp,
                << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &fpcu) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &fpcu) != TCL_OK) {
         opserr << OpenSees::PromptValueError
                << "Invalid value for option " << argv[i-1] 
                << ": " << argv[i]
@@ -126,7 +131,7 @@ FedeasConcrParse(ClientData clientData, Tcl_Interp *interp,
                << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &epscu) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &epscu) != TCL_OK) {
         opserr << OpenSees::PromptValueError
                << "Invalid value for option " << argv[i-1] 
                << ": " << argv[i]
@@ -135,14 +140,14 @@ FedeasConcrParse(ClientData clientData, Tcl_Interp *interp,
       }
       tracker.consume(Positions::epscu);
     }
-    else if (strcasecmp(argv[i], "-ft") == 0) {
+    else if (strcasecmp(argv[i], "-Ft") == 0) {
       if (++i >= argc) {
         opserr << OpenSees::PromptValueError
                << "Missing value for option " << argv[i-1] 
                << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &ft) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &ft) != TCL_OK) {
         opserr << OpenSees::PromptValueError
                << "Invalid value for option " << argv[i-1] 
                << ": " << argv[i]
@@ -151,14 +156,14 @@ FedeasConcrParse(ClientData clientData, Tcl_Interp *interp,
       }
       tracker.consume(Positions::ft);
     }
-    else if (strcmp(argv[i], "-Ec") == 0) {
+    else if ((strcmp(argv[i], "-Ec") == 0) || (strcmp(argv[i], "-E") == 0)) {
       if (++i >= argc) {
         opserr << OpenSees::PromptValueError
                << "Missing value for option " << argv[i-1] 
                << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &Ec) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &Ec) != TCL_OK) {
         opserr << OpenSees::PromptValueError
                << "Invalid value for option " << argv[i-1] 
                << ": " << argv[i]
@@ -174,7 +179,7 @@ FedeasConcrParse(ClientData clientData, Tcl_Interp *interp,
                << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &Ets) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &Ets) != TCL_OK) {
         opserr << "Invalid value for option " << argv[i-1] << "\n";
         return TCL_ERROR;
       }
@@ -187,7 +192,7 @@ FedeasConcrParse(ClientData clientData, Tcl_Interp *interp,
                << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &rat) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &rat) != TCL_OK) {
         opserr << "Invalid value for option " << argv[i-1] << "\n";
         return TCL_ERROR;
       }
@@ -200,12 +205,38 @@ FedeasConcrParse(ClientData clientData, Tcl_Interp *interp,
                << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &density) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &density) != TCL_OK) {
         opserr << OpenSees::PromptValueError
                << "Invalid value for option " << argv[i-1] 
                << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
+    }
+    else if (strcmp(argv[i], "-beta") == 0) {
+      if (++i >= argc) {
+        opserr << OpenSees::PromptValueError
+               << "Missing value for option " << argv[i-1] 
+               << OpenSees::SignalMessageEnd;
+        return TCL_ERROR;
+      }
+      if (ReadFloat(interp, argv[i], &beta) != TCL_OK) {
+        opserr << "Invalid value for option " << argv[i-1] << "\n";
+        return TCL_ERROR;
+      }
+      tracker.consume(Positions::beta);
+    }
+    else if (strcmp(argv[i], "-epstu") == 0) {
+      if (++i >= argc) {
+        opserr << OpenSees::PromptValueError
+               << "Missing value for option " << argv[i-1] 
+               << OpenSees::SignalMessageEnd;
+        return TCL_ERROR;
+      }
+      if (ReadFloat(interp, argv[i], &epstu) != TCL_OK) {
+        opserr << "Invalid value for option " << argv[i-1] << "\n";
+        return TCL_ERROR;
+      }
+      tracker.consume(Positions::epstu);
     }
     else 
       positional.insert(i);
@@ -226,14 +257,14 @@ FedeasConcrParse(ClientData clientData, Tcl_Interp *interp,
         break;
       
       case Positions::fpc:
-        if (Tcl_GetDouble(interp, argv[i], &fpc) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &fpc) != TCL_OK) {
           opserr << "Invalid value for Fc " << argv[i] << "\n";
           return TCL_ERROR;
         }
         tracker.consume(Positions::fpc);
         break;
       case Positions::epsc0:
-        if (Tcl_GetDouble(interp, argv[i], &epsc0) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &epsc0) != TCL_OK) {
           opserr << OpenSees::PromptValueError
                  << "Invalid value for ec0 " << argv[i] << OpenSees::SignalMessageEnd;
           return TCL_ERROR;
@@ -241,7 +272,7 @@ FedeasConcrParse(ClientData clientData, Tcl_Interp *interp,
         tracker.consume(Positions::epsc0);
         break;
       case Positions::fpcu:
-        if (Tcl_GetDouble(interp, argv[i], &fpcu) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &fpcu) != TCL_OK) {
           opserr << OpenSees::PromptValueError
                  << "Invalid value for Fcu " << argv[i] << OpenSees::SignalMessageEnd;
           return TCL_ERROR;
@@ -249,7 +280,7 @@ FedeasConcrParse(ClientData clientData, Tcl_Interp *interp,
         tracker.consume(Positions::fpcu);
         break;
       case Positions::epscu:
-        if (Tcl_GetDouble(interp, argv[i], &epscu) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &epscu) != TCL_OK) {
           opserr << OpenSees::PromptValueError
                  << "Invalid value for ecu " << argv[i] << OpenSees::SignalMessageEnd;
           return TCL_ERROR;
@@ -257,7 +288,7 @@ FedeasConcrParse(ClientData clientData, Tcl_Interp *interp,
         tracker.consume(Positions::epscu);
         break;
       case Positions::rat:
-        if (Tcl_GetDouble(interp, argv[i], &rat) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &rat) != TCL_OK) {
           opserr << OpenSees::PromptValueError
                  << "Invalid value for option " << argv[i] << OpenSees::SignalMessageEnd;
           return TCL_ERROR;
@@ -265,7 +296,7 @@ FedeasConcrParse(ClientData clientData, Tcl_Interp *interp,
         tracker.consume(Positions::rat);
         break;
       case Positions::ft:
-        if (Tcl_GetDouble(interp, argv[i], &ft) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &ft) != TCL_OK) {
           opserr << OpenSees::PromptValueError
                  << "Invalid value for option " << argv[i] << OpenSees::SignalMessageEnd;
           return TCL_ERROR;
@@ -273,7 +304,7 @@ FedeasConcrParse(ClientData clientData, Tcl_Interp *interp,
         tracker.consume(Positions::ft);
         break;
       case Positions::Ets:
-        if (Tcl_GetDouble(interp, argv[i], &Ets) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &Ets) != TCL_OK) {
           opserr << OpenSees::PromptValueError
                  << "Invalid value for option " << argv[i] << OpenSees::SignalMessageEnd;
           return TCL_ERROR;
@@ -282,12 +313,35 @@ FedeasConcrParse(ClientData clientData, Tcl_Interp *interp,
         break;
       
       case Positions::Ec:
-        if (Tcl_GetDouble(interp, argv[i], &Ec) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &Ec) != TCL_OK) {
           opserr << OpenSees::PromptValueError
                  << "Invalid value for option " << argv[i] << OpenSees::SignalMessageEnd;
           return TCL_ERROR;
         }
         tracker.consume(Positions::Ec);
+        break;
+
+      // Concrete04
+      case Positions::beta:
+        if (ReadFloat(interp, argv[i], &beta) != TCL_OK) {
+          opserr << OpenSees::PromptValueError
+                 << "Invalid value for beta " 
+                 << argv[i] 
+                 << OpenSees::SignalMessageEnd;
+          return TCL_ERROR;
+        }
+        tracker.consume(Positions::beta);
+        break;
+
+      case Positions::epstu:
+        if (ReadFloat(interp, argv[i], &epstu) != TCL_OK) {
+          opserr << OpenSees::PromptValueError
+                 << "Invalid value for epstu " 
+                 << argv[i] 
+                 << OpenSees::SignalMessageEnd;
+          return TCL_ERROR;
+        }
+        tracker.consume(Positions::epstu);
         break;
 
       case Positions::EndRequired:
@@ -336,7 +390,7 @@ FedeasConcrParse(ClientData clientData, Tcl_Interp *interp,
 
       tracker.consume(tracker.current());
     }
-    opserr << "\n";
+    opserr << OpenSees::SignalMessageEnd;
     return TCL_ERROR;
   }
 
@@ -360,12 +414,10 @@ FedeasConcrParse(ClientData clientData, Tcl_Interp *interp,
 
   else if ((strcmp(argv[1], "concr2") == 0) ||
            (strcasecmp(argv[1], "Concrete02") == 0)) {
-    theMaterial =
-        new Concrete02(tag, fpc, epsc0, fpcu, epscu, rat, ft, Ets, density);
+    theMaterial = new Concrete02(tag, fpc, epsc0, fpcu, epscu, rat, ft, Ets, density);
   }
   else if ((strcasecmp(argv[1], "Concrete04") == 0)) {
-    theMaterial =
-        new Concrete04(tag, fpc, epsc0, epscu, Ec);
+    theMaterial = new Concrete04(tag, fpc, epsc0, epscu, Ec, fpcu, ft, epstu, beta, density);
   }
 
   if (theMaterial == nullptr)
@@ -378,7 +430,7 @@ FedeasConcrParse(ClientData clientData, Tcl_Interp *interp,
 template <typename Positions>
 static int
 FedeasSteelParse(ClientData clientData, Tcl_Interp *interp,
-                                  int argc, TCL_Char ** const argv)
+                  ArgSize argc, TCL_Char ** const argv)
 {
   ModelRegistry *builder = static_cast<ModelRegistry *>(clientData);
 
@@ -402,6 +454,8 @@ FedeasSteelParse(ClientData clientData, Tcl_Interp *interp,
     a2 = 55.0;
     a4 = 55.0;
   }
+
+  SteelGPF::Hardening HM = SteelGPF::Hardening::Filippou83;
   
   double sigini = 0.0, density = 0.0;
 
@@ -412,7 +466,7 @@ FedeasSteelParse(ClientData clientData, Tcl_Interp *interp,
         opserr << "Missing value for option " << argv[i-1] << "\n";
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &fy) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &fy) != TCL_OK) {
         opserr << "Invalid value for option " << argv[i-1] << "\n";
         return TCL_ERROR;
       }
@@ -423,7 +477,7 @@ FedeasSteelParse(ClientData clientData, Tcl_Interp *interp,
         opserr << "Missing value for option " << argv[i-1] << "\n";
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &E) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &E) != TCL_OK) {
         opserr << "Invalid value for option " << argv[i-1] << "\n";
         return TCL_ERROR;
       }
@@ -434,7 +488,7 @@ FedeasSteelParse(ClientData clientData, Tcl_Interp *interp,
         opserr << "Missing value for option " << argv[i-1] << "\n";
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &b) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &b) != TCL_OK) {
         opserr << "Invalid value for option " << argv[i-1] << "\n";
         return TCL_ERROR;
       }
@@ -445,7 +499,7 @@ FedeasSteelParse(ClientData clientData, Tcl_Interp *interp,
         opserr << "Missing value for option " << argv[i-1] << "\n";
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &R0) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &R0) != TCL_OK) {
         opserr << "Invalid value for option " << argv[i-1] << "\n";
         return TCL_ERROR;
       }
@@ -456,7 +510,7 @@ FedeasSteelParse(ClientData clientData, Tcl_Interp *interp,
         opserr << "Missing value for option " << argv[i-1] << "\n";
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &cR1) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &cR1) != TCL_OK) {
         opserr << "Invalid value for option " << argv[i-1] << "\n";
         return TCL_ERROR;
       }
@@ -467,7 +521,7 @@ FedeasSteelParse(ClientData clientData, Tcl_Interp *interp,
         opserr << "Missing value for option " << argv[i-1] << "\n";
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &cR2) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &cR2) != TCL_OK) {
         opserr << "Invalid value for option " << argv[i-1] << "\n";
         return TCL_ERROR;
       }
@@ -478,7 +532,7 @@ FedeasSteelParse(ClientData clientData, Tcl_Interp *interp,
         opserr << "Missing value for option " << argv[i-1] << "\n";
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &a1) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &a1) != TCL_OK) {
         opserr << "Invalid value for option " << argv[i-1] << "\n";
         return TCL_ERROR;
       }
@@ -489,7 +543,7 @@ FedeasSteelParse(ClientData clientData, Tcl_Interp *interp,
         opserr << "Missing value for option " << argv[i-1] << "\n";
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &a2) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &a2) != TCL_OK) {
         opserr << "Invalid value for option " << argv[i-1] << "\n";
         return TCL_ERROR;
       }
@@ -500,7 +554,7 @@ FedeasSteelParse(ClientData clientData, Tcl_Interp *interp,
         opserr << "Missing value for option " << argv[i-1] << "\n";
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &a3) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &a3) != TCL_OK) {
         opserr << "Invalid value for option " << argv[i-1] << "\n";
         return TCL_ERROR;
       }
@@ -513,7 +567,7 @@ FedeasSteelParse(ClientData clientData, Tcl_Interp *interp,
                << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &a4) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &a4) != TCL_OK) {
         opserr << OpenSees::PromptValueError
                << "Invalid value for option " << argv[i-1] 
                << ": " << argv[i]
@@ -529,7 +583,7 @@ FedeasSteelParse(ClientData clientData, Tcl_Interp *interp,
                << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &sigini) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &sigini) != TCL_OK) {
         opserr << OpenSees::PromptValueError
                << "Invalid value for option " << argv[i-1] 
                << ": " << argv[i]
@@ -545,7 +599,26 @@ FedeasSteelParse(ClientData clientData, Tcl_Interp *interp,
                << OpenSees::SignalMessageEnd;
         return TCL_ERROR;
       }
-      if (Tcl_GetDouble(interp, argv[i], &density) != TCL_OK) {
+      if (ReadFloat(interp, argv[i], &density) != TCL_OK) {
+        opserr << OpenSees::PromptValueError
+               << "Invalid value for option " << argv[i-1] 
+               << ": " << argv[i]
+               << OpenSees::SignalMessageEnd;
+        return TCL_ERROR;
+      }
+    }
+    else if (strcmp(argv[i], "-hardening") == 0) {
+      if (++i >= argc) {
+        opserr << OpenSees::PromptValueError
+               << "Missing value for option " << argv[i-1] 
+               << OpenSees::SignalMessageEnd;
+        return TCL_ERROR;
+      }
+      if (strcmp(argv[i], "Filippou83") == 0) {
+        HM = SteelGPF::Hardening::Filippou83;
+      } else if (strcmp(argv[i], "PowerRange") == 0) {
+        HM = SteelGPF::Hardening::PowerRange;
+      } else {
         opserr << OpenSees::PromptValueError
                << "Invalid value for option " << argv[i-1] 
                << ": " << argv[i]
@@ -574,77 +647,77 @@ FedeasSteelParse(ClientData clientData, Tcl_Interp *interp,
         tracker.increment();
         break;
       case Positions::fy :
-        if (Tcl_GetDouble(interp, argv[i], &fy) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &fy) != TCL_OK) {
           opserr << OpenSees::PromptValueError << "invalid Fy.\n";
           return TCL_ERROR;
         }
         tracker.increment();
         break;
       case Positions::E:
-        if (Tcl_GetDouble(interp, argv[i], &E) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &E) != TCL_OK) {
           opserr << OpenSees::PromptValueError << "invalid E.\n";
           return TCL_ERROR;
         }
         tracker.increment();
         break;
       case Positions::b:
-        if (Tcl_GetDouble(interp, argv[i], &b) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &b) != TCL_OK) {
           opserr << OpenSees::PromptValueError << "invalid b.\n";
           return TCL_ERROR;
         }
         tracker.increment();
         break;
       case Positions::R0:
-        if (Tcl_GetDouble(interp, argv[i], &R0) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &R0) != TCL_OK) {
           opserr << OpenSees::PromptValueError << "invalid R0.\n";
           return TCL_ERROR;
         }
         tracker.increment();
         break;
       case Positions::cR1:
-        if (Tcl_GetDouble(interp, argv[i], &cR1) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &cR1) != TCL_OK) {
           opserr << OpenSees::PromptValueError << "invalid cR1.\n";
           return TCL_ERROR;
         }
         tracker.increment();
         break;
       case Positions::cR2:
-        if (Tcl_GetDouble(interp, argv[i], &cR2) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &cR2) != TCL_OK) {
           opserr << OpenSees::PromptValueError << "invalid cR2.\n";
           return TCL_ERROR;
         }
         tracker.increment();
         break;
       case Positions::a1:
-        if (Tcl_GetDouble(interp, argv[i], &a1) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &a1) != TCL_OK) {
           opserr << OpenSees::PromptValueError << "invalid a1.\n";
           return TCL_ERROR;
         }
         tracker.increment();
         break;
       case Positions::a2:
-        if (Tcl_GetDouble(interp, argv[i], &a2) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &a2) != TCL_OK) {
           opserr << OpenSees::PromptValueError << "invalid a2.\n";
           return TCL_ERROR;
         }
         tracker.increment();
         break;
       case Positions::a3:
-        if (Tcl_GetDouble(interp, argv[i], &a3) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &a3) != TCL_OK) {
           opserr << OpenSees::PromptValueError << "invalid a3.\n";
           return TCL_ERROR;
         }
         tracker.increment();
         break;
       case Positions::a4:
-        if (Tcl_GetDouble(interp, argv[i], &a4) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &a4) != TCL_OK) {
           opserr << OpenSees::PromptValueError << "invalid a4.\n";
           return TCL_ERROR;
         }
         tracker.increment();
         break;
       case Positions::sig0:
-        if (Tcl_GetDouble(interp, argv[i], &sigini) != TCL_OK) {
+        if (ReadFloat(interp, argv[i], &sigini) != TCL_OK) {
           opserr << OpenSees::PromptValueError << "invalid sig0.\n";
           return TCL_ERROR;
         }
@@ -743,8 +816,11 @@ FedeasSteelParse(ClientData clientData, Tcl_Interp *interp,
                               a1, a2, a3, a4, 
                               sigini, density);
   }
+  else if ((strcasecmp(argv[1], "SteelGPF") == 0)) {
+    theMaterial = new SteelGPF(tag, fy, E, b, R0, cR1, cR2, a1, a2, a3, a4, HM, sigini, density);
+  }
 
-  else if ((strcmp(argv[1], "Steel02Thermal") == 0)) {
+  else if ((strcasecmp(argv[1], "Steel02Thermal") == 0)) {
     theMaterial = new Steel02Thermal(tag, fy, E, b, R0, cR1, cR2);
   }
 
@@ -756,9 +832,13 @@ FedeasSteelParse(ClientData clientData, Tcl_Interp *interp,
 
 
 int
-TclCommand_newFedeasSteel(ClientData clientData, Tcl_Interp *interp,
-                          int argc, TCL_Char ** const argv)
+XaraMatCmd_newFedeasSteel(ClientData clientData, Tcl_Interp *interp,
+                          ArgSize argc, TCL_Char ** const argv)
 {
+  // 
+  // uniaxialMaterial Steel03  tag? Fy? E0? b? r? cR1 cR2?  <a1? a2? a3? a4?>
+  // uniaxialMaterial SteelMPF tag? sigyieldp? sigyieldn? E0? bp? bn? R0? cR1? cR2? <a1? a2? a3? a4?>
+  // uniaxialMaterial SteelMP tag? fy? E0? b? <coeffR1?  coeffR2? a1? a2?>
 
   if (strcmp(argv[1], "Steel01") == 0 ||
       strcmp(argv[1], "Steel01Thermal") == 0 ||
@@ -776,10 +856,11 @@ TclCommand_newFedeasSteel(ClientData clientData, Tcl_Interp *interp,
   }
 
   else if ((strcasecmp(argv[1], "Steel02") == 0) || 
-           (strcmp(argv[1], "Steel2") == 0) || 
-           (strcmp(argv[1], "Steel03") == 0) || 
-           (strcmp(argv[1], "Steel02Thermal") == 0) || 
-           (strcmp(argv[1], "SteelMP") == 0)
+           (strcmp(argv[1],    "Steel2") == 0) || 
+           (strcmp(argv[1],    "Steel03") == 0) || 
+           (strcmp(argv[1],    "Steel02Thermal") == 0) || 
+           (strcmp(argv[1],    "SteelMP") == 0) ||
+           (strcmp(argv[1],    "SteelGPF") == 0)
   ) {
     
     // uniaxialMaterial Steel02 $tag $Fy $E $b $R0 $cR1 $cR2 <$a1 $a2 $a3 $a4 $sigInit>
@@ -799,7 +880,7 @@ TclCommand_newFedeasSteel(ClientData clientData, Tcl_Interp *interp,
 
 int
 TclCommand_newFedeasConcrete(ClientData clientData, Tcl_Interp *interp,
-                          int argc, TCL_Char ** const argv)
+                             ArgSize argc, TCL_Char ** const argv)
 {
 
   if (strcasecmp(argv[1], "Concrete01") == 0 ||
@@ -811,7 +892,7 @@ TclCommand_newFedeasConcrete(ClientData clientData, Tcl_Interp *interp,
         fpc, epsc0, fpcu, epscu,  
       EndRequired, 
       End,
-        rat, ft, Ets, Ec
+        rat, ft, Ets, Ec, beta, epstu
     };
 
     return FedeasConcrParse<Positions>(clientData, interp, argc, argv);
@@ -829,7 +910,7 @@ TclCommand_newFedeasConcrete(ClientData clientData, Tcl_Interp *interp,
       EndRequired,
         rat, ft, Ets, 
       End,
-        Ec
+        Ec, beta, epstu
     };
     return FedeasConcrParse<Positions>(clientData, interp, argc, argv);
   }
@@ -841,581 +922,12 @@ TclCommand_newFedeasConcrete(ClientData clientData, Tcl_Interp *interp,
       Tag,
         fpc, epsc0, epscu, Ec,
       EndRequired,
-        ft, Ets, 
+        ft, epstu, beta,
       End,
-        fpcu, rat
+        fpcu, rat, Ets
     };
     return FedeasConcrParse<Positions>(clientData, interp, argc, argv);
   }
   return TCL_ERROR;
 }
 
-
-
-
-#if 0
-
-
-int
-TclBasicBuilder_addUniaxialConcrete(ClientData clientData, Tcl_Interp *interp,
-                                  int argc, TCL_Char ** const argv)
-{
-
-  ModelRegistry *builder = static_cast<ModelRegistry *>(clientData);
-
-  if (argc < 3) {
-    opserr << "WARNING insufficient number of arguments\n";
-    return TCL_ERROR;
-  }
-
-  // enum Positions {
-  //   E, End
-  // };
-
-
-  UniaxialMaterial *theMaterial = nullptr;
-
-  double fpc, epsc0, fpcu, epscu;
-  double rat, ft, Ets;
-  int tag;
-
-  if (Tcl_GetInt(interp, argv[2], &tag) != TCL_OK) {
-    opserr << "WARNING invalid uniaxialMaterial tag\n";
-    return TCL_ERROR;
-  }
-
-  if (strcmp(argv[1], "Concrete1") == 0 ||
-      strcmp(argv[1], "concrete01") == 0) {
-
-    if (argc < 7) {
-      opserr << "WARNING invalid number of arguments\n";
-      opserr
-          << "Want: uniaxialMaterial Concrete01 tag? fpc? epsc0? fpcu? epscu?"
-          << "\n";
-      return TCL_ERROR;
-    }
-
-    if (Tcl_GetDouble(interp, argv[3], &fpc) != TCL_OK) {
-      opserr << "WARNING invalid fpc\n";
-      return TCL_ERROR;
-    }
-    if (Tcl_GetDouble(interp, argv[4], &epsc0) != TCL_OK) {
-      opserr << "WARNING invalid epsc0\n";
-      return TCL_ERROR;
-    }
-    if (Tcl_GetDouble(interp, argv[5], &fpcu) != TCL_OK) {
-      opserr << "WARNING invalid fpcu\n";
-      return TCL_ERROR;
-    }
-    if (Tcl_GetDouble(interp, argv[6], &epscu) != TCL_OK) {
-      opserr << "WARNING invalid epscu\n";
-      return TCL_ERROR;
-    }
-
-    theMaterial = new Concrete01(tag, fpc, epsc0, fpcu, epscu);
-  }
-
-  else if (strcmp(argv[1], "concr2") == 0) {
-    if (argc < 10) {
-      opserr << "WARNING invalid number of arguments\n";
-      opserr << "Want: uniaxialMaterial Concrete02 tag? fpc? epsc0? fpcu? epscu? rat? ft? Ets?"
-             << "\n";
-      return TCL_ERROR;
-    }
-
-    if (Tcl_GetDouble(interp, argv[3], &fpc) != TCL_OK) {
-      opserr << "WARNING invalid fpc\n";
-      return TCL_ERROR;
-    }
-    if (Tcl_GetDouble(interp, argv[4], &epsc0) != TCL_OK) {
-      opserr << "WARNING invalid epsc0\n";
-      return TCL_ERROR;
-    }
-    if (Tcl_GetDouble(interp, argv[5], &fpcu) != TCL_OK) {
-      opserr << "WARNING invalid fpcu\n";
-      return TCL_ERROR;
-    }
-    if (Tcl_GetDouble(interp, argv[6], &epscu) != TCL_OK) {
-      opserr << "WARNING invalid epscu\n";
-      return TCL_ERROR;
-    }
-    if (Tcl_GetDouble(interp, argv[7], &rat) != TCL_OK) {
-      opserr << "WARNING invalid rat\n";
-      return TCL_ERROR;
-    }
-    if (Tcl_GetDouble(interp, argv[8], &ft) != TCL_OK) {
-      opserr << "WARNING invalid Ft\n";
-      return TCL_ERROR;
-    }
-    if (Tcl_GetDouble(interp, argv[9], &Ets) != TCL_OK) {
-      opserr << "WARNING invalid Ets\n";
-      return TCL_ERROR;
-    }
-
-    theMaterial =
-        new Concrete02(tag, fpc, epsc0, fpcu, epscu, rat, ft, Ets);
-  }
-
-  return builder->addTaggedObject<UniaxialMaterial>(*theMaterial);
-}
-
-
-
-#include <FedeasHardeningMaterial.h>
-#include <FedeasBond1Material.h>
-#include <FedeasBond2Material.h>
-#include <FedeasConcr3Material.h>
-#include <FedeasHyster1Material.h>
-#include <FedeasHyster2Material.h>
-#include <PlasticDamageMaterial.h>
-int
-Cmd(ClientData clientData, Tcl_Interp *interp,
-    int argc, TCL_Char ** const argv)
-  {
-  if (strcmp(argv[1], "Hardening1") == 0 ||
-  strcmp(argv[1], "Hardening01") == 0) {
-  if (argc < 7) {
-  opserr << "WARNING invalid number of arguments\n";
-  opserr << "Want: uniaxialMaterial Hardening01 tag? E? sigY? Hiso? Hkin?"
-        << "\n";
-  return TCL_ERROR;
-  }
-
-  double E, sigY, Hiso, Hkin;
-
-  if (Tcl_GetDouble(interp, argv[3], &E) != TCL_OK) {
-  opserr << "WARNING invalid E\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[4], &sigY) != TCL_OK) {
-  opserr << "WARNING invalid sigY\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[5], &Hiso) != TCL_OK) {
-  opserr << "WARNING invalid Hiso\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[6], &Hkin) != TCL_OK) {
-  opserr << "WARNING invalid Hkin\n";
-  return TCL_ERROR;
-  }
-
-  theMaterial = new FedeasHardeningMaterial(tag, E, sigY, Hiso, Hkin);
-  }
-
-  else if (strcmp(argv[1], "Bond1") == 0 || strcmp(argv[1], "Bond01") == 0) {
-  if (argc < 15) {
-  opserr << "WARNING invalid number of arguments\n";
-  opserr << "Want: uniaxialMaterial Bond01 tag? u1p? q1p? u2p? u3p? q3p? "
-            "u1n? q1n? u2n? u3n? q3n? s0? bb?"
-        << "\n";
-  return TCL_ERROR;
-  }
-
-  double u1p, q1p, u2p, u3p, q3p;
-  double u1n, q1n, u2n, u3n, q3n;
-  double s0, bb;
-
-  if (Tcl_GetDouble(interp, argv[3], &u1p) != TCL_OK) {
-  opserr << "WARNING invalid u1p\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[4], &q1p) != TCL_OK) {
-  opserr << "WARNING invalid q1p\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[5], &u2p) != TCL_OK) {
-  opserr << "WARNING invalid u2p\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[6], &u3p) != TCL_OK) {
-  opserr << "WARNING invalid u3p\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[7], &q3p) != TCL_OK) {
-  opserr << "WARNING invalid q3p\n";
-  return TCL_ERROR;
-  }
-
-  if (Tcl_GetDouble(interp, argv[8], &u1n) != TCL_OK) {
-  opserr << "WARNING invalid u1n\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[9], &q1n) != TCL_OK) {
-  opserr << "WARNING invalid q1n\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[10], &u2n) != TCL_OK) {
-  opserr << "WARNING invalid u2n\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[11], &u3n) != TCL_OK) {
-  opserr << "WARNING invalid u3n\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[12], &q3n) != TCL_OK) {
-  opserr << "WARNING invalid q3n\n";
-  return TCL_ERROR;
-  }
-
-  if (Tcl_GetDouble(interp, argv[13], &s0) != TCL_OK) {
-  opserr << "WARNING invalid s0\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[14], &bb) != TCL_OK) {
-  opserr << "WARNING invalid bb\n";
-  return TCL_ERROR;
-  }
-
-  theMaterial = new FedeasBond1Material(tag, u1p, q1p, u2p, u3p, q3p, u1n,
-                                      q1n, u2n, u3n, q3n, s0, bb);
-  }
-
-  else if (strcmp(argv[1], "Bond2") == 0 || strcmp(argv[1], "Bond02") == 0) {
-  if (argc < 17) {
-
-  opserr << "WARNING invalid number of arguments\n";
-  opserr << "Want: uniaxialMaterial Bond02 tag? u1p? q1p? u2p? u3p? q3p? "
-            "u1n? q1n? u2n? u3n? q3n? s0? bb? alp? aln?"
-        << "\n";
-  return TCL_ERROR;
-  }
-
-  double u1p, q1p, u2p, u3p, q3p;
-  double u1n, q1n, u2n, u3n, q3n;
-  double s0, bb, alp, aln;
-
-  if (Tcl_GetDouble(interp, argv[3], &u1p) != TCL_OK) {
-  opserr << "WARNING invalid u1p\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[4], &q1p) != TCL_OK) {
-  opserr << "WARNING invalid q1p\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[5], &u2p) != TCL_OK) {
-  opserr << "WARNING invalid u2p\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[6], &u3p) != TCL_OK) {
-  opserr << "WARNING invalid u3p\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[7], &q3p) != TCL_OK) {
-  opserr << "WARNING invalid q3p\n";
-  return TCL_ERROR;
-  }
-
-  if (Tcl_GetDouble(interp, argv[8], &u1n) != TCL_OK) {
-  opserr << "WARNING invalid u1n\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[9], &q1n) != TCL_OK) {
-  opserr << "WARNING invalid q1n\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[10], &u2n) != TCL_OK) {
-  opserr << "WARNING invalid u2n\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[11], &u3n) != TCL_OK) {
-  opserr << "WARNING invalid u3n\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[12], &q3n) != TCL_OK) {
-  opserr << "WARNING invalid q3n\n";
-  return TCL_ERROR;
-  }
-
-  if (Tcl_GetDouble(interp, argv[13], &s0) != TCL_OK) {
-  opserr << "WARNING invalid s0\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[14], &bb) != TCL_OK) {
-  opserr << "WARNING invalid bb\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[15], &alp) != TCL_OK) {
-  opserr << "WARNING invalid alp\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[16], &aln) != TCL_OK) {
-  opserr << "WARNING invalid aln\n";
-  return TCL_ERROR;
-  }
-
-  theMaterial = new FedeasBond2Material(tag, u1p, q1p, u2p, u3p, q3p, u1n,
-                                      q1n, u2n, u3n, q3n, s0, bb, alp, aln);
-  }
-
-  else if (strcmp(argv[1], "Concrete3") == 0 ||
-  strcmp(argv[1], "Concrete03") == 0) {
-  if (argc < 13) {
-  opserr << "WARNING invalid number of arguments\n";
-  opserr << "Want: uniaxialMaterial Concrete03 tag? fpc? epsc0? fpcu? "
-      "epscu? rat? ft? epst0? ft0? beta? epstu?"
-    << "\n";
-  return TCL_ERROR;
-  }
-
-  double fpc, epsc0, fpcu, epscu;
-  double rat, ft, epst0, ft0, beta, epstu;
-
-  if (Tcl_GetDouble(interp, argv[3], &fpc) != TCL_OK) {
-  opserr << "WARNING invalid fpc\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[4], &epsc0) != TCL_OK) {
-  opserr << "WARNING invalid epsc0\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[5], &fpcu) != TCL_OK) {
-  opserr << "WARNING invalid fpcu\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[6], &epscu) != TCL_OK) {
-  opserr << "WARNING invalid epscu\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[7], &rat) != TCL_OK) {
-  opserr << "WARNING invalid rat\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[8], &ft) != TCL_OK) {
-  opserr << "WARNING invalid ft\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[9], &epst0) != TCL_OK) {
-  opserr << "WARNING invalid epst0\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[10], &ft0) != TCL_OK) {
-  opserr << "WARNING invalid ft0\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[11], &beta) != TCL_OK) {
-  opserr << "WARNING invalid beta\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[12], &epstu) != TCL_OK) {
-  opserr << "WARNING invalid epstu\n";
-  return TCL_ERROR;
-  }
-
-  theMaterial = new FedeasConcr3Material(tag, fpc, epsc0, fpcu, epscu, rat,
-                                  ft, epst0, ft0, beta, epstu);
-  }
-
-  else if (strcmp(argv[1], "Hysteretic1") == 0 ||
-  strcmp(argv[1], "Hysteretic01") == 0) {
-  if (argc < 15) {
-  opserr << "WARNING invalid number of arguments\n";
-  opserr << "Want: uniaxialMaterial Hysteretic01 tag? s1p? e1p? s2p? e2p? "
-      "s1n? e1n? s2n? e1n? px? py? d1? d2?"
-    << "\n";
-  return TCL_ERROR;
-  }
-
-  double s1p, e1p, s2p, e2p;
-  double s1n, e1n, s2n, e2n;
-  double px, py, d1, d2;
-
-  if (Tcl_GetDouble(interp, argv[3], &s1p) != TCL_OK) {
-  opserr << "WARNING invalid s1p\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[4], &e1p) != TCL_OK) {
-  opserr << "WARNING invalid e1p\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[5], &s2p) != TCL_OK) {
-  opserr << "WARNING invalid s2p\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[6], &e2p) != TCL_OK) {
-  opserr << "WARNING invalid e2p\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[7], &s1n) != TCL_OK) {
-  opserr << "WARNING invalid s1n\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[8], &e1n) != TCL_OK) {
-  opserr << "WARNING invalid e1n\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[9], &s2n) != TCL_OK) {
-  opserr << "WARNING invalid s2n\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[10], &e2n) != TCL_OK) {
-  opserr << "WARNING invalid e2n\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[11], &px) != TCL_OK) {
-  opserr << "WARNING invalid px\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[12], &py) != TCL_OK) {
-  opserr << "WARNING invalid py\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[13], &d1) != TCL_OK) {
-  opserr << "WARNING invalid d1\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[14], &d2) != TCL_OK) {
-  opserr << "WARNING invalid d2\n";
-  return TCL_ERROR;
-  }
-
-  theMaterial = new FedeasHyster1Material(tag, s1p, e1p, s2p, e2p, s1n, e1n,
-                                  s2n, e2n, px, py, d1, d2);
-  }
-
-  else if (strcmp(argv[1], "Hysteretic2") == 0 ||
-  strcmp(argv[1], "Hysteretic02") == 0) {
-  if (argc < 19) {
-  opserr << "WARNING invalid number of arguments\n";
-  opserr << "Want: uniaxialMaterial Hysteretic02 tag? s1p? e1p? s2p? e2p? "
-      "s3p? e3p? s1n? e1n? s2n? e1n? s3n? e3n? px? py? d1? d2?"
-    << "\n";
-  return TCL_ERROR;
-  }
-
-  double s1p, e1p, s2p, e2p, s3p, e3p;
-  double s1n, e1n, s2n, e2n, s3n, e3n;
-  double px, py, d1, d2;
-
-  if (Tcl_GetDouble(interp, argv[3], &s1p) != TCL_OK) {
-  opserr << "WARNING invalid s1p\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[4], &e1p) != TCL_OK) {
-  opserr << "WARNING invalid e1p\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[5], &s2p) != TCL_OK) {
-  opserr << "WARNING invalid s2p\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[6], &e2p) != TCL_OK) {
-  opserr << "WARNING invalid e2p\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[7], &s3p) != TCL_OK) {
-  opserr << "WARNING invalid s2p\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[8], &e3p) != TCL_OK) {
-  opserr << "WARNING invalid e2p\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[9], &s1n) != TCL_OK) {
-  opserr << "WARNING invalid s1n\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[10], &e1n) != TCL_OK) {
-  opserr << "WARNING invalid e1n\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[11], &s2n) != TCL_OK) {
-  opserr << "WARNING invalid s2n\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[12], &e2n) != TCL_OK) {
-  opserr << "WARNING invalid e2n\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[13], &s3n) != TCL_OK) {
-  opserr << "WARNING invalid s2n\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[14], &e3n) != TCL_OK) {
-  opserr << "WARNING invalid e2n\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[15], &px) != TCL_OK) {
-  opserr << "WARNING invalid px\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[16], &py) != TCL_OK) {
-  opserr << "WARNING invalid py\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[17], &d1) != TCL_OK) {
-  opserr << "WARNING invalid d1\n";
-  return TCL_ERROR;
-  }
-  if (Tcl_GetDouble(interp, argv[18], &d2) != TCL_OK) {
-  opserr << "WARNING invalid d2\n";
-  return TCL_ERROR;
-  }
-
-  theMaterial =
-  new FedeasHyster2Material(tag, s1p, e1p, s2p, e2p, s3p, e3p, s1n, e1n,
-                        s2n, e2n, s3n, e3n, px, py, d1, d2);
-  }
-
-  else if (strcmp(argv[1], "ConcretePlasticDamage") == 0 ||
-           strcmp(argv[1], "PlasticDamage") == 0) {
-    if (argc < 11) {
-      opserr << "WARNING invalid number of arguments\n";
-      opserr << "Want: uniaxialMaterial ConcretePlasticDamage tag? $Ec $Gf $Gc "
-                "$ft $fcy $fc $ktcr $relax"
-             << "\n";
-      return TCL_ERROR;
-    }
-
-    double Ec, Ft, Fc, ft_max, fcy, fc, ktcr, relax;
-
-    if (Tcl_GetDouble(interp, argv[3], &Ec) != TCL_OK) {
-      opserr << OpenSees::PromptValueError
-             << "invalid Ec\n";
-      return TCL_ERROR;
-    }
-    if (Tcl_GetDouble(interp, argv[4], &Ft) != TCL_OK) {
-      opserr << OpenSees::PromptValueError
-             << "invalid Ft\n";
-      return TCL_ERROR;
-    }
-    if (Tcl_GetDouble(interp, argv[5], &Fc) != TCL_OK) {
-      opserr << OpenSees::PromptValueError
-             << "invalid Fc\n";
-      return TCL_ERROR;
-    }
-    if (Tcl_GetDouble(interp, argv[6], &ft_max) != TCL_OK) {
-      opserr << OpenSees::PromptValueError
-             << "invalid ft_max\n";
-      return TCL_ERROR;
-    }
-    if (Tcl_GetDouble(interp, argv[7], &fcy) != TCL_OK) {
-      opserr << OpenSees::PromptValueError
-             << "invalid fcy\n";
-      return TCL_ERROR;
-    }
-    if (Tcl_GetDouble(interp, argv[8], &fc) != TCL_OK) {
-      opserr << OpenSees::PromptValueError
-             << "invalid fc\n";
-      return TCL_ERROR;
-    }
-    if (Tcl_GetDouble(interp, argv[9], &ktcr) != TCL_OK) {
-      opserr << OpenSees::PromptValueError
-             << "invalid Ktcr\n";
-      return TCL_ERROR;
-    }
-    if (Tcl_GetDouble(interp, argv[10], &relax) != TCL_OK) {
-      opserr << OpenSees::PromptValueError
-             << "invalid relax\n";
-      return TCL_ERROR;
-    }
-
-    theMaterial = new PlasticDamageMaterial(tag, Ec, Ft, Fc, ft_max, fcy, fc,
-                                            ktcr, relax);
-  }
-  else {
-    opserr << "WARNING invalid uniaxialMaterial type\n";
-    return TCL_ERROR;
-  }
-}
-#endif

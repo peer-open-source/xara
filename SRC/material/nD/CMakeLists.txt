@@ -1,9 +1,17 @@
-#==============================================================================
-# 
-#        OpenSees -- Open System For Earthquake Engineering Simulation
-#                Pacific Earthquake Engineering Research Center
+#===----------------------------------------------------------------------===//
 #
-#==============================================================================
+#                                   xara
+#                              https://xara.so
+#
+#===----------------------------------------------------------------------===//
+#
+# Copyright (c) 2025, OpenSees/Xara Developers
+# All rights reserved.  No warranty, explicit or implicit, is provided.
+#
+# This source code is licensed under the BSD 2-Clause License.
+# See LICENSE file or https://opensource.org/licenses/BSD-2-Clause
+#
+#===----------------------------------------------------------------------===//
 target_sources(OPS_Material
   PRIVATE
     NDMaterial.cpp
@@ -29,7 +37,6 @@ target_sources(OPS_Material
     J2PlasticityThermal.cpp
     Series3DMaterial.cpp
     Parallel3DMaterial.cpp
-    PressureDependentElastic3D.cpp
 
   PUBLIC
     NDMaterial.h
@@ -37,7 +44,6 @@ target_sources(OPS_Material
     FSAM.h
     AcousticMedium.h
     VonPapaDamage.h
-    PressureDependentElastic3D.h
 
     CycLiqCP.h
     CycLiqCP3D.h

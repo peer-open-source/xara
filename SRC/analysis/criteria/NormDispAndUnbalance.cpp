@@ -31,7 +31,7 @@ NormDispAndUnbalance::NormDispAndUnbalance(double theTolDisp, double theTolUnbal
     maxNumIter(maxIter), currentIter(0), printFlag(printIt),
     norms(2*maxIter), nType(normType), maxIncr(maxincr), numIncr(0)
 {
-    if(maxIncr < 0) maxIncr = maxNumIter;
+  if(maxIncr < 0) maxIncr = maxNumIter;
 }
 
 
@@ -45,11 +45,11 @@ ConvergenceTest*
 NormDispAndUnbalance::getCopy(int iterations)
 {
   return new NormDispAndUnbalance(this->tolDisp,
-                                   this->tolUnbalance,
-                                   iterations,
-                                   this->printFlag,
-                                   this->nType,
-                                   this->maxIncr);
+                                  this->tolUnbalance,
+                                  iterations,
+                                  this->printFlag,
+                                  this->nType,
+                                  this->maxIncr);
 }
 
 

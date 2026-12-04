@@ -19,112 +19,106 @@
 ** ****************************************************************** */
 
 #include <PlaneStressLayeredMaterial.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <MaterialResponse.h>
 #include <Information.h>
+#include <stdlib.h> 
+#include <math.h> 
+
 #include <elementAPI.h>
 
 void * OPS_ADD_RUNTIME_VPV(OPS_PlaneStressLayeredMaterial)
 {
-    if (OPS_GetNumRemainingInputArgs() < 4) {
-	opserr << "WARNING insufficient arguments" << endln;
-	opserr << "Want: nDmaterial planeStressLayeredMaterial $tag $nLayers $matTag1 $t1 ... $matTagN $nn " << endln;
-	return 0;
-    }
-      
-    int tag, nLayers, matTag;
-    double h, *thickness;
-    NDMaterial **theMats;
+  if (OPS_GetNumRemainingInputArgs() < 4) {
+    opserr << "WARNING insufficient arguments" << endln;
+    opserr << "Want: nDmaterial planeStressLayeredMaterial $tag $nLayers $matTag1 $t1 ... $matTagN $nn " << endln;
+    return 0;
+  }
 
-    int numdata = 1;
-    if (OPS_GetIntInput(&numdata, &tag) < 0) {
-	opserr << "WARNING invalid tag: nDMaterial planeStressLayeredMaterial $tag" << endln;
-	return 0;
-    }
+  int tag, nLayers, matTag;
+  double h, *thickness;
+  NDMaterial **theMats;
 
-    if (OPS_GetIntInput(&numdata, &nLayers) < 0) {
-	opserr << "WARNING invalid nLayers" << endln;
-	opserr << "WARNING invalid tag: nDMaterial planeStressLayeredMaterial: " << 
-	  tag << endln;	    	    
-	return 0;
-    }
-	
-    if (nLayers < 1) {
-	opserr << "ERROR number of layers must be at least 1" << endln;
-	opserr << "nDMaterial planeStressLayeredMaterial tag: " << tag << endln;
-	return 0;
-    }
-      
-    theMats   = new NDMaterial*[nLayers];
-    thickness = new double[nLayers];
-      
-    for (int iLayer = 0; iLayer < nLayers; iLayer++) {
-	if (OPS_GetNumRemainingInputArgs() < 2) {
-	  opserr << "nDMaterial planeStressLayeredMaterial tag: " << tag;
-	    opserr << " WARNING must provide " << 2*nLayers <<" inputs\n";
-	    return 0;
-	}
-	if (OPS_GetIntInput(&numdata, &matTag) < 0) {
-	  opserr << "nDMaterial planeStressLayeredMaterial tag: " << tag;
-	  opserr << " WARNING invalid matTag" << endln;
-	  return 0;
-	}
-	
-	theMats[iLayer] = OPS_getNDMaterial(matTag);
-	if (theMats[iLayer] == 0) {
-	    opserr << "nDMaterial planeStressLayeredMaterial tag: " << tag;
-	    opserr << " WARNING nD material does not exist with tag: " << matTag << endln;
-	    return 0;
-	}
+  int numdata = 1;
+  if (OPS_GetIntInput(&numdata, &tag) < 0) {
+    opserr << "WARNING invalid tag: nDMaterial planeStressLayeredMaterial $tag" << endln;
+    return 0;
+  }
 
-	if (OPS_GetDoubleInput(&numdata, &h) < 0) {
-	  opserr << "nDMaterial planeStressLayeredMaterial tag: " << tag 
-		 << " invalid h\n";
-	    return 0;
-	}
-	
-	if (h < 0) {
-	  opserr << "nDMaterial planeStressLayeredMaterial tag: " << tag 
-		 << " invalid h\n";
-	    return 0;
-	}
-	
-	thickness[iLayer] = h;
+  if (OPS_GetIntInput(&numdata, &nLayers) < 0) {
+    opserr << "WARNING invalid nLayers" << "\n";
+    opserr << "WARNING invalid tag: nDMaterial planeStressLayeredMaterial: " << 
+      tag << endln;	    	    
+    return 0;
+  }
+
+  if (nLayers < 1) {
+    opserr << "ERROR number of layers must be at least 1" << endln;
+    opserr << "nDMaterial planeStressLayeredMaterial tag: " << tag << endln;
+    return 0;
+  }
+    
+  theMats   = new NDMaterial*[nLayers];
+  thickness = new double[nLayers];
+
+  for (int iLayer = 0; iLayer < nLayers; iLayer++) {
+    if (OPS_GetNumRemainingInputArgs() < 2) {
+      opserr << "nDMaterial planeStressLayeredMaterial tag: " << tag;
+        opserr << " WARNING must provide " << 2*nLayers <<" inputs\n";
+        return 0;
+    }
+    if (OPS_GetIntInput(&numdata, &matTag) < 0) {
+      opserr << "nDMaterial planeStressLayeredMaterial tag: " << tag;
+      opserr << " WARNING invalid matTag" << endln;
+      return 0;
     }
 
-    /*
-    for (int i=0; i<nLayers; i++) {
-      opserr << "LAYER THICK: " << i << " " << thickness[i] << endln;
-      theMats[i]->Print(opserr);
+    theMats[iLayer] = OPS_getNDMaterial(matTag);
+    if (theMats[iLayer] == 0) {
+        opserr << "nDMaterial planeStressLayeredMaterial tag: " << tag;
+        opserr << " WARNING nD material does not exist with tag: " << matTag << endln;
+        return 0;
     }
-    */
-      
-    NDMaterial* theSection = new PlaneStressLayeredMaterial(tag, nLayers, thickness, theMats);
 
-    if (thickness != 0) delete thickness;
-    if (theMats != 0) delete [] theMats;
+    if (OPS_GetDoubleInput(&numdata, &h) < 0) {
+      opserr << "nDMaterial planeStressLayeredMaterial tag: " << tag 
+      << " invalid h\n";
+        return 0;
+    }
+    
+    if (h < 0) {
+      opserr << "nDMaterial planeStressLayeredMaterial tag: " << tag 
+      << " invalid h\n";
+        return 0;
+    }
+    
+    thickness[iLayer] = h;
+  }
 
-    return theSection;
+  NDMaterial* theSection = new PlaneStressLayeredMaterial(tag, nLayers, thickness, theMats);
+
+  if (thickness != 0) delete thickness;
+  if (theMats != 0) delete [] theMats;
+
+  return theSection;
 }
 
-//static vector and matrices
+// static vector and matrices
 Vector  PlaneStressLayeredMaterial::stress(3) ;
 Matrix  PlaneStressLayeredMaterial::tangent(3,3) ;
 
-//null constructor
+
 PlaneStressLayeredMaterial::PlaneStressLayeredMaterial() 
 :NDMaterial(0, ND_TAG_PlaneStressLayeredMaterial), strain(3)
 {
 
 }
 
-//full constructor
+
 PlaneStressLayeredMaterial::PlaneStressLayeredMaterial(int tag,     
 						 int iLayers, 
 						 double *thickness, 
 						 NDMaterial **fibers )
-:NDMaterial(tag, ND_TAG_PlaneStressLayeredMaterial),strain(3)
+: NDMaterial(tag, ND_TAG_PlaneStressLayeredMaterial),strain(3)
 {
   nLayers = iLayers;
   wg = new double[iLayers];
@@ -135,16 +129,16 @@ PlaneStressLayeredMaterial::PlaneStressLayeredMaterial(int tag,
   for (int i = 0; i < iLayers; i++ ) {
     h = h + thickness[i];
     wg[i] = thickness[i];
-    theFibers[i] = fibers[i]->getCopy( "PlaneStress2D" ) ;
+    theFibers[i] = fibers[i]->getCopy("PlaneStress");
     if (theFibers[i]==0) {
       opserr << "PlaneStressLayeredMaterial::ERROR: Could Not return a PlaneStress Material: ";
-      opserr << fibers[i]->getTag() << endln;
+      opserr << fibers[i]->getTag() << "\n";
       exit(-1);
     }
   }
 }
 
-PlaneStressLayeredMaterial::~PlaneStressLayeredMaterial( ) 
+PlaneStressLayeredMaterial::~PlaneStressLayeredMaterial() 
 { 
   int i ;
   if (wg != 0) delete wg;
@@ -156,82 +150,90 @@ PlaneStressLayeredMaterial::~PlaneStressLayeredMaterial( )
   }
 } 
 
+
 NDMaterial *
-PlaneStressLayeredMaterial::getCopy(const char *type) {
+PlaneStressLayeredMaterial::getCopy(const char *type) 
+{
   if (strcmp(type,"PlaneStress") == 0 ||
       strcmp(type,"PlaneStress2D") == 0) {
     return this->getCopy();
-  } else {
+  }
+  else {
     opserr << "PlaneStressLayeredMaterial::getCopy() - type: " << type << " not known\n";
     return 0;
   }
 }
 
 NDMaterial *
-PlaneStressLayeredMaterial::getCopy( ) 
+PlaneStressLayeredMaterial::getCopy() 
 {
-  PlaneStressLayeredMaterial *clone = 0;   //new instance of this class
+  PlaneStressLayeredMaterial *clone = 0;
   clone = new PlaneStressLayeredMaterial(this->getTag(),
 					 nLayers,
 					 wg,
-					 theFibers ) ; 
+					 theFibers );
   return clone ;
 }
 
-int PlaneStressLayeredMaterial::getOrder( ) const
+
+int
+PlaneStressLayeredMaterial::getOrder() const
 {
   return 3;
 }
 
 
-int PlaneStressLayeredMaterial::commitState( ) 
+int
+PlaneStressLayeredMaterial::commitState()
 {
   int success = 0 ;
   
   for (int i = 0; i < nLayers; i++ )
-    success += theFibers[i]->commitState( ) ;
-  
+    success += theFibers[i]->commitState();
+
   return success ;
 }
 
 
-int PlaneStressLayeredMaterial::revertToLastCommit( )
+int
+PlaneStressLayeredMaterial::revertToLastCommit()
 {
   int success = 0 ;
   for (int i = 0; i < nLayers; i++ )
-    success += theFibers[i]->revertToLastCommit( ) ;
+    success += theFibers[i]->revertToLastCommit( );
 
   strain = theFibers[0]->getStrain();
   return success ;
 }
 
-int PlaneStressLayeredMaterial::revertToStart( )
+int
+PlaneStressLayeredMaterial::revertToStart()
 {
   int success = 0 ;
 
   strain.Zero();
   for (int i = 0; i < nLayers; i++ )
-    success += theFibers[i]->revertToStart( ) ;
+    success += theFibers[i]->revertToStart();
 
-  return success ;
+  return success;
 }
 
-//mass per unit area
+// mass per unit area
 double
-PlaneStressLayeredMaterial::getRho( )
+PlaneStressLayeredMaterial::getRho()
 {
   double rhoH = 0.0 ;
   
-  for ( int i = 0; i < nLayers; i++ ) {
+  for (int i = 0; i < nLayers; i++ ) {
     rhoH += ( theFibers[i]->getRho() ) * wg[i] ;
   }
 
   return rhoH ;
-
 }
 
+
 int
-PlaneStressLayeredMaterial::setTrialStrain( const Vector &inStrain)
+PlaneStressLayeredMaterial::setTrialStrain(const Vector &inStrain)
 {
   strain = inStrain;
   int success = 0;
@@ -239,36 +241,40 @@ PlaneStressLayeredMaterial::setTrialStrain( const Vector &inStrain)
     success += theFibers[i]->setTrialStrain( strain ) ;
   } 
   
-  return success ;
+  return success;
 }
 
+
 int 
-PlaneStressLayeredMaterial ::setTrialStrain (const Vector &v, const Vector &r) {
+PlaneStressLayeredMaterial::setTrialStrain(const Vector &v, const Vector &r) 
+{
   return this->setTrialStrain(v);
 }
 
 int 
-PlaneStressLayeredMaterial ::setTrialStrainIncr (const Vector &v) {
+PlaneStressLayeredMaterial::setTrialStrainIncr(const Vector &v) 
+{
   strain += v;
   return this->setTrialStrain(strain);
 }
 
 int 
-PlaneStressLayeredMaterial ::setTrialStrainIncr (const Vector &v, const Vector &r) {
+PlaneStressLayeredMaterial::setTrialStrainIncr (const Vector &v, const Vector &r) 
+{
   return this->setTrialStrainIncr(v); 
 }
 
-//send back the strainResultant
-const Vector& PlaneStressLayeredMaterial::getStrain( )
+
+const Vector& 
+PlaneStressLayeredMaterial::getStrain()
 {
   return strain;
 }
 
 
 
-
-//send back the stressResultant 
-const Vector&  PlaneStressLayeredMaterial::getStress( )
+const Vector&  
+PlaneStressLayeredMaterial::getStress()
 {
   stress.Zero();
 
@@ -276,26 +282,26 @@ const Vector&  PlaneStressLayeredMaterial::getStress( )
     stress += theFibers[i]->getStress( ) * wg[i];
   } 
 
-   return stress;
+  return stress;
 }
 
 
 
 const Matrix&  
-PlaneStressLayeredMaterial::getInitialTangent( )
+PlaneStressLayeredMaterial::getInitialTangent()
 {
   tangent.Zero();
   for (int i = 0; i < nLayers; i++ ) {
-    const Matrix &dd = theFibers[i]->getInitialTangent( ) ;
+    const Matrix &dd = theFibers[i]->getInitialTangent();
     tangent.addMatrix(1.0, dd, wg[i]);
-  } //end for i
+  }
 
   return tangent;
 }
 
 
 const Matrix&  
-PlaneStressLayeredMaterial::getTangent( )
+PlaneStressLayeredMaterial::getTangent()
 {
   tangent.Zero();
   for (int i = 0; i < nLayers; i++ ) {
@@ -307,39 +313,8 @@ PlaneStressLayeredMaterial::getTangent( )
 }
 
 
-void
-PlaneStressLayeredMaterial::Print( OPS_Stream &s, int flag )
-{
-  s << "PlaneStressLayered Section tag: " << this->getTag() << endln ; 
-  s << "Total thickness h = " << h << endln ;
-
-  for (int i = 0; i < nLayers; i++) {
-    s << "Layer " << i+1 << ", thickness h = " << wg[i]  << endln;
-    theFibers[i]->Print( s, flag ) ;
-    s << endln;
-  }
-}
-
-int 
-PlaneStressLayeredMaterial::sendSelf(int commitTag, Channel &theChannel) 
-{
-  opserr << "PlaneStressLayeredMaterial::sendSelf() - not implemented\n";
-  return -1;
-}
-
-
-int 
-PlaneStressLayeredMaterial::recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker)
-{
-  opserr << "PlaneStressLayeredMaterial::recvSelf() - not implemented\n";
-  return -1;
-}
- 
-
-
 Response* 
-PlaneStressLayeredMaterial::setResponse (const char **argv, int argc, 
-					 OPS_Stream &output)
+PlaneStressLayeredMaterial::setResponse(const char **argv, int argc, OPS_Stream &output)
 {
   Response *theResponse =0;
   const char *matType = this->getType();
@@ -352,64 +327,65 @@ PlaneStressLayeredMaterial::setResponse (const char **argv, int argc,
     const Vector &res = this->getStress();
     int size = res.Size();
     
-    if ( (strcmp(matType,"PlaneStress") == 0 && size == 3) ||
-	 (strcmp(matType,"PlaneStrain") == 0 && size == 3)) {
-	output.tag("ResponseType","sigma11");
-	output.tag("ResponseType","sigma22");
-	output.tag("ResponseType","sigma12");
-    } else if (strcmp(matType,"ThreeDimensional") == 0 && size == 6) {
-	output.tag("ResponseType","sigma11");
-	output.tag("ResponseType","sigma22");
-	output.tag("ResponseType","sigma33");
-	output.tag("ResponseType","sigma12");
-	output.tag("ResponseType","sigma23");
-	output.tag("ResponseType","sigma13");
-    } else {
+    if ((strcmp(matType,"PlaneStress") == 0 && size == 3) ||
+        (strcmp(matType,"PlaneStrain") == 0 && size == 3)) {
+      output.tag("ResponseType","sigma11");
+      output.tag("ResponseType","sigma22");
+      output.tag("ResponseType","sigma12");
+    }
+    else if (strcmp(matType,"ThreeDimensional") == 0 && size == 6) {
+      output.tag("ResponseType","sigma11");
+      output.tag("ResponseType","sigma22");
+      output.tag("ResponseType","sigma33");
+      output.tag("ResponseType","sigma12");
+      output.tag("ResponseType","sigma23");
+      output.tag("ResponseType","sigma13");
+    }
+    else {
       for (int i=0; i<size; i++) 
-	output.tag("ResponseType","UnknownStress");
+        output.tag("ResponseType","UnknownStress");
     }
     theResponse =  new MaterialResponse(this, 1, this->getStress());
-
-  } else if (strcmp(argv[0],"strain") == 0 || strcmp(argv[0],"strains") == 0) {
+  }
+  else if (strcmp(argv[0],"strain") == 0 || strcmp(argv[0],"strains") == 0) {
     const Vector &res = this->getStrain();
     int size = res.Size();
-    if ( (strcmp(matType,"PlaneStress") == 0 && size == 3) ||
-	 (strcmp(matType,"PlaneStrain") == 0 && size == 3)) {
-	output.tag("ResponseType","eta11");
-	output.tag("ResponseType","eta22");
-	output.tag("ResponseType","eta12");
-    } else if (strcmp(matType,"ThreeDimensional") == 0 && size == 6) {
-	output.tag("ResponseType","eps11");
-	output.tag("ResponseType","eps22");
-	output.tag("ResponseType","eps33");
-	output.tag("ResponseType","eps12");
-	output.tag("ResponseType","eps23");
-	output.tag("ResponseType","eps13");
-    } else {
+    if ((strcmp(matType,"PlaneStress") == 0 && size == 3) ||
+        (strcmp(matType,"PlaneStrain") == 0 && size == 3)) {
+      output.tag("ResponseType","eta11");
+      output.tag("ResponseType","eta22");
+      output.tag("ResponseType","eta12");
+    }
+    else if (strcmp(matType,"ThreeDimensional") == 0 && size == 6) {
+      output.tag("ResponseType","eps11");
+      output.tag("ResponseType","eps22");
+      output.tag("ResponseType","eps33");
+      output.tag("ResponseType","eps12");
+      output.tag("ResponseType","eps23");
+      output.tag("ResponseType","eps13");
+    }
+    else {
       for (int i=0; i<size; i++) 
-	output.tag("ResponseType","UnknownStrain");
+        output.tag("ResponseType","UnknownStrain");
     }      
     theResponse =  new MaterialResponse(this, 2, this->getStress());
-
-  } else if (strcmp(argv[0],"material") == 0 || strcmp(argv[0],"layer") == 0) {
+  }
+  else if (strcmp(argv[0],"material") == 0 || strcmp(argv[0],"layer") == 0) {
     if (argc > 1) {
       int matNum = atoi(argv[1]) - 1;
       if (matNum >= 0 && matNum < nLayers)
-	theResponse =  theFibers[matNum]->setResponse(&argv[2], argc-2, output);
+        theResponse =  theFibers[matNum]->setResponse(&argv[2], argc-2, output);
     }
-
-  } else if (strcmp(argv[0],"materialStresses") == 0) {
-    Vector data(nLayers*3);
-    theResponse =  new MaterialResponse(this, 3, data);
-  
-
-  } else if (strcmp(argv[0],"materialStrains") == 0) {
-    Vector data(nLayers*3);
-    theResponse =  new MaterialResponse(this, 4, data);
+  }
+  else if (strcmp(argv[0],"materialStresses") == 0) {
+    theResponse =  new MaterialResponse(this, 3, Vector(nLayers*3));
+  }
+  else if (strcmp(argv[0],"materialStrains") == 0) {
+    theResponse =  new MaterialResponse(this, 4, Vector(nLayers*3));
   }
 
  
-  output.endTag(); // NdMaterialOutput
+  output.endTag();
 
   return theResponse;
 }
@@ -449,3 +425,21 @@ PlaneStressLayeredMaterial::getResponse (int responseID, Information &matInfo)
   }
 }
 
+
+void
+PlaneStressLayeredMaterial::Print( OPS_Stream &s, int flag )
+{
+  if (flag == OPS_PRINT_PRINTMODEL_JSON) {
+    this->NDMaterial::Print(s, flag);
+  }
+  else {
+    s << "PlaneStressLayered Section tag: " << this->getTag() << endln ; 
+    s << "Total thickness h = " << h << endln ;
+
+    for (int i = 0; i < nLayers; i++) {
+      s << "Layer " << i+1 << ", thickness h = " << wg[i]  << endln;
+      theFibers[i]->Print( s, flag ) ;
+      s << endln;
+    }
+  }
+}

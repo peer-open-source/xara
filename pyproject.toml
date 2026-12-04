@@ -1,6 +1,6 @@
 [project]
 name = "opensees"
-version = "0.1.32"
+version = "0.1.33"
 
 readme = "about/README.pypi.md"
 
@@ -48,8 +48,7 @@ dependencies = [
     "numpy ; python_version>='3.8'",
     "tcinter>=1.0; platform_python_implementation=='PyPy' or sys_platform=='emscripten'",
   # Windows/Fortran
-    "mkl ; sys_platform=='win32'",
-    "intel-fortran-rt ; sys_platform=='win32'",
+    "intel-openmp ; sys_platform=='win32'",
 
 # Full-featured REPL
 #   "pyparsing",

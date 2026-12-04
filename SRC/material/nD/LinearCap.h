@@ -2,13 +2,7 @@
 // Created: 2015/01/25 
 
 //------------------------------------------
-
-
-#ifndef LinearCap_h
-#define LinearCap_h
-
-#include <stdlib.h>
-#include <math.h>
+#pragma once
 
 #include <Vector.h>
 #include <Matrix.h>
@@ -38,7 +32,7 @@ public :
   const Matrix &getTangent();
   const Matrix &getInitialTangent() ;
 
-  const char *getClassType() const {
+  const char *getClassType() const override {
     return "LinearCap";
   }
 
@@ -54,14 +48,11 @@ public :
 
   const char *getType() const;
   int getOrder() const ;
-  
-  int sendSelf(int commitTag, Channel &) ;
-  int recvSelf(int commitTag, Channel &, FEM_ObjectBroker &) ;
 
   Response *setResponse (const char **argv, int argc, OPS_Stream &);
   int getResponse (int responseID, Information &);
 
-  void Print(OPS_Stream &s, int flag) ;	
+  void Print(OPS_Stream &s, int flag) override;
 
 private:
  
@@ -79,8 +70,6 @@ private:
 
 private:
 
-
-  //int    tag;
   double shearModulus;
   double bulkModulus;
   double rho;
@@ -97,12 +86,12 @@ private:
 
 
   int theMode; // mode =1-6:  
-  /* (1) the tension curoff mode: f3
-     (2) the tension corner
-	 (3) the cap mode:  f2
-	 (4) the compressive corner mode
-	 (5) the failure mode:   f1
-	 (6) the elastic region
+  /*  (1) the tension curoff mode: f3
+      (2) the tension corner
+      (3) the cap mode:  f2
+      (4) the compressive corner mode
+      (5) the failure mode:   f1
+      (6) the elastic region
   */
 
   int ndm; 
@@ -143,10 +132,8 @@ public:
 	const Vector & getStressSensitivity     (int gradNumber, bool conditional);
 	int            commitSensitivity        (const Vector & strainGradient, int gradNumber, int numGrads);
 
-private:	
- 
+private:
 	Matrix *SHVs;
 	int parameterID;
 
 };
-#endif

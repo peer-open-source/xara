@@ -303,46 +303,6 @@ int CollocationHSFixedNumIter::domainChanged()
         Utm1 = new Vector(size);
         Utm2 = new Vector(size);
         scaledDeltaU = new Vector(size);
-        
-        // check we obtained the new
-        if (Ut == 0 || Ut->Size() != size ||
-            Utdot == 0 || Utdot->Size() != size ||
-            Utdotdot == 0 || Utdotdot->Size() != size ||
-            U == 0 || U->Size() != size ||
-            Udot == 0 || Udot->Size() != size ||
-            Udotdot == 0 || Udotdot->Size() != size ||
-            Utm1 == 0 || Utm1->Size() != size ||
-            Utm2 == 0 || Utm2->Size() != size ||
-            scaledDeltaU == 0 || scaledDeltaU->Size() != size)  {
-            
-            opserr << "CollocationHSFixedNumIter::domainChanged() - ran out of memory\n";
-            
-            // delete the old
-            if (Ut != 0)
-                delete Ut;
-            if (Utdot != 0)
-                delete Utdot;
-            if (Utdotdot != 0)
-                delete Utdotdot;
-            if (U != 0)
-                delete U;
-            if (Udot != 0)
-                delete Udot;
-            if (Udotdot != 0)
-                delete Udotdot;
-            if (Utm1 != 0)
-                delete Utm1;
-            if (Utm2 != 0)
-                delete Utm2;
-            if (scaledDeltaU != 0)
-                delete scaledDeltaU;
-            
-            Ut = 0; Utdot = 0; Utdotdot = 0;
-            U = 0; Udot = 0; Udotdot = 0;
-            Utm1 = 0; Utm2 = 0; scaledDeltaU = 0;
-            
-            return -1;
-        }
     }
     
     // now go through and populate U, Udot and Udotdot by iterating through

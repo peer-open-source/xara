@@ -38,10 +38,10 @@
 
 
 int
-TclCommand_parameter(ClientData clientData,
-                     Tcl_Interp *interp,
-                     Tcl_Size argc,
-                     TCL_Char ** const argv)
+XaraCmd_parameter(ClientData clientData,
+                  Tcl_Interp *interp,
+                  ArgSize argc,
+                  TCL_Char ** const argv)
 {
 //  parameter tag <specific parameter args>
   assert(clientData != nullptr);
@@ -77,7 +77,7 @@ TclCommand_parameter(ClientData clientData,
     Parameter *newParameter = new Parameter(paramTag, 0, 0, 0);
 
     double value;
-    if (Tcl_GetDouble(interp, argv[2], &value) != TCL_OK)
+    if (ReadFloat(interp, argv[2], &value) != TCL_OK)
       return TCL_ERROR;
 
     newParameter->setValue(value);
@@ -316,7 +316,7 @@ TclCommand_parameter(ClientData clientData,
     }
 
     double newValue;
-    if (Tcl_GetDouble(interp, argv[2], &newValue) != TCL_OK) {
+    if (ReadFloat(interp, argv[2], &newValue) != TCL_OK) {
       opserr << "WARNING updateParameter -- invalid parameter value\n";
       return TCL_ERROR;
     }
@@ -328,9 +328,11 @@ TclCommand_parameter(ClientData clientData,
   return TCL_OK;
 }
 
+
 int
-getParamTags(ClientData clientData, Tcl_Interp *interp, Tcl_Size argc,
-             TCL_Char ** const argv)
+XaraCmd_getParamTags(ClientData clientData, Tcl_Interp *interp, 
+                     ArgSize argc,
+                     TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
   Domain* the_domain = (Domain*)clientData; 
@@ -351,8 +353,8 @@ getParamTags(ClientData clientData, Tcl_Interp *interp, Tcl_Size argc,
 
 
 int
-getParamValue(ClientData clientData, Tcl_Interp *interp, Tcl_Size argc,
-              TCL_Char ** const argv)
+XaraCmd_getParamValue(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
+                      TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
   Domain* the_domain = (Domain*)clientData; 
@@ -377,9 +379,9 @@ getParamValue(ClientData clientData, Tcl_Interp *interp, Tcl_Size argc,
 
 
 int
-TclCommand_setParameter(ClientData clientData,
+XaraCmd_setParameter(ClientData clientData,
                         Tcl_Interp *interp,
-                        Tcl_Size argc,
+                        ArgSize argc,
                         TCL_Char ** const argv)
 {
   Domain *theDomain = static_cast<Domain*>(clientData);
@@ -392,7 +394,7 @@ TclCommand_setParameter(ClientData clientData,
   int argLoc = 1;
   if ((strstr(argv[argLoc], "-val") != 0) ||
       (strcmp(argv[argLoc], "-value") == 0)) {
-    if (Tcl_GetDouble(interp, argv[argLoc + 1], &newValue) != TCL_OK) {
+    if (ReadFloat(interp, argv[argLoc + 1], &newValue) != TCL_OK) {
       opserr << "WARNING invalid parameter value"
              << OpenSees::SignalMessageEnd;
       return TCL_ERROR;

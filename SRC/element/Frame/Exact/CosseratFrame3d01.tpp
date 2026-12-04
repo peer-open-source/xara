@@ -41,7 +41,10 @@
 //     International Journal of Solids and Structures, 27(3):371-393.
 //     doi: 10.1016/0020-7683(91)90089-x
 //
-// [5] Perez C.M., Filippou F.C., Mosalam K.M. (2025): Untitled work.
+// [5] Perez, Claudio M. 
+//   "Nonlinear Modeling of Frame Members for Rapid Infrastructure Assessment."
+//   Ph.D., University of California, Berkeley, 2026.
+//
 //
 //===----------------------------------------------------------------------===//
 //
@@ -73,60 +76,6 @@ namespace OpenSees {
 
 using namespace Xara;
 
-#if 0
-template<std::size_t nen, int nwm> static inline void
-G_matrix(MatrixND<6+nwm,6+nwm> &G, 
-         const VectorND<6+2*nwm>& s, const Vector3D& dx, 
-         double shape[2][nen], 
-         int i, int j) noexcept
-{
-  //
-  // This is the sum of Equation (B4), and the unnumbered equation between (B3) and (B4).
-  //
-  auto sn = Hat(&s[0]);
-  auto sm = Hat(&s[3]);
-  G.assemble(         sn, 0, 3, -shape[1][i]*shape[0][j]);
-  G.assemble(         sn, 3, 0,  shape[1][j]*shape[0][i]);
-
-  G.assemble(         sm, 3, 3, -shape[1][i]*shape[0][j]);
-
-  //G.assemble( Hat(dx)*sn, 3, 3,  shape[0][i]*shape[0][j]);
-  Vector3D n {s[0], s[1], s[2]};
-  Matrix3D Knx = n.bun(dx) - n.dot(dx)*Eye3;
-  G.assemble(Knx, 3, 3, shape[0][i]*shape[0][j]);
-}
-
-template<std::size_t nen, int nwm> static void
-B_nat(MatrixND<6+2*nwm,6+nwm> &B, double shape[2][nen], const Vector3D& dx, int n)
-{
-  //
-  // NOTE This is the transpose of B in Equation (B3) from the paper by 
-  // Perez and Filippou (2024)
-  //
-  B.zero();
-  for (int i=0; i<6+nwm; i++)
-    B(i,i) = shape[1][n];
-
-  for (int i=0; i<nwm; i++)
-    B(6+nwm+i, 6+i) = shape[0][n];
-  
-  //
-  // B(1:3, 4:end) = shape*Hat(dx);
-  //
-  B(0,3) =  0;
-  B(0,4) = -shape[0][n]*dx[2];
-  B(0,5) =  shape[0][n]*dx[1];
-
-  B(1,3) =  shape[0][n]*dx[2];
-  B(1,4) =  0;
-  B(1,5) = -shape[0][n]*dx[0];
-
-  B(2,3) = -shape[0][n]*dx[1];
-  B(2,4) =  shape[0][n]*dx[0];
-  B(2,5) =  0;
-}
-
-#endif
 
 template<std::size_t nen, int nwm>
 CosseratFrame3d01<nen, nwm>::CosseratFrame3d01(int tag,
@@ -139,7 +88,6 @@ CosseratFrame3d01<nen, nwm>::CosseratFrame3d01(int tag,
    jxs(0),
    R0(),
    transform(tb.template create<nen, ndf>(LogIter, Rotations::Parameters::Iter)),
-  //  logarithm(Logarithm::None),
    stencil(nullptr),
    parameterID(0)
 {
@@ -257,7 +205,7 @@ int
 CosseratFrame3d01<nen,nwm>::update()
 {
   constexpr static Vector3D D {1, 0, 0};
-  auto& theNodes = this->FiniteElement<nen,3,ndf>::theNodes;
+  Node ** theNodes = this->getNodePtrs();
 
   //
   // Collect nodal parameters
@@ -284,12 +232,12 @@ CosseratFrame3d01<nen,nwm>::update()
       uwarp[i][j] = ui[6+j];
   }
 
+
   //
   // Gauss loop
   //
   p.zero();
   K.zero();
-  // MatrixND<ndf*nen,ndf*nen> Kg{};
   for (int i=0; i<nip; i++) {
     //
     // Interpolate
@@ -441,11 +389,10 @@ CosseratFrame3d01<nen,nwm>::update()
       else if (xp == 1.0)
         q = theNodes[nen-1]->getTrialRotation();
       else {
-        q = theNodes[0]->getTrialRotation().slerp(
-          theNodes[nen-1]->getTrialRotation(), xp);
+        q = theNodes[0]->getTrialRotation().slerp(theNodes[nen-1]->getTrialRotation(), xp);
       }
-      Matrix3D R  = MatrixFromVersor(q);//*R0.transpose();
-#ifndef _MSC_VER
+      const Matrix3D R  = MatrixFromVersor(q);//*R0.transpose();
+
       Unroll<0,nen>([&](auto i_) constexpr {
         constexpr int i = i_.value;
         load->addLoadAtPoint<i,nen,ndf>(p, xc, w*shp[0][i], jxs, R0, R);
@@ -454,7 +401,6 @@ CosseratFrame3d01<nen,nwm>::update()
           load->addTangAtPoint<i,j,nen,ndf>(K, xc, w*shp[0][i]*shp[0][j], jxs, R0, R);
         });
       });
-#endif
     }
   }
 
@@ -486,6 +432,7 @@ template<std::size_t nen, int nwm>
 const Matrix &
 CosseratFrame3d01<nen,nwm>::getInitialStiff()
 {
+  // TODO!!!: Implement the initial stiffness matrix for the Cosserat frame element
   static MatrixND<ndf*nen,ndf*nen> Ki{};
   static Matrix wrapper(Ki);
   return wrapper;
@@ -512,7 +459,7 @@ CosseratFrame3d01<nen,nwm>::getResistingForceSensitivity(int grad)
 
   dp.zero();
 
-  auto& theNodes = this->FiniteElement<nen,3,ndf>::theNodes;
+  Node ** theNodes = this->getNodePtrs();
 
   // Form displaced node locations xyz
   VectorND<ndm> xyz[nen];
@@ -610,7 +557,7 @@ CosseratFrame3d01<nen,nwm>::setResponse(const char** argv, int argc, OPS_Stream&
   Response* theResponse = nullptr;
   double L = 0;
   if (this->setState(State::Init) == 0) {
-    auto& theNodes = this->FiniteElement<nen,3,6+nwm>::theNodes;
+    Node ** theNodes = this->getNodePtrs();
     const Vector& xi = theNodes[    0]->getCrds();
     const Vector& xj = theNodes[nen-1]->getCrds();
     L = (xi-xj).Norm();
@@ -780,6 +727,7 @@ CosseratFrame3d01<nen,nwm>::setResponse(const char** argv, int argc, OPS_Stream&
   return theResponse;
 }
 
+
 template<std::size_t nen, int nwm>
 int
 CosseratFrame3d01<nen,nwm>::getResponse(int responseID, Information &info)
@@ -926,6 +874,7 @@ CosseratFrame3d01<nen,nwm>::setParameter(const char** argv, int argc, Parameter&
       return pres[sectionNum].material->setParameter(&argv[2], argc - 2, param);
     }
   }
+
 
   // If the parameter belongs to a particular section or lower
   if (strstr(argv[0], "section") != nullptr) {

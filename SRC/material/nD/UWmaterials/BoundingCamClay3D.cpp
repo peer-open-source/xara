@@ -20,10 +20,10 @@
                                                                         
 // Written: K.Petek	
 // Created: 12/04
+#include <stdlib.h> 
+#include <math.h>
 #include <assert.h>
 #include <BoundingCamClay3D.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 
 //null constructor
 BoundingCamClay3D::BoundingCamClay3D() : 
@@ -44,21 +44,23 @@ BoundingCamClay3D::~BoundingCamClay3D()
 } 
 
 //make a clone of this material
-NDMaterial* BoundingCamClay3D :: getCopy( ) 
+NDMaterial* 
+BoundingCamClay3D::getCopy()
 { 
     BoundingCamClay3D  *clone;
-    clone = new BoundingCamClay3D( ) ;   //new instance of this class
+    clone = new BoundingCamClay3D() ;   //new instance of this class
     *clone = *this ;          //assignment to make copy
     return clone ;
 }
 
 //send back type of material
-const char* BoundingCamClay3D::getType() const 
+const char* 
+BoundingCamClay3D::getType() const 
 {
     return "ThreeDimensional";
 }
 
-//send back order of strain in vector form
+
 int 
 BoundingCamClay3D::getOrder() const 
 { 
@@ -77,7 +79,8 @@ BoundingCamClay3D::setTrialStrain( const Vector &strain_from_element)
 }
 
 // unused trial strain functions
-int BoundingCamClay3D::setTrialStrain(const Vector &v, const Vector &r)
+int
+BoundingCamClay3D::setTrialStrain(const Vector &v, const Vector &r)
 {
     assert(false);
     // opserr << "YOU SHOULD NOT SEE THIS: BoundingCamClay::setTrialStrain (const Vector &v, const Vector &r)" << endln;
@@ -99,7 +102,8 @@ BoundingCamClay3D::getStress()
 }
 
 //send back the tangent 
-const Matrix& BoundingCamClay3D::getTangent() 
+const Matrix&
+BoundingCamClay3D::getTangent() 
 {
     return mCep;
 } 

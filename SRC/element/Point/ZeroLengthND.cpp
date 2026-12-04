@@ -87,11 +87,11 @@ void * OPS_ADD_RUNTIME_VPV(OPS_ZeroLengthND)
     UniaxialMaterial* umat = 0;
     int uniTag;
     if (OPS_GetIntInput(&numdata,&uniTag) >= 0) {
-	umat = OPS_getUniaxialMaterial(uniTag);
-	if (umat == 0) {
-	    opserr<<"WARNING: uniaxial material "<<uniTag<<" is not defined\n";
-	    return 0;
-	}
+		umat = OPS_GetUniaxialMaterial(uniTag);
+		if (umat == 0) {
+			opserr<<"WARNING: uniaxial material "<<uniTag<<" is not defined\n";
+			return 0;
+		}
     } else {
 	OPS_ResetCurrentInputArg(-1);
     }

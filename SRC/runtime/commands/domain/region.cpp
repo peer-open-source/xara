@@ -26,10 +26,15 @@
 #include <MeshRegion.h>
 #include <ID.h>
 
+using namespace Xara;
+
 int
-XaraCmd_region(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
-                 TCL_Char ** const argv)
+XaraCmd_region(ClientData clientData,
+               Tcl_Interp *interp, ArgSize argc,
+               TCL_Char ** const argv)
 {
+  //  region tag? .. -ele tag1? .. 
+  //  region tag? .. -nodeRange start? end?  .. 
   Domain& theDomain = *static_cast<Domain*>(clientData);
 
   int loc = 1;
@@ -49,12 +54,12 @@ XaraCmd_region(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
 
   // first get tag for region
   if (argc < 2) {
-    opserr << "WARNING region tag? - no tag specified\n";
+    opserr << "WARNING no tag specified\n";
     return TCL_ERROR;
   }
 
   if (Tcl_GetInt(interp, argv[loc], &tag) != TCL_OK) {
-    opserr << "WARNING region tag? .. - invalid tag " << argv[loc] << "\n";
+    opserr << "WARNING invalid tag " << argv[loc] << "\n";
     return TCL_ERROR;
   }
 
@@ -63,16 +68,15 @@ XaraCmd_region(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
   // now continue until end of command
   while (loc < argc) {
 
-    if (strcmp(argv[loc], "-ele") == 0 ||
-        strcmp(argv[loc], "-eleOnly") == 0) {
+    if (ArgMatch(argv[loc], "-ele") ||
+        ArgMatch(argv[loc], "-eleOnly")) {
 
-      if (strcmp(argv[loc], "-eleOnly") == 0)
+      if (ArgMatch(argv[loc], "-eleOnly"))
         eleOnly = true;
 
       // ensure no segmentation fault if user messes up
       if (argc < loc + 2) {
-        opserr
-            << "WARNING region tag? .. -ele tag1? .. - no ele tags specified\n";
+        opserr << "WARNING no ele tags specified\n";
         return TCL_ERROR;
       }
 
@@ -91,10 +95,10 @@ XaraCmd_region(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
       if (loc < argc)
         loc--;
     }
-    else if (strcmp(argv[loc], "-eleRange") == 0 ||
-             strcmp(argv[loc], "-eleOnlyRange") == 0) {
+    else if (ArgMatch(argv[loc], "-eleRange") ||
+             ArgMatch(argv[loc], "-eleOnlyRange")) {
 
-      if (strcmp(argv[loc], "-eleOnlyRange") == 0)
+      if (ArgMatch(argv[loc], "-eleOnlyRange"))
         eleOnly = true;
 
       // ensure no segmentation fault if user messes up
@@ -133,9 +137,9 @@ XaraCmd_region(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
         (*theElements)[numElements++] = i;
 
       loc += 3;
-
-    } else if (strcmp(argv[loc], "-node") == 0 ||
-               strcmp(argv[loc], "-nodeOnly") == 0) {
+    }
+    else if (ArgMatch(argv[loc], "-node") ||
+             ArgMatch(argv[loc], "-nodeOnly")) {
 
       if (strcmp(argv[loc], "-nodeOnly") == 0)
         nodeOnly = true;
@@ -160,8 +164,8 @@ XaraCmd_region(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
 
       if (loc < argc)
         loc--;
-
-    } else if (strcmp(argv[loc], "-nodeRange") == 0 ||
+    }
+    else if (strcmp(argv[loc], "-nodeRange") == 0 ||
                strcmp(argv[loc], "-nodeOnlyRange") == 0) {
 
       if (strcmp(argv[loc], "-nodeOnlyRange") == 0)
@@ -169,8 +173,7 @@ XaraCmd_region(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
 
       // ensure no segmentation fault if user messes up
       if (argc < loc + 3) {
-        opserr << "WARNING region tag? .. -nodeRange start? end?  .. - no node "
-                  "tags specified\n";
+        opserr << "WARNING no node tags specified\n";
         return TCL_ERROR;
       }
 

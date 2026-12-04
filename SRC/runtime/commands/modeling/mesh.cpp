@@ -15,7 +15,7 @@ extern int OPS_TriMesh(Domain& domain);
 extern int OPS_TriReMesh(Domain& domain, int ndf);
 
 int
-TclCommand_mesh(ClientData clientData, Tcl_Interp *interp, int argc,
+XaraCmd_mesh(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
                 TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
@@ -49,7 +49,7 @@ TclCommand_mesh(ClientData clientData, Tcl_Interp *interp, int argc,
 }
 
 int
-TclCommand_remesh(ClientData clientData, Tcl_Interp *interp, int argc,
+XaraCmd_remesh(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
                   TCL_Char ** const argv)
 {
   if (theTclBuilder == nullptr) {

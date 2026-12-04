@@ -17,10 +17,7 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-
-#ifndef ContactMaterial3D_h
-#define ContactMaterial3D_h
-
+//
 // $Revision: 1.2
 // $Date: 2010-11-10
 // $Source: /OpenSees/SRC/material/nD/ContactMaterial3D.h,v $
@@ -34,10 +31,7 @@
 
 // Description: This file contains the class prototype for ContactMaterial3D.
 //
-
-#include <stdlib.h>
-#include <math.h>
-
+#pragma once
 #include <NDMaterial.h>
 #include <Matrix.h>
 #include <Vector.h>
@@ -97,11 +91,7 @@ class ContactMaterial3D : public NDMaterial
   // Return ndm.
   int getOrder () const ;
   
-  int sendSelf(int commitTag, Channel &theChannel);  
-  int recvSelf(int commitTag, Channel &theChannel, 
-	       FEM_ObjectBroker &theBroker);    
-  
-  void Print(OPS_Stream &s, int flag =0);
+  void Print(OPS_Stream &s, int flag);
   
   // public methods for material stage update
   int setParameter(const char **argv, int argc, Parameter &param);
@@ -158,6 +148,3 @@ class ContactMaterial3D : public NDMaterial
   Matrix tangent_matrix;  // material tangent
   
 };
-
-#endif
-

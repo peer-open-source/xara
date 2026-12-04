@@ -1057,105 +1057,105 @@ HeapNode::getEigenvectors()
 int
 HeapNode::sendSelf(int cTag, Channel &theChannel)
 {
-    int dataTag = this->getDbTag();
+  int dataTag = this->getDbTag();
 
-    ID data(14);
-    data(0) = this->getTag();
-    data(1) = numberDOF;
+  ID data(14);
+  data(0) = this->getTag();
+  data(1) = numberDOF;
 
-    // indicate whether vector quantaties have been formed
-    if (disp == 0)       data(2) = 1; else data(2) = 0;
-    if (vel == 0)        data(3) = 1; else data(3) = 0;
-    if (accel == 0)      data(4) = 1; else data(4) = 0;
-    if (mass == 0)       data(5) = 1; else data(5) = 0;
-    if (unbalLoad  == 0) data(6) = 1; else data(6) = 0;
-    if (R == 0)
-      data(12) = 1;
-    else {
-      data(12) = 0;
-      data(13) = R->noCols();
-    }
+  // indicate whether vector quantaties have been formed
+  if (disp == 0)       data(2) = 1; else data(2) = 0;
+  if (vel == 0)        data(3) = 1; else data(3) = 0;
+  if (accel == 0)      data(4) = 1; else data(4) = 0;
+  if (mass == 0)       data(5) = 1; else data(5) = 0;
+  if (unbalLoad  == 0) data(6) = 1; else data(6) = 0;
+  if (R == 0)
+    data(12) = 1;
+  else {
+    data(12) = 0;
+    data(13) = R->noCols();
+  }
 
-    data(7) = Crd->Size();
+  data(7) = Crd->Size();
 
-    if (dbTag1 == 0)
-      dbTag1 = theChannel.getDbTag();
-    if (dbTag2 == 0)
-      dbTag2 = theChannel.getDbTag();
-    if (dbTag3 == 0)
-      dbTag3 = theChannel.getDbTag();
-    if (dbTag4 == 0)
-      dbTag4 = theChannel.getDbTag();
+  if (dbTag1 == 0)
+    dbTag1 = theChannel.getDbTag();
+  if (dbTag2 == 0)
+    dbTag2 = theChannel.getDbTag();
+  if (dbTag3 == 0)
+    dbTag3 = theChannel.getDbTag();
+  if (dbTag4 == 0)
+    dbTag4 = theChannel.getDbTag();
 
-    data(8) = dbTag1;
-    data(9) = dbTag2;
-    data(10) = dbTag3;
-    data(11) = dbTag4;
+  data(8) = dbTag1;
+  data(9) = dbTag2;
+  data(10) = dbTag3;
+  data(11) = dbTag4;
 
-    int res = 0;
+  int res = 0;
 
-    res = theChannel.sendID(dataTag, cTag, data);
+  res = theChannel.sendID(dataTag, cTag, data);
+  if (res < 0) {
+    opserr << " Node::sendSelf() - failed to send ID data\n";
+    return res;
+  }
+
+  res = theChannel.sendVector(dataTag, cTag, *Crd);
+  if (res < 0) {
+    opserr << " Node::sendSelf() - failed to send Vecor data\n";
+    return res;
+  }
+
+  if (commitDisp != 0) {
+    res = theChannel.sendVector(dbTag1, cTag, *commitDisp);
     if (res < 0) {
-      opserr << " Node::sendSelf() - failed to send ID data\n";
+      opserr << " Node::sendSelf() - failed to send Disp data\n";
       return res;
     }
+  }
 
-    res = theChannel.sendVector(dataTag, cTag, *Crd);
+  if (commitVel != 0) {
+    res = theChannel.sendVector(dbTag2, cTag, *commitVel);
     if (res < 0) {
-      opserr << " Node::sendSelf() - failed to send Vecor data\n";
+      opserr << " Node::sendSelf() - failed to send Vel data\n";
       return res;
     }
+  }
 
-    if (commitDisp != 0) {
-      res = theChannel.sendVector(dbTag1, cTag, *commitDisp);
-      if (res < 0) {
-        opserr << " Node::sendSelf() - failed to send Disp data\n";
-        return res;
-      }
+  if (commitAccel != 0) {
+    res = theChannel.sendVector(dbTag3, cTag, *commitAccel);
+    if (res < 0) {
+      opserr << " Node::sendSelf() - failed to send Accel data\n";
+      return res;
     }
+  }
 
-    if (commitVel != 0) {
-      res = theChannel.sendVector(dbTag2, cTag, *commitVel);
-      if (res < 0) {
-        opserr << " Node::sendSelf() - failed to send Vel data\n";
-        return res;
-      }
+  if (mass != 0) {
+    res = theChannel.sendMatrix(dataTag, cTag, *mass);
+    if (res < 0) {
+      opserr << " Node::sendSelf() - failed to send Mass data\n";
+      return res;
     }
+  }
 
-    if (commitAccel != 0) {
-      res = theChannel.sendVector(dbTag3, cTag, *commitAccel);
-      if (res < 0) {
-        opserr << " Node::sendSelf() - failed to send Accel data\n";
-        return res;
-      }
+  if (R != nullptr) {
+    res = theChannel.sendMatrix(dbTag2, cTag, *R);
+    if (res < 0) {
+      opserr << " Node::sendSelf() - failed to send R data\n";
+      return res;
     }
+  }
 
-    if (mass != 0) {
-      res = theChannel.sendMatrix(dataTag, cTag, *mass);
-      if (res < 0) {
-        opserr << " Node::sendSelf() - failed to send Mass data\n";
-        return res;
-      }
+  if (unbalLoad  != 0) {
+    res = theChannel.sendVector(dbTag4, cTag, *unbalLoad);
+    if (res < 0) {
+      opserr << " Node::sendSelf() - failed to send Load data\n";
+      return res;
     }
+  }
 
-    if (R != nullptr) {
-      res = theChannel.sendMatrix(dbTag2, cTag, *R);
-      if (res < 0) {
-        opserr << " Node::sendSelf() - failed to send R data\n";
-        return res;
-      }
-    }
-
-    if (unbalLoad  != 0) {
-      res = theChannel.sendVector(dbTag4, cTag, *unbalLoad);
-      if (res < 0) {
-        opserr << " Node::sendSelf() - failed to send Load data\n";
-        return res;
-      }
-    }
-
-    // if get here successful
-    return 0;
+  // if get here successful
+  return 0;
 }
 
 int

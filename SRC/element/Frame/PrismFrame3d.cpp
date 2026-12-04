@@ -14,9 +14,12 @@
 //===----------------------------------------------------------------------===//
 //
 // 3D prismatic frame element with:
-//
-// - Type 3 (uniform) warping from shear and torsion and 
+// - Uniform warping from shear and torsion 
 // - symmetric cross section,
+//
+// TODO:
+// - FrameLoad stiffness
+// - FrameLoad with hinges
 //
 // Written: cmp 2024
 //
@@ -24,8 +27,6 @@
 #include <Frame/BasicFrame3d.h>
 #include "PrismFrame3d.h"
 #include <Domain.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 
 #include <Information.h>
 #include <Parameter.h>
@@ -34,15 +35,16 @@
 #include <FrameSection.h>
 #include <FrameTransform.h>
 #include <ID.h>
-#include <math.h>
+
 #include <stdlib.h>
 #include <Exponential.h>
 #include <BasicFrameTransf.h>
+#include "Force/ForceInterpolation.h"
 #include <runtime/commands/modeling/transform/FrameTransformBuilder.hpp>
 
 
 PrismFrame3d::PrismFrame3d(int tag,
-                           std::array<int, 2>& nodes,
+                           const std::array<int, 2>& nodes,
                            double  A, double  E, double  G, 
                            double jx, double iy, double iz,
                            FrameTransformBuilder& tb,
@@ -50,7 +52,7 @@ PrismFrame3d::PrismFrame3d(int tag,
                            int rz, int ry,
                            int geom,
                            int shear_flag)
-  : FiniteElement<2, 3, 6> (tag, ELE_TAG_ElasticBeam3d, nodes, cm), 
+  : FiniteElement<2, 3, 6> (tag, ELE_TAG_ElasticBeam3d, nodes, cm),
     BasicFrame3d(),
     basic_system(new BasicFrameTransf3d<6>(tb.template create<2,6>())),
     A(A), E(E), G(G), Jx(jx), 
@@ -76,7 +78,7 @@ PrismFrame3d::PrismFrame3d(int tag,
 
 
 PrismFrame3d::PrismFrame3d(int tag, 
-                           std::array<int,2>& nodes,
+                           const std::array<int,2>& nodes,
                            FrameSection &section,  
                            FrameTransformBuilder& tb,
                            double density, int cMass, bool use_mass, 
@@ -222,35 +224,35 @@ PrismFrame3d::setNodes()
 inline void
 PrismFrame3d::formBasicStiffness(OpenSees::MatrixND<6,6>& kb) const
 {    
-    kb.zero();
-    kb(0,0) = E*A/L;
-    kb(5,5) = G*Jx/L;
-    if (releasez == 0) {
+  kb.zero();
+  kb(0,0) = E*A/L;
+  kb(5,5) = G*Jx/L;
+  if (releasez == 0) {
 //    kb(1,1) = kb(2,2) = 4.0*E*Iz/L;  // iz-iz and jz-jz
-      kb(1,1) = kb(2,2) = E*Iz*(4+phiY)/(L*(1+phiY));
-      kb(1,3) = kb(3,1) = 4.0*E*Iyz/L; // iz-iy and iy-iz
+    kb(1,1) = kb(2,2) = E*Iz*(4+phiY)/(L*(1+phiY));
+    kb(1,3) = kb(3,1) = 4.0*E*Iyz/L; // iz-iy and iy-iz
 //    kb(1,2) = kb(2,1) = 2.0*E*Iz/L;  // iz-jz and jz-iz
-      kb(2,1) = kb(1,2) = E*Iz*(2-phiY)/(L*(1+phiY));
-      kb(1,4) = kb(4,1) = 2.0*E*Iyz/L; // iz-jy and jy-iz
-    }
+    kb(2,1) = kb(1,2) = E*Iz*(2-phiY)/(L*(1+phiY));
+    kb(1,4) = kb(4,1) = 2.0*E*Iyz/L; // iz-jy and jy-iz
+  }
 
-    if (releasez == 1)   // release I; TODO: shear correction
-      kb(2,2) = 3.0*E*Iz/L;
+  if (releasez == 1)   // release I; TODO: shear correction
+    kb(2,2) = 3.0*E*Iz/L;
 
-    if (releasez == 2)   // release J; TODO: shear correction
-      kb(1,1) = 3.0*E*Iz/L;
+  if (releasez == 2)   // release J; TODO: shear correction
+    kb(1,1) = 3.0*E*Iz/L;
 
-    if (releasey == 0) {
-      // kb(3,3) = kb(4,4) = 4.0*E*Iy/L;
-      // kb(4,3) = kb(3,4) = 2.0*E*Iy/L;
-      kb(3,3) = kb(4,4) = E*Iy*(4.0 + phiZ)/(L*(1+phiZ));
-      kb(4,3) = kb(3,4) = E*Iy*(2.0 - phiZ)/(L*(1+phiZ));
-    }
-    if (releasey == 1)   // release I
-      kb(4,4) = 3.0*E*Iy/L;
+  if (releasey == 0) {
+    // kb(3,3) = kb(4,4) = 4.0*E*Iy/L;
+    // kb(4,3) = kb(3,4) = 2.0*E*Iy/L;
+    kb(3,3) = kb(4,4) = E*Iy*(4.0 + phiZ)/(L*(1+phiZ));
+    kb(4,3) = kb(3,4) = E*Iy*(2.0 - phiZ)/(L*(1+phiZ));
+  }
+  if (releasey == 1)   // release I
+    kb(4,4) = 3.0*E*Iy/L;
 
-    if (releasey == 2)   // release J
-      kb(3,3) = 3.0*E*Iy/L;
+  if (releasey == 2)   // release J
+    kb(3,3) = 3.0*E*Iy/L;
 }
 
 
@@ -291,7 +293,7 @@ PrismFrame3d::update()
 
   // Form the axial force
   double N = E*A/L*v[0];
-  double T = G*Jx/L*v[3];
+  double T = G*Jx/L*v[5];
 
   if (std::fabs(N) < 1e-8)
     ke = km;
@@ -424,6 +426,14 @@ PrismFrame3d::update()
 
   q  = ke*v;
 
+  VectorND<6> v0{};
+  if (shear_flag)
+    formShearLoadDeformations(v0);
+  else
+    formEulerLoadDeformations(v0);
+
+  q -= km * v0;
+
   q += this->BasicFrame3d::q0;
 
   return ok;
@@ -446,6 +456,7 @@ PrismFrame3d::getTangentStiff()
 
   return basic_system->getGlobalStiffMatrix(kw, qw);
 }
+
 
 const Matrix &
 PrismFrame3d::getInitialStiff()
@@ -529,6 +540,98 @@ OpenSees::MatrixND<6,6>&
 PrismFrame3d::getBasicTangent(State flag, int rate)
 {
   return ke;
+}
+
+
+void
+PrismFrame3d::formShearLoadDeformations(OpenSees::VectorND<6>& v) const
+{
+  double GAy = G * Ay;
+  double GAz = G * Az;
+  double Qy = 0;
+  double Qz = 0;
+  double GJ = G * Jx;
+  constexpr static int nsr = 6;
+  static constexpr FrameStressLayout scheme = {
+    FrameStress::N,
+    FrameStress::Vy,
+    FrameStress::Vz,
+    FrameStress::T,
+    FrameStress::My,
+    FrameStress::Mz,
+  };
+
+  const MatrixND<nsr,nsr> Ks {{
+    //            N           |           M            |
+         E*A,     0.,     0.,      0.,   E*Qy,  -E*Qz,  
+          0.,    GAy,     0.,   -G*Qy,     0.,     0.,  
+          0.,     0.,    GAz,    G*Qz,     0.,     0.,  
+    //                        |                        |
+          0.,  -G*Qy,   G*Qz,      GJ,     0.,     0.,  
+        E*Qy,     0.,     0.,      0.,  E*Iy , -E*Iyz,
+       -E*Qz,     0.,     0.,      0., -E*Iyz,  E*Iz ,
+  }};
+
+  ForceInterpolation<nsr,0,6,NDF,scheme> interp{};
+
+  v.zero();
+  double jsx = 1.0/L;
+  for (FrameLoad* load : frame_loads) {
+    for (auto [xp, wp] : load->particular_quadrature()) {
+      VectorND<nsr> ep{}, sp{};
+
+      load->template addParticularSolution<nsr, scheme>(sp, xp*L, L, 
+          basic_system->t.getInitialRotation(), 
+          basic_system->t.getRotation());
+      Ks.rsolve(sp, ep);
+      // v0 += B^(Fs sp) w
+      interp.integrate(ep, xp, wp*L, jsx, v);
+    }
+  }
+}
+
+
+void
+PrismFrame3d::formEulerLoadDeformations(OpenSees::VectorND<6>& v) const
+{
+  double Qy = 0;
+  double Qz = 0;
+  // double Ry = 0;
+  // double Rz = 0;
+  double GJ = G * Jx;
+  constexpr static int nsr = 4;
+  static constexpr FrameStressLayout scheme = {
+    FrameStress::N,
+    FrameStress::T,
+    FrameStress::My,
+    FrameStress::Mz,
+  };
+
+  const MatrixND<nsr,nsr> Ks {{
+    //        |           M            |
+         E*A,      0.,   E*Qy,  -E*Qz,  
+    //        |                        |
+          0.,      GJ,     0.,     0.,  
+        E*Qy,      0.,  E*Iy , -E*Iyz,
+       -E*Qz,      0., -E*Iyz,  E*Iz ,
+  }};
+
+  ForceInterpolation<nsr,0,6,NDF,scheme> interp{};
+
+  v.zero();
+  double jsx = 1.0/L;
+  for (FrameLoad* load : frame_loads) {
+    for (auto [xp, wp] : load->particular_quadrature()) {
+      VectorND<nsr> ep{}, sp{};
+
+      load->template addParticularSolution<nsr, scheme>(sp, xp*L, L, 
+          basic_system->t.getInitialRotation(), 
+          basic_system->t.getRotation());
+      Ks.rsolve(sp, ep);
+      // v0 += B^(Fs sp) w
+      interp.integrate(ep, xp, wp*L, jsx, v);
+    }
+  }
 }
 
 
@@ -646,18 +749,6 @@ PrismFrame3d::getMass()
   }
 }
 
-
-int
-PrismFrame3d::sendSelf(int cTag, Channel &theChannel)
-{
-  return -1;
-}
-
-int
-PrismFrame3d::recvSelf(int cTag, Channel &theChannel, FEM_ObjectBroker &theBroker)
-{
-  return -1;
-}
 
 void
 PrismFrame3d::Print(OPS_Stream &s, int flag)

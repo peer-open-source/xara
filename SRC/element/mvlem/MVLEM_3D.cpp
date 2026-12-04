@@ -150,7 +150,7 @@ void * OPS_ADD_RUNTIME_VPV(OPS_MVLEM_3D)
 			}
 			for (int i = 0; i < m; i++) {
 				theMaterialsConcrete[i] = 0;
-				theMaterialsConcrete[i] = OPS_getUniaxialMaterial(matTags[i]);
+				theMaterialsConcrete[i] = OPS_GetUniaxialMaterial(matTags[i]);
 				if (theMaterialsConcrete[i] == 0) {
 					opserr << "Invalid material tag " << matTags[i] << "  for MVLEM  " << iData[0] << endln;
 					return 0;
@@ -165,7 +165,7 @@ void * OPS_ADD_RUNTIME_VPV(OPS_MVLEM_3D)
 			}
 			for (int i = 0; i < m; i++) {
 				theMaterialsSteel[i] = 0;
-				theMaterialsSteel[i] = OPS_getUniaxialMaterial(matTags[i]);
+				theMaterialsSteel[i] = OPS_GetUniaxialMaterial(matTags[i]);
 				if (theMaterialsSteel[i] == 0) {
 					opserr << "Invalid material tag " << matTags[i] << "  for MVLEM  " << iData[0] << endln;
 					return 0;

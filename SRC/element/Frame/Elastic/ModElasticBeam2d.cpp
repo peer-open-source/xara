@@ -28,13 +28,10 @@
 // Revised: Dimitrios G. Lignos 01/31/2011
 //
 #include "ModElasticBeam2d.h"
-#include <elementAPI.h>
 
 #include <ElementalLoad.h>
 
 #include <Domain.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 
 #include <CrdTransf.h>
 #include <Information.h>
@@ -49,24 +46,19 @@ Vector ModElasticBeam2d::P(6);
 Matrix ModElasticBeam2d::kb(3,3);
 
 
-static int numModElasticBeam2d = 0;
 
+#include <elementAPI.h>
 void * OPS_ADD_RUNTIME_VPV(OPS_ModElasticBeam2d)
 {
+  static int numModElasticBeam2d = 0;
   // print out a message about who wrote this element & any copyright info wanted
   if (numModElasticBeam2d == 0) {
-    opserr << "ModElasticBeam2d element -> for Stiffness Modification Factors by D.Lignos" << endln;
+    opslog << "ModElasticBeam2d element -> for Stiffness Modification Factors by D.Lignos" << endln;
     numModElasticBeam2d++;
   }
 
-  Element *theEle = 0;
-
   int numRemainingArgs = OPS_GetNumRemainingInputArgs();
 
-  if (numRemainingArgs == 0) { // parallel processing
-    theEle = new ModElasticBeam2d();
-    return theEle;
-  }
 
   if (numRemainingArgs < 10) {
     opserr << "ERROR not enough args provided, want: element ModElasticBeam2d tag? iNode? jNode? A? E? I? K11? K33? K44? transfType? <-alpha $alpha> <-d $d> <-rho $rho> <-cMass>\n";
@@ -114,18 +106,18 @@ void * OPS_ADD_RUNTIME_VPV(OPS_ModElasticBeam2d)
 
     if ((strcmp(argvLoc, "-alpha") == 0) || (strcmp(argvLoc, "-Alpha") == 0) || (strcmp(argvLoc, "-ALPHA") == 0)) {
       if (OPS_GetDoubleInput(&numData, &dData[6]) != 0) {
-	opserr << "WARNING error reading element data (alpha) element ElasticBeamColumn2d " << eleTag << endln;
-	return 0;
+        opserr << "WARNING error reading element data (alpha) element ElasticBeamColumn2d " << eleTag << endln;
+        return 0;
       }
     } else if ((strcmp(argvLoc, "-d") == 0) || (strcmp(argvLoc, "-D") == 0)) {
       if (OPS_GetDoubleInput(&numData, &dData[7]) != 0) {
-	opserr << "WARNING error reading element data (D) element ElasticBeamColumn2d " << eleTag << endln;
-	return 0;
+        opserr << "WARNING error reading element data (D) element ElasticBeamColumn2d " << eleTag << endln;
+        return 0;
       }
     } else if ((strcmp(argvLoc, "-rho") == 0) || (strcmp(argvLoc, "Rho") == 0) || (strcmp(argvLoc, "-RHO") == 0)) {
       if (OPS_GetDoubleInput(&numData, &dData[8]) != 0) {
-	opserr << "WARNING error reading element data (rho) element ElasticBeamColumn2d " << eleTag << endln;
-	return 0;
+        opserr << "WARNING error reading element data (rho) element ElasticBeamColumn2d " << eleTag << endln;
+        return 0;
       }
     } else if ((strcmp(argvLoc, "-lMass") == 0) || (strcmp(argvLoc, "lMass") == 0)) {
       iData[4] = 0;  // lumped mass matrix (default)
@@ -140,15 +132,12 @@ void * OPS_ADD_RUNTIME_VPV(OPS_ModElasticBeam2d)
     return nullptr;
 
 
-  theEle = new ModElasticBeam2d(iData[0], dData[0], dData[1], dData[2],
+  return new ModElasticBeam2d(iData[0], dData[0], dData[1], dData[2],
 				iData[1], iData[2],
 				dData[3], dData[4], dData[5],
 				*theTransf,
 				dData[6], dData[7], dData[8], iData[4]);
 
-  //  delete theTransf;
-
-  return theEle;
 }
 
 
@@ -634,128 +623,6 @@ ModElasticBeam2d::getResistingForce()
   return P;
 }
 
-int
-ModElasticBeam2d::sendSelf(int cTag, Channel &theChannel)
-{
-  int res = 0;
-
-    static Vector data(19);
-    
-    data(0) = A;
-    data(1) = E; 
-    data(2) = I; 
-    data(3) = rho;
-    data(4) = cMass;
-    data(5) = this->getTag();
-    data(6) = connectedExternalNodes(0);
-    data(7) = connectedExternalNodes(1);
-    data(8) = theCoordTransf->getClassTag();
-    	
-    int dbTag = theCoordTransf->getDbTag();
-    
-    if (dbTag == 0) {
-      dbTag = theChannel.getDbTag();
-      if (dbTag != 0)
-	theCoordTransf->setDbTag(dbTag);
-    }
-
-    data(9) = dbTag;
-    data(10) = alpha;
-    data(11) = d;
-
-    data(12) = alphaM;
-    data(13) = betaK;
-    data(14) = betaK0;
-    data(15) = betaKc;
- //added by Dimitrios Lignos   
-	data(16) = K11;
-	data(17) = K33;
-	data(18) = K44;
-    // Send the data vector
-    res += theChannel.sendVector(this->getDbTag(), cTag, data);
-    if (res < 0) {
-      opserr << "ModElasticBeam2d::sendSelf -- could not send data Vector\n";
-      return res;
-    }
-
-    // Ask the CoordTransf to send itself
-    res += theCoordTransf->sendSelf(cTag, theChannel);
-    if (res < 0) {
-      opserr << "ModElasticBeam2d::sendSelf -- could not send CoordTransf\n";
-      return res;
-    }
-    
-    return res;
-}
-
-int
-ModElasticBeam2d::recvSelf(int cTag, Channel &theChannel, FEM_ObjectBroker &theBroker)
-{
-    int res = 0;
-	
-    static Vector data(19);
-
-    res += theChannel.recvVector(this->getDbTag(), cTag, data);
-    if (res < 0) {
-      opserr << "ModElasticBeam2d::recvSelf -- could not receive data Vector\n";
-      return res;
-    }
-
-    A = data(0);
-    E = data(1); 
-    I = data(2); 
-    alpha = data(10);
-    d = data(11);
-
-    alphaM = data(12);
-    betaK = data(13);
-    betaK0 = data(14);
-    betaKc = data(15);
-//added by Dimitrios Lignos
-	K11 = data(16);
-	K33 = data(17);
-	K44 = data(18);
-
-    rho = data(3);
-    cMass = (int)data(4);
-    this->setTag((int)data(5));
-    connectedExternalNodes(0) = (int)data(6);
-    connectedExternalNodes(1) = (int)data(7);
-
-    // Check if the CoordTransf is null; if so, get a new one
-    int crdTag = (int)data(8);
-    if (theCoordTransf == 0) {
-      theCoordTransf = theBroker.getNewCrdTransf(crdTag);
-      if (theCoordTransf == 0) {
-	opserr << "ModElasticBeam2d::recvSelf -- could not get a CrdTransf2d\n";
-	exit(-1);
-      }
-    }
-    
-    // Check that the CoordTransf is of the right type; if not, delete
-    // the current one and get a new one of the right type
-    if (theCoordTransf->getClassTag() != crdTag) {
-      delete theCoordTransf;
-      theCoordTransf = theBroker.getNewCrdTransf(crdTag);
-      if (theCoordTransf == 0) {
-	opserr << "ModElasticBeam2d::recvSelf -- could not get a CrdTransf2d\n";
-	exit(-1);
-      }
-    }
-	
-    // Now, receive the CoordTransf
-    theCoordTransf->setDbTag((int)data(9));
-    res += theCoordTransf->recvSelf(cTag, theChannel, theBroker);
-    if (res < 0) {
-      opserr << "ModElasticBeam2d::recvSelf -- could not receive CoordTransf\n";
-      return res;
-    }
-    
-    // Revert the crdtrasf to its last committed state
-    theCoordTransf->revertToLastCommit();
-    
-    return res;
-}
 
 void
 ModElasticBeam2d::Print(OPS_Stream &s, int flag)
@@ -785,7 +652,7 @@ ModElasticBeam2d::Print(OPS_Stream &s, int flag)
   }
   
   if (flag == OPS_PRINT_PRINTMODEL_JSON) {
-      s << "\t\t\t{";
+      s << OPS_PRINT_JSON_ELEM_INDENT << "{";
       s << "\"name\": " << this->getTag() << ", ";
       s << "\"type\": \"ModElasticBeam2d\", ";
       s << "\"nodes\": [" << connectedExternalNodes(0) << ", " << connectedExternalNodes(1) << "], ";

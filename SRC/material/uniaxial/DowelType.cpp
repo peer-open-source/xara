@@ -38,7 +38,6 @@
 #include <elementAPI.h>
 #include <Vector.h>
 #include <ID.h>
-#include <Channel.h>
 #include <math.h>
 #include <float.h>
 #include "DowelType.h"
@@ -49,13 +48,13 @@
 #define MAX_ITER 2000
 #define DEBUG false
 
-static int numDowelType = 0;
 
 void *OPS_ADD_RUNTIME_VPV(OPS_DowelType)
 {
+    static int numDowelType = 0;
     if (numDowelType == 0) {
         opslog << "DowelType v1.03 - Written by Hanlin Dong (self@hanlindong.com) and Xijun Wang ";
-        opserr << "from Tongji University, Copyright 2021 - Use at your Own Peril" << endln;
+        opslog << "from Tongji University, Copyright 2021 - Use at your Own Peril" << endln;
         numDowelType = 1;
     }
     UniaxialMaterial *theMaterial = 0;
@@ -1234,206 +1233,6 @@ UniaxialMaterial *DowelType::getCopy(void)
 }
 
 
-int DowelType::sendSelf(int cTag, Channel &theChannel)
-{
-    int res = 0;
-    int dbTag = this->getDbTag();
-    
-    ID idata(3);
-    idata(0) = this->getTag();
-    idata(1) = envSize;
-    idata(2) = envZero;    
-    res = theChannel.sendID(dbTag, cTag, idata);
-    if (res < 0) {
-      opserr << "DowelType::sendSelf() - failed to send ID data" << endln;
-      return res;
-    }
-    
-    Vector data(98 + 2 * envSize);
-    //data(0)  = this->getTag();
-    data(1)  = fi;
-    data(2)  = kp;
-    data(3)  = ru;
-    data(4)  = c;
-    data(5)  = beta;
-    data(6)  = gamma;
-    data(7)  = eta;
-    data(8)  = dyield;
-    data(9)  = alpha_p;
-    data(10) = alpha_u;
-    data(11) = alpha_r;
-    
-    data(12) = envType;
-    data(13) = k0_p;
-    data(14) = k0_n;
-    data(15) = dcap_p;
-    data(16) = dcap_n;
-    data(17) = fcap_p;
-    data(18) = fcap_n;
-    data(19) = fyield_p;
-    data(20) = fyield_n;
-    data(21) = dult_p;
-    data(22) = dult_n;
-    data(23) = kdesc_p;
-    data(24) = kdesc_n;
-
-    data(25) = dinter_p;
-    data(26) = dinter_n;
-    data(27) = eMono_p;
-    data(28) = eMono_n;
-
-    data(29) = k1_p;
-    data(30) = k1_n;
-    data(31) = f0_p;
-    data(32) = f0_n;
-    data(33) = denv1_p;
-    data(34) = denv1_n;
-    data(35) = fenv1_p;
-    data(36) = fenv1_n;
-    data(37) = denv2_p;
-    data(38) = denv2_n;
-    data(39) = fenv2_p;
-    data(40) = fenv2_n;
-
-    //data(41) = envSize;
-    //data(42) = envZero;
-
-    data(43) = isPHC ? 1.0 : -1.0;
-    data(44) = ePHC_p;
-    data(45) = ePHC_n;
-    data(46) = eFHC_p;
-    data(47) = eFHC_n;
-
-    for (int i = 0; i < 20; i++) {
-      data(48+i) = pxs[i];
-      data(68+i) = pys[i];
-    }    
-
-    data(90) = cStrain;
-    data(91) = cStress;
-    data(92) = cTangent;
-    data(93) = cPath;   
-    data(94) = cDmin;
-    data(95) = cDmax;
-    data(96) = cFdmin;
-    data(97) = cFdmax;
-    for (int i = 0; i < envSize; i++) {
-        data(98 + i * 2) = denvs[i];
-        data(98 + i * 2 + 1) = fenvs[i];
-    }
-    res = theChannel.sendVector(dbTag, cTag, data);
-    if (res < 0) {
-      opserr << "DowelType::sendSelf() - failed to send data" << endln;
-      return res;
-    }
-    return 0;
-}
-
-int DowelType::recvSelf(int cTag, Channel &theChannel,
-                 FEM_ObjectBroker &theBroker)
-{
-    int res = 0;
-    int dbTag = this->getDbTag();
-    
-    ID idata(3);
-    if (theChannel.recvID(dbTag, cTag, idata) < 0) {
-      opserr << "DowelType::recvSelf() - failed to recv ID data" << endln;
-      return -1;
-    }
-
-    this->setTag(idata(0));
-    envSize = idata(1);
-    envZero = idata(2);
-    
-    Vector data(98 + 2 * envSize);
-    res = theChannel.recvVector(dbTag, cTag, data);
-    if (res < 0) {
-      opserr << "DowelType::recvSelf() - failed to recv data" << endln;
-      return res;
-    }
-    else {
-      //this->setTag(data(0));
-        fi = data(1);
-        kp = data(2);
-        ru = data(3);
-        c = data(4);
-        beta = data(5);
-        gamma = data(6);
-        eta = data(7);
-        dyield = data(8);
-        alpha_p = data(9);
-        alpha_u = data(10);
-        alpha_r = data(11);
-	
-        envType = data(12);
-        k0_p = data(13);
-        k0_n = data(14);
-        dcap_p = data(15);
-        dcap_n = data(16);
-        fcap_p = data(17);
-        fcap_n = data(18);
-        fyield_p = data(19);
-        fyield_n = data(20);
-        dult_p = data(21);
-        dult_n = data(22);
-        kdesc_p = data(23);
-        kdesc_n = data(24);
-
-	dinter_p = data(25);
-        dinter_n = data(26);
-        eMono_p = data(27);
-        eMono_n = data(28);
-
-	k1_p = data(29);
-        k1_n = data(30);
-        f0_p = data(31);
-        f0_n = data(32);
-
-	denv1_p = data(33);
-        denv1_n = data(34);
-        fenv1_p = data(35);
-        fenv1_n = data(36);
-        denv2_p = data(37);
-        denv2_n = data(38);
-        fenv2_p = data(39);
-        fenv2_n = data(40);
-
-	//envSize = data(41);
-        //envZero = data(42);
-
-	isPHC = (data(43) > 0.0) ? true : false;
-        ePHC_p = data(44);
-        ePHC_n = data(45);
-        eFHC_p = data(46);
-        eFHC_n = data(47);
-
-	for (int i = 0; i < 20; i++) {
-	  pxs[i] = data(48+i);
-	  pys[i] = data(68+i);
-	}
-
-	cStrain = data(90);
-        cStress = data(91);
-        cTangent = data(92);
-        cPath = data(93);   
-        cDmin = data(94);
-        cDmax = data(95);
-	cFdmin = data(96);
-	cFdmax = data(97);	
-        double * denvsCopy = new double[envSize];
-        double * fenvsCopy = new double[envSize];
-        for (int i = 0; i < envSize; i++) {
-            denvsCopy[i] = data(98 + i * 2);
-            fenvsCopy[i] = data(98 + i * 2 + 1);
-        }
-	if (denvs != 0) delete [] denvs;
-	if (fenvs != 0) delete [] fenvs;	
-        denvs = denvsCopy;
-        fenvs = fenvsCopy;
-        this->revertToLastCommit();
-    }
-    return res;
-}
 
 void DowelType::Print(OPS_Stream &s, int flag)
 {

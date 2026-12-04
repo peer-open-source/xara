@@ -83,8 +83,6 @@ OPS_Export void * OPS_ADD_RUNTIME_VPV(OPS_BeamContact2D)
   int matID = iData[5];
   NDMaterial *theMaterial = OPS_getNDMaterial(matID);
   if (theMaterial == 0) {
-    opserr << "WARNING element BeamContact2D " << iData[0] << endln;
-	opserr << " Material: " << matID << "not found\n";
 	return 0;
   }
 

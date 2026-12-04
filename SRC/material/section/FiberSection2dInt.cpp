@@ -9,7 +9,6 @@
 
 #define PI (3.14159265)
 
-#include <Channel.h>
 #include <Vector.h>
 #include <Matrix.h>
 #include <interpolate/cbdi.h>
@@ -17,7 +16,6 @@
 #include "FiberSection2dInt.h"
 #include <ID.h>
 
-#include <FEM_ObjectBroker.h>
 #include <Information.h>
 #include <SensitiveResponse.h>
 typedef SensitiveResponse<FrameSection> SectionResponse;
@@ -1455,176 +1453,7 @@ FiberSection2dInt::revertToStartB()
   return err;
 }
 
-int
-FiberSection2dInt::sendSelf(int commitTag, Channel &theChannel)    
-{
-  int res = 0;
 
-  // create an id to send objects tag and numFibers, 
-  //     size 3 so no conflict with matData below if just 1 fiber
-  static ID data(3);
-  data(0) = this->getTag();
-  data(1) = numFibers;
-  int dbTag = this->getDbTag();
-  res += theChannel.sendID(dbTag, commitTag, data);
-  if (res < 0) {
-    opserr <<  "FiberSection2dInt::sendSelf - failed to send ID data\n";
-    return res;
-  }    
-
-  if (numFibers != 0) {
-    // create an id containingg classTag and dbTag for each material & send it
-    ID materialData(2*numFibers);
-    for (int i=0; i<numFibers; i++) {
-      UniaxialMaterial *theMat1 = theMaterials1[i];
-      UniaxialMaterial *theMat2 = theMaterials2[i];
-
-      materialData(2*i) = theMat1->getClassTag();
-      int matDbTag = theMat1->getDbTag();
-      if (matDbTag == 0) {
-    matDbTag = theChannel.getDbTag();
-    if (matDbTag != 0)
-      theMat1->setDbTag(matDbTag);
-      }
-      materialData(2*i+1) = matDbTag;
-    }    
-
-    res += theChannel.sendID(dbTag, commitTag, materialData);
-    if (res < 0) {
-      opserr <<  "FiberSection2dInt::sendSelf - failed to send material data\n";
-      return res;
-    }    
-
-    // send the fiber data, i.e. area and loc
-    Vector fiberData(matData, 2*numFibers);
-    res += theChannel.sendVector(dbTag, commitTag, fiberData);
-    if (res < 0) {
-      opserr <<  "FiberSection2dInt::sendSelf - failed to send material data\n";
-      return res;
-    }    
-
-    // now invoke send(0 on all the materials
-    for (int j=0; j<numFibers; j++){
-      theMaterials1[j]->sendSelf(commitTag, theChannel);
-      theMaterials2[j]->sendSelf(commitTag, theChannel);
-    }
-  }
-  return res;
-}
-
-int
-FiberSection2dInt::recvSelf(int commitTag, Channel &theChannel,
-             FEM_ObjectBroker &theBroker)                        
-{
-  int res = 0;
-  static ID data(3);
-
-  int dbTag = this->getDbTag();
-  res += theChannel.recvID(dbTag, commitTag, data);
-  if (res < 0) {
-    opserr <<  "FiberSection2dInt::recvSelf - failed to recv ID data\n";
-    return res;
-  }    
-  this->setTag(data(0));
-
-  // recv data about materials objects, classTag and dbTag
-  if (data(1) != 0) {
-    ID materialData(2*data(1));
-    res += theChannel.recvID(dbTag, commitTag, materialData);
-    if (res < 0) {
-      opserr <<  "FiberSection2dInt::recvSelf - failed to recv material data\n";
-      return res;
-    }    
-
-    // if current arrays not of correct size, release old and resize
-    if (theMaterials1 == 0 || numFibers != data(1)) {
-      // delete old stuff if outa date
-      if (theMaterials1 != 0) {
-    for (int i=0; i<numFibers; i++){
-      delete theMaterials1[i];
-      delete theMaterials2[i];
-    }
-    delete [] theMaterials1;
-    delete [] theMaterials2;
-    if (matData != 0)
-      delete [] matData;
-    matData = 0;
-    theMaterials1 = 0;
-    theMaterials2 = 0;
-      }
-
-      // create memory to hold material pointers and fiber data
-      numFibers = data(1);
-      if (numFibers != 0) {
-        theMaterials1 = new UniaxialMaterial *[numFibers];
-        theMaterials2 = new UniaxialMaterial *[numFibers];
-
-        if (theMaterials1 == 0) {
-          opserr <<"FiberSection2dInt::recvSelf -- failed to allocate Material pointers\n";
-          exit(-1);
-        }
-
-        for (int j=0; j<numFibers; j++){
-          theMaterials1[j] = 0;
-          theMaterials2[j] = 0;
-        }
-        matData = new double [numFibers*2];
-      }
-    }
-
-    Vector fiberData(matData, 2*numFibers);
-    res += theChannel.recvVector(dbTag, commitTag, fiberData);
-    if (res < 0) {
-      opserr <<  "FiberSection2dInt::recvSelf - failed to recv material data\n";
-      return res;
-    }    
-
-    int i;
-    for (i=0; i<numFibers; i++) {
-      int classTag = materialData(2*i);
-      int dbTag = materialData(2*i+1);
-
-      // if material pointed to is blank or not of corrcet type, 
-      // release old and create a new one
-      if (theMaterials1[i] == 0){
-        theMaterials1[i] = theBroker.getNewUniaxialMaterial(classTag);
-        theMaterials2[i] = theBroker.getNewUniaxialMaterial(classTag);
-      }
-      else if (theMaterials1[i]->getClassTag() != classTag) {
-        delete theMaterials1[i];
-        theMaterials1[i] = theBroker.getNewUniaxialMaterial(classTag);    
-        delete theMaterials2[i];
-        theMaterials2[i] = theBroker.getNewUniaxialMaterial(classTag);
-      }
-
-      if (theMaterials1[i] == 0) {
-        opserr <<"FiberSection2dInt::recvSelf -- failed to allocate double array for material data\n";
-        exit(-1);
-      }
-
-      theMaterials1[i]->setDbTag(dbTag);
-      res += theMaterials1[i]->recvSelf(commitTag, theChannel, theBroker);
-      theMaterials2[i]->setDbTag(dbTag);
-      res += theMaterials2[i]->recvSelf(commitTag, theChannel, theBroker);
-    }
-
-    double Qz = 0.0;
-    double A  = 0.0;
-    double yLoc, Area;
-
-    // Recompute centroid
-    for (i = 0; i < numFibers; i++) {
-      yLoc = -matData[2*i];
-      Area = matData[2*i+1];
-      A  += Area;
-      Qz += yLoc*Area;
-    }
-
-    yBar = -Qz/A;
-  }    
-
-  return res;
-}
 
 void
 FiberSection2dInt::Print(OPS_Stream &s, int flag)

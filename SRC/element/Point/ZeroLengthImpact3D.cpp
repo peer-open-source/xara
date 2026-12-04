@@ -144,12 +144,6 @@ void * OPS_ADD_RUNTIME_VPV(OPS_ZeroLengthImpact3D)
 
   Element *theZeroLengthImpact3D = new ZeroLengthImpact3D(eleTag, iData[1], iData[2], iData[3], dData[0], dData[1], dData[2], dData[3], dData[4], dData[5], dData[6]);
 
-  if (theZeroLengthImpact3D == 0) {
-    opserr << "WARNING ran out of memory creating element with tag " << eleTag << endln;
-    //delete theMaterial;
-    return 0;
-  }
-
   return theZeroLengthImpact3D;
 }
 

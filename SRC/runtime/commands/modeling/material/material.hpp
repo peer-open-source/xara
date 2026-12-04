@@ -77,15 +77,20 @@
 #include <Parsing.h>
 #include <unordered_map>
 #include <elementAPI.h>
-#include <runtimeAPI.h>
 #include <NDMaterial.h>
+
+// TODO
+#define NEWMATS
 
 extern Tcl_CmdProc TclCommand_newElasticMaterial;
 extern Tcl_CmdProc TclCommand_newElasticOrthotropic;
 // 
 extern Tcl_CmdProc TclCommand_newJ2Material;
 extern Tcl_CmdProc TclCommand_newPlasticMaterial;
-extern Tcl_CmdProc TclCommand_newConcreteMaterial;
+extern Tcl_CmdProc XaraMatCmd_FariaPlasticDamage;
+extern Tcl_CmdProc XaraMatCmd_LeeFenves;
+extern Tcl_CmdProc XaraMatCmd_CamClayPlastic;
+extern Tcl_CmdProc XaraMatCmd_DruckerPrager02;
 // concrete_asd.cpp
 extern Tcl_CmdProc TclCommand_addASDConcrete3D;
 // wrapper.cpp
@@ -95,6 +100,11 @@ extern Tcl_CmdProc TclCommand_newPlateRebar;
 extern Tcl_CmdProc TclCommand_newPlateFiber;
 extern Tcl_CmdProc TclCommand_addPlaneWrapper;
 extern Tcl_CmdProc TclCommand_addOrthotropicWrapper;
+// multiyield.cpp
+extern Tcl_CmdProc XaraMatCmd_MultiYieldSurface;
+// other
+extern Tcl_CmdProc XaraMatCmd_BorjaAmies;
+extern Tcl_CmdProc XaraMatCmd_MisesBoundingSurface;
 
 extern OPS_Routine OPS_ElasticOrthotropicPlaneStress;
 extern OPS_Routine OPS_Series3DMaterial;
@@ -107,8 +117,6 @@ extern OPS_Routine OPS_PrestressedConcretePlaneStressMaterial;
 extern OPS_Routine OPS_FAPrestressedConcretePlaneStressMaterial;
 extern OPS_Routine OPS_FAFourSteelPCPlaneStressMaterial;
 extern OPS_Routine OPS_RAFourSteelPCPlaneStressMaterial;
-// extern OPS_Routine OPS_MaterialCMM;
-// extern OPS_Routine OPS_NewMaterialCMM;
 extern OPS_Routine OPS_NewPlasticDamageConcretePlaneStress;
 extern OPS_Routine OPS_ElasticIsotropicMaterial;
 extern OPS_Routine OPS_IncrementalElasticIsotropicThreeDimensional;
@@ -139,30 +147,26 @@ extern OPS_Routine OPS_PlasticDamageConcretePlaneStressThermal;   // L.Jiang [SI
 
 extern OPS_Routine OPS_AllASDPlasticMaterials;
 
-#ifdef _HAVE_Faria1998
-extern OPS_Routine OPS_NewFaria1998Material;
-extern OPS_Routine OPS_NewConcreteMaterial;
-#endif
-
 extern OPS_Routine OPS_FSAMMaterial; // K Kolozvari
 
 #ifdef _HAVE_Damage2p
-extern OPS_Routine OPS_Damage2p;
+  extern OPS_Routine OPS_Damage2p;
 #endif
 
 
-extern "C"
-int OPS_ResetInputNoBuilder(ClientData, Tcl_Interp *, int cArg,
-                            int mArg, TCL_Char ** const argv, Domain *);
+int OPS_ResetInputNoBuilder(Tcl_Interp *interp,
+                            ArgSize cArg, 
+                            ArgSize mArg,
+                            TCL_Char ** const argv);
 
 
 namespace {
 template <OPS_Routine fn> static int
-dispatch(ClientData clientData, Tcl_Interp* interp, int argc, G3_Char** const argv)
+dispatch(ClientData clientData, Tcl_Interp* interp, ArgSize argc, G3_Char** const argv)
 {
   ModelRegistry *builder = static_cast<ModelRegistry*>(clientData);
 
-  OPS_ResetInputNoBuilder(clientData, interp, 2, argc, argv, 0);
+  OPS_ResetInputNoBuilder(interp, 2, argc, argv);
 
   G3_Runtime *rt = G3_getRuntime(interp);
   NDMaterial* theMaterial = (NDMaterial*)fn( rt, argc, argv );
@@ -180,7 +184,7 @@ dispatch(ClientData clientData, Tcl_Interp* interp, int argc, G3_Char** const ar
 
 template <int (*fn)(ClientData clientData, Tcl_Interp* interp, int, G3_Char** const)> 
 static int
-dispatch(ClientData clientData, Tcl_Interp* interp, int argc, G3_Char** const argv)
+dispatch(ClientData clientData, Tcl_Interp* interp, ArgSize argc, G3_Char** const argv)
 {
   assert(clientData != nullptr);
   return fn( clientData, interp, argc, argv );
@@ -224,7 +228,16 @@ static std::unordered_map<std::string, Tcl_CmdProc*> MaterialLibrary = {
   {"Simplified3DJ2",                   dispatch<TclCommand_newPlasticMaterial>},
   {"3DJ2",                             dispatch<TclCommand_newPlasticMaterial>},
   {"PlaneStressSimplifiedJ2",          dispatch<TclCommand_newPlasticMaterial>},
+
   {"DruckerPrager",                    dispatch<TclCommand_newPlasticMaterial>},
+  {"DruckerPrager01",                  dispatch<TclCommand_newPlasticMaterial>},
+
+#ifdef NEWMATS
+  {"CamClayPlastic",                   dispatch<XaraMatCmd_CamClayPlastic>},
+  {"CapPlasticity",                    dispatch<XaraMatCmd_DruckerPrager02>},
+  {"DruckerPlasticity02",              dispatch<XaraMatCmd_DruckerPrager02>},
+  {"MisesBoundingSurface",             dispatch<XaraMatCmd_MisesBoundingSurface>},
+#endif
 
   {"UVCplanestress",                   dispatch<OPS_UVCplanestress       > },
   {"UVCmultiaxial",                    dispatch<OPS_UVCmultiaxial        > },
@@ -235,8 +248,8 @@ static std::unordered_map<std::string, Tcl_CmdProc*> MaterialLibrary = {
 
 //
   {"DruckerPragerThermal",             dispatch<OPS_DruckerPragerMaterialThermal> },
-  {"TruncatedDP",                      dispatch<OPS_LinearCap     > },
-  {"FSAM",                             dispatch<OPS_FSAMMaterial  > },
+  {"TruncatedDP",                      dispatch<OPS_LinearCap>      },
+  {"FSAM",                             dispatch<OPS_FSAMMaterial>   },
   {"AcousticMedium",                   dispatch<OPS_AcousticMedium> },
   {"CycLiqCP",                         dispatch<OPS_CycLiqCPMaterial>},
   {"CycLiqCPSP",                       dispatch<OPS_CycLiqCPSPMaterial>},
@@ -268,13 +281,30 @@ static std::unordered_map<std::string, Tcl_CmdProc*> MaterialLibrary = {
   {"PlateFiberMaterial",               dispatch<TclCommand_newPlateFiber>},
   {"PlateFiber",                       dispatch<TclCommand_newPlateFiber>},
 //
+// Multi-Yield Surface Materials
+//
+  {"PressureIndependMultiYield", dispatch<XaraMatCmd_MultiYieldSurface>},
+  {"PressureDependMultiYield",   dispatch<XaraMatCmd_MultiYieldSurface>},
+  {"PressureDependMultiYield02", dispatch<XaraMatCmd_MultiYieldSurface>},
+  {"PressureDependMultiYield03", dispatch<XaraMatCmd_MultiYieldSurface>},
+  {"FluidSolidPorousMaterial",   dispatch<XaraMatCmd_MultiYieldSurface>},
+  {"MultiYieldSurfaceClay",      dispatch<XaraMatCmd_MultiYieldSurface>},
+  {"FluidSolidPorous",           dispatch<XaraMatCmd_MultiYieldSurface>},
+  {"MisesMultiyield01",          dispatch<XaraMatCmd_MultiYieldSurface>},
+  {"MisesMultiyield02",          dispatch<XaraMatCmd_MultiYieldSurface>},
+  {"DruckerMultiYield01",        dispatch<XaraMatCmd_MultiYieldSurface>},
+  {"DruckerMultiYield02",        dispatch<XaraMatCmd_MultiYieldSurface>},
+  {"DruckerMultiYield03",        dispatch<XaraMatCmd_MultiYieldSurface>},
+
+//
 // Other
 //
   {"ReinforcedConcretePlaneStress",    dispatch<OPS_ReinforcedConcretePlaneStressMaterial>},
   {"PlaneStressLayeredMaterial",       dispatch<OPS_PlaneStressLayeredMaterial>},
   {"ASDConcrete3D",                    dispatch<TclCommand_addASDConcrete3D>},
-  {"PlasticDamageConcrete",            dispatch<TclCommand_newConcreteMaterial>},
-  {"FariaPlasticDamage",               dispatch<TclCommand_newConcreteMaterial>},
+  {"PlasticDamageConcrete",            dispatch<XaraMatCmd_FariaPlasticDamage>},
+  {"FariaPlasticDamage",               dispatch<XaraMatCmd_FariaPlasticDamage>},
+  {"LeeFenves",                        XaraMatCmd_LeeFenves                   },
   {"PlasticDamageConcretePlaneStress", dispatch<OPS_NewPlasticDamageConcretePlaneStress>},
 };
 
@@ -282,10 +312,10 @@ static std::unordered_map<std::string, Tcl_CmdProc*> MaterialLibrary = {
 
 static std::unordered_map<std::string, OPS_Routine*> OldMaterialCommands = {
 #ifdef OPS_USE_ASDPlasticMaterials
-  {"ASDPlasticMaterial",            OPS_AllASDPlasticMaterials},
+  {"ASDPlasticMaterial",              OPS_AllASDPlasticMaterials},
 #endif
 #if 0
-  {"CDPPlaneStressThermal", OPS_PlasticDamageConcretePlaneStressThermal},
+  {"CDPPlaneStressThermal",           OPS_PlasticDamageConcretePlaneStressThermal},
 #endif
 #ifdef _HAVE_Faria1998
   {"Faria1998", OPS_NewFaria1998Material},  

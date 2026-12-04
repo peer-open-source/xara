@@ -13,6 +13,7 @@
 //
 //===----------------------------------------------------------------------===//
 //
+// Fiber section with multiaxial material behavior based on [1].
 //
 // Warp types:
 // - UT: enhanced, based on uniform torsion assumption
@@ -31,12 +32,10 @@
 //   "Nonlinear Modeling of Frame Members for Rapid Infrastructure Assessment."
 //   Ph.D., University of California, Berkeley, 2026.
 //
-#include <stdlib.h>
 #include <string.h>
 #include <cmath>
 #include <atomic>
 #include <array>
-#include <Channel.h>
 #include <Vector.h>
 #include <VectorND.h>
 #include <Matrix.h>
@@ -44,7 +43,6 @@
 #include <Matrix3D.h>
 #include "MultiaxialFiberSection.h"
 #include <ID.h>
-#include <FEM_ObjectBroker.h>
 #include <Information.h>
 #include <SensitiveResponse.h>
 #include <GroupSO3.h>
@@ -65,7 +63,7 @@ ID MultiaxialFiberSection::code(nsr);
 
 MultiaxialFiberSection::MultiaxialFiberSection(
   int tag, 
-  int num, 
+  std::size_t num, 
   MixedType type, 
   bool wagner,
   concurrency_t num_threads
@@ -922,19 +920,6 @@ MultiaxialFiberSection::revertToStart()
   err += this->stateDetermination(K_pres, &s, nullptr, CurrentTangent);
 
   return err;
-}
-
-
-int
-MultiaxialFiberSection::sendSelf(int commitTag, Channel &)
-{
-  return -1;
-}
-
-int
-MultiaxialFiberSection::recvSelf(int , Channel &,  FEM_ObjectBroker &)
-{
-  return -1;
 }
 
 

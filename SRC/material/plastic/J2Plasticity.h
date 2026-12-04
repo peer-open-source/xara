@@ -96,6 +96,7 @@ public:
   }
 
   int setParameter(const char** argv, int argc, Parameter&) override;
+  // int getParameter(MaterialParameters, double& value) const final;
   int updateParameter(int parameterID, Information&) override;
   virtual int activateParameter(int paramID);
 
@@ -105,8 +106,6 @@ public:
   {
     return "J2Plasticity";
   }
-  virtual int sendSelf(int commitTag, Channel&) ;
-  virtual int recvSelf(int commitTag, Channel&, FEM_ObjectBroker&);
 
   // TaggedObject
   virtual void Print(OPS_Stream& s, int flag) final;

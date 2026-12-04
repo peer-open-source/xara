@@ -17,40 +17,24 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
-// $Revision: 1.1.1.1 $
-// $Date: 2000-09-15 08:23:18 $
-// $Source: /usr/local/cvs/OpenSees/SRC/domain/domain/NodeIter.h,v $
-                                                                        
-                                                                        
-// File: ~/domain/domain/NodeIter.h
 //
 // Written: fmk 
 // Created: Fri Sep 20 15:27:47: 1996
 // Revision: A
 //
-// Description: This file contains the class definition for NodeIter.
 // NodeIter is an abstract base class. A  NodeIter object is an iter 
 // for returning the nodes of an object of class Domain. NodeIters 
-// must be written for each subclass of Domain, hence the abstract base class.
-
-
-#ifndef NodeIter_h
-#define NodeIter_h
+// must be written for each subclass of Domain.
+//
+#pragma once
 
 class Node;
 
 class NodeIter
 {
-  public:
-    NodeIter() {};
-    virtual ~NodeIter() {};
+public:
+  NodeIter() {};
+  virtual ~NodeIter() {};
 
-    virtual Node *operator()() =0;
-    
-  private:
-
+  virtual Node *operator()() =0;
 };
-
-#endif
-

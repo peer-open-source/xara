@@ -2,9 +2,7 @@
 // Created by Alex Hartloper on 17.04.18.
 //
 
-#ifndef CPP_UVC_UA_H
-#define CPP_UVC_UA_H
-
+#pragma once
 #include <vector>
 #include "UniaxialMaterial.h"
 
@@ -12,10 +10,6 @@
 
 class UVCuniaxial : public UniaxialMaterial
 {
-
-  /* ------------------------------------------------------------------------ */
-  /* Constructors/Destructors                                                 */
-  /* ------------------------------------------------------------------------ */
 
 public:
   UVCuniaxial(int tag, double E, double sy0, double qInf, double b,
@@ -59,15 +53,9 @@ public:
   //! Returns a copy of the material in the current state
   UniaxialMaterial *getCopy();
 
-  //! todo: fill out
-  int sendSelf(int commitTag, Channel &theChannel);
-
-  //! todo: fill out
-  int recvSelf(int commitTag, Channel &theChannel,
-    FEM_ObjectBroker &theBroker);
 
   //! Adds the print information to the stream
-  void Print(OPS_Stream &s, int flag = 0);
+  void Print(OPS_Stream &s, int flag);
 
 private:
   //! Determines the trial stress for the given strain increment
@@ -114,7 +102,3 @@ private:
   double flowDirection;
   bool plasticLoading;
 };
-
-/* ------------------------------------------------------------------------ */
-
-#endif //CPP_UVC_UA_H

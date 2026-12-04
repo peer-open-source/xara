@@ -4,8 +4,7 @@
 // Description: This file contains the class implementation for Concrete06. Based on Concrete01
 
                                                                         
-#ifndef Concrete06_h
-#define Concrete06_h
+#pragma once
 #include <UniaxialMaterial.h>
 
 class Concrete06 : public UniaxialMaterial
@@ -15,7 +14,7 @@ class Concrete06 : public UniaxialMaterial
   Concrete06 ();
   ~Concrete06();
 
-  const char *getClassType(void) const {return "Concrete06";};    
+  const char *getClassType() const {return "Concrete06";}
 
   int setTrialStrain(double strain, double strainRate = 0.0); 
   double getStrain(void);      
@@ -25,15 +24,12 @@ class Concrete06 : public UniaxialMaterial
 	  
   //  double getec(void) {return eo;};
   
-  int commitState(void);
-  int revertToLastCommit(void);    
-  int revertToStart(void);        
+  int commitState();
+  int revertToLastCommit();    
+  int revertToStart();        
   
-  UniaxialMaterial *getCopy(void);
-  
-  int sendSelf(int commitTag, Channel &theChannel);  
-  int recvSelf(int commitTag, Channel &theChannel, 
-	       FEM_ObjectBroker &theBroker);    
+  UniaxialMaterial *getCopy();
+
   
   void Print(OPS_Stream &, int flag) final;
 
@@ -66,9 +62,9 @@ class Concrete06 : public UniaxialMaterial
 
 
       /*** CONVERGED State Variables ***/
-    double Cstrain;
-    double Cstress;   
-    double Ctangent;	
+      double Cstrain;
+      double Cstress;   
+      double Ctangent;	
 					
       /*** TRIAL History Variables ***/
 	double ecmax;
@@ -104,8 +100,3 @@ class Concrete06 : public UniaxialMaterial
 	Matrix *SHVs;
 // AddingSensitivity:END ///////////////////////////////////////////
 };
-
-
-#endif
-
-

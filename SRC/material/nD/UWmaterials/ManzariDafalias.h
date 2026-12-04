@@ -22,9 +22,7 @@
 //			May 2013, University of Washington
                                                                       
 // Description: This file contains the implementation for the ManzariDafalias class.
-
-#ifndef ManzariDafalias_h
-#define ManzariDafalias_h
+#pragma once
 
 #include <cassert>
 #include <stdlib.h>
@@ -65,17 +63,17 @@ class ManzariDafalias : public NDMaterial
  
     NDMaterial *getCopy(const char *type);
 
-    int commitState(void);
-    int revertToLastCommit(void);
-    int revertToStart(void);
+    int commitState();
+    int revertToLastCommit();
+    int revertToStart();
 	int setTrialStrain(const Vector &v) {
 	  assert(false);
 	  return -1;
 	}
 
-    NDMaterial *getCopy(void);
-    const char *getType(void) const;
-    int        getOrder(void) const;
+    NDMaterial *getCopy();
+    const char *getType() const;
+    int        getOrder() const;
 
 	// Recorder functions
 	virtual const Vector& getStressToRecord() {return mSigma;};
@@ -87,10 +85,7 @@ class ManzariDafalias : public NDMaterial
     Response *setResponse (const char **argv, int argc, OPS_Stream &output);
     int getResponse (int responseID, Information &matInformation);
 
-    int sendSelf(int commitTag, Channel &theChannel);  
-    int recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker); 
-
-    void Print(OPS_Stream &s, int flag =0);
+    void Print(OPS_Stream &s, int flag);
 
 	int setParameter(const char **argv, int argc, Parameter &param);
 	int updateParameter(int responseID, Information &info);
@@ -104,7 +99,7 @@ class ManzariDafalias : public NDMaterial
 	virtual const Vector& getPStrain();
 
 
-  protected:
+protected:
 
 	// Material constants
 	double m_G0;
@@ -305,9 +300,9 @@ class ManzariDafalias : public NDMaterial
 				, double &cos3Theta, double &h, double &psi, double &alphaBtheta
 				, double &alphaDtheta, double &b0, double& A, double& D, double& B
 				, double& C, Vector& R);
-	Matrix	GetElastoPlasticTangent(const Vector& NextStress, const double& NextDGamma, const Vector& CurStrain, const Vector& NextStrain,
+	const Matrix& GetElastoPlasticTangent(const Vector& NextStress, const double& NextDGamma, const Vector& CurStrain, const Vector& NextStrain,
 				const double& G, const double& K, const double& B, const double& C,const double& D, const double& h, 
-				const Vector& n, const Vector& d, const Vector& b) ;
+				const Vector& n, const Vector& d, const Vector& b);
 	Vector	GetNormalToYield(const Vector &stress, const Vector &alpha);
 	int	Check(const Vector& TrialStress, const Vector& stress, const Vector& CurAlpha, const Vector& NextAlpha);
         int     Elastic2Plastic();
@@ -336,5 +331,3 @@ class ManzariDafalias : public NDMaterial
 	Matrix ToCovariant(const Matrix& m1);
 
 };
-
-#endif

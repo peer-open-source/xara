@@ -46,22 +46,19 @@ class FedeasMaterial : public UniaxialMaterial
   
   virtual int setTrialStrain(double strain, double strainRate = 0.0);
   virtual int setTrial(double strain, double &stress, double &tangent, double strainRate = 0.0);
-  virtual double getStrain(void);
-  virtual double getStress(void);
-  virtual double getTangent(void);
-  virtual double getInitialTangent(void) = 0;
+  virtual double getStrain();
+  virtual double getStress();
+  virtual double getTangent();
+  virtual double getInitialTangent() = 0;
   
-  virtual int commitState(void);
-  virtual int revertToLastCommit(void);    
-  virtual int revertToStart(void);        
+  virtual int commitState();
+  virtual int revertToLastCommit();    
+  virtual int revertToStart();        
   
-  virtual UniaxialMaterial *getCopy(void) = 0;
+  virtual UniaxialMaterial *getCopy() = 0;
+
   
-  virtual int sendSelf(int commitTag, Channel &theChannel);  
-  virtual int recvSelf(int commitTag, Channel &theChannel, 
-		       FEM_ObjectBroker &theBroker);    
-  
-  virtual void Print(OPS_Stream &s, int flag = 0);
+  virtual void Print(OPS_Stream &s, int flag);
   
  protected:
   // Invokes the FORTRAN subroutine

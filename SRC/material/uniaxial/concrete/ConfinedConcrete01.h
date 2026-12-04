@@ -26,6 +26,7 @@
 #define ConfinedConcrete01_h
 
 // Description: This file contains the class definition for ConfinedConcrete01.
+//
 // Compressive envelope curve:     concrete model for confined concrete proposed by F. Braga, R. Gigliotti, M. Laterza in  
 //                                 "Analytical Stress-Strain Relationship for Concrete Confined by Steel Stirrups
 //                                 and/or FRP Jackets", ASCE, Journal of Structural Engineering, Vol. 132, No. 9, 
@@ -63,7 +64,7 @@ class ConfinedConcrete01 : public UniaxialMaterial
   ConfinedConcrete01 ();
   ~ConfinedConcrete01();
   
-  const char *getClassType(void) const {return "ConfinedConcrete01";};
+  const char *getClassType() const {return "ConfinedConcrete01";}
   
   int setTrialStrain(double strain, double strainRate = 0.0); 
   int setTrial (double strain, double &stress, double &tangent, double strainRate = 0.0);
@@ -77,10 +78,6 @@ class ConfinedConcrete01 : public UniaxialMaterial
   int revertToStart(void);        
   
   UniaxialMaterial *getCopy(void);
-
-  int sendSelf(int commitTag, Channel &theChannel);  
-  int recvSelf(int commitTag, Channel &theChannel, 
-	       FEM_ObjectBroker &theBroker);    
   
   void Print(OPS_Stream &, int flag) final;
   
@@ -90,9 +87,9 @@ class ConfinedConcrete01 : public UniaxialMaterial
   int    activateParameter        (int parameterID);
   double getStressSensitivity     (int gradNumber, bool conditional);
   int    commitSensitivity        (double strainGradient, int gradNumber, int numGrads);
-  // AddingSensitivity:END ///////////////////////////////////////////
-  
-  int getVariable(const char *variable, Information &);
+
+
+  int getVariable(const char *variable, Information &) override;
   
  private:
   void setupAttardSetunge(double fpc, double stRatio, double Ec, double aggrType, 

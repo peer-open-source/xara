@@ -17,7 +17,7 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-
+//
 // Massimo Petracca - ASDEA Software, Italy (2024)
 //
 // Parallel3DMaterial is an aggregation
@@ -74,10 +74,6 @@ public:
 	int getOrder() const;
 
 	void Print(OPS_Stream& s, int flag) final;
-
-	// send/recv self
-	int sendSelf(int commitTag, Channel&);
-	int recvSelf(int commitTag, Channel&, FEM_ObjectBroker&);
 
 	// parameters and responses
 	int setParameter(const char** argv, int argc, Parameter& param);

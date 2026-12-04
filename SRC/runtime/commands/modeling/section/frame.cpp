@@ -55,7 +55,7 @@ using namespace OpenSees;
 template <typename Position, int NDM>
 static inline int
 TclCommand_newElasticSectionTemplate(ClientData clientData, Tcl_Interp *interp,
-                                  int argc, TCL_Char ** const argv)
+                                     ArgSize argc, TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
   ModelRegistry *builder = static_cast<ModelRegistry*>(clientData);
@@ -605,7 +605,7 @@ TclCommand_newElasticSectionTemplate(ClientData clientData, Tcl_Interp *interp,
 
 int
 TclCommand_newElasticSection(ClientData clientData, Tcl_Interp *interp,
-                            int argc, TCL_Char ** const argv)
+                            ArgSize argc, TCL_Char ** const argv)
 {
   ModelRegistry *builder = static_cast<ModelRegistry*>(clientData);
 
@@ -626,7 +626,7 @@ TclCommand_newElasticSection(ClientData clientData, Tcl_Interp *interp,
 }
 
 int
-TclCommand_addSectionAggregator(ClientData clientData, Tcl_Interp* interp, int argc, TCL_Char**const argv)
+TclCommand_addSectionAggregator(ClientData clientData, Tcl_Interp* interp, ArgSize argc, TCL_Char**const argv)
 {
     assert(clientData != nullptr);
     ModelRegistry *builder = static_cast<ModelRegistry*>(clientData);

@@ -36,7 +36,7 @@ class ConcreteSakaiKawashima : public UniaxialMaterial
   ConcreteSakaiKawashima(void);
   ~ConcreteSakaiKawashima();
 
-  const char *getClassType(void) const {return "ConcreteSakaiKawashima";};
+  const char *getClassType(void) const {return "ConcreteSakaiKawashima";}
 
   int setTrialStrain(double strain, double strainRate = 0.0); 
   double getStrain(void);      

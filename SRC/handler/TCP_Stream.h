@@ -24,67 +24,61 @@
 
 
 // Written: fmk
-
-#ifndef _TCP_Stream
-#define _TCP_Stream
-
+#pragma once
 #include <OPS_Stream.h>
 #include <Vector.h>
 class TCP_Socket;
 
 class TCP_Stream : public OPS_Stream
 {
- public:
-    TCP_Stream();        
-    TCP_Stream(unsigned int other_Port, 
-	       const char *other_InetAddr,
-	       bool checkEndianness = false); 
+public:
+   TCP_Stream();        
+   TCP_Stream(unsigned int other_Port, 
+         const char *other_InetAddr,
+         bool checkEndianness = false); 
 
-    ~TCP_Stream();
+   ~TCP_Stream();
 
-    int setFile(const char *fileName, openMode mode = openMode::OVERWRITE, bool echo=false);
-    int open();
-    int close();
-    
-    // xml stuff
-    int tag(const char *);
-    int tag(const char *, const char *);
-    int endTag();
-    int attr(const char *name, int value);
-    int attr(const char *name, double value);
-    int attr(const char *name, const char *value);
-    int write(Vector &data);
-    
-    // regular stuff
-    OPS_Stream& write(const char *s, int n);
-    OPS_Stream& write(const unsigned char *s, int n);
-    OPS_Stream& write(const signed char *s, int n);
-    OPS_Stream& write(const void *s, int n);
-    OPS_Stream& operator<<(char c);
-    OPS_Stream& operator<<(unsigned char c);
-    OPS_Stream& operator<<(signed char c);
-    OPS_Stream& operator<<(const char *s);
-    OPS_Stream& operator<<(const unsigned char *s);
-    OPS_Stream& operator<<(const signed char *s);
-    OPS_Stream& operator<<(const void *p);
-    OPS_Stream& operator<<(int n);
-    OPS_Stream& operator<<(unsigned int n);
-    OPS_Stream& operator<<(long n);
-    OPS_Stream& operator<<(unsigned long n);
-    OPS_Stream& operator<<(short n);
-    OPS_Stream& operator<<(unsigned short n);
-    OPS_Stream& operator<<(bool b);
-    OPS_Stream& operator<<(double n);
-    OPS_Stream& operator<<(float n);
-    
-    int sendSelf(int commitTag, Channel &theChannel);  
-    int recvSelf(int commitTag, Channel &theChannel, 
-		 FEM_ObjectBroker &theBroker);
+   int setFile(const char *fileName, openMode mode = openMode::OVERWRITE, bool echo=false);
+   int open();
+   int close();
+   
+   // xml stuff
+   int tag(const char *);
+   int tag(const char *, const char *);
+   int endTag();
+   int attr(const char *name, int value);
+   int attr(const char *name, double value);
+   int attr(const char *name, const char *value);
+   int write(Vector &data);
+   
+   // regular stuff
+   OPS_Stream& write(const char *s, int n);
+   OPS_Stream& write(const unsigned char *s, int n);
+   OPS_Stream& write(const signed char *s, int n);
+   OPS_Stream& write(const void *s, int n);
+   OPS_Stream& operator<<(char c);
+   OPS_Stream& operator<<(unsigned char c);
+   OPS_Stream& operator<<(signed char c);
+   OPS_Stream& operator<<(const char *s);
+   OPS_Stream& operator<<(const unsigned char *s);
+   OPS_Stream& operator<<(const signed char *s);
+   OPS_Stream& operator<<(const void *p);
+   OPS_Stream& operator<<(int n);
+   OPS_Stream& operator<<(unsigned int n);
+   OPS_Stream& operator<<(long n);
+   OPS_Stream& operator<<(unsigned long n);
+   OPS_Stream& operator<<(short n);
+   OPS_Stream& operator<<(unsigned short n);
+   OPS_Stream& operator<<(bool b);
+   OPS_Stream& operator<<(double n);
+   OPS_Stream& operator<<(float n);
+   
+   int sendSelf(int commitTag, Channel &);  
+   int recvSelf(int commitTag, Channel &, FEM_ObjectBroker &);
     
  private:
     int sendSize;
     Vector data;
     TCP_Socket *theChannel;
 };
-
-#endif

@@ -50,8 +50,6 @@
 #include <ElementalLoad.h>
 #include <Parameter.h>
 
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 
 #define min(a, b) ((a) < (b) ? (a) : (b))
 
@@ -82,11 +80,11 @@ ShellMITC4::ShellMITC4()
 
 ShellMITC4::ShellMITC4(int tag, int node1, int node2, int node3, int node4,
                        SectionForceDeformation &theMaterial, bool UpdateBasis)
-    : Element(tag, ELE_TAG_ShellMITC4), 
-      connectedExternalNodes(NEN), 
-      load(0),
-      Ki(0), 
-      doUpdateBasis(UpdateBasis)
+  : Element(tag, ELE_TAG_ShellMITC4), 
+    connectedExternalNodes(NEN), 
+    load(0),
+    Ki(0), 
+    doUpdateBasis(UpdateBasis)
 {
 
   connectedExternalNodes(0) = node1;
@@ -198,7 +196,7 @@ ShellMITC4::getNodePtrs()
   return &theNodes[0]; 
 }
 
-// return number of dofs
+
 int
 ShellMITC4::getNumDOF() 
 {
@@ -251,7 +249,7 @@ ShellMITC4::revertToStart()
   return success;
 }
 
-// print out element data
+
 void
 ShellMITC4::Print(OPS_Stream &s, int flag)
 {
@@ -262,10 +260,10 @@ ShellMITC4::Print(OPS_Stream &s, int flag)
     s << "\"name\": " << this->getTag() << ", ";
     s << "\"type\": \"" << this->getClassType() << "\", ";
     s << "\"nodes\": [" 
-      << connectedExternalNodes(0) << ", "
-      << connectedExternalNodes(1) << ", ";
-    s << connectedExternalNodes(2) << ", " 
-      << connectedExternalNodes(3)
+      << node_tags(0) << ", "
+      << node_tags(1) << ", ";
+    s << node_tags(2) << ", " 
+      << node_tags(3)
       << "], ";
 
     s << "\"sections\": [" << materialPointers[0]->getTag() << "]";
@@ -277,8 +275,8 @@ ShellMITC4::Print(OPS_Stream &s, int flag)
     int eleTag = this->getTag();
     s << "EL_ShellMITC4\t" << eleTag << "\t";
     s << eleTag << "\t" << 1;
-    s << "\t" << connectedExternalNodes(0) << "\t" << connectedExternalNodes(1);
-    s << "\t" << connectedExternalNodes(2) << "\t" << connectedExternalNodes(3)
+    s << "\t" << node_tags(0) << "\t" << node_tags(1);
+    s << "\t" << node_tags(2) << "\t" << node_tags(3)
       << "\t0.00";
     s << endln;
     s << "PROP_3D\t" << eleTag << "\t";
@@ -306,10 +304,10 @@ ShellMITC4::Print(OPS_Stream &s, int flag)
     s << "\n";
     s << "MITC4 Non-Locking Four Node Shell \n";
     s << "Element Number: " << this->getTag() << "\n";
-    s << "Node 1 : " << connectedExternalNodes(0) << "\n";
-    s << "Node 2 : " << connectedExternalNodes(1) << "\n";
-    s << "Node 3 : " << connectedExternalNodes(2) << "\n";
-    s << "Node 4 : " << connectedExternalNodes(3) << "\n";
+    s << "Node 1 : " << node_tags(0) << "\n";
+    s << "Node 2 : " << node_tags(1) << "\n";
+    s << "Node 3 : " << node_tags(2) << "\n";
+    s << "Node 4 : " << node_tags(3) << "\n";
 
     s << "Material Information : \n ";
     materialPointers[0]->Print(s, flag);
@@ -368,8 +366,8 @@ ShellMITC4::setResponse(const char **argv, int argc,
 
       output.endTag();
     }
-
-  } else if (strcmp(argv[0], "stresses") == 0) {
+  }
+  else if (strcmp(argv[0], "stresses") == 0) {
 
     for (int i = 0; i < 4; i++) {
       output.tag("GaussPoint");
@@ -429,7 +427,8 @@ ShellMITC4::setResponse(const char **argv, int argc,
   return theResponse;
 }
 
-int ShellMITC4::getResponse(int responseID, Information &eleInfo)
+int
+ShellMITC4::getResponse(int responseID, Information &info)
 {
   int cnt = 0;
   static Vector stresses(32);
@@ -437,8 +436,7 @@ int ShellMITC4::getResponse(int responseID, Information &eleInfo)
 
   switch (responseID) {
   case 1: // global forces
-    return eleInfo.setVector(this->getResistingForce());
-    break;
+    return info.setVector(this->getResistingForce());
 
   case 2: // stresses
     for (int i = 0; i < 4; i++) {
@@ -455,8 +453,8 @@ int ShellMITC4::getResponse(int responseID, Information &eleInfo)
       stresses(cnt + 7)   = sigma(7);
       cnt += 8;
     }
-    return eleInfo.setVector(stresses);
-    break;
+    return info.setVector(stresses);
+
   case 3: // strain
     for (int i = 0; i < 4; i++) {
 
@@ -472,8 +470,8 @@ int ShellMITC4::getResponse(int responseID, Information &eleInfo)
       strains(cnt + 7)          = deformation(7);
       cnt += 8;
     }
-    return eleInfo.setVector(strains);
-    break;
+    return info.setVector(strains);
+
   default:
     return -1;
   }
@@ -499,7 +497,6 @@ ShellMITC4::getInitialStiff()
   if (Ki != 0)
     return *Ki;
 
-  int i, j, k, p, q;
   int jj, kk;
 
   double volume = 0.0;
@@ -515,7 +512,7 @@ ShellMITC4::getInitialStiff()
   static Matrix stiffJK(ndf, ndf);    // nodeJK stiffness
   static Matrix dd(nstress, nstress); // material tangent
 
-  //---------B-matrices------------------------------------
+  //-------- B-matrices
   static Matrix BJ(nstress, ndf); // B matrix node J
   static Matrix BK(nstress, ndf); // B matrix node k
   static Matrix BJtran(ndf, nstress);
@@ -708,10 +705,10 @@ ShellMITC4::getInitialStiff()
         }
 
         kk += ndf;
-      } // end for k loop
+      }
 
       jj += ndf;
-    } // end for j loop
+    }
 
   } // end for i gauss loop
 
@@ -1094,7 +1091,7 @@ ShellMITC4::formResidAndTangent(int tang_flag)
       }
       assembleB(Bmembrane, Bbend, Bshear, B[j]);
 
-      // nodal "displacements"
+      // nodal displacements
       const Vector &ul_tmp = theNodes[j]->getTrialDisp();
 
       VectorND<6> ul;
@@ -1620,189 +1617,6 @@ void ShellMITC4::shape2d(double ss, double tt, const double x[2][4],
   return;
 }
 
-int
-ShellMITC4::sendSelf(int commitTag, Channel &theChannel)
-{
-  int res = 0;
-
-  // note: we don't check for dataTag == 0 for Element
-  // objects as that is taken care of in a commit by the Domain
-  // object - don't want to have to do the check if sending data
-  int dataTag = this->getDbTag();
-
-  // Now send the ids of materials
-  int matDbTag;
-
-  static ID idData(14);
-
-  for (int i = 0; i < 4; i++) {
-    idData(i) = materialPointers[i]->getClassTag();
-    matDbTag  = materialPointers[i]->getDbTag();
-    // NOTE: we do have to ensure that the material has a database
-    // tag if we are sending to a database channel.
-    if (matDbTag == 0) {
-      matDbTag = theChannel.getDbTag();
-      if (matDbTag != 0)
-        materialPointers[i]->setDbTag(matDbTag);
-    }
-    idData(i + 4) = matDbTag;
-  }
-
-  idData(8)  = this->getTag();
-  idData(9)  = connectedExternalNodes(0);
-  idData(10) = connectedExternalNodes(1);
-  idData(11) = connectedExternalNodes(2);
-  idData(12) = connectedExternalNodes(3);
-  if (doUpdateBasis == true)
-    idData(13) = 0;
-  else
-    idData(13) = 1;
-
-  res += theChannel.sendID(dataTag, commitTag, idData);
-  if (res < 0) {
-    opserr << "WARNING ShellMITC4::sendSelf() - " << this->getTag()
-           << " failed to send ID\n";
-    return res;
-  }
-
-  static Vector vectData(5 + 6 * 4);
-  vectData(0) = Ktt;
-  vectData(1) = alphaM;
-  vectData(2) = betaK;
-  vectData(3) = betaK0;
-  vectData(4) = betaKc;
-
-  int pos = 0;
-  for (int node = 0; node < 4; ++node) {
-    for (int dof = 0; dof < 6; ++dof) {
-      vectData(5 + pos) = init_disp[node][dof];
-      pos++;
-    }
-  }
-
-  res += theChannel.sendVector(dataTag, commitTag, vectData);
-  if (res < 0) {
-    opserr << "WARNING ShellMITC4::sendSelf() - " << this->getTag()
-           << " failed to send ID\n";
-    return res;
-  }
-
-  // Finally, ask material objects to send themselves
-  for (int i = 0; i < 4; i++) {
-    res += materialPointers[i]->sendSelf(commitTag, theChannel);
-    if (res < 0) {
-      opserr << "WARNING ShellMITC4::sendSelf() - " << this->getTag()
-             << " failed to send its Material\n";
-      return res;
-    }
-  }
-
-  return res;
-}
-
-int ShellMITC4::recvSelf(int commitTag, Channel &theChannel,
-                         FEM_ObjectBroker &theBroker)
-{
-  int res = 0;
-
-  int dataTag = this->getDbTag();
-
-  static ID idData(14);
-  // Quad now receives the tags of its four external nodes
-  res += theChannel.recvID(dataTag, commitTag, idData);
-  if (res < 0) {
-    opserr << "WARNING ShellMITC4::recvSelf() - " << this->getTag()
-           << " failed to receive ID\n";
-    return res;
-  }
-
-  this->setTag(idData(8));
-  connectedExternalNodes(0) = idData(9);
-  connectedExternalNodes(1) = idData(10);
-  connectedExternalNodes(2) = idData(11);
-  connectedExternalNodes(3) = idData(12);
-  if (idData(13) == 0)
-    doUpdateBasis = true;
-  else
-    doUpdateBasis = false;
-
-  static Vector vectData(5 + 6 * 4);
-  res += theChannel.recvVector(dataTag, commitTag, vectData);
-  if (res < 0) {
-    opserr << "WARNING ShellMITC4::sendSelf() - " << this->getTag()
-           << " failed to send ID\n";
-    return res;
-  }
-
-  Ktt    = vectData(0);
-  alphaM = vectData(1);
-  betaK  = vectData(2);
-  betaK0 = vectData(3);
-  betaKc = vectData(4);
-
-  int pos = 0;
-  for (int node = 0; node < 4; ++node) {
-    for (int dof = 0; dof < 6; ++dof) {
-      init_disp[node][dof] = vectData(5 + pos);
-      pos++;
-    }
-  }
-
-  int i;
-
-  if (materialPointers[0] == 0) {
-    for (i = 0; i < 4; i++) {
-      int matClassTag = idData(i);
-      int matDbTag    = idData(i + 4);
-      // Allocate new material with the sent class tag
-      materialPointers[i] = theBroker.getNewSection(matClassTag);
-      if (materialPointers[i] == 0) {
-        opserr << "ShellMITC4::recvSelf() - Broker could not create NDMaterial "
-                  "of class type"
-               << matClassTag << "\n";
-        ;
-        return -1;
-      }
-      // Now receive materials into the newly allocated space
-      materialPointers[i]->setDbTag(matDbTag);
-      res += materialPointers[i]->recvSelf(commitTag, theChannel, theBroker);
-      if (res < 0) {
-        opserr << "ShellMITC4::recvSelf() - material " << i
-               << "failed to recv itself\n";
-        return res;
-      }
-    }
-  }
-  // Number of materials is the same, receive materials into current space
-  else {
-    for (i = 0; i < 4; i++) {
-      int matClassTag = idData(i);
-      int matDbTag    = idData(i + 4);
-      // Check that material is of the right type; if not,
-      // delete it and create a new one of the right type
-      if (materialPointers[i]->getClassTag() != matClassTag) {
-        delete materialPointers[i];
-        materialPointers[i] = theBroker.getNewSection(matClassTag);
-        if (materialPointers[i] == 0) {
-          opserr << "ShellMITC4::recvSelf() - Broker could not create "
-                    "NDMaterial of class type"
-                 << matClassTag << "\n";
-          exit(-1);
-        }
-      }
-      // Receive the material
-      materialPointers[i]->setDbTag(matDbTag);
-      res += materialPointers[i]->recvSelf(commitTag, theChannel, theBroker);
-      if (res < 0) {
-        opserr << "ShellMITC4::recvSelf() - material " << i
-               << "failed to recv itself\n";
-        return res;
-      }
-    }
-  }
-
-  return res;
-}
 
 
 int

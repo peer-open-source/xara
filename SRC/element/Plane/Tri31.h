@@ -23,9 +23,7 @@
 //
 // Description: This file contains the class definition for Tri31.
 //
-#ifndef Tri31_h
-#define Tri31_h
-
+#pragma once
 #include <array>
 #include <Element.h>
 #include <Matrix.h>
@@ -88,10 +86,10 @@ class Tri31 : public Element
     int setParameter(const char **argv, int argc, Parameter &param);
     int updateParameter(int parameterID, Information &);
 
-    // RWB; PyLiq1 & TzLiq1 need to see the excess pore pressure and initial stresses.
+    // These need to see the excess pore pressure and initial stresses.
     friend class PyLiq1;
     friend class TzLiq1;
-    friend class QzLiq1; // Sumeet
+    friend class QzLiq1;
 
   private:
 
@@ -132,7 +130,5 @@ class Tri31 : public Element
 
     Matrix *Ki;
 };
+
 } // namespace OpenSees
-
-#endif
-

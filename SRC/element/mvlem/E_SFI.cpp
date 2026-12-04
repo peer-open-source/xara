@@ -239,7 +239,7 @@ E_SFI::E_SFI(int tag,
 			exit(-1);
 		}
 
-		theMaterial[i] = materials[i]->getCopy("PlaneStress2D");
+		theMaterial[i] = materials[i]->getCopy("PlaneStress");
 
 		if (theMaterial[i] == 0) {
 			opserr << "E_SFI::E_SFI() - Failed to copy ND material.\n";

@@ -41,24 +41,31 @@ Tcl_CmdProc XaraCmd_nodeBounds;
 Tcl_CmdProc XaraCmd_findID;
 Tcl_CmdProc XaraCmd_getNodeTags;
 
-
 // domain/region.cpp
 Tcl_CmdProc XaraCmd_region;
 
 // domain/recorder.cpp
-Tcl_CmdProc OPS_recorderValue;
+// Tcl_CmdProc XaraCmd_recorder;
+Tcl_CmdProc XaraCmd_record;
+Tcl_CmdProc XaraCmd_recorderValue;
 
 
-// domain/section.cpp
-Tcl_CmdProc sectionForce;
-Tcl_CmdProc sectionDeformation;
-Tcl_CmdProc sectionStiffness;
-Tcl_CmdProc sectionFlexibility;
-Tcl_CmdProc sectionLocation;
-Tcl_CmdProc sectionWeight;
-Tcl_CmdProc sectionTag;
-Tcl_CmdProc sectionDisplacement;
+// domain/response.cpp
+Tcl_CmdProc XaraCmd_basicDeformation;
+Tcl_CmdProc XaraCmd_basicForce;
+Tcl_CmdProc XaraCmd_basicStiffness;
+Tcl_CmdProc XaraCmd_sectionForce;
+Tcl_CmdProc XaraCmd_sectionDeformation;
+Tcl_CmdProc XaraCmd_sectionStiffness;
+Tcl_CmdProc XaraCmd_sectionFlexibility;
+Tcl_CmdProc XaraCmd_sectionLocation;
+Tcl_CmdProc XaraCmd_sectionWeight;
+Tcl_CmdProc XaraCmd_sectionTag;
+Tcl_CmdProc XaraCmd_sectionDisplacement;
 
+// runtime.cpp
+Tcl_CmdProc XaraCmd_setLoadConst;
+Tcl_CmdProc XaraCmd_setCreep;
 
 
 namespace OpenSees {
@@ -91,10 +98,10 @@ namespace DomainCommands {
 }
 
 // parameter.cpp
-Tcl_CmdProc getParamTags;
-Tcl_CmdProc TclCommand_parameter;
-Tcl_CmdProc getParamValue;
-Tcl_CmdProc TclCommand_setParameter;
+Tcl_CmdProc XaraCmd_getParamTags;
+Tcl_CmdProc XaraCmd_parameter;
+Tcl_CmdProc XaraCmd_getParamValue;
+Tcl_CmdProc XaraCmd_setParameter;
 
 
 //
@@ -103,11 +110,12 @@ Tcl_CmdProc TclCommand_setParameter;
 // sensitivity.cpp
 Tcl_CmdProc computeGradients;
 Tcl_CmdProc sensNodeDisp;
-Tcl_CmdProc sensLambda; // Abbas
+Tcl_CmdProc sensLambda;
 Tcl_CmdProc sensNodeVel;
 Tcl_CmdProc sensNodeAccel;
 Tcl_CmdProc sensNodePressure;
 Tcl_CmdProc sensSectionForce;
+
 Tcl_CmdProc TclCommand_sensitivityAlgorithm;
 // Tcl_CmdProc sensitivityIntegrator;
 
@@ -118,22 +126,15 @@ Tcl_CmdProc XaraCmd_getTime;
 Tcl_CmdProc XaraCmd_setTime;
 
 Tcl_CmdProc XaraCmd_rayleigh;
-
 Tcl_CmdProc modalDamping;
-
 Tcl_CmdProc modalDampingQ;
 
-Tcl_CmdProc basicDeformation;
 
-Tcl_CmdProc basicForce;
-
-Tcl_CmdProc basicStiffness;
-
-// added: Chris McGann, U.Washington for initial state analysis of nDMaterials
 Tcl_CmdProc InitialStateAnalysis;
 
 
 
+Tcl_CmdProc groundExcitation;
 Tcl_CmdProc setLoadConst;
 
 Tcl_CmdProc setCreep;
@@ -142,17 +143,13 @@ Tcl_CmdProc XaraCmd_getLoadFactor;
 
 Tcl_CmdProc printModelGID;
 
-Tcl_CmdProc TclAddRecorder;
 
 Tcl_CmdProc addAlgoRecorder;
 
 Tcl_CmdProc addDatabase;
 
 Tcl_CmdProc playbackRecorders;
-
 Tcl_CmdProc playbackAlgorithmRecorders;
-
-Tcl_CmdProc groundExcitation;
 
 
 Tcl_CmdProc getEleLoadData;
@@ -160,11 +157,20 @@ Tcl_CmdProc getEleLoadClassTags;
 Tcl_CmdProc getEleLoadTags;
 
 
-
-
-
 //
 
 Tcl_CmdProc XaraCmd_reactions;
 
 Tcl_CmdProc retainedNodes;
+
+
+namespace {
+#include <type_traits>
+
+static_assert(
+  std::is_same_v<
+    decltype(&XaraCmd_sectionDisplacement),
+    Tcl_CmdProc *
+  >
+);
+}

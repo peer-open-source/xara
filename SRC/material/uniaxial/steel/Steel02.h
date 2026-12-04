@@ -34,10 +34,7 @@
 //          adapted to FEDEAS material library
 //    by E. Spacone, G. Monti and F.C. Filippou (1994)
 //-----------------------------------------------------------------------
-
-
-#ifndef Steel02_h
-#define Steel02_h
+#pragma once
 
 #include <UniaxialMaterial.h>
 
@@ -71,9 +68,6 @@ class Steel02 : public UniaxialMaterial
     int revertToLastCommit() final;    
     int revertToStart() final;
     
-    int sendSelf(int commitTag, Channel &) final;  
-    int recvSelf(int commitTag, Channel &, FEM_ObjectBroker &);    
-    
     void Print(OPS_Stream &, int flag) final;
 
     int setParameter(const char **argv, int argc, Parameter &param);
@@ -83,7 +77,6 @@ class Steel02 : public UniaxialMaterial
     virtual double getEnergy() { return EnergyP; };
 
  private:
-	 double EnergyP; //by SAJalali
 	 // matpar : STEEL FIXED PROPERTIES
     double Fy;  //  = matpar(1)  : yield stress
     double E0;  //  = matpar(2)  : initial stiffness
@@ -97,6 +90,7 @@ class Steel02 : public UniaxialMaterial
     double a4;  //  = matpar(10) : coefficient for isotropic hardening in tension
     double sigini; // initial 
     double density; // mass per unit volume
+
     // hstvP : STEEL HISTORY VARIABLES
     double epsminP; //  = hstvP(1) : max eps in compression
     double epsmaxP; //  = hstvP(2) : max eps in tension
@@ -111,6 +105,8 @@ class Steel02 : public UniaxialMaterial
     double sigP;  //  = stress at previous converged step
     double eP;    //   stiffness modulus at last converged step;
 
+	  double EnergyP; //by SAJalali
+
     double epsmin; 
     double epsmax; 
     double epspl;  
@@ -123,7 +119,3 @@ class Steel02 : public UniaxialMaterial
     double e;     
     double eps;   //  = strain at current step
 };
-
-
-#endif
-

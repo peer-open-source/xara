@@ -30,14 +30,8 @@
 #define CycLiqCPSP3D_h
 
 
-
-#include <stdio.h> 
-#include <stdlib.h> 
-#include <math.h> 
-
 #include <Vector.h>
 #include <Matrix.h>
-//#include <T2Vector.h>
 #include <NDMaterial.h>
 
 #include <CycLiqCPSP.h>
@@ -46,10 +40,10 @@ class CycLiqCPSP3D : public CycLiqCPSP {
 
 //-------------------Declarations-------------------------------
 
-  public : 
+public : 
 
   //null constructor
-  CycLiqCPSP3D() ;
+  CycLiqCPSP3D();
 
   //full constructor
   CycLiqCPSP3D(    int    tag,
@@ -116,6 +110,6 @@ class CycLiqCPSP3D : public CycLiqCPSP {
   static Vector stress_vec ;     //stress in vector notation
   static Matrix tangent_matrix ; //material tangent in matrix notation
 
-} ; //end of CycLiqCPSP declarations
+};
 
 #endif

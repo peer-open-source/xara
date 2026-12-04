@@ -49,7 +49,9 @@
 //
 // Claudio M. Perez
 //
+#include <cmath>
 #include <cstddef>
+#include <cstdlib>
 #include "ExactFrame3d.h"
 #include <Node.h>
 #include <Matrix.h>
@@ -169,7 +171,7 @@ template<std::size_t nen, int nwm>
 int
 ExactFrame3d<nen,nwm>::setNodes()
 {
-  auto& theNodes = this->FiniteElement<nen,3,6+nwm>::theNodes;
+  Node ** theNodes = this->getNodePtrs();
 
   if (transform->initialize(theNodes[0], theNodes[nen-1]) != 0) {
     opserr << " -- Error initializing coordinate transformation\n";
@@ -182,8 +184,11 @@ ExactFrame3d<nen,nwm>::setNodes()
 
 
   // Node locations in local (scalar) coordinate
-  for (unsigned i=0; i < nen; i++)
+  for (unsigned i=0; i < nen; i++) {
     xn[i] = i*L/double(nen-1);
+    // initialize the trial rotation for each node
+    theNodes[i]->getTrialRotation();
+  }
 
   GaussLegendre<1, nip>    gauss;
   for (unsigned i=0; i < nip; i++) {
@@ -433,7 +438,7 @@ ExactFrame3d<nen,nwm>::update()
           theNodes[nen-1]->getTrialRotation(), xp);
       }
       Matrix3D R  = MatrixFromVersor(q);
-#ifndef _MSC_VER
+// #ifndef _MSC_VER
       Unroll<0,nen>([&](auto i_) constexpr {
         constexpr int i = i_.value;
         load->addLoadAtPoint<i,nen,ndf>(p, xc, w*shp[0][i], jxs, R0, R);
@@ -442,7 +447,7 @@ ExactFrame3d<nen,nwm>::update()
           load->addTangAtPoint<i,j,nen,ndf>(K, xc, w*shp[0][i]*shp[0][j], jxs, R0, R);
         });
       });
-#endif
+// #endif
     }
   }
   return 0;
@@ -891,7 +896,7 @@ ExactFrame3d<nen,nwm>::setParameter(const char** argv, int argc, Parameter& para
   // Section response
   if (strstr(argv[0], "sectionX") != nullptr) {
     if (argc > 2) {
-      float sectionLoc = atof(argv[1]);
+      double sectionLoc = std::atof(argv[1]);
 
       const int numSections = pres.size();
       double xi[nip];
@@ -900,11 +905,11 @@ ExactFrame3d<nen,nwm>::setParameter(const char** argv, int argc, Parameter& para
 
       sectionLoc /= L;
 
-      float minDistance = fabs(xi[0] - sectionLoc);
+      double minDistance = std::fabs(xi[0] - sectionLoc);
       int sectionNum    = 0;
       for (int i = 1; i < numSections; i++) {
-        if (fabs(pres[i].point - sectionLoc) < minDistance) {
-          minDistance = fabs(pres[i].point - sectionLoc);
+        if (std::fabs(pres[i].point - sectionLoc) < minDistance) {
+          minDistance = std::fabs(pres[i].point - sectionLoc);
           sectionNum  = i;
         }
       }

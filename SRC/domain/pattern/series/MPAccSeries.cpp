@@ -107,11 +107,6 @@ void *OPS_MPAccSeries(void)
     //double tF = dData[3] * dData[2];
     theSeries = new MPAccSeries(tag, dData[0], dData[1], dData[2], dData[3], dData[4], dData[5]);
 
-    if (theSeries == 0) {
-        opserr << "WARNING ran out of memory creating MPAcc Series with tag: " << tag << "\n";
-        return 0;
-    }
-
     return theSeries;
 }
 

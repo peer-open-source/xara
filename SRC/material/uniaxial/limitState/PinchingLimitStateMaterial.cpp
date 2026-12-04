@@ -24,26 +24,32 @@
 //
 // Description: This file contains the class implementation for PinchingLimitStateMaterial.
 //
+// References
+//
+// [1] M. R. LeBorgne, 
+//     "Modeling the post shear failure behavior of reinforced concrete columns",
+//     Ph.D., 2012. [Online]. 
+//     Available: https://repositories.lib.utexas.edu/items/04c7ff10-cc55-4774-b703-b825a34c73cd
+// [2] M. R. LeBorgne and W. M. Ghannoum, 
+//     "Analytical Element for Simulating Lateral-Strength Degradation in Reinforced Concrete Columns and Other Frame Members"
+//     J. Struct. Eng., vol. 140, no. 7, p. 04014038, Jul. 2014, 
+//     doi: 10.1061/(ASCE)ST.1943-541X.0000925.
+//
 #include <stdlib.h>
 
-#include <elementAPI.h>
 #include "PinchingLimitStateMaterial.h"
 #include <Vector.h>
-#include <Channel.h>
 #include <math.h>
 #include <float.h>
-#include <ArrayOfTaggedObjects.h>
 #include <Information.h>
 #include <Domain.h>
 #include <Node.h>
 #include <DummyStream.h>
 #include <Element.h>
 #include <ElementResponse.h>
-#include <elementAPI.h>
-#include <OPS_Globals.h>
+#include <Logging.h>
 #include <Parameter.h>
 
-static int numPinchingLimitStateMaterial = 0;
 
 #ifndef fmax
 #define fmax(a,b) (((a)>(b)) ? (a) : (b))
@@ -52,11 +58,14 @@ static int numPinchingLimitStateMaterial = 0;
 #ifndef fmin
 #define fmin(a,b) (((a)<(b)) ? (a) : (b))
 #endif
+
+#include <elementAPI.h>
 void * OPS_ADD_RUNTIME_VPV(OPS_PinchingLimitState)
 {
+  static int numPinchingLimitStateMaterial = 0;
   if (numPinchingLimitStateMaterial == 0) {
     numPinchingLimitStateMaterial++;
-    //opserr << "PinchingLimitStateMaterial unaxial material - Written by MRL UT Austin Copyright 2012 - Use at Your Peril\n";
+    opslog << "PinchingLimitStateMaterial unaxial material - Written by MRL UT Austin Copyright 2012 - Use at Your Peril\n";
   }
 
   UniaxialMaterial *theMaterial = 0;
@@ -797,121 +806,66 @@ UniaxialMaterial* PinchingLimitStateMaterial::getCopy()
 }
 
 
-int 
-PinchingLimitStateMaterial::sendSelf(int cTag, Channel &theChannel)
-{
-	int res = 0;
-	static Vector data(6);
-	data(0) = this->getTag();
-	data(1) = E1;
-	data(2) = dmgElastic1;
-	data(3) = dmgElastic2;
-	data(4) = dmgElastic3;
-	data(5) = dmgElastic4;
-	data(6) = dmgElasticLim;
-	data(7) = dmgUnload1;
-	data(8) = dmgUnload2;
-	data(9) = dmgUnload3;
-	data(10) = dmgUnload4;
-	data(11) = dmgUnloadLim;
-	data(12) = dmgReload1;
-	data(13) = dmgReload2;
-	data(14) = dmgReload3;
-	data(15) = dmgReload4;
-	data(16) = dmgReloadLim;
-	data(17) = dmgStrength1;
-	data(18) = dmgStrength2;
-	data(19) = dmgStrength3;
-	data(20) = dmgStrength4;
-	data(21) = dmgStrengthLim;
-	data(22) = dmgStressLimE;
-	res = theChannel.sendVector(this->getDbTag(), cTag, data);
-	if (res < 0) 
-		opserr << "PinchingLimitStateMaterial::sendSelf() - failed to send data\n";
-
-	return res;
-}
-
-int 
-PinchingLimitStateMaterial::recvSelf(int cTag, Channel &theChannel, 
-				 FEM_ObjectBroker &theBroker)
-{
-	int res = 0;
-	static Vector data(6);
-	res = theChannel.recvVector(this->getDbTag(), cTag, data);
-	if (res < 0) 
-		opserr << "PinchingLimitStateMaterial::recvSelf() - failed to recv data\n";
-	else {
-		this->setTag(data(0));
-		E1 = data(1);
-		dmgElastic1 = data(2);
-		dmgElastic2 = data(3);
-		dmgElastic3 = data(4);
-		dmgElastic4 = data(5);
-		dmgElasticLim = data(6);
-		dmgUnload1 = data(7);
-		dmgUnload2 = data(8);
-		dmgUnload3 = data(9);
-		dmgUnload4 = data(10);
-	}
-
-  return res;
-}
 
 void 
 PinchingLimitStateMaterial::Print(OPS_Stream &s, int flag)
 {
-	s << "PinchingLimitStateMaterial tag: " << this->getTag() << endln;
-	s << "nodeT: " << nodeTop << endln;
-	s << "nodeB: " << nodeBot << endln;
-	s << "driftAxis: " << driftAxis << endln;
-	s << "Kelas: " << E1 << endln;
-	s << "crvTyp: " << curveType << endln;
-	s << "crvTag: " << curveTag << endln;
-	s << "eleTag: " << eleTag << endln;
-	s << "YpinchUPN: " << YpinchUnloadPN << endln;
-	s << "YpinchRPN: " << YpinchReloadPN << endln;
-	s << "XpinchRPN: " << XpinchReloadPN << endln;
-	s << "YpinchUNP: " << YpinchUnloadNP << endln;
-	s << "YpinchRNP: " << YpinchReloadNP << endln;
-	s << "XpinchRNP: " << XpinchReloadNP << endln;
-	s << "dmgStrsLimE: " << dmgStressLimE << endln;
-	s << "dmgDispMax: " << dmgDeflMax << endln;
-	s << "dmgE1: " << dmgElastic1 << endln;
-	s << "dmgE2: " << dmgElastic2 << endln;
-	s << "dmgE3: " << dmgElastic3 << endln;
-	s << "dmgE4: " << dmgElastic4 << endln;
-	s << "dmgELim: " << dmgElasticLim << endln;
-	s << "dmgU1: " << dmgUnload1 << endln;
-	s << "dmgU2: " << dmgUnload2 << endln;
-	s << "dmgU3: " << dmgUnload3 << endln;
-	s << "dmgU4: " << dmgUnload4 << endln;
-	s << "dmgULim: " << dmgUnloadLim << endln;
-	s << "dmgR1: " << dmgReload1 << endln;
-	s << "dmgR2: " << dmgReload2 << endln;
-	s << "dmgR3: " << dmgReload3 << endln;
-	s << "dmgR4: " << dmgReload4 << endln;
-	s << "dmgRLim: " << dmgReloadLim << endln;
-	s << "dmgRCyc: " << dmgReloadCyclic << endln;
-	s << "dmgS1: " << dmgStrength1 << endln;
-	s << "dmgS2: " << dmgStrength2 << endln;
-	s << "dmgS3: " << dmgStrength3 << endln;
-	s << "dmgS4: " << dmgStrength4 << endln;
-	s << "dmgSLim: " << dmgStrengthLim << endln;
-	s << "dmgSCyc: " << dmgStrengthCyclic << endln;
-	s << "b: " << b << endln;
-	s << "d: " << d << endln;
-	s << "h: " << h << endln;
-	s << "a: " << a << endln;
-	s << "st: " << st << endln;
-	s << "As: " << As << endln;
-	s << "Acc: " << Acc << endln;
-	s << "ld: " << ld << endln;
-	s << "db: " << db << endln;
-	s << "rhot: " << rhot << endln;
-	s << "f'c: " << fc << endln;
-	s << "fy: " << fy << endln;
-	s << "fyt: " << fyt << endln;
+	if (flag == OPS_PRINT_PRINTMODEL_JSON) {
+		this->UniaxialMaterial::Print(s, flag);
+	}
+	else {
+		s << "PinchingLimitStateMaterial tag: " << this->getTag() << "\n";
+		s << "nodeT: " << nodeTop << "\n";
+		s << "nodeB: " << nodeBot << "\n";
+		s << "driftAxis: " << driftAxis << "\n";
+		s << "Kelas: " << E1 << "\n";
+		s << "crvTyp: " << curveType << "\n";
+		s << "crvTag: " << curveTag << "\n";
+		s << "eleTag: " << eleTag << "\n";
+		s << "YpinchUPN: " << YpinchUnloadPN << "\n";
+		s << "YpinchRPN: " << YpinchReloadPN << "\n";
+		s << "XpinchRPN: " << XpinchReloadPN << "\n";
+		s << "YpinchUNP: " << YpinchUnloadNP << "\n";
+		s << "YpinchRNP: " << YpinchReloadNP << "\n";
+		s << "XpinchRNP: " << XpinchReloadNP << "\n";
+		s << "dmgStrsLimE: " << dmgStressLimE << "\n";
+		s << "dmgDispMax: " << dmgDeflMax << "\n";
+		s << "dmgE1: " << dmgElastic1 << "\n";
+		s << "dmgE2: " << dmgElastic2 << "\n";
+		s << "dmgE3: " << dmgElastic3 << "\n";
+		s << "dmgE4: " << dmgElastic4 << "\n";
+		s << "dmgELim: " << dmgElasticLim << "\n";
+		s << "dmgU1: " << dmgUnload1 << "\n";
+		s << "dmgU2: " << dmgUnload2 << "\n";
+		s << "dmgU3: " << dmgUnload3 << "\n";
+		s << "dmgU4: " << dmgUnload4 << "\n";
+		s << "dmgULim: " << dmgUnloadLim << "\n";
+		s << "dmgR1: " << dmgReload1 << "\n";
+		s << "dmgR2: " << dmgReload2 << "\n";
+		s << "dmgR3: " << dmgReload3 << "\n";
+		s << "dmgR4: " << dmgReload4 << "\n";
+		s << "dmgRLim: " << dmgReloadLim << "\n";
+		s << "dmgRCyc: " << dmgReloadCyclic << "\n";
+		s << "dmgS1: " << dmgStrength1 << "\n";
+		s << "dmgS2: " << dmgStrength2 << "\n";
+		s << "dmgS3: " << dmgStrength3 << "\n";
+		s << "dmgS4: " << dmgStrength4 << "\n";
+		s << "dmgSLim: " << dmgStrengthLim << "\n";
+		s << "dmgSCyc: " << dmgStrengthCyclic << "\n";
+		s << "b: " << b << "\n";
+		s << "d: " << d << "\n";
+		s << "h: " << h << "\n";
+		s << "a: " << a << "\n";
+		s << "st: " << st << "\n";
+		s << "As: " << As << "\n";
+		s << "Acc: " << Acc << "\n";
+		s << "ld: " << ld << "\n";
+		s << "db: " << db << "\n";
+		s << "rhot: " << rhot << "\n";
+		s << "f'c: " << fc << "\n";
+		s << "fy: " << fy << "\n";
+		s << "fyt: " << fyt << "\n";
+	}
 }
 
 void 
@@ -956,7 +910,7 @@ PinchingLimitStateMaterial::defineBackbone()
 void
 PinchingLimitStateMaterial::updateEnergy()
 {
-	if(TstateFlag == 2 || TstateFlag == 3 || TstateFlag == -2 || TstateFlag == -3 || TstateFlag == -10 || TstateFlag == -10)
+	if (TstateFlag == 2 || TstateFlag == 3 || TstateFlag == -2 || TstateFlag == -3 || TstateFlag == -10 || TstateFlag == -10)
 		Tenergy = Cenergy + Tdu*(Tstress + Cstress)/2;
 }
 

@@ -82,7 +82,7 @@ XaraCmd_setLoadConst(ClientData clientData, Tcl_Interp *interp, ArgSize argc, TC
 
 
 int
-XaraCmd_setTime(ClientData clientData, Tcl_Interp *interp, int argc, TCL_Char ** const argv)
+XaraCmd_setTime(ClientData clientData, Tcl_Interp *interp, ArgSize argc, TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
   Domain* domain = (Domain*)clientData;
@@ -106,7 +106,7 @@ XaraCmd_setTime(ClientData clientData, Tcl_Interp *interp, int argc, TCL_Char **
 
 
 int
-XaraCmd_getTime(ClientData clientData, Tcl_Interp *interp, int argc, TCL_Char ** const argv)
+XaraCmd_getTime(ClientData clientData, Tcl_Interp *interp, ArgSize argc, TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
   Domain* domain = static_cast<Domain*>(clientData);

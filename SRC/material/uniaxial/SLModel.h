@@ -26,12 +26,10 @@ public:
     int revertToStart(void);    
 
     UniaxialMaterial *getCopy(void);
-    
-    int sendSelf(int commitTag, Channel &theChannel);  
-    int recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker);    
-    
+
     void Print(OPS_Stream &, int flag) final;
 
+private:
 	// functions
 	void StrainHardeningFunc(void);
 	void YieldPointFunc(void);
@@ -39,10 +37,6 @@ public:
 	void BackBoneTenFunc(void);
 	void BackBoneComp2Func(void);
 	void BackBoneTen2Func(void);
-	
-	
-
-private:
 	
 	
 	////////////////////////////////////////////////////////

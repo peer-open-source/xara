@@ -720,13 +720,12 @@ AV3D4QuadWithSensitivity::computeDetJ(void)
       
       // length of the bar tangent
       area = sqrt(x1*x1 + y1*y1 + z1*z1);
-      if(area == 0.0){
+      if (area == 0.0){
         opserr <<"The length of tangent should not be 0!\n";
         exit(-1);
       }
       
       detJ[i] = area;
-      printf("detJ[%d] = %g;\n", i+1, detJ[i]);
     }
   }
   

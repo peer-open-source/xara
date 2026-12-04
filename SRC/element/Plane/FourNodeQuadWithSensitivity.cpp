@@ -137,7 +137,7 @@ FourNodeQuadWithSensitivity::FourNodeQuadWithSensitivity(int tag, int nd1, int n
 
 	if (strcmp(type,"PlaneStrain") != 0 && strcmp(type,"PlaneStress") != 0
 	    && strcmp(type,"PlaneStrain2D") != 0 && strcmp(type,"PlaneStress2D") != 0) {
-	  opserr << "FourNodeQuadWithSensitivity::FourNodeQuadWithSensitivity -- improper material type: " << type << "for FourNodeQuadWithSensitivity\n";
+	  opserr << "FourNodeQuadWithSensitivity -- improper material type: " << type << "\n";
 	  exit(-1);
 	}
 

@@ -1,3 +1,4 @@
+//
 // ElTawil2DUnSym.cpp: implementation of the YieldSurfaceBC class.
 //
 //////////////////////////////////////////////////////////////////////
@@ -30,15 +31,12 @@ ElTawil2DUnSym::ElTawil2DUnSym
 // This tight coupling with base-class can be a disaster to debug!
 	if(yPosBal < 0 || yNegBal < 0)
 		opserr << "WARNING - ElTawil2DUnSym() - yBalance < 0" << endln;
-		
-	//capY = yPosCap; // why did I change this?
+
 	yBal = yPosBal;
 
 	if(yNegBal < yBal)
 		yBal = yNegBal;
 
-//    opserr << "yBal= " << yBal << ", yPosBal= " << yPosBal
-//	     << ", yNegBal= " << yNegBal << endl << endln;
 
 // 	capY    = yPosCap - yBal;//!!
 	capY = yPosCap;
@@ -51,10 +49,7 @@ ElTawil2DUnSym::ElTawil2DUnSym
 	// the other one will be above
 	yPosBal -= yBal;
 	yNegBal -= yBal;
-/*	
-	opserr << "yBal= " << yBal << ", yPosBal= " << yPosBal
-	     << ", yNegBal= " << yNegBal << endln;
-*/
+
 
 	// set translation
 	double transY   = yBal/capY;
@@ -103,49 +98,34 @@ void ElTawil2DUnSym::setExtent()
 	ytPos = yPos - 0.005; // 0.01 // 0.03 // 0.95
 	ytNeg = yNeg + 0.005;
 
-double yVal1 = ytPos*capY - yPosBal;
-double yVal4 = ytNeg*capY - yPosBal;
-double yVal2 = ytPos*capY - yNegBal;
-double yVal3 = ytNeg*capY - yNegBal;
+	double yVal1 = ytPos*capY - yPosBal;
+	double yVal4 = ytNeg*capY - yPosBal;
+	double yVal2 = ytPos*capY - yNegBal;
+	double yVal3 = ytNeg*capY - yNegBal;
 
-/*
-char c = ' ';
-
-       opserr << "yVals = " << yVal1 << c << yVal2 << c
-                          << yVal3 << c << yVal4 << endln;
-
-*/
-double	xt1 = xPosBal*(1 - pow((yVal1/(yPosCap - yPosBal)) , czPos));
-double	xt4 = xPosBal*(1 - pow( fabs(yVal4/(yNegCap - yPosBal)) , tyPos));
-double	xt2 = xNegBal*(1 - pow((yVal2/(yPosCap - yNegBal)) , czNeg));
-double	xt3 = xNegBal*(1 - pow( fabs(yVal3/(yNegCap - yNegBal)) , tyNeg));
+	double	xt1 = xPosBal*(1 - pow((yVal1/(yPosCap - yPosBal)) , czPos));
+	double	xt4 = xPosBal*(1 - pow( fabs(yVal4/(yNegCap - yPosBal)) , tyPos));
+	double	xt2 = xNegBal*(1 - pow((yVal2/(yPosCap - yNegBal)) , czNeg));
+	double	xt3 = xNegBal*(1 - pow( fabs(yVal3/(yNegCap - yNegBal)) , tyNeg));
 
 
 	xt1 = xt1/capX;
 	xt2 = xt2/capX;
 	xt3 = xt3/capX;
 	xt4 = xt4/capX;
-
-/*
-	opserr << "xPos = " << xPos << ", xNeg = " << xNeg << endl
-	     << "ytPos = " << ytPos << ", ytNeg = " << ytNeg << endl
-	     << "xt1   = " << xt1 << ", xt2 = " << xt2  << endl
-		 << "xt3   = " << xt3 << ", xt4 = " << xt4 << endln;
-*/
 }
 
 
-void ElTawil2DUnSym::getGradient(double &gx, double &gy, double x, double y)
+void
+ElTawil2DUnSym::getGradient(double &gx, double &gy, double x, double y)
 {
-// check if the point is on the surface
+	// check if the point is on the surface
     double drift =  getDrift(x, y);
     double loc   =  forceLocation(drift);
     double capx = capXdim;
     double capy = capYdim;
-    
-	// opserr << "ElTawil2DUnSym::getGradient drift:" << this->YieldSurface_BC2D::getDrift(x, y) << endln;
 
-    if(loc != 0)
+    if (loc != 0)
     {
      	opserr << "ERROR - ElTawil2D::getGradient(double &gx, double &gy, double x, double y)\n";
         opserr << "Force point not on yield surface, drift = " << drift << " loc = " << loc <<"\n";
@@ -292,12 +272,11 @@ void ElTawil2DUnSym::customizeInterpolate(double &xi, double &yi, double &xj, do
 		yi = 0;
 	}
 	else {;} // values are okay
-
-
 }
 
 
-YieldSurface_BC *ElTawil2DUnSym::getCopy(void)
+YieldSurface_BC *
+ElTawil2DUnSym::getCopy()
 {
     // ElTawil2D *theCopy = new ElTawil2D(this->getTag(), xBal, yBal, yPosCap_orig, yNegCap_orig, *hModel,
     //                                   cz, ty);

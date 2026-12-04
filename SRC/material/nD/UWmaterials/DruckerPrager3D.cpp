@@ -12,23 +12,17 @@
 ** redistribution,  and for a DISCLAIMER OF ALL WARRANTIES.           **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
-// $Revision: 1.2 $
-// $Date: 2010-02-04 20:50:27 $
-// $Source: /usr/local/cvs/OpenSees/SRC/material/nD/DruckerPrager3D.cpp,v $
-
+//
 // Written: K.Petek, U.Washington
-
+//
 #include <DruckerPrager3D.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <Information.h>
 #include <Parameter.h>
 
 
 //null constructor
-DruckerPrager3D::DruckerPrager3D() : 
-DruckerPrager( )
+DruckerPrager3D::DruckerPrager3D()
+ : DruckerPrager()
 {
 
 }
@@ -41,10 +35,10 @@ DruckerPrager3D::DruckerPrager3D(int tag, double bulk, double shear, double s_y,
 DruckerPrager(tag, ND_TAG_DruckerPrager3D, bulk, shear, s_y, r, r_bar, Kinfinity,
 	                                       Kinit, d1, d2, H, t, mDen, atm)
 {
+
 }
 
-   
-//destructor
+
 DruckerPrager3D::~DruckerPrager3D() 
 {
 
@@ -65,12 +59,12 @@ DruckerPrager3D::getCopy()
 const char* 
 DruckerPrager3D::getType( ) const 
 {
-  return "ThreeDimensional" ;
+  return "ThreeDimensional";
 }
 
 
 int
-DruckerPrager3D::getOrder( ) const 
+DruckerPrager3D::getOrder() const 
 { 
   return 6 ; 
 } 
@@ -81,37 +75,41 @@ int
 DruckerPrager3D::setTrialStrain( const Vector &strain_from_element) 
 {
 	mEpsilon = strain_from_element;
-	this->plastic_integrator( ) ;
+	this->plastic_integrator();
 	return 0 ;
 }
 
 
 //unused trial strain functions
-int DruckerPrager3D::setTrialStrain (const Vector &v, const Vector &r)
+int DruckerPrager3D::setTrialStrain(const Vector &v, const Vector &r)
 {
   opserr << "YOU SHOULD NOT SEE THIS: DruckerPrager::setTrialStrain (const Vector &v, const Vector &r)" << endln;
   return this->setTrialStrain (v);
 }
 
 
-const Vector& DruckerPrager3D::getStrain( ) 
+const Vector&
+DruckerPrager3D::getStrain() 
 {
   return mEpsilon ;
 } 
 
 
-const Vector& DruckerPrager3D::getStress( ) 
+const Vector&
+DruckerPrager3D::getStress() 
 {
-  return mSigma ;
+  return mSigma;
 }
 
-const Matrix& DruckerPrager3D::getTangent( ) 
+const Matrix& 
+DruckerPrager3D::getTangent() 
 {
-  return mCep ;
+  return mCep;
 } 
 
-const Matrix& DruckerPrager3D::getInitialTangent( ) 
+const Matrix&
+DruckerPrager3D::getInitialTangent() 
 {
-  return mCe ;
+  return mCe;
 } 
 

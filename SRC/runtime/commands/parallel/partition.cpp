@@ -82,7 +82,7 @@ Init_PartitionRuntime(Tcl_Interp* interp, MachineBroker* theMachineBroker, FEM_O
 
 
 int
-opsPartition(ClientData clientData, Tcl_Interp *interp, int argc,
+opsPartition(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
              TCL_Char ** const argv)
 {
   PartitionRuntime& part = *static_cast<PartitionRuntime*>(clientData);
@@ -164,7 +164,7 @@ partitionModel(PartitionRuntime& part, int eleTag)
 
 
 static int 
-wipePP(ClientData clientData, Tcl_Interp *interp, int argc, TCL_Char **argv)
+wipePP(ClientData clientData, Tcl_Interp *interp, ArgSize argc, TCL_Char **argv)
 {
   PartitionRuntime& part = *static_cast<PartitionRuntime*>(clientData);
 

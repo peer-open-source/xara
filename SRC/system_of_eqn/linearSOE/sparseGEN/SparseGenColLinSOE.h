@@ -17,8 +17,7 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-#pragma once
-
+//
 // Written: fmk
 // Created: 04/98
 //
@@ -27,8 +26,7 @@
 // Ax=b using the sparse column-compacted storage scheme for storing the
 // matrix A.
 //
-// What: "@(#) SparseGenColLinSOE.h, revA"
-
+#pragma once
 #include <LinearSOE.h>
 #include <Vector.h>
 

@@ -12,8 +12,8 @@ target_include_directories(OPS_Partition PUBLIC
 
 target_sources(OPS_Partition
     PRIVATE
-      Metis.cpp
+      MetisWrapper.cpp
     PUBLIC
-      Metis.h
+      MetisWrapper.h
       GraphPartitioner.h
 )

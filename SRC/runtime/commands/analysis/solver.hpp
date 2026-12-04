@@ -20,7 +20,6 @@
 // framework
 #include <runtimeAPI.h>
 #include <Parsing.h>
-#include <packages.h>
 
 // system of eqn and solvers
 #include <BandSPDLinSOE.h>
@@ -80,9 +79,9 @@ typedef LinearSOE*(G3_SysOfEqnSpecifier)(G3_Runtime*, int, G3_Char**);
 // Specifiers defined in solver.cpp
 G3_SysOfEqnSpecifier specify_SparseSPD;
 G3_SysOfEqnSpecifier specifySparseGen;
-LinearSOE* TclDispatch_newMumpsLinearSOE(ClientData, Tcl_Interp*, Tcl_Size, const char** const);
-LinearSOE* TclDispatch_newUmfpackLinearSOE(ClientData, Tcl_Interp*, Tcl_Size, const char** const);
-LinearSOE* TclDispatch_newItpackLinearSOE(ClientData, Tcl_Interp*, Tcl_Size, const char** const);
+LinearSOE* TclDispatch_newMumpsLinearSOE(ClientData, Tcl_Interp*, ArgSize, const char** const);
+LinearSOE* TclDispatch_newUmfpackLinearSOE(ClientData, Tcl_Interp*, ArgSize, const char** const);
+LinearSOE* TclDispatch_newItpackLinearSOE(ClientData, Tcl_Interp*, ArgSize, const char** const);
 
 // Helpers to automatically create constructors for systems/solvers 
 // that do not take arguments when they are constructed.

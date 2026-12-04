@@ -46,12 +46,11 @@
 void * OPS_ADD_RUNTIME_VPV(OPS_ShearCurve)
 {
     if (OPS_GetNumRemainingInputArgs() < 12) {
-	opserr << "WARNING insufficient arguments\n";
-	//	    printCommand(argc,argv); // Commented out by Terje
-	opserr << "Want: limitCurve Shear tag? eleTag? rho? fc? b? h? d? Fsw? "; //SDK
-	opserr << "Kdeg? Fres? defType? forType?" << endln;
-	opserr << "<ndI? ndJ? dof? perpDirn? delta?>" << endln;
-	return 0;
+		opserr << "WARNING insufficient arguments\n";
+		opserr << "Want: limitCurve Shear tag? eleTag? rho? fc? b? h? d? Fsw? "; //SDK
+		opserr << "Kdeg? Fres? defType? forType?" << endln;
+		opserr << "<ndI? ndJ? dof? perpDirn? delta?>" << endln;
+		return 0;
     }
     int tag;
     int eleTag;
@@ -394,19 +393,6 @@ ShearCurve::getUnbalanceForce(void)
 	return 0.0;
 }
 
-int
-ShearCurve::sendSelf(int commitTag, Channel &theChannel)
-{
-	return -1;
-}
-
-int
-ShearCurve::recvSelf(int commitTag, Channel &theChannel, 
-			FEM_ObjectBroker &theBroker)
-{
-	return -1;
-}
-    
 void
 ShearCurve::Print(OPS_Stream &s, int flag)
 {

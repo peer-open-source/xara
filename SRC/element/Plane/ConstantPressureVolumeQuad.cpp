@@ -26,8 +26,6 @@
 #include <ErrorHandler.h>
 #include <ConstantPressureVolumeQuad.h>
 #include <ElementResponse.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 
 
 double ConstantPressureVolumeQuad :: matrixData[64];
@@ -1119,16 +1117,11 @@ ConstantPressureVolumeQuad::shape2d(double ss, double tt,
                                     Matrix &sx ) 
 { 
 
-  int i, j, k ;
-
-  double temp ;
      
-  static const double s[] = { -0.5,  0.5, 0.5, -0.5 } ;
-  static const double t[] = { -0.5, -0.5, 0.5,  0.5 } ;
+  static constexpr double s[] = { -0.5,  0.5, 0.5, -0.5 } ;
+  static constexpr double t[] = { -0.5, -0.5, 0.5,  0.5 } ;
 
-  static double xs[2][2];
-
-  //  static Matrix xs(2,2) ;
+  double xs[2][2];
 
   for (int i = 0; i < 4; i++ ) {
     shp[2][i] = ( 0.5 + s[i]*ss )*( 0.5 + t[i]*tt ) ;
@@ -1143,13 +1136,12 @@ ConstantPressureVolumeQuad::shape2d(double ss, double tt,
     for (int j = 0; j < 2; j++ ) {
 
       double value = 0;
-      for ( k = 0; k < 4; k++ )
+      for (int k = 0; k < 4; k++ )
         value +=  x[i][k] * shp[j][k] ;
       // xs(i,j) +=  x[i][k] * shp[j][k] ;
       xs[i][j] = value;
-      
-    } //end for j
-  }  // end for i 
+    }
+  }
 
   xsj = xs[0][0]*xs[1][1] - xs[0][1]*xs[1][0] ;
 
@@ -1158,15 +1150,15 @@ ConstantPressureVolumeQuad::shape2d(double ss, double tt,
   sx(0,1) = -xs[0][1] / xsj ; 
   sx(1,0) = -xs[1][0] / xsj ; 
 
-  //form global derivatives 
-  
-  for ( i = 0; i < 4; i++ ) {
-    temp      = shp[0][i]*sx(0,0) + shp[1][i]*sx(1,0) ;
+  // form global derivatives 
+
+  for (int i = 0; i < 4; i++ ) {
+    double temp = shp[0][i]*sx(0,0) + shp[1][i]*sx(1,0) ;
     shp[1][i] = shp[0][i]*sx(0,1) + shp[1][i]*sx(1,1) ;
     shp[0][i] = temp ;
-  } // end for i
+  }
 
-  return ;
+  return;
 }
 
 
@@ -1174,7 +1166,7 @@ Response*
 ConstantPressureVolumeQuad::setResponse(const char **argv, int argc, 
                                         OPS_Stream &output)
 {
-  Response *theResponse =0;
+  Response *theResponse =nullptr;
 
   output.tag("ElementOutput");
   output.attr("eleType","ConstantPressureVolumeQuad");
@@ -1306,164 +1298,6 @@ ConstantPressureVolumeQuad::getResponse(int responseID, Information &eleInfo)
   } else
 
     return -1;
-}
-
-int
-ConstantPressureVolumeQuad :: sendSelf (int commitTag, Channel &theChannel)
-{
-  int res = 0;
-  
-  // note: we don't check for dataTag == 0 for Element
-  // objects as that is taken care of in a commit by the Domain
-  // object - don't want to have to do the check if sending data
-  int dataTag = this->getDbTag();
-  
-  // Quad packs its data into a Vector and sends this to theChannel
-  // along with its dbTag and the commitTag passed in the arguments
-  static Vector data(6);
-  data(0) = this->getTag();
-  data(1) = thickness;
-
-  data(2) = alphaM;
-  data(3) = betaK;
-  data(4) = betaK0;
-  data(5) = betaKc;
-  
-  res += theChannel.sendVector(dataTag, commitTag, data);
-  if (res < 0) {
-    opserr << "WARNING ConstantPressureVolumeQuad::sendSelf() - " << this->getTag() << " failed to send Vector\n";
-    return res;
-  }              
-  
-
-  // Now quad sends the ids of its materials
-  int matDbTag;
-  
-  static ID idData(12);
-  
-  int i;
-  for (i = 0; i < 4; i++) {
-    idData(i) = materialPointers[i]->getClassTag();
-    matDbTag = materialPointers[i]->getDbTag();
-    // NOTE: we do have to ensure that the material has a database
-    // tag if we are sending to a database channel.
-    if (matDbTag == 0) {
-      matDbTag = theChannel.getDbTag();
-                        if (matDbTag != 0)
-                materialPointers[i]->setDbTag(matDbTag);
-    }
-    idData(i+4) = matDbTag;
-  }
-  
-  idData(8) = connectedExternalNodes(0);
-  idData(9) = connectedExternalNodes(1);
-  idData(10) = connectedExternalNodes(2);
-  idData(11) = connectedExternalNodes(3);
-
-  res += theChannel.sendID(dataTag, commitTag, idData);
-  if (res < 0) {
-    opserr << "WARNING ConstantPressureVolumeQuad::sendSelf() - " << this->getTag() << " failed to send ID\n";
-    return res;
-  }
-
-  // Finally, quad asks its material objects to send themselves
-  for (i = 0; i < 4; i++) {
-    res += materialPointers[i]->sendSelf(commitTag, theChannel);
-    if (res < 0) {
-      opserr << "WARNING ConstantPressureVolumeQuad::sendSelf() - " << this->getTag() << " failed to send its Material\n";
-      return res;
-    }
-  }
-  
-  return res;
-}
-    
-int 
-ConstantPressureVolumeQuad :: recvSelf (int commitTag, 
-                                        Channel &theChannel, 
-                                        FEM_ObjectBroker &theBroker)
-{
-  int res = 0;
-  
-  int dataTag = this->getDbTag();
-
-  // Quad creates a Vector, receives the Vector and then sets the 
-  // internal data with the data in the Vector
-  static Vector data(6);
-  res += theChannel.recvVector(dataTag, commitTag, data);
-  if (res < 0) {
-    opserr << "WARNING ConstantPressureVolumeQuad::recvSelf() - failed to receive Vector\n";
-    return res;
-  }
-  
-  this->setTag((int)data(0));
-  thickness = data(1);
-
-  alphaM = data(2);
-  betaK = data(3);
-  betaK0 = data(4);
-  betaKc = data(5);
-
-  static ID idData(12);
-  // Quad now receives the tags of its four external nodes
-  res += theChannel.recvID(dataTag, commitTag, idData);
-  if (res < 0) {
-    opserr << "WARNING ConstantPressureVolumeQuad::recvSelf() - " << this->getTag() << " failed to receive ID\n";
-    return res;
-  }
-
-  connectedExternalNodes(0) = idData(8);
-  connectedExternalNodes(1) = idData(9);
-  connectedExternalNodes(2) = idData(10);
-  connectedExternalNodes(3) = idData(11);
-  
-  if (materialPointers[0] == 0) {
-    for (int i = 0; i < 4; i++) {
-      int matClassTag = idData(i);
-      int matDbTag = idData(i+4);
-      // Allocate new material with the sent class tag
-      materialPointers[i] = theBroker.getNewNDMaterial(matClassTag);
-      if (materialPointers[i] == 0) {
-            opserr << "Broker could not create NDMaterial of class type " 
-                   << matClassTag << "\n";
-            return -1;
-      }
-      // Now receive materials into the newly allocated space
-      materialPointers[i]->setDbTag(matDbTag);
-      res += materialPointers[i]->recvSelf(commitTag, theChannel, theBroker);
-      if (res < 0) {
-        opserr << "ConstantPressureVolumeQuad::recvSelf() - material " << i << "failed to recv itself\n";
-            return res;
-      }
-    }
-  }
-
-  // materials exist , ensure materials of correct type and recvSelf on them
-  else {
-    for (int i = 0; i < 4; i++) {
-      int matClassTag = idData(i);
-      int matDbTag = idData(i+4);
-      // Check that material is of the right type; if not,
-      // delete it and create a new one of the right type
-      if (materialPointers[i]->getClassTag() != matClassTag) {
-            delete materialPointers[i];
-        materialPointers[i] = theBroker.getNewNDMaterial(matClassTag);
-            if (materialPointers[i] == 0) {
-          opserr << "ConstantPressureVolumeQuad::recvSelf() - material " << i << "failed to create\n";
-              return -1;
-            }
-      }
-      // Receive the material
-      materialPointers[i]->setDbTag(matDbTag);
-      res += materialPointers[i]->recvSelf(commitTag, theChannel, theBroker);
-      if (res < 0) {
-        opserr << "ConstantPressureVolumeQuad::recvSelf() - material " << i << "failed to recv itself\n";
-            return res;
-      }
-    }
-  }
-  
-  return res;
 }
 
 

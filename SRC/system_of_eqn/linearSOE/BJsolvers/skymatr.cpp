@@ -262,8 +262,7 @@
 //tempout
 //tempout  }
 //tempout
-//##########################################################################
-//##########################################################################
+
 skymatrix::skymatrix(int Number_of_DOFs, int *MAXA, double *initval)
   {
  // create the structure:
@@ -282,42 +281,12 @@ skymatrix::skymatrix(int Number_of_DOFs, int *MAXA, double *initval)
    int Total_K_length = pc_skymatrix_rep->maxa[Number_of_DOFs];
  // allocate memory for the actual skymatrix as skymatrix
     pc_skymatrix_rep->data = new double [(size_t) Total_K_length];
-      if (!pc_skymatrix_rep->data)
-        {
-          ::printf("\a\nInsufficient memory for skymatrix_rep\n");
-          ::exit(1);
-        }
+
 
     for ( int i=0 ; i<Total_K_length ; i++ )
       pc_skymatrix_rep->data[i] = initval[i];
   }
 
-//outOLD//##############################################################################
-//outOLDskymatrix::skymatrix(const skymatrix & x)   // copy initializer
-//outOLD {
-//outOLD  x.pc_skymatrix_rep->n++; // we're adding another reference.
-//outOLD  pc_skymatrix_rep = x.pc_skymatrix_rep;  // point to the new skymatrix_rep.
-//outOLD }
-
-
-
-//oldDestructor//##########################################################################
-//oldDestructorskymatrix::~skymatrix()
-//oldDestructor  {
-//oldDestructor    if (--pc_skymatrix_rep->n == 0)  // if reference count  goes to 0
-//oldDestructor  {
-//oldDestructor// DEallocate memory of the actual nDarray
-//oldDestructor//    delete [pc_nDarray_rep->pc_nDarray_rep->total_numb] pc_nDarray_rep->pd_nDdata;
-//oldDestructor//  see ELLIS & STROUSTRUP $18.3
-//oldDestructor//  and note on the p.65($5.3.4)
-//oldDestructor//  and the page 276 ($12.4)
-//oldDestructor    delete [] pc_skymatrix_rep->pd_nDdata;
-//oldDestructor    delete [] pc_skymatrix_rep->p_maxa;
-//oldDestructor    delete pc_skymatrix_rep;
-//oldDestructor  }
-//oldDestructor}
-
-//##########################################################################
 skymatrix::~skymatrix()
   {
         ::printf(" ------------  skymatrix::~skymatrix()   \n ");

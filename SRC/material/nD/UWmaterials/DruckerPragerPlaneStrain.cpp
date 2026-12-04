@@ -22,8 +22,6 @@
 //          February 2011
 
 #include <DruckerPragerPlaneStrain.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 
 //static vectors and matrices
 Vector DruckerPragerPlaneStrain::strain(3);
@@ -32,11 +30,11 @@ Matrix DruckerPragerPlaneStrain::tangent(3,3);
 
 //null constructor
 DruckerPragerPlaneStrain::DruckerPragerPlaneStrain() : 
-DruckerPrager( )
+DruckerPrager()
 {  
 }
 
-//full constructor
+
 DruckerPragerPlaneStrain::DruckerPragerPlaneStrain(int tag, double bulk, double shear,
 		  double s_y, double r, double r_bar, double Kinfinity, double Kinit, 
 		  double d1, double d2, double H, double t, double mDen, double atm) : 
@@ -45,12 +43,12 @@ DruckerPrager(tag, ND_TAG_DruckerPragerPlaneStrain, bulk, shear, s_y, r, r_bar, 
 {
 }
 
-//destructor
+
 DruckerPragerPlaneStrain::~DruckerPragerPlaneStrain() 
 { 
 } 
 
-//make a clone of this material
+
 NDMaterial* 
 DruckerPragerPlaneStrain::getCopy() 
 { 
@@ -60,21 +58,21 @@ DruckerPragerPlaneStrain::getCopy()
     return clone ;
 }
 
-//send back type of material
+
 const char* 
 DruckerPragerPlaneStrain::getType() const 
 {
-    return "PlaneStrain";
+  return "PlaneStrain";
 }
 
-//send back order of strain in vector form
+
 int 
 DruckerPragerPlaneStrain::getOrder() const 
 { 
-    return 3; 
+  return 3; 
 } 
 
-//get the strain and integrate plasticity equations
+
 int 
 DruckerPragerPlaneStrain::setTrialStrain(const Vector &strain_from_element) 
 {
@@ -88,14 +86,14 @@ DruckerPragerPlaneStrain::setTrialStrain(const Vector &strain_from_element)
 	return 0;
 }
 
-//unused trial strain function
+
 int 
 DruckerPragerPlaneStrain::setTrialStrain(const Vector &v, const Vector &r)
 {
-    return this->setTrialStrain (v);
+  return this->setTrialStrain (v);
 }
 
-//send back the strain
+
 const Vector& 
 DruckerPragerPlaneStrain::getStrain() 
 {
@@ -117,7 +115,7 @@ DruckerPragerPlaneStrain::getStress()
  	return stress;
 }
 
-//send back the tangent 
+
 const Matrix& 
 DruckerPragerPlaneStrain::getTangent() 
 {
@@ -134,8 +132,9 @@ DruckerPragerPlaneStrain::getTangent()
     return tangent;
 } 
 
-//send back the tangent 
-const Matrix& DruckerPragerPlaneStrain::getInitialTangent() 
+
+const Matrix& 
+DruckerPragerPlaneStrain::getInitialTangent() 
 {
     tangent(0,0) = mCep(0,0);
 	tangent(0,1) = mCep(0,1);

@@ -19,25 +19,25 @@ build_type = os.environ.get("XARA_BUILD",
 #--------------------------------------------------
 
 options = {
-        "release": [
-            "-DCMAKE_BUILD_TYPE=RELEASE",
-            "-DCMAKE_INTERPROCEDURAL_OPTIMIZATION:BOOL=TRUE",
-        ],
-        # 
-        "local": [
-            "-DCMAKE_BUILD_TYPE=RELEASE",
-            "-DCMAKE_INTERPROCEDURAL_OPTIMIZATION:BOOL=FALSE",
+    "release": [
+        "-DCMAKE_BUILD_TYPE=RELEASE",
+        "-DCMAKE_INTERPROCEDURAL_OPTIMIZATION:BOOL=TRUE",
+    ],
+    # 
+    "local": [
+        "-DCMAKE_BUILD_TYPE=RELEASE",
+        "-DCMAKE_INTERPROCEDURAL_OPTIMIZATION:BOOL=FALSE",
 #           "-DProfileBuild:BOOL=TRUE",
-        ],
-        "light": [
-            "-DCMAKE_BUILD_TYPE=RELEASE",
-            "-DCMAKE_INTERPROCEDURAL_OPTIMIZATION:BOOL=FALSE",
-        ],
-        "debug": [
-            "-DCMAKE_BUILD_TYPE=DEBUG",
-            "-DCMAKE_INTERPROCEDURAL_OPTIMIZATION:BOOL=FALSE",
-        ],
-        "no-build": []
+    ],
+    "light": [
+        "-DCMAKE_BUILD_TYPE=RELEASE",
+        "-DCMAKE_INTERPROCEDURAL_OPTIMIZATION:BOOL=FALSE",
+    ],
+    "debug": [
+        "-DCMAKE_BUILD_TYPE=DEBUG",
+        "-DCMAKE_INTERPROCEDURAL_OPTIMIZATION:BOOL=FALSE",
+    ],
+    "no-build": []
 }
 
 use_conan = False
@@ -93,17 +93,16 @@ class CMakeCommand(amoeba.CMakeCommand):
             "--build=missing",
         ])
 
-class BuildOpenSeesRT(amoeba.BuildExtension):
 
+class BuildOpenSeesRT(amoeba.BuildExtension):
     pass
 
 
-# BuildOpenSeesRT = amoeba.BuildExtension
 
 if __name__ == "__main__":
     setuptools.setup(
        data_files=[
-           ('bin', [*map(str,Path("win32/").glob("*.*"))]),
+        #    ('bin', [*map(str,Path("win32/").glob("*.*"))]),
        ] if os.name == "nt" else [],
        cmdclass = {
             "build_ext": BuildOpenSeesRT, # amoeba.BuildExtension,

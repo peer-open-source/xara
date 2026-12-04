@@ -106,11 +106,6 @@ void * OPS_ADD_RUNTIME_VPV(OPS_TripleFrictionPendulum)
     // create the element and add it to the Domain
     Element *theTripleFrictionPendulum = new TripleFrictionPendulum(eleTag, iData[1], iData[2], theFrnMdls, theMaterials, dData[0], dData[1], dData[2], dData[3], dData[4], dData[5], dData[6], dData[7], dData[8], dData[9], dData[10]);
     
-    if (theTripleFrictionPendulum == 0) {
-        opserr << "WARNING ran out of memory creating element with tag " << eleTag << endln;
-        return 0;
-    }
-    
     return theTripleFrictionPendulum;
 }
 

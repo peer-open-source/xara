@@ -22,9 +22,7 @@
 // $Date: 2003-06-10 00:36:09 $
 // $Source: /usr/local/cvs/OpenSees/SRC/element/forceBeamColumn/UserDefinedBeamIntegration.h,v $
 
-#ifndef UserDefinedBeamIntegration_h
-#define UserDefinedBeamIntegration_h
-
+#pragma once
 #include "BeamIntegration.h"
 
 #include <Vector.h>
@@ -42,7 +40,8 @@ class UserDefinedBeamIntegration : public BeamIntegration
   void getSectionLocations(int numSections, double L, double *xi) const;
   void getSectionWeights(int numSections, double L, double *wt) const;
 
-  BeamIntegration *getCopy(void);
+  BeamIntegration *getCopy();
+  const char *getClassType() const override {return "UserDefined";}
 
   int sendSelf(int cTag, Channel &theChannel);
   int recvSelf(int cTag, Channel &theChannel, FEM_ObjectBroker &theBroker);
@@ -50,11 +49,9 @@ class UserDefinedBeamIntegration : public BeamIntegration
   int setParameter(const char **argv, int argc, Parameter &param);
   int updateParameter(int parameterID, Information &info);
 
-  void Print(OPS_Stream &s, int flag = 0);  
+  void Print(OPS_Stream &s, int flag);
 
  private:
   Vector pts;
   Vector wts;
 };
-
-#endif

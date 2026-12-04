@@ -35,8 +35,6 @@ using OpenSees::VectorND;
 #include <string.h>
 #include <Information.h>
 #include <Parameter.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <ElementResponse.h>
 #include <ElementalLoad.h>
 

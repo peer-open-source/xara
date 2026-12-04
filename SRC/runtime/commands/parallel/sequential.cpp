@@ -8,7 +8,7 @@
 // Description: This unit contains implementations of parallel commands
 // for use in non-parallel interpreters
 //
-#include <tcl.h>
+#include <Parsing.h>
 #define TCL_Char CONST84 char
 
 static Tcl_CmdProc getPIDSequential;
@@ -45,7 +45,7 @@ getPIDSequential(ClientData clientData, Tcl_Interp *interp, int argc, TCL_Char *
 }
 
 int
-getNPSequential(ClientData clientData, Tcl_Interp *interp, int argc, TCL_Char ** const argv)
+getNPSequential(ClientData clientData, Tcl_Interp *interp, ArgSize argc, TCL_Char ** const argv)
 {
   int np = 1;
   char buffer[30];
@@ -55,7 +55,7 @@ getNPSequential(ClientData clientData, Tcl_Interp *interp, int argc, TCL_Char **
 }
 
 int
-opsPartitionSequential(ClientData clientData, Tcl_Interp *interp, int argc,
+opsPartitionSequential(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
              TCL_Char ** const argv)
 {
   return TCL_OK;

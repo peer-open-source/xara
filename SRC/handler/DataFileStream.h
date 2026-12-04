@@ -17,14 +17,8 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
-// $Revision: 1.7 $
-// $Date: 2009-04-30 23:23:04 $
-// $Source: /usr/local/cvs/OpenSees/SRC/handler/DataFileStream.h,v $
 
-#ifndef _DataFileStream
-#define _DataFileStream
-
+#pragma once
 #include <OPS_Stream.h>
 
 #include <fstream>
@@ -40,8 +34,8 @@ class DataFileStream : public OPS_Stream
   ~DataFileStream();
 
   int setFile(const char *fileName, openMode mode = openMode::OVERWRITE, bool echo=false);
-  int open(void);
-  int close(void);
+  int open();
+  int close();
   int flush();
 
   int setPrecision(int precision);
@@ -119,6 +113,3 @@ class DataFileStream : public OPS_Stream
 
   ID *commonColumns;
 };
-
-#endif
- 

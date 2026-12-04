@@ -21,7 +21,7 @@
 #include <math.h>
 
 int
-cmx_inv2(double *a, double * ainv, int *ok_flag__)
+cmx_inv2(double *a, double * ainv, int *ok_flag)
 {
   // ****************************************************************************************
   //  m22inv  -  compute the inverse of a 2x2 matrix.
@@ -34,29 +34,29 @@ cmx_inv2(double *a, double * ainv, int *ok_flag__)
   //
   // ****************************************************************************************/
 
-  // Parameter adjustments
-  ainv -= 3;
-  a    -= 3;
+  const double a11 = a[0];
+  const double a21 = a[1];
+  const double a12 = a[2];
+  const double a22 = a[3];
 
-  // Function Body
+  const double det = a11*a22 - a12*a21;
+
+  *ok_flag = 0;
   const double eps = 1e-10;
-  const double det = a[3] * a[6] - a[5] * a[4];
-  if (fabs(det) <= eps) {
-    *ok_flag__ = -1;
-  }
+  if (fabs(det) <= eps)
+    *ok_flag = -1;
+
 
   double cofactor[4];
+  cofactor[0] =  a22;
+  cofactor[2] = -a21;
+  cofactor[1] = -a12;
+  cofactor[3] =  a11;
 
-  cofactor[0] =  a[6];
-  cofactor[2] = -a[4];
-  cofactor[1] = -a[5];
-  cofactor[3] =  a[3];
-
-  for (int i__ = 1; i__ <= 2; ++i__)
+  for (int i = 1; i <= 2; ++i)
     for (int j = 1; j <= 2; ++j)
-      ainv[j + (i__ << 1)] = cofactor[i__ + (j << 1) - 3] / det;
+      ainv[j + (i << 1) - 3] = cofactor[i + (j << 1) - 3] / det;
 
-  *ok_flag__ = 0;
   return 0;
 }
 

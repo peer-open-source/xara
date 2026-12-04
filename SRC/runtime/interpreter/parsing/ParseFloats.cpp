@@ -4,6 +4,46 @@
 #include <vector> 
 #include <string>
 
+#include <cstring>
+#if defined(_MSC_VER) && !defined(strcasecmp)
+#  include <string.h>
+#  define strcasecmp _stricmp
+#else
+#  include <strings.h>
+#endif
+
+#include <tcl.h>
+
+namespace Xara {
+
+bool
+ArgMatch(const char* const s1, const char* const s2)
+{
+  return std::strcmp(s1, s2) == 0;
+}
+
+
+bool
+ArgMatch(Tcl_Obj* o1, const char* const s2)
+{
+  return std::strcmp(Tcl_GetString(o1), s2) == 0;
+}
+
+int
+ReadFloat(Tcl_Interp* interp, const char* const arg, double* val)
+{
+  return Tcl_GetDouble(interp, arg, val);
+}
+
+int
+ReadFloat(Tcl_Interp* interp, Tcl_Obj* obj, double* val)
+{
+  return Tcl_GetDoubleFromObj(interp, obj, val);
+}
+
+
+}
+
 bool
 string_to_double(const std::string& text, double& num) 
 {

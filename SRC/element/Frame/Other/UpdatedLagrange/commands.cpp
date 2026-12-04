@@ -4,6 +4,9 @@
 //
 //===----------------------------------------------------------------------===//
 //
+//  Rohit Kaul       (rkaul@stanford.edu)
+//  Greg Deierlein   (ggd@stanford.edu)
+//
 #include <Parsing.h>
 #include <Logging.h>
 #include <stdlib.h>
@@ -25,8 +28,11 @@
 #include <BilinearCyclic.h>
 #include <QuadraticCyclic.h>
 
-int
-TclBasicBuilder_addLinearCylic(ClientData clientData, Tcl_Interp *interp, int argc,
+using namespace Xara;
+
+static int
+TclBasicBuilder_addLinearCylic(ClientData clientData, Tcl_Interp *interp, 
+                               ArgSize argc,
                                TCL_Char ** const argv)
 {
   ModelRegistry* builder = (ModelRegistry*)clientData;
@@ -38,10 +44,7 @@ TclBasicBuilder_addLinearCylic(ClientData clientData, Tcl_Interp *interp, int ar
   }
 
   CyclicModel *cModel = new LinearCyclic(tag);
-  if (!cModel) {
-    opserr << "TclBasicBuilder_addLinearCycylic - could not allocate memory\n";
-    return TCL_ERROR;
-  }
+
   if (builder->addTaggedObject<CyclicModel>(*cModel) < 0) {
     opserr << "WARNING TclElmtBuilder - could not add cycModel to domain ";
     opserr << tag << "\n";
@@ -52,9 +55,10 @@ TclBasicBuilder_addLinearCylic(ClientData clientData, Tcl_Interp *interp, int ar
   return TCL_OK;
 }
 
-int
-TclBasicBuilder_addBilinearCyclic(ClientData clientData, Tcl_Interp *interp,
-                                  int argc, TCL_Char ** const argv)
+static int
+TclBasicBuilder_addBilinearCyclic(ClientData clientData, 
+                                  Tcl_Interp *interp,
+                                  ArgSize argc, TCL_Char ** const argv)
 {
   ModelRegistry* builder = (ModelRegistry*)clientData;
   int tag;
@@ -80,9 +84,11 @@ TclBasicBuilder_addBilinearCyclic(ClientData clientData, Tcl_Interp *interp,
   return TCL_OK;
 }
 
+
 int
 TclBasicBuilder_addQuadraticCyclic(ClientData clientData, Tcl_Interp *interp,
-                                   int argc, TCL_Char ** const argv)
+                                   ArgSize argc, 
+                                   TCL_Char ** const argv)
 {
   ModelRegistry* builder = (ModelRegistry*)clientData;
   int tag;
@@ -93,17 +99,17 @@ TclBasicBuilder_addQuadraticCyclic(ClientData clientData, Tcl_Interp *interp,
     return TCL_ERROR;
   }
   if (Tcl_GetDouble(interp, argv[3], &wt) != TCL_OK) {
-    opserr << "WARNING invalid arg[3]" << "\n";
+    opserr << "WARNING invalid wt" << "\n";
     return TCL_ERROR;
   }
   if (Tcl_GetDouble(interp, argv[4], &qy) != TCL_OK) {
-    opserr << "WARNING invalid arg[4]" << "\n";
+    opserr << "WARNING invalid qy" << "\n";
     return TCL_ERROR;
   }
 
   CyclicModel *cModel = new QuadraticCyclic(tag, wt, qy);
   if (builder->addTaggedObject<CyclicModel>(*cModel) < 0) {
-    opserr << "WARNING TclElmtBuilder - could not add cycModel to domain ";
+    opserr << "WARNING could not add cycModel to domain ";
     opserr << tag << "\n";
     opserr << "\a";
     return TCL_ERROR;
@@ -114,7 +120,7 @@ TclBasicBuilder_addQuadraticCyclic(ClientData clientData, Tcl_Interp *interp,
 /*******************************************************************************************/
 int
 TclCommand_addCyclicModel(ClientData clientData, Tcl_Interp *interp,
-                                  int argc, TCL_Char ** const argv)
+                          ArgSize argc, TCL_Char ** const argv)
 {
 
   if (strcmp(argv[1], "linear") == 0) {
@@ -132,26 +138,21 @@ TclCommand_addCyclicModel(ClientData clientData, Tcl_Interp *interp,
   }
 
   else
-
     return TCL_ERROR;
 }
 
 
 
-#define tcl_debug 0
-
 // Elastic2DGNL(int tag, double A, double E, double I, int Nd1, int Nd2,
 //             double rho = 0.0, bool islinear = false);
 
 int
-TclBasicBuilder_addElastic2dGNL(ClientData clientData, Tcl_Interp *interp, int argc,
+TclBasicBuilder_addElastic2dGNL(ClientData clientData, Tcl_Interp *interp, 
+                                ArgSize argc,
                                 TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
   ModelRegistry* builder = static_cast<ModelRegistry*>(clientData);
-
-  if (tcl_debug)
-    opserr << " TclBasicBuilder_addElastic2dGNL \n";
 
   if (argc < 8) {
     opserr << "WARNING insufficient arguments\n";
@@ -170,36 +171,29 @@ TclBasicBuilder_addElastic2dGNL(ClientData clientData, Tcl_Interp *interp, int a
     opserr << "WARNING invalid Elastic2dGNL tag" << "\n";
     return TCL_ERROR;
   }
-  if (tcl_debug)
-    opserr << "\tElement tag = " << tag << "\n";
 
   if (Tcl_GetInt(interp, argv[3], &ndI) != TCL_OK) {
     opserr << "WARNING invalid node I\n";
-    opserr << "Elastic2dGNL: " << tag << "\n";
     return TCL_ERROR;
   }
 
   if (Tcl_GetInt(interp, argv[4], &ndJ) != TCL_OK) {
     opserr << "WARNING invalid node J\n";
-    opserr << "Elastic2dGNL: " << tag << "\n";
     return TCL_ERROR;
   }
 
   if (Tcl_GetDouble(interp, argv[5], &A) != TCL_OK) {
     opserr << "WARNING invalid A\n";
-    opserr << "Elastic2dGNL: " << tag << "\n";
     return TCL_ERROR;
   }
 
   if (Tcl_GetDouble(interp, argv[6], &E) != TCL_OK) {
     opserr << "WARNING invalid E\n";
-    opserr << "Elastic2dGNL: " << tag << "\n";
     return TCL_ERROR;
   }
 
   if (Tcl_GetDouble(interp, argv[7], &I) != TCL_OK) {
     opserr << "WARNING invalid I\n";
-    opserr << "Elastic2dGNL: " << tag << "\n";
     return TCL_ERROR;
   }
 
@@ -207,33 +201,16 @@ TclBasicBuilder_addElastic2dGNL(ClientData clientData, Tcl_Interp *interp, int a
     int lin = 0;
     if (Tcl_GetInt(interp, argv[8], &lin) != TCL_OK) {
       opserr << "WARNING invalid Linear Flag\n";
-      opserr << "Elastic2dGNL: " << tag << "\n";
       return TCL_ERROR;
     }
 
     if (lin == 1)
       linear = true;
-
-    if (tcl_debug)
-      opserr << " 9 arguments - " << lin << "\n";
   }
-
-  // if(tcl_debug) opserr << "\tAdded upto mass - input parameters\n";
 
   Element *theElement =
       new Elastic2dGNL(tag, A, E, I, ndI, ndJ, linear); //, false, massDens);
 
-  if (tcl_debug)
-    opserr << "\tElement created\n";
-
-  // Ensure we have created the element, out of memory if got here and no
-  // element
-  if (theElement == 0) {
-    opserr << "WARNING ran out of memory creating element\n";
-    opserr << "Elastic2dGNL: " << tag << "\n";
-    opserr << "\a";
-    return TCL_ERROR;
-  }
 
   if (builder->getDomain()->addElement(theElement) == false) {
     opserr << "WARNING TclElmtBuilder - addElastic2dGNL - could not add "
@@ -243,9 +220,6 @@ TclBasicBuilder_addElastic2dGNL(ClientData clientData, Tcl_Interp *interp, int a
     return TCL_ERROR;
   }
 
-  if (tcl_debug)
-    opserr << "\tElement number " << tag << " added to domain - returning\n";
-
   return TCL_OK;
 }
 
@@ -254,28 +228,23 @@ TclBasicBuilder_addElastic2dGNL(ClientData clientData, Tcl_Interp *interp, int a
 #include <Inelastic2DYS01.h>
 #include <Inelastic2DYS02.h>
 #include <Inelastic2DYS03.h>
+#include <YieldSurface_BC.h>
 //#include <Inelastic2DYS04.h>
 //#include <Inelastic2DYS05.h>
-#include <YieldSurface_BC.h>
 
-#define tcl_debug 0
 
 // Element2dGNL(int tag, double A, double E, double I, int Nd1, int Nd2,
 //             double rho = 0.0, bool islinear = false);
 
 static int
 TclBasicBuilder_addElement2dYS01(ClientData clientData, Tcl_Interp *interp,
-                                 int argc, TCL_Char ** const argv)
+                                 ArgSize argc, TCL_Char ** const argv)
 {
   ModelRegistry* builder = (ModelRegistry*)clientData;
 
-  if (tcl_debug)
-    opserr << " TclBasicBuilder_addElement2dGNL \n";
-
   if (argc < 11) {
     opserr << "WARNING insufficient arguments\n";
-    opserr
-        << "element element2dYS tag? Nd1? Nd2? A? E? Iz? ysID1? ysID2? algo?";
+    opserr << "element element2dYS tag? Nd1? Nd2? A? E? Iz? ysID1? ysID2? algo?";
 
     return TCL_ERROR;
   }
@@ -290,8 +259,6 @@ TclBasicBuilder_addElement2dYS01(ClientData clientData, Tcl_Interp *interp,
     opserr << "WARNING invalid element2dYS tag" << "\n";
     return TCL_ERROR;
   }
-  if (tcl_debug)
-    opserr << "\tElement tag = " << tag << "\n";
 
   if (Tcl_GetInt(interp, argv[3], &ndI) != TCL_OK) {
     opserr << "WARNING invalid node I\n";
@@ -349,19 +316,8 @@ TclBasicBuilder_addElement2dYS01(ClientData clientData, Tcl_Interp *interp,
   // int Nd2, 						YieldSurface_BC *ysEnd1,
   // YieldSurface_BC *ysEnd2, 						int rf_algo = -1,
   // // updated
-  Element *theElement =
-      new Inelastic2DYS01(tag, A, E, I, ndI, ndJ, theYS1, theYS2, rf_algo);
+  Element *theElement = new Inelastic2DYS01(tag, A, E, I, ndI, ndJ, theYS1, theYS2, rf_algo);
 
-  if (tcl_debug)
-    opserr << "\tElement created\n";
-
-  // Ensure we have created the element, out of memory if got here and no
-  // element
-  if (theElement == 0) {
-    opserr << "WARNING ran out of memory creating element\n";
-    opserr << "\a";
-    return TCL_ERROR;
-  }
 
   if (builder->getDomain()->addElement(theElement) == false) {
     opserr << "WARNING TclElmtBuilder - addelement2dYS - could not add element "
@@ -371,20 +327,14 @@ TclBasicBuilder_addElement2dYS01(ClientData clientData, Tcl_Interp *interp,
     return TCL_ERROR;
   }
 
-  if (tcl_debug)
-    opserr << "\tElement number " << tag << " added to domain - returning\n";
-
   return TCL_OK;
 }
 
 int
 TclBasicBuilder_addElement2dYS02(ClientData clientData, Tcl_Interp *interp,
-                                 int argc, TCL_Char ** const argv)
+                                 ArgSize argc, TCL_Char ** const argv)
 {
   ModelRegistry* builder = (ModelRegistry*)clientData;
-
-  if (tcl_debug)
-    opserr << " TclBasicBuilder_addElement2dGNL \n";
 
   if (argc < 14) {
     opserr << "WARNING insufficient arguments\n";
@@ -407,8 +357,6 @@ TclBasicBuilder_addElement2dYS02(ClientData clientData, Tcl_Interp *interp,
     opserr << "WARNING invalid element2dYS tag" << "\n";
     return TCL_ERROR;
   }
-  if (tcl_debug)
-    opserr << "\tElement tag = " << tag << "\n";
 
   if (Tcl_GetInt(interp, argv[3], &ndI) != TCL_OK) {
     opserr << "WARNING invalid node I\n";
@@ -452,9 +400,9 @@ TclBasicBuilder_addElement2dYS02(ClientData clientData, Tcl_Interp *interp,
 
   /*if (Tcl_GetDouble(interp, argv[11], &wt) != TCL_OK)
   {
-          opserr << "WARNING invalid wt\n";
-          opserr << "element2dYS: " << tag << "\n";
-          return TCL_ERROR;
+    opserr << "WARNING invalid wt\n";
+    opserr << "element2dYS: " << tag << "\n";
+    return TCL_ERROR;
   }*/
 
   double delpmax, alfa, beta;
@@ -497,20 +445,7 @@ TclBasicBuilder_addElement2dYS02(ClientData clientData, Tcl_Interp *interp,
   Element *theElement =
       new Inelastic2DYS02(tag, A, E, I, ndI, ndJ, theYS1, theYS2, theModel,
                           delpmax, alfa, beta, rf_algo);
-  opserr << "Inelastic2DYS02 created\n";
 
-  if (tcl_debug)
-    opserr << "\tElement created\n";
-
-  // Ensure we have created the element, out of memory if got here and no
-  // element
-  if (theElement == 0) {
-    opserr << "WARNING ran out of memory creating element\n";
-    opserr << "\a";
-    return TCL_ERROR;
-  }
-
-  opserr << "Inelastic2DYS02 adding to domain\n";
 
   if (builder->getDomain()->addElement(theElement) == false) {
     opserr << "WARNING TclElmtBuilder - addelement2dYS - could not add element "
@@ -520,22 +455,14 @@ TclBasicBuilder_addElement2dYS02(ClientData clientData, Tcl_Interp *interp,
     return TCL_ERROR;
   }
 
-  // if(tcl_debug)
-  opserr << "Inelastic2DYS02 #" << tag << " added to domain - returning\n";
-
   return TCL_OK;
 }
 
 int
 TclBasicBuilder_addElement2dYS03(ClientData clientData, Tcl_Interp *interp,
-                                 int argc, TCL_Char ** const argv)
+                                 ArgSize argc, TCL_Char ** const argv)
 {
   ModelRegistry* builder = (ModelRegistry*)clientData;
-  // cerr << "Press key to continue...\n";
-  // cin.get();
-
-  if (tcl_debug)
-    opserr << " TclBasicBuilder_addElement2dGNL \n";
 
   if (argc < 11) {
     opserr << "WARNING insufficient arguments\n";
@@ -556,8 +483,6 @@ TclBasicBuilder_addElement2dYS03(ClientData clientData, Tcl_Interp *interp,
     opserr << "WARNING invalid element2dYS tag" << "\n";
     return TCL_ERROR;
   }
-  if (tcl_debug)
-    opserr << "\tElement tag = " << tag << "\n";
 
   if (Tcl_GetInt(interp, argv[3], &ndI) != TCL_OK) {
     opserr << "WARNING invalid node I\n";
@@ -631,21 +556,6 @@ TclBasicBuilder_addElement2dYS03(ClientData clientData, Tcl_Interp *interp,
   Element *theElement = new Inelastic2DYS03(tag, aTens, aComp, E, Ipos, Ineg,
                                             ndI, ndJ, theYS1, theYS2, rf_algo);
 
-  opserr << "Inelastic2DYS03 created\n";
-
-  if (tcl_debug)
-    opserr << "\tElement created\n";
-
-  // Ensure we have created the element, out of memory if got here and no
-  // element
-  if (theElement == 0) {
-    opserr << "WARNING ran out of memory creating element\n";
-    opserr << "\a";
-    return TCL_ERROR;
-  }
-
-  opserr << "Inelastic2DYS03 adding to domain\n";
-
   if (builder->getDomain()->addElement(theElement) == false) {
     opserr << "WARNING TclElmtBuilder - addelement2dYS - could not add element "
               "to domain ";
@@ -654,271 +564,218 @@ TclBasicBuilder_addElement2dYS03(ClientData clientData, Tcl_Interp *interp,
     return TCL_ERROR;
   }
 
-  if (tcl_debug)
-    opserr << "Inelastic2DYS03 #" << tag << " added to domain - returning\n";
-
   return TCL_OK;
 }
 
 #if 0
 int
 TclBasicBuilder_addElement2dYS04 (ClientData clientData, Tcl_Interp *interp,
-                                                                   int argc,
+                                  ArgSize argc,
                                   char **argv)
 {
-    ModelRegistry* builder = (ModelRegistry*)clientData;
+  ModelRegistry* builder = (ModelRegistry*)clientData;
 
-        if (argc < 11)
-        {
-                opserr << "WARNING insufficient arguments\n";
-                opserr << "element element2dYS04 tag? Nd1? Nd2? A? E? Iz? ysID1? ysID2? algo?";
-                return TCL_ERROR;
-        }
+  if (argc < 11)
+  {
+    opserr << "WARNING insufficient arguments\n";
+    opserr << "element element2dYS04 tag? Nd1? Nd2? A? E? Iz? ysID1? ysID2? algo?";
+    return TCL_ERROR;
+  }
 
-        int tag, ndI, ndJ;
-        double E, A, I;
+  int tag, ndI, ndJ;
+  double E, A, I;
 //	double massDens = 0.0;
-        int ysID1, ysID2;
-        int rf_algo;
+  int ysID1, ysID2;
+  int rf_algo;
 
-        if (Tcl_GetInt(interp, argv[2], &tag) != TCL_OK)
-        {
-                opserr << "WARNING invalid element2dYS04 tag" << "\n";
-                return TCL_ERROR;
-        }
-    if(tcl_debug) opserr << "\tElement tag = " << tag << "\n";
+  if (Tcl_GetInt(interp, argv[2], &tag) != TCL_OK)
+  {
+    opserr << "WARNING invalid element2dYS04 tag" << "\n";
+    return TCL_ERROR;
+  }
 
-    if (Tcl_GetInt(interp, argv[3], &ndI) != TCL_OK)
-        {
-                opserr << "WARNING invalid node I\n";
-                opserr << "element2dYS04: " << tag << "\n";
-                return TCL_ERROR;
-        }
+  if (Tcl_GetInt(interp, argv[3], &ndI) != TCL_OK)
+  {
+    opserr << "WARNING invalid node I\n";
+    return TCL_ERROR;
+  }
 
-        if (Tcl_GetInt(interp, argv[4], &ndJ) != TCL_OK)
-        {
-                opserr << "WARNING invalid node J\n";
-                opserr << "element2dYS04: " << tag << "\n";
-                return TCL_ERROR;
-        }
+  if (Tcl_GetInt(interp, argv[4], &ndJ) != TCL_OK)
+  {
+    opserr << "WARNING invalid node J\n";
+    return TCL_ERROR;
+  }
 
 
-        if (Tcl_GetDouble(interp, argv[5], &A) != TCL_OK)
-        {
-                opserr << "WARNING invalid A\n";
-                opserr << "element2dYS04: " << tag << "\n";
-                return TCL_ERROR;
-        }
+  if (Tcl_GetDouble(interp, argv[5], &A) != TCL_OK)
+  {
+    opserr << "WARNING invalid A\n";
+    return TCL_ERROR;
+  }
 
-        if (Tcl_GetDouble(interp, argv[6], &E) != TCL_OK)
-        {
-                opserr << "WARNING invalid E\n";
-                opserr << "element2dYS04: " << tag << "\n";
-                return TCL_ERROR;
-        }
+  if (Tcl_GetDouble(interp, argv[6], &E) != TCL_OK)
+  {
+    opserr << "WARNING invalid E\n";
+    return TCL_ERROR;
+  }
 
-        if (Tcl_GetDouble(interp, argv[7], &I) != TCL_OK)
-        {
-                opserr << "WARNING invalid I\n";
-                opserr << "element2dYS04: " << tag << "\n";
-                return TCL_ERROR;
-        }
+  if (Tcl_GetDouble(interp, argv[7], &I) != TCL_OK)
+  {
+    opserr << "WARNING invalid I\n";
+    return TCL_ERROR;
+  }
 
-        if (Tcl_GetInt(interp, argv[8], &ysID1) != TCL_OK)
-        {
-                opserr << "WARNING invalid ysID1\n";
-                opserr << "element2dYS04: " << tag << "\n";
-                return TCL_ERROR;
-        }
+  if (Tcl_GetInt(interp, argv[8], &ysID1) != TCL_OK)
+  {
+    opserr << "WARNING invalid ysID1\n";
+    return TCL_ERROR;
+  }
 
-        if (Tcl_GetInt(interp, argv[9], &ysID2) != TCL_OK)
-        {
-                opserr << "WARNING invalid ysID2\n";
-                opserr << "element2dYS04: " << tag << "\n";
-                return TCL_ERROR;
-        }
+  if (Tcl_GetInt(interp, argv[9], &ysID2) != TCL_OK)
+  {
+    opserr << "WARNING invalid ysID2\n";
+    return TCL_ERROR;
+  }
 
-        if (Tcl_GetInt(interp, argv[10], &rf_algo) != TCL_OK)
-        {
-                opserr << "WARNING invalid ysID1\n";
-                opserr << "element2dYS04: " << tag << "\n";
-                return TCL_ERROR;
-        }
+  if (Tcl_GetInt(interp, argv[10], &rf_algo) != TCL_OK)
+  {
+    opserr << "WARNING invalid ysID1\n";
+    return TCL_ERROR;
+  }
 
-                YieldSurface_BC *theYS1 = builder->getTypedObject<YieldSurface_BC>(ysID1);
-        if(theYS1 == 0)
-        {
-                opserr << "WARNING element2dYS: " << tag << "\n";
-                opserr <<  " no yield surface exists with tag: " << ysID1 <<
-"\n"; return TCL_ERROR;
-        }
+  YieldSurface_BC *theYS1 = builder->getTypedObject<YieldSurface_BC>(ysID1);
+  if(theYS1 == 0)
+  {
+    opserr << "WARNING element2dYS: " << tag << "\n";
+    opserr <<  " no yield surface exists with tag: " << ysID1 << "\n"; 
+    return TCL_ERROR;
+  }
 
-        YieldSurface_BC *theYS2 = builder->getTypedObject<YieldSurface_BC>(ysID2);
-        if(theYS2 == 0)
-        {
-                opserr << "WARNING element2dYS: " << tag << "\n";
-                opserr <<  " no yield surface exists with tag: " << ysID2 << "\n"; 
-                return TCL_ERROR;
-        }
+  YieldSurface_BC *theYS2 = builder->getTypedObject<YieldSurface_BC>(ysID2);
+  if(theYS2 == 0)
+  {
+    opserr << "WARNING element2dYS: " << tag << "\n";
+    opserr <<  " no yield surface exists with tag: " << ysID2 << "\n"; 
+    return TCL_ERROR;
+  }
 
 //	Inelastic2DYS(	int tag, double A, double E, double I, int Nd1, int Nd2,
 //					YieldSurface_BC *ysEnd1, YieldSurface_BC *ysEnd2,
 //					int rf_algo = -1, // updated
 
-        Element *theElement = new Inelastic2DYS04(tag, A, E, I, ndI, ndJ, theYS1, theYS2, rf_algo);
+  Element *theElement = new Inelastic2DYS04(tag, A, E, I, ndI, ndJ, theYS1, theYS2, rf_algo);
 
-        if(tcl_debug) 
-          opserr << "\tElement created\n";
 
-        // Ensure we have created the element, out of memory if got here and no element 
+  if (theDomain->addElement(theElement) == false)
+  {
+    opserr << "WARNING TclElmtBuilder - addelement2dYS - could not add element to domain ";
+    opserr << tag << "\n"; 
+    opserr << "\a";
+    return TCL_ERROR;
+  }
 
-        if (theElement == 0)
-        {
-                opserr << "WARNING ran out of memory creating element\n";
-                opserr << "element2dYS04: " << tag << "\n";
-                opserr << "\a";
-                return TCL_ERROR;
-        }
-
-        if (theDomain->addElement(theElement) == false)
-        {
-                opserr << "WARNING TclElmtBuilder - addelement2dYS - could not add element to domain ";
-                opserr << tag << "\n"; 
-                opserr << "\a";
-                return TCL_ERROR;
-        }
-
-        if(tcl_debug)
-          opserr << "\tElement number " << tag << " added to domain - returning\n";
-        return TCL_OK;
+  return TCL_OK;
 }
 #endif
 
 #if 0
 int
 TclBasicBuilder_addElement2dYS05 (ClientData clientData, Tcl_Interp *interp,
-                                  int argc, char **argv)
+                                  ArgSize argc, char **argv)
 {
-        //cerr << "Press key to continue...\n";
-        //cin.get();
+  if (argc < 11)
+  {
+    opserr << "WARNING insufficient arguments\n";
+    opserr << "element element2dYS04 tag? Nd1? Nd2? A? E? Iz? ysID1? ysID2? algo?";
+    return TCL_ERROR;
+  }
 
-        if (argc < 11)
-        {
-                opserr << "WARNING insufficient arguments\n";
-                opserr << "element element2dYS04 tag? Nd1? Nd2? A? E? Iz? ysID1? ysID2? algo?";
-                return TCL_ERROR;
-        }
-
-        int tag, ndI, ndJ;
-        double E, A, I;
+  int tag, ndI, ndJ;
+  double E, A, I;
 //	double massDens = 0.0;
-        int ysID1, ysID2;
-        int rf_algo;
+  int ysID1, ysID2;
+  int rf_algo;
 
-        if (Tcl_GetInt(interp, argv[2], &tag) != TCL_OK)
-        {
-                opserr << "WARNING invalid element2dYS05 tag" << "\n";
-                return TCL_ERROR;
-        }
-
-        if(tcl_debug) opserr << "\tElement tag = " << tag << "\n";
-
-        if (Tcl_GetInt(interp, argv[3], &ndI) != TCL_OK)
-        {
-                opserr << "WARNING invalid node I\n";
-                opserr << "element2dYS05: " << tag << "\n";
-                return TCL_ERROR;
-        }
-
-        if (Tcl_GetInt(interp, argv[4], &ndJ) != TCL_OK)
-        {
-                opserr << "WARNING invalid node J\n";
-                opserr << "element2dYS05: " << tag << "\n";
-                return TCL_ERROR;
-        }
+  if (Tcl_GetInt(interp, argv[2], &tag) != TCL_OK)
+  {
+    opserr << "WARNING invalid element2dYS05 tag" << "\n";
+    return TCL_ERROR;
+  }
 
 
-        if (Tcl_GetDouble(interp, argv[5], &A) != TCL_OK)
-        {
-                opserr << "WARNING invalid A\n";
-                opserr << "element2dYS05: " << tag << "\n";
-                return TCL_ERROR;
-        }
+  if (Tcl_GetInt(interp, argv[3], &ndI) != TCL_OK)
+  {
+    opserr << "WARNING invalid node I\n";
+    return TCL_ERROR;
+  }
 
-        if (Tcl_GetDouble(interp, argv[6], &E) != TCL_OK)
-        {
-                opserr << "WARNING invalid E\n";
-                opserr << "element2dYS05: " << tag << "\n";
-                return TCL_ERROR;
-        }
-
-        if (Tcl_GetDouble(interp, argv[7], &I) != TCL_OK)
-        {
-                opserr << "WARNING invalid I\n";
-                opserr << "element2dYS05: " << tag << "\n";
-                return TCL_ERROR;
-        }
-
-        if (Tcl_GetInt(interp, argv[8], &ysID1) != TCL_OK)
-        {
-                opserr << "WARNING invalid ysID1\n";
-                opserr << "element2dYS05: " << tag << "\n";
-                return TCL_ERROR;
-        }
-
-        if (Tcl_GetInt(interp, argv[9], &ysID2) != TCL_OK)
-        {
-                opserr << "WARNING invalid ysID2\n";
-                opserr << "element2dYS05: " << tag << "\n";
-                return TCL_ERROR;
-        }
-
-        if (Tcl_GetInt(interp, argv[10], &rf_algo) != TCL_OK)
-        {
-                opserr << "WARNING invalid ysID1\n";
-                opserr << "element2dYS05: " << tag << "\n";
-                return TCL_ERROR;
-        }
-
-        YieldSurface_BC *theYS1 = builder->getTypedObject<YieldSurface_BC>(ysID1);
-        if (theYS1 == nullptr)
-            return TCL_ERROR;
-
-        YieldSurface_BC *theYS2 = builder->getTypedObject<YieldSurface_BC>(ysID2);
-
-        if (theYS2 == nullptr)
-            return TCL_ERROR;
+  if (Tcl_GetInt(interp, argv[4], &ndJ) != TCL_OK)
+  {
+    opserr << "WARNING invalid node J\n";
+    return TCL_ERROR;
+  }
 
 
-        Element *theElement = new Inelastic2DYS05(tag, A, E, I, ndI, ndJ, theYS1, theYS2, rf_algo);
+  if (Tcl_GetDouble(interp, argv[5], &A) != TCL_OK)
+  {
+    opserr << "WARNING invalid A\n";
+    return TCL_ERROR;
+  }
 
-        if(tcl_debug) opserr << "\tElement created\n";
+  if (Tcl_GetDouble(interp, argv[6], &E) != TCL_OK)
+  {
+    opserr << "WARNING invalid E\n";
+    return TCL_ERROR;
+  }
 
-        // Ensure we have created the element, out of memory if got here and no element 
-        if (theElement == 0)
-        {
-                opserr << "WARNING ran out of memory creating element\n";
-                opserr << "element2dYS05: " << tag << "\n";
-                opserr << "\a";
-                return TCL_ERROR;
-        }
+  if (Tcl_GetDouble(interp, argv[7], &I) != TCL_OK)
+  {
+    opserr << "WARNING invalid I\n";
+    return TCL_ERROR;
+  }
 
-        if (theDomain->addElement(theElement) == false) {
-          opserr << "WARNING TclElmtBuilder - addelement2dYS - could not add element to domain "; 
-          opserr << tag << "\n"; opserr << "\a"; 
-          return TCL_ERROR;
-        }
+  if (Tcl_GetInt(interp, argv[8], &ysID1) != TCL_OK)
+  {
+    opserr << "WARNING invalid ysID1\n";
+    return TCL_ERROR;
+  }
 
-        if(tcl_debug) 
-          opserr << "\tElement number " << tag << " added to domain - returning\n";
+  if (Tcl_GetInt(interp, argv[9], &ysID2) != TCL_OK)
+  {
+    opserr << "WARNING invalid ysID2\n";
+    return TCL_ERROR;
+  }
 
-        return TCL_OK;
+  if (Tcl_GetInt(interp, argv[10], &rf_algo) != TCL_OK)
+  {
+    opserr << "WARNING invalid ysID1\n";
+    return TCL_ERROR;
+  }
+
+  YieldSurface_BC *theYS1 = builder->getTypedObject<YieldSurface_BC>(ysID1);
+  if (theYS1 == nullptr)
+      return TCL_ERROR;
+
+  YieldSurface_BC *theYS2 = builder->getTypedObject<YieldSurface_BC>(ysID2);
+  if (theYS2 == nullptr)
+      return TCL_ERROR;
+
+
+  Element *theElement = new Inelastic2DYS05(tag, A, E, I, ndI, ndJ, theYS1, theYS2, rf_algo);
+
+  if (theDomain->addElement(theElement) == false) {
+    opserr << "WARNING TclElmtBuilder - addelement2dYS - could not add element to domain "; 
+    opserr << tag << "\n"; opserr << "\a"; 
+    return TCL_ERROR;
+  }
+
+  return TCL_OK;
 }
 #endif
 
 /*******************************************************************************************/
 int
-TclBasicBuilder_addElement2dYS(ClientData clientData, Tcl_Interp *interp, int argc,
+TclBasicBuilder_addElement2dYS(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
                                TCL_Char ** const argv)
 {
 
@@ -932,20 +789,20 @@ TclBasicBuilder_addElement2dYS(ClientData clientData, Tcl_Interp *interp, int ar
   else if (strcmp(argv[1], "inelastic2dYS03") == 0) {
     return TclBasicBuilder_addElement2dYS03(clientData, interp, argc, argv);
   }
-
-  /*	else if (strcmp(argv[1],"inelastic2dYS04") == 0) {
+  /*
+  else if (strcmp(argv[1],"inelastic2dYS04") == 0) {
             int result = TclBasicBuilder_addElement2dYS04
             (clientData, interp, argc, argv,
                                                    theTclDomain, theTclBuilder);
       return result;
-    }*/
-  /*else if (strcmp(argv[1],"inelastic2dYS05") == 0) {
+    }
+    else if (strcmp(argv[1],"inelastic2dYS05") == 0) {
           int result = TclBasicBuilder_addElement2dYS05
           (clientData, interp, argc, argv,
                                                  theTclDomain, theTclBuilder);
     return result;
-  }*/
+  }
+  */
   else
-
     return TCL_ERROR;
 }

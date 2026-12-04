@@ -70,7 +70,7 @@ class BBarFourNodeQuadUP : public Element,
     const Vector &getResistingForce() final;
     const Vector &getResistingForceIncInertia() final;
 
-    void Print(OPS_Stream &s, int flag =0) final;
+    void Print(OPS_Stream &s, int flag) final;
 
     Response *setResponse(const char **argv, int argc, OPS_Stream &s);
     int getResponse(int responseID, Information &eleInformation);
@@ -80,7 +80,7 @@ class BBarFourNodeQuadUP : public Element,
     // RWB; PyLiq1 & TzLiq1 need to see the excess pore pressure and initial stresses.
     friend class PyLiq1;
     friend class TzLiq1;
-    friend class QzLiq1; // Sumeet
+    friend class QzLiq1;
 
   private:
     // private member functions - only objects of this class can call these

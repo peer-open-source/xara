@@ -26,8 +26,7 @@
 //
 // Generic Plate Section with membrane
 //
-
-
+#pragma once
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
@@ -116,11 +115,8 @@ private:
   static const double root56; // =sqrt(5/6)
 
   Vector strainResultant;
-
   static Vector stressResultant;
-
   static Matrix tangent;
-
   static ID array;
 
   double sTData[2];            //Data for section resisting force due to thermal load
@@ -129,4 +125,4 @@ private:
   int countnGauss;
   double ThermalGradientShink;
 
-}; //end of MembranePlateFiberSectionThermal declarations
+}; 

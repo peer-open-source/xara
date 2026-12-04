@@ -27,8 +27,6 @@
 // Eight node BbarBrickWithSensitivity element
 //
 #pragma once
-#include <stdlib.h>
-#include <cmath>
 #include <array>
 
 #include <ID.h>
@@ -42,128 +40,121 @@ class BbarBrickWithSensitivity : public Element {
 
 public:
 
-    //full constructor
-    BbarBrickWithSensitivity( int tag,
-      const std::array<int, 8>& nodes,
-			NDMaterial &theMaterial,
-			double b1, double b2, double b3);
+  //full constructor
+  BbarBrickWithSensitivity( int tag,
+    const std::array<int, 8>& nodes,
+    NDMaterial &theMaterial,
+    double b1, double b2, double b3);
 
 
-    virtual ~BbarBrickWithSensitivity();
+  virtual ~BbarBrickWithSensitivity();
 
-    const char* getClassType() const {
-      return "BbarBrickWithSensitivity";
-    }
+  const char* getClassType() const {
+    return "BbarBrickWithSensitivity";
+  }
 
-    //set domain
-    void setDomain( Domain *theDomain ) ;
+  //set domain
+  void setDomain( Domain *theDomain ) ;
 
-    //get the number of external nodes
-    int getNumExternalNodes( ) const ;
+  //get the number of external nodes
+  int getNumExternalNodes() const ;
 
-    //return connected external nodes
-    const ID &getExternalNodes( ) ;
-    Node **getNodePtrs();
+  //return connected external nodes
+  const ID &getExternalNodes();
+  Node **getNodePtrs();
 
-    //return number of dofs
-    int getNumDOF( ) ;
+  //return number of dofs
+  int getNumDOF();
 
-    //commit state
-    int commitState( ) ;
-    int revertToLastCommit( ) ;
-    int revertToStart( ) ;
+  //commit state
+  int commitState( ) ;
+  int revertToLastCommit( ) ;
+  int revertToStart( ) ;
 
-    //print out element data
-    void Print( OPS_Stream &s, int flag ) ;
+  //print out element data
+  void Print( OPS_Stream &s, int flag ) ;
 
-    //return stiffness matrix
-    const Matrix &getTangentStiff( ) ;
-    const Matrix &getInitialStiff( ) ;
-    const Matrix &getMass( ) ;
+  //return stiffness matrix
+  const Matrix &getTangentStiff( ) ;
+  const Matrix &getInitialStiff( ) ;
+  const Matrix &getMass( ) ;
 
-    void zeroLoad( ) ;
-    int addLoad(ElementalLoad *theLoad, double loadFactor);
-    int addInertiaLoadToUnbalance(const Vector &accel);
+  void zeroLoad( ) ;
+  int addLoad(ElementalLoad *theLoad, double loadFactor);
+  int addInertiaLoadToUnbalance(const Vector &accel);
 
-    //get residual
-    const Vector &getResistingForce( ) ;
+  //get residual
+  const Vector &getResistingForce( ) ;
 
-    //get residual with inertia terms
-    const Vector &getResistingForceIncInertia( ) ;
+  //get residual with inertia terms
+  const Vector &getResistingForceIncInertia( ) ;
 
-    Response *setResponse(const char **argv, int argc, OPS_Stream &);
-    int getResponse(int responseID, Information &);
-
-
-// AddingSensitivity:BEGIN //////////////////////////////////////////
-    int            setParameter                (const char **argv, int argc, Parameter &param);
-    int            updateParameter             (int parameterID, Information &info);
-	int            activateParameter           (int parameterID);
-	const Vector & getResistingForceSensitivity(int gradNumber);
-	const Matrix & getKiSensitivity            (int gradNumber);
-	const Matrix & getMassSensitivity          (int gradNumber);
-	int            commitSensitivity           (int gradNumber, int numGrads);
-// AddingSensitivity:END ///////////////////////////////////////////
-  private :
-
-    //static data
-    static Matrix stiff ;
-    static Vector resid ;
-    static Matrix mass ;
-    static Matrix damping ;
-
-    //quadrature data
-    static const double root3 ;
-    static const double one_over_root3 ;
-    static const double sg[2] ;
-    static const double wg[8] ;
-
-
-    //node information
-    ID connectedExternalNodes ;  //four node numbers
-    Node *nodePointers[8] ;      //pointers to four nodes
-
-
-    //material information
-    NDMaterial *materialPointers[8] ; //pointers to eight materials
-
-    //local nodal coordinates, three coordinates for each of four nodes
-    //    static double xl[3][8] ;
-    static double xl[][8] ;
-
-	double b[3];		    // Body forces
-
-	double appliedB[3];		// Body forces applied with load, C.McGann. U.Washington
-    int applyLoad;          // flag for body force in load, C.McGann, U.Washington
-
-    //inertia terms
-    void formInertiaTerms( int tangFlag ) ;
-
-    //form residual and tangent
-    void formResidAndTangent( int tang_flag ) ;
-
-    //compute coordinate system
-    void computeBasis( ) ;
-
-    //compute Bbar matrix
-    const Matrix& computeBbar( int node,
-			       const double shp[4][8],
-			       const double shpBar[4][8] ) ;
-
-    //Matrix transpose
-    Matrix transpose( int dim1, int dim2, const Matrix &M ) ;
-
-    Vector *load;
-    Matrix *Ki;
-
-// AddingSensitivity:BEGIN ///////////////////////////
-	int parameterID;
-// AddingSensitivity:END /////////////////////////////
-} ;
+  Response *setResponse(const char **argv, int argc, OPS_Stream &);
+  int getResponse(int responseID, Information &);
 
 
 
+  int            setParameter                (const char **argv, int argc, Parameter &param);
+  int            updateParameter             (int parameterID, Information &info);
+  int            activateParameter           (int parameterID);
+  const Vector & getResistingForceSensitivity(int gradNumber);
+  const Matrix & getKiSensitivity            (int gradNumber);
+  const Matrix & getMassSensitivity          (int gradNumber);
+  int            commitSensitivity           (int gradNumber, int numGrads);
+
+private:
+
+  //static data
+  static Matrix stiff ;
+  static Vector resid ;
+  static Matrix mass ;
+  static Matrix damping ;
+
+  //quadrature data
+  static const double root3 ;
+  static const double one_over_root3 ;
+  static const double sg[2] ;
+  static const double wg[8] ;
 
 
+  //node information
+  ID connectedExternalNodes ;  //four node numbers
+  Node *nodePointers[8] ;      //pointers to four nodes
 
 
+  //material information
+  NDMaterial *materialPointers[8] ; //pointers to eight materials
+
+  //local nodal coordinates, three coordinates for each of four nodes
+  //    static double xl[3][8] ;
+  static double xl[][8] ;
+
+double b[3];		    // Body forces
+
+double appliedB[3];		// Body forces applied with load, C.McGann. U.Washington
+  int applyLoad;          // flag for body force in load, C.McGann, U.Washington
+
+  //inertia terms
+  void formInertiaTerms( int tangFlag ) ;
+
+  //form residual and tangent
+  void formResidAndTangent( int tang_flag ) ;
+
+  //compute coordinate system
+  void computeBasis( ) ;
+
+  //compute Bbar matrix
+  const Matrix& computeBbar( int node,
+            const double shp[4][8],
+            const double shpBar[4][8] ) ;
+
+  //Matrix transpose
+  Matrix transpose( int dim1, int dim2, const Matrix &M ) ;
+
+  Vector *load;
+  Matrix *Ki;
+
+
+  int parameterID;
+
+};

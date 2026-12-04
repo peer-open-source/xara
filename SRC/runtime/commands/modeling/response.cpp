@@ -23,7 +23,7 @@
 // The lifetime of the allocated Response is managed by the ModelRegistry,
 // which is deleted when ModelRegistry is deleted.
 //
-/// Created: 06/2026
+// Created: 06/2026
 //
 #include <Element.h>
 #include <Domain.h>
@@ -38,7 +38,7 @@
 
 
 static Response*
-setElementResponse(Domain& domain, int eleTag, const char **argv, Tcl_Size argc)
+setElementResponse(Domain& domain, int eleTag, const char **argv, ArgSize argc)
 {
   Element *theEle = domain.getElement(eleTag);
 

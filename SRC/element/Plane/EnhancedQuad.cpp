@@ -21,8 +21,6 @@
 #include <ErrorHandler.h>
 #include <EnhancedQuad.h>
 #include <ElementResponse.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 
 using namespace OpenSees;
 
@@ -93,7 +91,6 @@ EnhancedQuad::computeB(int node, const double shp[3][4] , MatrixND<3,2> & B)
 //
 // -------------------------------------------------------------------
 
-// static Matrix B(3,2) ;
   B.zero();
 
   B(0,0) = shp[0][node];
@@ -122,10 +119,10 @@ computeBenhanced(int node,
 
 
   // compute JinvTran
-  JinvTran[0][0] = Jinv(0,0) ;
-  JinvTran[1][1] = Jinv(1,1) ;
-  JinvTran[0][1] = Jinv(1,0) ;
-  JinvTran[1][0] = Jinv(0,1) ;
+  JinvTran[0][0] = Jinv(0,0);
+  JinvTran[1][1] = Jinv(1,1);
+  JinvTran[0][1] = Jinv(1,0);
+  JinvTran[1][0] = Jinv(0,1);
 
   double parameter ;
   if ( node == 0 ) {
@@ -157,7 +154,6 @@ computeBenhanced(int node,
 
 
 
-// full constructor
 EnhancedQuad::EnhancedQuad(int tag, 
                            const std::array<int,4>& nodes,
                            NDMaterial &theMaterial,
@@ -177,7 +173,7 @@ EnhancedQuad::EnhancedQuad(int tag,
 
 
   for (int i = 0 ;  i < nip; i++ )
-    materialPointers[i] = theMaterial.getCopy() ;
+    materialPointers[i] = theMaterial.getCopy();
 
   // zero enhanced parameters
   alpha.Zero();
@@ -207,7 +203,7 @@ EnhancedQuad::getNumExternalNodes() const
 
 
 const ID&
-EnhancedQuad::getExternalNodes( ) 
+EnhancedQuad::getExternalNodes() 
 {
   return connectedExternalNodes ;
 } 
@@ -228,7 +224,7 @@ EnhancedQuad::getNumDOF()
 
 
 void
-EnhancedQuad::setDomain( Domain *theDomain ) 
+EnhancedQuad::setDomain(Domain *theDomain) 
 {
   if (theDomain == nullptr) {
     for (int i=0; i<NEN; i++)
@@ -493,7 +489,7 @@ EnhancedQuad::formInertiaTerms( int tangFlag )
 
 // form residual and tangent
 int
-EnhancedQuad::formResidAndTangent( int tang_flag ) 
+EnhancedQuad::formResidAndTangent(int tang_flag ) 
 {
 
   static constexpr double tolerance = 1.0e-08 ;
@@ -788,11 +784,11 @@ EnhancedQuad::computeBasis()
 
 //
 // shape function routine for four node quads
-void
+int
 EnhancedQuad::shape2d(double ss, double tt, 
                       const double x[2][4], 
                       double shp[3][4], 
-                      double &xsj)
+                      double &xsj) noexcept
 {
   static constexpr double s[] = { -0.5,  0.5, 0.5, -0.5 } ;
   static constexpr double t[] = { -0.5, -0.5, 0.5,  0.5 } ;
@@ -834,7 +830,7 @@ EnhancedQuad::shape2d(double ss, double tt,
     shp[0][i] = temp ;
   }
 
-  return;
+  return 0;
 }
 
 
@@ -954,12 +950,10 @@ EnhancedQuad::getResponse(int responseID, Information &eleInfo)
   }
 
   else if (responseID == 4) {
-
     // Loop over the integration points
     static Vector stresses(12);
     int cnt = 0;
     for (int i = 0; i < 4; i++) {
-
       // Get material stress response
       const Vector &sigma = materialPointers[i]->getStrain();
       stresses(cnt) = sigma(0);
@@ -968,7 +962,6 @@ EnhancedQuad::getResponse(int responseID, Information &eleInfo)
       cnt += 3;
     }
     return eleInfo.setVector(stresses);
-        
   }
   else
     return -1;

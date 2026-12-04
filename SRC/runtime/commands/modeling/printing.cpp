@@ -31,18 +31,16 @@
 #include <DummyStream.h>
 
 #include <ModelRegistry.h>
+#include <PrintModelJson.h>
 
 #include <ID.h>
 #include <Domain.h>
 #include <LoadPattern.h>
 #include <Parameter.h>
 #include <SP_Constraint.h>
-#include <SP_ConstraintIter.h>
 #include <MP_Constraint.h>
-#include <MP_ConstraintIter.h>
 
 #include <Parameter.h>
-#include <ParameterIter.h>
 
 #include <UniaxialMaterial.h>
 #include <NDMaterial.h>
@@ -52,7 +50,7 @@
 #include <Pressure_Constraint.h>
 #include <Element.h>
 #ifdef OPS_USE_DAMPING
-#include <damping/Damping.h>
+# include <damping/Damping.h>
 #endif
 #include <ElementIter.h>
 
@@ -63,22 +61,22 @@
 
 #include <CrdTransf.h>
 
-int printElement(ClientData clientData, Tcl_Interp *interp, int argc,
+int printElement(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
                  TCL_Char ** const argv, OPS_Stream &output);
 
-int printNode(ClientData clientData, Tcl_Interp *interp, int argc,
+int printNode(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
               TCL_Char ** const argv, OPS_Stream &output);
 
-int printIntegrator(ClientData clientData, Tcl_Interp *interp, int argc,
+int printIntegrator(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
                     TCL_Char ** const argv, OPS_Stream &output);
 
-int printAlgorithm(ClientData clientData, Tcl_Interp *interp, int argc,
+int printAlgorithm(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
                    TCL_Char ** const argv, OPS_Stream &output);
 
 
 int
-TclCommand_classType(ClientData clientData, Tcl_Interp *interp, int argc,
-             TCL_Char** const argv)
+XaraCmd_classType(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
+                  TCL_Char** const argv)
 {
 
   assert(clientData != nullptr);
@@ -147,211 +145,6 @@ printRegistry(const ModelRegistry& builder, TCL_Char* type, int flag, OPS_Stream
 }
 
 
-static void
-printDomain(OPS_Stream &s, ModelRegistry* builder, int flag) 
-{
-
-  Domain* theDomain = builder->getDomain();
-
-  const char* tab = "  ";
-  // TODO: maybe add a method called countRegistry<>
-  // to ModelRegistry
-
-  if (flag == OPS_PRINT_PRINTMODEL_JSON) {
-    s << "{\n";
-    s << "\"StructuralAnalysisModel\": {\n";
-
-    s << tab << "\"properties\": {\n";
-    //
-    {
-      s << tab << tab << "\"sections\": [\n";        
-      int n = builder->printRegistry<SectionForceDeformation>(s, flag);
-
-      DummyStream dummy;
-      if (builder->printRegistry<FrameSection>(dummy, flag) > 0) {
-        if (n > 0)
-          s << ",\n";
-        builder->printRegistry<FrameSection>(s, flag);
-      }
-      s << "\n" << tab << tab << "]";
-    }
-    // //
-    // s << ",\n";
-    // //
-    // {
-    //   s << tab << tab << "\"materials\": {\n";
-    //   s << tab << tab << tab << "\"Solid\": [],\n";
-    //   // TODO: for each NDMaterial, do getCopy("ThreeDimensional") and print their getClassType
-    //   s << tab << tab << tab << "\"PlaneStress\": [],\n";
-    //   s << tab << tab << tab << "\"PlaneStrain\": [],\n";
-    //   s << tab << tab << tab << "\"Axisymmetric\": [],\n";
-    //   s << tab << tab << tab << "\"Frame\": [],\n";
-    //   s << "\n" << tab << tab << "}";
-    // }
-    //
-    s << ",\n";
-    //
-    {
-      s << tab << tab << "\"nDMaterials\": [\n";
-      builder->printRegistry<NDMaterial>(s, flag);
-      s << "\n" << tab << tab << "]";
-    }
-    //
-    s << ",\n";
-    //
-    {
-      s << tab << tab << "\"uniaxialMaterials\": [\n";
-      builder->printRegistry<UniaxialMaterial>(s, flag);
-      s << "\n" << tab << tab << "]";
-    }
-    s << ",\n";
-    //
-    s << tab << tab << "\"crdTransformations\": [\n";
-    {
-      int n = builder->printRegistry<CrdTransf>(s, flag);
-
-      DummyStream dummy;
-      if (builder->printRegistry<CrdTransf>(dummy, flag) > 0) {
-        if (n > 0)
-          s << ",\n";
-        builder->printRegistry<CrdTransf>(s, flag);
-      }
-      s << "\n" << tab << tab << "]";
-    }
-    //
-    s << ",\n";
-    //
-    {
-      s << tab << tab << "\"patterns\": [\n";
-      LoadPatternIter &patterns = theDomain->getLoadPatterns();
-      LoadPattern *p;
-      bool first_mp = true;
-      while ((p = patterns()) != nullptr) {
-        if (!first_mp)
-          s << ",\n";
-
-        p->Print(s, flag);
-        first_mp = false;
-      }
-      s << "\n" << tab << tab << "]";
-    }
-    //
-    s << ",\n";
-    //
-    {
-      s << tab << tab << "\"damping\": {\n";
-      const Vector* modal_damping = theDomain->getModalDampingFactors();
-      if (modal_damping != nullptr) {
-        s << tab << tab << tab << "\"modal\": {\n";
-        bool first = true;
-        for (int i = 0; i < modal_damping->Size(); i++) {
-          if (!first)
-            s << ",\n";
-
-          first = false;
-        }
-        s << "}";
-      }
-      s << "\n" << tab << tab << "}";
-    }
-    //
-    s << ",\n";
-    //
-    {
-      s << tab << tab << "\"parameters\": [\n";
-      ParameterIter &params = theDomain->getParameters();
-      Parameter *param;
-      bool first_mp = true;
-      while ((param = params()) != nullptr) {
-        if (!first_mp)
-          s << ",\n";
-
-        param->Print(s, flag);
-        first_mp = false;
-      }
-      s << "\n" << tab << tab << "]\n";
-    }
-    //
-    s << "\n";
-    //
-    //
-    s << tab << "},\n";
-    //
-    //
-    s << tab << "\"geometry\": {\n";
-    int numPrinted = 0;
-    int numToPrint = theDomain->getNumNodes();
-    NodeIter &theNodess = theDomain->getNodes();
-    Node *theNode;
-    s << tab << tab << "\"nodes\": [\n";
-    while ((theNode = theNodess()) != nullptr) {
-      theNode->Print(s, flag);
-      numPrinted += 1;
-      if (numPrinted < numToPrint)
-        s << ",\n";
-    }
-    s << "\n" << tab << tab << "]";
-    //
-    s << ",\n";
-    //
-    {
-      s << tab << tab << "\"elements\": [\n";
-      Element *theEle;
-      ElementIter &theElementss = theDomain->getElements();
-      numToPrint = theDomain->getNumElements();
-      numPrinted = 0;
-      while ((theEle = theElementss()) != nullptr) {
-        theEle->Print(s, flag);
-
-        // s << OPS_PRINT_JSON_ELEM_INDENT << "{";
-        // s << "\"name\": " << theEle->getTag() << ", ";
-        // s << "\"type\": \"" << theEle->getClassType() << "\" ";
-        // s << "}";
-
-        numPrinted += 1;
-        if (numPrinted < numToPrint)
-          s << ",\n";
-      }
-      s << "\n" << tab << tab << "]";
-    }
-    //
-    s << ",\n";
-    //
-    {
-      s << tab << tab << "\"constraints\": [\n";
-      MP_ConstraintIter &theMPs = theDomain->getMPs();
-      MP_Constraint *theMP;
-      bool first_mp = true;
-      while ((theMP = theMPs()) != nullptr) {
-        if (!first_mp)
-          s << ",\n";
-        theMP->Print(s, flag);
-        first_mp = false;
-      }
-
-      SP_ConstraintIter &theSPs = theDomain->getSPs();
-      SP_Constraint *theSP;
-      bool first_sp = true;
-      while ((theSP = theSPs()) != nullptr) {
-        if (!first_sp || !first_mp)
-          s << ",\n";
-        theSP->Print(s, flag);
-        first_sp = false;
-      }
-      s << "\n" << tab << tab << "]";
-    }
-
-    // END
-    s << "\n";
-
-    s << tab << "}\n";
-    s << "}\n";
-    s << "}\n";
-
-    return;
-  }
-}
-
 int
 XaraCmd_print(ClientData clientData, Tcl_Interp *interp, ArgSize argc, TCL_Char ** const argv)
 {
@@ -372,7 +165,8 @@ XaraCmd_print(ClientData clientData, Tcl_Interp *interp, ArgSize argc, TCL_Char 
   // if called interactively, print to console
   if (isatty(STDOUT_FILENO)) {
     output = &opserr;
-  } else {
+  }
+  else {
 #ifdef _WIN32
     outputFile.setFile("CON", openMode::APPEND);
 #else
@@ -509,9 +303,10 @@ XaraCmd_print(ClientData clientData, Tcl_Interp *interp, ArgSize argc, TCL_Char 
   // if just 'print <filename>' then print out the entire domain to eof
   if (!done) {
     if (flag == OPS_PRINT_PRINTMODEL_JSON) {
-      // simulationInfo.Print(*output, flag);
-      printDomain(*output, builder, flag);
-    } else {
+      // printDomain(*output, builder, flag);
+      Xara::PrintModelJson(*output, *builder, flag);
+    }
+    else {
       domain->Print(*output, flag);
       // Domain doesnt leave a new line
       *output << "\n";
@@ -529,7 +324,7 @@ XaraCmd_print(ClientData clientData, Tcl_Interp *interp, ArgSize argc, TCL_Char 
 }
 
 int
-printElement(ClientData clientData, Tcl_Interp *interp, int argc,
+printElement(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
              TCL_Char ** const argv, OPS_Stream &output)
 {
   assert(clientData != nullptr);
@@ -599,7 +394,7 @@ printElement(ClientData clientData, Tcl_Interp *interp, int argc,
 //   output:  output stream to which the results are sent
 //
 int
-printNode(ClientData clientData, Tcl_Interp *interp, int argc, TCL_Char ** const argv,
+printNode(ClientData clientData, Tcl_Interp *interp, ArgSize argc, TCL_Char ** const argv,
           OPS_Stream &output)
 {
   int flag = 0; // default flag sent to a nodes Print() method
@@ -667,7 +462,7 @@ printNode(ClientData clientData, Tcl_Interp *interp, int argc, TCL_Char ** const
 // Print domain in GiD format
 // Author: Talledo
 int
-printModelGID(ClientData clientData, Tcl_Interp *interp, int argc,
+printModelGID(ClientData clientData, Tcl_Interp *interp, ArgSize argc,
               TCL_Char ** const argv)
 {
   assert(clientData != nullptr);
@@ -699,7 +494,7 @@ printModelGID(ClientData clientData, Tcl_Interp *interp, int argc,
   FileStream outputFile;
 
   if (argc < 2) {
-    opserr << OpenSees::PromptValueError << "printGID fileName? - no filename supplied\n";
+    opserr << OpenSees::PromptValueError << "no filename supplied\n";
     return TCL_ERROR;
   }
   openMode mode = openMode::OVERWRITE;

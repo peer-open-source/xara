@@ -17,16 +17,9 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
-// $Revision: 1.3 $
-// $Date: 2009-04-30 23:23:04 $
-// $Source: /usr/local/cvs/OpenSees/SRC/handler/BinaryFileStream.h,v $
-
-#ifndef _BinaryFileStream
-#define _BinaryFileStream
-
+//
+#pragma once
 #include <OPS_Stream.h>
-
 #include <fstream>
 using std::ofstream;
 class Matrix;
@@ -38,7 +31,7 @@ int textToBinary(const char *inputFilename, const char *outputFilename);
 
 class BinaryFileStream : public OPS_Stream
 {
- public:
+public:
   BinaryFileStream();
   BinaryFileStream(const char *fileName, openMode mode = openMode::OVERWRITE);
   ~BinaryFileStream();
@@ -88,12 +81,11 @@ class BinaryFileStream : public OPS_Stream
   OPS_Stream& operator<<(float n);
 
   // parallel stuff
-  int setOrder(const ID &orderOfData);
-  int sendSelf(int commitTag, Channel &theChannel);  
-  int recvSelf(int commitTag, Channel &theChannel, 
-	       FEM_ObjectBroker &theBroker);
+  int setOrder(const ID &);
+  int sendSelf(int commitTag, Channel &);  
+  int recvSelf(int commitTag, Channel &, FEM_ObjectBroker &);
 
- private:
+private:
   ofstream theFile;
   int fileOpen;
   openMode theOpenMode;
@@ -110,5 +102,3 @@ class BinaryFileStream : public OPS_Stream
   double **theData;
   Vector **theRemoteData;
 };
-
-#endif

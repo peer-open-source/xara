@@ -17,12 +17,11 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-                                                                        
+//
 // $Revision: 1.1.1.1 $
 // $Date: 2000-09-15 08:23:17 $
 // $Source: /usr/local/cvs/OpenSees/SRC/analysis/numberer/PlainNumberer.h,v $
-                                                                        
-                                                                        
+//
 // File: ~/analysis/numberer/PlainNumberer.h
 // 
 // Written: fmk 
@@ -35,8 +34,6 @@
 // it gets the DOF_GrpIter and assigns the equation numbers to the DOFs
 // as it iterates through the iter.
 //
-// What: "@(#) PlainNumberer.h, revA"
-
 #ifndef PlainNumberer_h
 #define PlainNumberer_h
 
@@ -46,18 +43,16 @@
 
 class PlainNumberer: public DOF_Numberer
 {
-  public:
-    PlainNumberer();
-    ~PlainNumberer();
+public:
+  PlainNumberer();
+  ~PlainNumberer();
 
-    int numberDOF(int lastDOF = -1);
-    int numberDOF(ID &lastDOFs);    
+  int numberDOF(int lastDOF = -1);
+  int numberDOF(ID &lastDOFs);    
 
-    virtual int sendSelf(int commitTag, Channel &theChannel);
-    virtual int recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker);
+  virtual int sendSelf(int commitTag, Channel &theChannel);
+  virtual int recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker);
 
-  private:
-    
 };
 
 #endif

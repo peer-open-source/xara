@@ -1,0 +1,134 @@
+name: Test wheels
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_ids:
+        description: "Build wheels run IDs, comma-separated; later runs override earlier targets"
+        type: string
+        required: true
+      platform:
+        description: "Platform to test (all tests every available candidate)"
+        type: choice
+        default: all
+        options:
+          - all
+          - linux-x86_64
+          - macos-arm64
+          - macos-x86_64
+          - windows-x86_64
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  prepare:
+    name: Select wheels
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.select.outputs.matrix }}
+    steps:
+      # Use scripts from this workflow run, independent of the wheel source.
+      - name: Checkout workflow scripts
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          path: .workflow-source
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Select artifacts from build runs
+        id: select
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_RUN_IDS: ${{ inputs.run_ids }}
+          SELECTED_PLATFORM: ${{ inputs.platform }}
+        run: python .workflow-source/.github/scripts/select_wheel_artifacts.py
+
+  test:
+    name: Test wheel (${{ matrix.platform }})
+    needs: prepare
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+    steps:
+      # Use scripts from this workflow run, independent of the wheel source.
+      - name: Checkout workflow scripts
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          path: .workflow-source
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Download selected candidate
+        uses: actions/download-artifact@v7
+        with:
+          artifact-ids: ${{ matrix.artifact_id }}
+          run-id: ${{ matrix.build_run_id }}
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: wheelhouse
+      - name: Validate candidate identity and digest
+        env:
+          WHEEL_PLATFORM: ${{ matrix.platform }}
+          BUILD_RUN_ID: ${{ matrix.build_run_id }}
+          BUILD_RUN_ATTEMPT: ${{ matrix.build_run_attempt }}
+          BUILD_WORKFLOW_SHA: ${{ matrix.build_workflow_sha }}
+        run: python .workflow-source/.github/scripts/validate_wheel_candidate.py
+
+      - name: Checkout benchmarks
+        uses: actions/checkout@v6
+        with:
+          repository: simpsoba/benchmarks
+          ref: master
+          path: benchmarks
+          persist-credentials: false
+
+      - uses: actions/setup-python@v6
+        id: py310
+        with:
+          python-version: "3.10"
+      - uses: actions/setup-python@v6
+        id: py311
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-python@v6
+        id: py312
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-python@v6
+        id: py313
+        with:
+          python-version: "3.13"
+
+      - name: Test wheel on all supported Python versions
+        env:
+          PIP_ONLY_BINARY: "numba,llvmlite"
+          TEST_PY310: ${{ steps.py310.outputs.python-path }}
+          TEST_PY311: ${{ steps.py311.outputs.python-path }}
+          TEST_PY312: ${{ steps.py312.outputs.python-path }}
+          TEST_PY313: ${{ steps.py313.outputs.python-path }}
+          WHEEL_PLATFORM: ${{ matrix.platform }}
+          PYTHONIOENCODING: "utf-8"
+        run: python .workflow-source/.github/scripts/test_wheels.py
+
+      - name: Record successful tests
+        env:
+          WHEEL_PLATFORM: ${{ matrix.platform }}
+        run: python .workflow-source/.github/scripts/record_wheel_tests.py
+
+      - name: Upload tested wheel and records
+        uses: actions/upload-artifact@v7
+        with:
+          name: tested-wheels-${{ matrix.platform }}-attempt-${{ github.run_attempt }}
+          path: wheelhouse/
+          if-no-files-found: error
+          retention-days: 90

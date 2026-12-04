@@ -17,11 +17,7 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-
-// $Revision: 1.2 $
-// $Date: 2006-09-05 22:39:58 $
-// $Source: /usr/local/cvs/OpenSees/SRC/material/uniaxial/limitState/limitCurve/AxialCurve.h,v $
-
+//
 // Written: kje
 // Created: 08/01
 // Modified: 07/02
@@ -30,7 +26,7 @@
 // Description: This file contains the class definition for 
 // AxialCurve. Defines the curve used by LimitStateMaterial  
 // to determine if a limit state has been reached.
-
+//
 
 #ifndef AxialCurve_h
 #define AxialCurve_h
@@ -49,36 +45,32 @@ class AxialCurve : public LimitCurve
 	AxialCurve (int tag, int eleTag, Domain *theDomain, 
 		    double Fsw, double Kdeg, double Fres, //SDK
 		    int defType, int forType, 
-		    int ndI = 0, int ndJ = 0, int dof = 0, int perpDirn = 0,
+		    int ndI = 0, int ndJ = 0, int dof = 0,
+			int perpDirn = 0,
 		    double delta = 0.0,	int eleRemove = 0);
 	AxialCurve();
 	~AxialCurve();
 
-    LimitCurve *getCopy (void);
+    LimitCurve *getCopy();
 
 	int checkElementState(double springForce);
 
-	double getDegSlope(void);
-	double getResForce(void);
-	double getUnbalanceForce(void);	// get change in axial load for next time step
-
-	int sendSelf(int commitTag, Channel &theChannel);  
-	int recvSelf(int commitTag, Channel &theChannel, 
-		FEM_ObjectBroker &theBroker);    
+	double getDegSlope();
+	double getResForce();
+	double getUnbalanceForce();	// get change in axial load for next time step
+ 
     
-	void Print(OPS_Stream &s, int flag =0);
+	void Print(OPS_Stream &s, int flag);
 
 	double findLimit(double input);
 
-	int revertToStart(void);  
+	int revertToStart();
 	
 
 	int    setParameter (const char **argv, int argc, Parameter &param);
 	int    updateParameter          (int parameterID, Information &info);
 
-
-
-  private:
+private:
 
 	Tcl_Interp *theTclInterp;
 
@@ -103,9 +95,6 @@ class AxialCurve : public LimitCurve
 
 	double Fsw;		// Asw*fy*dcore/s
 	
-
-
-
 
 	double Kdeg;	// degrading slope for LimitState material after failure
 	double Fres;	// residual capacity for LimitState material after failure (assumed to be positive)
@@ -134,11 +123,6 @@ class AxialCurve : public LimitCurve
 	double eps_normal; //SDK
 
 	int stepCounter; //Terje
-
-
-
-
-
 };
 
 

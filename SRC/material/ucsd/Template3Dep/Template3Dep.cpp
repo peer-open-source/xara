@@ -55,316 +55,162 @@ straintensor Template3Dep::Strain;
 
 
 
-Template3Dep::Template3Dep( int tag                       ,
-
+Template3Dep::Template3Dep( int tag,
                             NDMaterial	     &theElMat,
-
                             YieldSurface     *YS_   ,
-
                             PotentialSurface *PS_   ,
-
                             EPState          *EPS_  ,
-
                             EvolutionLaw_S   *ELS1_ ,
-
                             EvolutionLaw_S   *ELS2_ ,
-
                             EvolutionLaw_S   *ELS3_ ,
-
                             EvolutionLaw_S   *ELS4_ ,
-
                             EvolutionLaw_T   *ELT1_ ,
-
                             EvolutionLaw_T   *ELT2_ ,
-
                             EvolutionLaw_T   *ELT3_ ,
-
                             EvolutionLaw_T   *ELT4_ )
-
 :NDMaterial(tag, ND_TAG_Template3Dep)
-
 {
-
     // Get a copy of the material
-
     theElasticMat = theElMat.getCopy();  
-
     if (theElasticMat == 0) {
-
       opserr << "Template3Dep:: Template3Dep failed to get copy of material\n";
-
       exit(-1);
-
     }
-
-
 
     if ( YS_ )
-
        YS = YS_->newObj();
-
     else
-
     {
-
       opserr << "Template3Dep:: Template3Dep failed to construct the template3Dep\n";
-
        exit(-1);
-
     }
-
-
 
     if ( PS_ )
-
        PS = PS_->newObj();
-
     else
-
     {
-
       opserr << "Template3Dep:: Template3Dep failed to construct the template3Dep\n";
-
        exit(-1);
-
     }
-
 
 
     if ( EPS_ )
-
        EPS = EPS_->newObj();
-
     else
-
     {
-
       opserr << "Template3Dep:: Template3Dep failed to construct the template3Dep\n";
-
        exit(-1);
-
     }
 
-
-
     // Evolution laws
-
     if ( ELS1_ )
-
        ELS1 = ELS1_->newObj();
-
     else
-
        ELS1 = 0;
 
-
-
     if ( ELS2_ )
-
        ELS2 = ELS2_->newObj();
-
     else
-
        ELS2 = 0;
 
-
-
     if ( ELS3_ )
-
        ELS3 = ELS3_->newObj();
-
     else
-
        ELS3 = 0;
 
-
-
     if ( ELS4_ )
-
        ELS4 = ELS4_->newObj();
-
     else
-
        ELS4 = 0;
 
-
-
     if ( ELT1_ )
-
        ELT1 = ELT1_->newObj();
-
     else
-
        ELT1 = 0;
 
-
-
     if ( ELT2_ )
-
        ELT2 = ELT2_->newObj();
-
     else
-
        ELT2 = 0;
 
-
-
     if ( ELT3_ )
-
        ELT3 = ELT3_->newObj();
-
     else
-
        ELT3 = 0;
 
-
-
     if ( ELT4_ )
-
        ELT4 = ELT4_->newObj();
-
     else
-
        ELT4 = 0;
 
-
-
     //Initialze Eep using E-elastic
-
     tensor E  = ElasticStiffnessTensor();
-
     EPS->setEep( E );
 
-
-
 }
 
-
-
 //================================================================================
-
 // Constructor 0
-
 //================================================================================
-
 Template3Dep::Template3Dep( int tag                     ,
-
                             NDMaterial	     &theElMat,
-
                             YieldSurface     *YS_ ,
-
                             PotentialSurface *PS_ ,
-
                             EPState          *EPS_)
-
 :NDMaterial(tag, ND_TAG_Template3Dep)
-
 {
-
     // Get a copy of the material
-
     theElasticMat = theElMat.getCopy();  
-
     if (theElasticMat == 0) {
-
       opserr << "Template3Dep:: Template3Dep failed to get copy of material\n";
-
       exit(-1);
-
     }
-
-
 
     if ( YS_ )
-
        YS = YS_->newObj();
-
     else
-
     {
-
       opserr << "Template3Dep:: Template3Dep failed to construct the template3Dep\n";
-
        exit(-1);
-
     }
-
-
 
     if ( PS_ )
-
        PS = PS_->newObj();
-
     else
-
     {
-
       opserr << "Template3Dep:: Template3Dep failed to construct the template3Dep\n";
-
        exit(-1);
-
     }
-
-
 
     if ( EPS_ )
-
        EPS = EPS_->newObj();
-
     else
-
     {
-
       opserr << "Template3Dep:: Template3Dep failed to construct the template3Dep\n";
-
        exit(-1);
-
     }
 
-
-
     // Evolution laws
-
     ELS1 = 0;
-
     ELS2 = 0;
-
     ELS3 = 0;
-
     ELS4 = 0;
-
     ELT1 = 0;
-
     ELT2 = 0;
-
     ELT3 = 0;
-
     ELT4 = 0;
-
 }
 
 
-
-
-
 //================================================================================
-
 // Constructor 1
-
 //================================================================================
-
-
 
 Template3Dep::Template3Dep(   int tag                     ,
-
                               NDMaterial       &theElMat,
-
                               YieldSurface     *YS_ ,
-
                               PotentialSurface *PS_ ,
-
                               EPState          *EPS_,
-
                               EvolutionLaw_S   *ELS1_ )
 
 :NDMaterial(tag, ND_TAG_Template3Dep)
@@ -520,11 +366,8 @@ Template3Dep::Template3Dep(   int tag                     ,
 
 
     if ( PS_ )
-
        PS = PS_->newObj();
-
     else
-
     {
 
       opserr << "Template3Dep:: Template3Dep failed to construct the template3Dep\n";
@@ -537,28 +380,18 @@ Template3Dep::Template3Dep(   int tag                     ,
 
     if ( EPS_ )
 
-       EPS = EPS_->newObj();
+      EPS = EPS_->newObj();
 
     else
-
     {
-
       opserr << "Template3Dep:: Template3Dep failed to construct the template3Dep\n";
-
-       exit(-1);
-
+      exit(-1);
     }
 
-
-
     // Evolution laws
-
     ELS1 = 0;
-
     ELS2 = 0;
-
     ELS3 = 0;
-
     ELS4 = 0;
 
 
@@ -592,17 +425,11 @@ Template3Dep::Template3Dep(   int tag                     ,
 
 
 Template3Dep::Template3Dep(   int tag,
-
                               NDMaterial       &theElMat,
-
                               YieldSurface     *YS_ ,
-
                               PotentialSurface *PS_ ,
-
                               EPState          *EPS_,
-
                               EvolutionLaw_S   *ELS1_,
-
                               EvolutionLaw_T   *ELT1_ )
 
 :NDMaterial(tag, ND_TAG_Template3Dep)
@@ -846,32 +673,21 @@ Template3Dep::Template3Dep(   int tag                     ,
 
 
 //================================================================================
-
 // Constructor 5
-
 // Two scalar evolution laws and two tensorial evolution law are provided!
-
 //================================================================================
 
 
 
 Template3Dep::Template3Dep(   int tag                     ,
-
                               NDMaterial       &theElMat,
-
                               YieldSurface     *YS_ ,
-
                               PotentialSurface *PS_ ,
-
                               EPState          *EPS_,
-
                               EvolutionLaw_S   *ELS1_,
-
                               EvolutionLaw_S   *ELS2_,
-
                               EvolutionLaw_T   *ELT1_,
-
-            EvolutionLaw_T   *ELT2_)
+                              EvolutionLaw_T   *ELT2_)
 
 :NDMaterial(tag, ND_TAG_Template3Dep)
 
@@ -882,57 +698,41 @@ Template3Dep::Template3Dep(   int tag                     ,
     theElasticMat = theElMat.getCopy();  
 
     if (theElasticMat == 0) {
-
       opserr << "Template3Dep:: Template3Dep failed to get copy of material\n";
-
       exit(-1);
-
     }
 
 
-
     if ( YS_ )
-
-       YS = YS_->newObj();
-
+      YS = YS_->newObj();
     else
-
     {
 
       opserr << "Template3Dep:: Template3Dep failed to construct the template3Dep\n";
 
-       exit(-1);
-
+      exit(-1);
     }
 
 
 
     if ( PS_ )
-
-       PS = PS_->newObj();
-
+      PS = PS_->newObj();
     else
-
     {
-
       opserr << "Template3Dep:: Template3Dep failed to construct the template3Dep\n";
 
-       exit(-1);
-
+      exit(-1);
     }
 
 
 
     if ( EPS_ )
-
        EPS = EPS_->newObj();
 
     else
-
     {
 
       opserr << "Template3Dep:: Template3Dep failed to construct the template3Dep\n";
-
        exit(-1);
 
     }
@@ -964,27 +764,21 @@ Template3Dep::Template3Dep(   int tag                     ,
 
 
     if ( ELT1_ )
-
        ELT1 = ELT1_->newObj();
-
     else
-
-       ELT1 = 0;
+      ELT1 = 0;
 
 
 
     if ( ELT2_ )
-
        ELT2 = ELT2_->newObj();
 
     else
-
        ELT2 = 0;
 
     ELT3 = 0;
 
     ELT4 = 0;
-
 }
 
 
@@ -1611,28 +1405,17 @@ tensor Template3Dep::ElasticComplianceTensor(void) const
 
 //================================================================================
 
-tensor Template3Dep::ElasticStiffnessTensor(void) const
+tensor Template3Dep::ElasticStiffnessTensor() const
+{
+  tensor ret( 4, def_dim_4, 0.0 );
 
-  {
+  if (theElasticMat->setTrialStrain( this->EPS->getElasticStrain() ) < 0) {
+    opserr << "Template3Dep::theElasticMat setTrialStrain failed in material with strain ";
+    return -1;
+  }
 
-    tensor ret( 4, def_dim_4, 0.0 );
-
-
-
-    if (theElasticMat->setTrialStrain( this->EPS->getElasticStrain() ) < 0) {
-
-      opserr << "Template3Dep::theElasticMat setTrialStrain failed in material with strain ";
-
-      return -1;   
-
-    }
-
-
-
-    ret = theElasticMat->getTangentTensor();
-
-    return ret;
-
+  ret = theElasticMat->getTangentTensor();
+  return ret;
 
 
 //ZC05/2004     int eflag = (this->EPS)->getElasticflag();
@@ -1834,79 +1617,41 @@ tensor Template3Dep::ElasticStiffnessTensor(void) const
 //ZC05/2004       ret.val(2,2,1,1) = D(1,0); ret.val(2,2,2,2) = D(1,1); ret.val(2,2,3,3) = D(1,2); // --> Sigma_yy
 
 //ZC05/2004       ret.val(2,3,2,3) = D(5,5); ret.val(2,3,3,2) = D(5,5); // --> Sigma_yz
-
 //ZC05/2004 
-
 //ZC05/2004       ret.val(3,1,1,3) = D(4,4); ret.val(3,1,3,1) = D(4,4); // --> Sigma_zx
-
 //ZC05/2004       ret.val(3,2,2,3) = D(5,5); ret.val(3,2,3,2) = D(5,5); // --> Sigma_zy
-
 //ZC05/2004       ret.val(3,3,1,1) = D(2,0); ret.val(3,3,2,2) = D(2,1); ret.val(3,3,3,3) = D(2,2); // --> Sigma_zz
-
 //ZC05/2004 
-
 //ZC05/2004     }
-
 //ZC05/2004     else if ( eflag == 2) {
-
 //ZC05/2004       double Ev = this->EPS->getEv();
-
 //ZC05/2004       double Ghv = this->EPS->getGhv();
-
 //ZC05/2004       double nuhv = this->EPS->getnuhv();
-
 //ZC05/2004 
-
 //ZC05/2004       double A = 1.0/Ey;
-
 //ZC05/2004       double B = 1.0/Ev;
-
-//ZC05/2004       //opserr << "A " << A << " B " << B;
-
 //ZC05/2004 
-
 //ZC05/2004       Matrix D(6,6);
-
 //ZC05/2004       D(0,0) = D(1,1) = A;
-
 //ZC05/2004       D(2,2) = B;
-
 //ZC05/2004       D(0,1) = D(1,0) = -nu*A;
-
 //ZC05/2004       D(0,2) = D(2,0) = D(1,2) = D(2,1) = -nuhv*B;
-
 //ZC05/2004       D(3,3) = (1.0+nu)*A;
-
 //ZC05/2004       D(4,4) = D(5,5) = 0.5/Ghv;
-
 //ZC05/2004       //opserr << " C " << D;
-
 //ZC05/2004 
-
 //ZC05/2004       // Do invertion once to get Elastic matrix D
-
 //ZC05/2004       D.Invert( D );
-
 //ZC05/2004 
-
 //ZC05/2004       //Convert Matric D to 4th order Elastic constants tensor ret;
-
 //ZC05/2004       ret.val(1,1,1,1) = D(0,0); ret.val(1,1,2,2) = D(0,1); ret.val(1,1,3,3) = D(0,2); // --> Sigma_xx
-
 //ZC05/2004       ret.val(1,2,1,2) = D(3,3); ret.val(1,2,2,1) = D(3,3); // --> Sigma_xy
-
 //ZC05/2004       ret.val(1,3,1,3) = D(4,4); ret.val(1,3,3,1) = D(4,4); // --> Sigma_xz
-
 //ZC05/2004 
-
 //ZC05/2004       ret.val(2,1,1,2) = D(3,3); ret.val(2,1,2,1) = D(3,3); // --> Sigma_yx
-
 //ZC05/2004       ret.val(2,2,1,1) = D(1,0); ret.val(2,2,2,2) = D(1,1); ret.val(2,2,3,3) = D(1,2); // --> Sigma_yy
-
 //ZC05/2004       ret.val(2,3,2,3) = D(5,5); ret.val(2,3,3,2) = D(5,5); // --> Sigma_yz
-
 //ZC05/2004 
-
 //ZC05/2004       ret.val(3,1,1,3) = D(4,4); ret.val(3,1,3,1) = D(4,4); // --> Sigma_zx
 
 //ZC05/2004       ret.val(3,2,2,3) = D(5,5); ret.val(3,2,3,2) = D(5,5); // --> Sigma_zy
@@ -1914,21 +1659,13 @@ tensor Template3Dep::ElasticStiffnessTensor(void) const
 //ZC05/2004       ret.val(3,3,1,1) = D(2,0); ret.val(3,3,2,2) = D(2,1); ret.val(3,3,3,3) = D(2,2); // --> Sigma_zz
 
 //ZC05/2004 
-
 //ZC05/2004     }
-
 //ZC05/2004     else
-
 //ZC05/2004       {
-
 //ZC05/2004       opserr << "Template3Dep::ElasticStiffnessTensor failed to create elastic compliance tensor. Eflag must be 0-3: " <<  eflag << endln;
-
 //ZC05/2004       exit(-1);
-
 //ZC05/2004 
-
-//ZC05/2004       }    
-
+//ZC05/2004       }
 //ZC05/2004    return ret;
 
 }
@@ -1937,14 +1674,14 @@ tensor Template3Dep::ElasticStiffnessTensor(void) const
 
 //================================================================================
 
-int Template3Dep::setTrialStrain(const Vector &v)
+int 
+Template3Dep::setTrialStrain(const Vector &v)
 
 {
 
-    // Not yet implemented
+  // Not yet implemented
 
-    return 0;
-
+  return 0;
 }
 
 
@@ -1952,12 +1689,11 @@ int Template3Dep::setTrialStrain(const Vector &v)
 //================================================================================
 
 int Template3Dep::setTrialStrain(const Vector &v, const Vector &r)
-
 {
 
-    // Not yet implemented
+  // Not yet implemented
 
-    return 0;
+  return 0;
 
 }
 
@@ -1966,87 +1702,75 @@ int Template3Dep::setTrialStrain(const Vector &v, const Vector &r)
 //================================================================================
 
 int Template3Dep::setTrialStrainIncr(const Vector &v)
-
 {
 
-    // Not yet implemented
+  // Not yet implemented
 
-    return 0;
-
+  return -1;
 }
 
 
 
 //================================================================================
 
-int Template3Dep::setTrialStrainIncr(const Vector &v, const Vector &r)
-
+int 
+Template3Dep::setTrialStrainIncr(const Vector &v, const Vector &r)
 {
 
-//================================================================================
+  // Not yet implemented
 
-    // Not yet implemented
-
-    return 0;
-
+  return 0;
 }
 
 
 
 //================================================================================
 
-const Matrix& Template3Dep::getTangent(void)
-
+const Matrix& 
+Template3Dep::getTangent()
 {
 
-    // Not yet implemented
+  // Not yet implemented
 
-    Matrix *M = new Matrix();
+  Matrix *M = new Matrix();
 
-    return *M;
-
+  return *M;
 }
 
 
 
-const Matrix& Template3Dep::getInitialTangent(void)
-
+const Matrix& 
+Template3Dep::getInitialTangent()
 {
-
   return this->getInitialTangent();
-
 }
 
 
 
 //================================================================================
 
-const Vector& Template3Dep::getStress(void)
-
+const Vector& 
+Template3Dep::getStress()
 {
+  // Not yet implemented
 
-    // Not yet implemented
+  Vector *V = new Vector();
 
-    Vector *V = new Vector();
-
-    return *V;
-
+  return *V;
 }
 
 
 
 //================================================================================
 
-const Vector& Template3Dep::getStrain(void)
-
+const Vector& 
+Template3Dep::getStrain()
 {
+  // Not yet implemented
 
-    // Not yet implemented
+  Vector *V = new Vector();
 
-    Vector *V = new Vector();
-
-    return *V;
-
+  return *V;
 }
 
 
@@ -2056,15 +1780,13 @@ const Vector& Template3Dep::getStrain(void)
 // what is the trial strain? Initial strain?
 
 int Template3Dep::setTrialStrain(const Tensor &v)
-
 {
 
-    //Guanzhou made it compatible with global iterations Mar2005
+  //Guanzhou made it compatible with global iterations Mar2005
 
-    this->setTrialStrainIncr( v - EPS->getStrain() ); 
+  this->setTrialStrainIncr( v - EPS->getStrain() ); 
 
-    return 0;
-
+  return 0;
 }
 
 
@@ -2074,14 +1796,13 @@ int Template3Dep::setTrialStrain(const Tensor &v)
 //================================================================================
 
 int Template3Dep::setTrialStrain(const Tensor &v, const Tensor &r)
-
 {
 
-    //Guanzhou made it compatible with global iterations Mar2005
+  //Guanzhou made it compatible with global iterations Mar2005
 
-    this->setTrialStrainIncr( v - EPS->getStrain() );
+  this->setTrialStrainIncr( v - EPS->getStrain() );
 
-    return 0;
+  return 0;
 
 }
 
@@ -2089,22 +1810,13 @@ int Template3Dep::setTrialStrain(const Tensor &v, const Tensor &r)
 
 //================================================================================
 
-
-
-int Template3Dep::setTrialStrainIncr(const Tensor &v)
-
+int 
+Template3Dep::setTrialStrainIncr(const Tensor &v)
 {
-
-
-
-    //opserr << "\nBE: " << endlnn;
 
     //EPState StartEPS( *(this->getEPS()) );
 
     //stresstensor start_stress = StartEPS.getStress_commit(); //Guanzhou Mar2005
-
-    //opserr << "start_stress 0 " << start_stress;
-
 
 
     //EPState tmp_EPS = BackwardEulerEPState(v);
@@ -2116,19 +1828,11 @@ int Template3Dep::setTrialStrainIncr(const Tensor &v)
     //     setEPS( tmp_EPS );
 
     //   //double p = (tmp_EPS.getStress()).p_hydrostatic();
-
     //   //double ec = (tmp_EPS.getec()) - (tmp_EPS.getLam()) * log( p / (tmp_EPS.getpo()) );
-
     //   //double  st = (tmp_EPS.getStrain()).Iinvariant1();
-
     //   //double pl_s = (tmp_EPS.getPlasticStrain()).Iinvariant1();
-
     //   //double dpl_s = (tmp_EPS.getdPlasticStrain()).Iinvariant1();
-
-    //   //opserr << "ec " << ec << " e " << tmp_EPS.gete() << " psi " << (tmp_EPS.gete() - ec) << " strain " << st << " t_pl " << pl_s << " d_pl " << dpl_s << "\n";
-
     //     return 0;
-
     //}
 
 
@@ -2161,42 +1865,23 @@ int Template3Dep::setTrialStrainIncr(const Tensor &v)
 
     //   loop += 1;
 
-    //   opserr << "\n "<< loop << "th Sub-BE, total subdivision: " << 10*loop*NUM_OF_SUB_INCR << endln;
-
     //   tmp_EPS = BESubIncrementation(v, 10*loop*NUM_OF_SUB_INCR);
-
     //   if ( tmp_EPS.getConverged() ) {
-
     //       //setTrialEPS( tmp_EPS );
-
     //       setEPS( tmp_EPS );
-
     //       return 0;
-
     //   }
-
     //   //else {
-
     //   //    opserr << "\n2nd Sub BE: " << 3*NUM_OF_SUB_INCR << endln;
-
     //   //     tmp_EPS = BESubIncrementation(v, 3*NUM_OF_SUB_INCR);
-
     //   //
-
     //   //    if ( tmp_EPS.getConverged() ) {
-
     //   //       setEPS( tmp_EPS );
-
     //   //        return 0;
-
     //   //     }
-
     //   //     else
-
     //   //        return 1;
-
     //   //}
-
     //}
 
 
@@ -2209,16 +1894,16 @@ int Template3Dep::setTrialStrainIncr(const Tensor &v)
 
     EPState tmp_EPS;
 
-    if ( thisEPState->getIntegratorFlag() == 0 ) tmp_EPS = ForwardEulerEPState(v);
+    if ( thisEPState->getIntegratorFlag() == 0 ) 
+      tmp_EPS = ForwardEulerEPState(v);
 
-    else if ( thisEPState->getIntegratorFlag() == 1 ) tmp_EPS = BackwardEulerEPState(v);
+    else if ( thisEPState->getIntegratorFlag() == 1 ) 
+      tmp_EPS = BackwardEulerEPState(v);
 
     else {
+      opserr << "Template3Dep::setTrialStrainIncr, error when getting integrator flag from EPState! \n";
 
-    	opserr << "Template3Dep::setTrialStrainIncr, error when getting integrator flag from EPState! \n";
-
-	exit(1);
-
+      exit(1);
     }
 
 
@@ -2238,14 +1923,13 @@ int Template3Dep::setTrialStrainIncr(const Tensor &v)
 //================================================================================
 
 int Template3Dep::setTrialStrainIncr(const Tensor &v, const Tensor &r)
-
 {
 
-    //EPS->setStrain(v + EPS->getStrain() );  //ZC10/26/2004
+  //EPS->setStrain(v + EPS->getStrain() );  //ZC10/26/2004
 
-    this->setTrialStrainIncr(v);              //ZC10/26/2004
+  this->setTrialStrainIncr(v);              //ZC10/26/2004
 
-    return 0;
+  return 0;
 
 }
 
@@ -2253,47 +1937,46 @@ int Template3Dep::setTrialStrainIncr(const Tensor &v, const Tensor &r)
 
 //================================================================================
 
-const tensor& Template3Dep::getTangentTensor(void)
-
+const tensor& 
+Template3Dep::getTangentTensor()
 {
 
 //    Tensor Eep = EPS->getEep();
 
 //    return Eep;
 
-    return EPS->Eep;
-
+  return EPS->Eep;
 }
 
 
 
 //================================================================================
 
-const stresstensor&  Template3Dep::getStressTensor(void)
-
+const stresstensor&  
+Template3Dep::getStressTensor()
 {
 
-    //opserr << *EPS;
+  //opserr << *EPS;
 
-    //stresstensor tmp;
+  //stresstensor tmp;
 
-    //tmp =  EPS->getStress();
+  //tmp =  EPS->getStress();
 
-    //opserr << "EPS->getStress() " << EPS->getStress() << endlnn;
+  //opserr << "EPS->getStress() " << EPS->getStress() << endlnn;
 
 
 
-    //Something funny!!! happened here when returning EPS->getStress()
+  //Something funny!!! happened here when returning EPS->getStress()
 
-    // This function will return wrong Stress.
+  // This function will return wrong Stress.
 
-    //stresstensor ret = EPS->getStress();
+  //stresstensor ret = EPS->getStress();
 
-    //return ret;
+  //return ret;
 
-    Stress = EPS->getStress();
+  Stress = EPS->getStress();
 
-    return Stress;
+  return Stress;
 
 }
 
@@ -2303,28 +1986,26 @@ const stresstensor&  Template3Dep::getStressTensor(void)
 
 //================================================================================
 
-const straintensor& Template3Dep::getStrainTensor(void)
+const straintensor& 
+Template3Dep::getStrainTensor()
 
 {
 
-    Strain = EPS->getStrain();
+  Strain = EPS->getStrain();
 
-    return Strain;
-
+  return Strain;
 }
 
 
 
 //================================================================================
 
-const straintensor& Template3Dep::getPlasticStrainTensor(void)
-
+const straintensor& 
+Template3Dep::getPlasticStrainTensor()
 {
+  Strain = EPS->getPlasticStrain();
 
-    Strain = EPS->getPlasticStrain();
-
-    return Strain;
-
+  return Strain;
 }
 
 
@@ -2332,41 +2013,34 @@ const straintensor& Template3Dep::getPlasticStrainTensor(void)
 ////================================================================================
 
 //double Template3Dep::getpsi(void)
-
 //{
-
 //     //this function cannot be moved, 
-
 //     //leave here for compiling..., Zhao04/22/04
-
 //     return 0.05;
-
 //}
 
 
 
 //================================================================================
 
-int Template3Dep::commitState(void)
-
+int
+Template3Dep::commitState()
 {
+  int err;
 
-    int err;
+  theElasticMat->commitState();
 
-    theElasticMat->commitState();
+  err = getEPS()->commitState();
 
-    err = getEPS()->commitState();
-
-    return err;
-
+  return err;
 }
 
 
 
 //================================================================================
 
-int Template3Dep::revertToLastCommit(void)
-
+int 
+Template3Dep::revertToLastCommit()
 {
 
   int err;
@@ -2381,10 +2055,9 @@ int Template3Dep::revertToLastCommit(void)
 
 //================================================================================
 
-int Template3Dep::revertToStart(void)
-
+int
+Template3Dep::revertToStart()
 {
-
   int err;
 
   theElasticMat->revertToStart();
@@ -2392,69 +2065,32 @@ int Template3Dep::revertToStart(void)
   err = EPS->revertToStart();
 
   return err;
-
 }
 
 
 
-////================================================================================
-
-//// Get one copy of the NDMaterial model
-
-////NDMaterial *Template3Dep::getCopy(void)
-
-//{
-
-//      Template3Dep *t3d;
-
-//      return t3d;
-
-//}
-
-
-
 //================================================================================
+// Get copy of the NDMaterial model
 
-// Get one copy of the NDMaterial model
-
-NDMaterial * Template3Dep::getCopy(void)
-
+NDMaterial * 
+Template3Dep::getCopy()
 {
-
-    NDMaterial * tmp =
-
-            new Template3Dep( this->getTag()  ,
-
-	    *(this->getElMat()),
-
-            this->getYS()   ,
-
-            this->getPS()   ,
-
-            this->getEPS()  ,
-
-            this->getELS1() ,
-
-            this->getELS2() ,
-
-            this->getELS3() ,
-
-            this->getELS4() ,
-
-            this->getELT1() ,
-
-            this->getELT2() ,
-
-            this->getELT3() ,
-
-            this->getELT4() );
+  NDMaterial * tmp = new Template3Dep( this->getTag()  ,
+        *(this->getElMat()),
+          this->getYS(),
+          this->getPS(),
+          this->getEPS(),
+          this->getELS1(),
+          this->getELS2(),
+          this->getELS3(),
+          this->getELS4(),
+          this->getELT1(),
+          this->getELT2(),
+          this->getELT3(),
+          this->getELT4());
 
 
-
-    return tmp;
-
-
-
+  return tmp;
 }
 
 
@@ -2597,213 +2233,142 @@ Template3Dep::Print(OPS_Stream &s, int flag)
 
 
 
-//private utilities
-
-
+// private utilities
 
 //================================================================================
-
 // Set new EPState
-
 //================================================================================
 
 
-
-void Template3Dep::setEPS( EPState & rval)
-
+void
+Template3Dep::setEPS( EPState & rval)
 {
 
-    //EPState eps = rval; older buggy one
+  //EPState eps = rval; older buggy one
+  //EPS = rval.newObj();
 
-    //EPS = rval.newObj();
+  /*
+  //EPS->setEo(rval.getEo());
 
-/*
+  EPS->setE(rval.getE());
 
-//EPS->setEo(rval.getEo());
 
-EPS->setE(rval.getE());
+  EPS->setStress(rval.getStress());
+  EPS->setStrain(rval.getStrain());
+  EPS->setElasticStrain(rval.getElasticStrain());
+  EPS->setPlasticStrain(rval.getPlasticStrain());
+  EPS->setdElasticStrain(rval.getdElasticStrain());
+  EPS->setdPlasticStrain(rval.getdPlasticStrain());
 
-//EPS->setnu(getnu());
+  //EPS->setNScalarVar(rval.getNScalarVar());
 
-//EPS->setrho(getrho());
+  for (int i = 0; i <rval.getNScalarVar(); ++i)
+    EPS->setScalarVar(i, rval.getScalarVar(i));
 
-EPS->setStress(rval.getStress());
 
-EPS->setStrain(rval.getStrain());
+  //EPS->setNTensorVar(rval.getNTensorVar());
 
-EPS->setElasticStrain(rval.getElasticStrain());
+  EPS->setTensorVar(rval.getTensorVar());
 
-EPS->setPlasticStrain(rval.getPlasticStrain());
+  EPS->setEep(rval.getEep());
 
-EPS->setdElasticStrain(rval.getdElasticStrain());
+  EPS->Stress_commit=(rval.getStress_commit());
 
-EPS->setdPlasticStrain(rval.getdPlasticStrain());
+  EPS->Strain_commit=(rval.getStrain_commit());
 
-//EPS->setNScalarVar(rval.getNScalarVar());
 
-for (int i = 0; i <rval.getNScalarVar(); ++i)
 
-  EPS->setScalarVar(i, rval.getScalarVar(i));
+  for (int i = 0; i <rval.getNScalarVar(); ++i)
+    EPS->ScalarVar_commit[i] = rval.getScalarVar_commit()[i];
 
 
 
+  for (int i = 0; i <rval.getNTensorVar(); ++i)
+    EPS->TensorVar_commit[i] = (rval.getTensorVar_commit()[i]);
 
 
-//EPS->setNTensorVar(rval.getNTensorVar());
 
-EPS->setTensorVar(rval.getTensorVar());
+  EPS->Eep_commit = (rval.getEep_commit());
 
-EPS->setEep(rval.getEep());
 
-EPS->Stress_commit=(rval.getStress_commit());
+  EPS->setConverged(rval.getConverged());
 
-EPS->Strain_commit=(rval.getStrain_commit());
+  */
 
 
 
-for (int i = 0; i <rval.getNScalarVar(); ++i)
+  //ZC05/2004     EPS->setElasticflag(rval.getElasticflag());
+  //ZC05/2004 
+  //ZC05/2004     EPS->setEo(rval.getEo());
+  //ZC05/2004     EPS->setE(rval.getE());
+  //ZC05/2004     EPS->setEv(rval.getEv());
+  //ZC05/2004     EPS->setGhv(rval.getGhv());
+  //ZC05/2004     EPS->setnu(rval.getnu());
+  //ZC05/2004     EPS->setnuhv(rval.getnuhv());
 
-  EPS->ScalarVar_commit[i] = rval.getScalarVar_commit()[i];
 
 
+  EPS->setStress(rval.getStress());
+  EPS->setStrain(rval.getStrain());
+  EPS->setElasticStrain(rval.getElasticStrain());
+  EPS->setPlasticStrain(rval.getPlasticStrain());
+  EPS->setdElasticStrain(rval.getdElasticStrain());
+  EPS->setdPlasticStrain(rval.getdPlasticStrain());
+  EPS->setNScalarVar( rval.getNScalarVar() );
 
-for (int i = 0; i <rval.getNTensorVar(); ++i)
+  for (int i = 0; i <rval.getNScalarVar(); ++i)
+    EPS->setScalarVar(i+1, rval.getScalarVar(i+1));
 
-   EPS->TensorVar_commit[i] = (rval.getTensorVar_commit()[i]);
 
+  EPS->setNTensorVar( rval.getNTensorVar() );
+  EPS->setTensorVar(rval.getTensorVar());
+  EPS->setEep(rval.getEep());
+  EPS->setStress_commit(rval.getStress_commit());
+  EPS->setStrain_commit(rval.getStrain_commit());
+  EPS->setElasticStrain_commit(rval.getElasticStrain_commit());
 
+  for (int i = 0; i <rval.getNScalarVar(); ++i)
+    EPS->setScalarVar_commit(i+1, rval.getScalarVar_commit(i+1));
 
-EPS->Eep_commit = (rval.getEep_commit());
 
-//EPS->setStress_init(getStress_init());
+  for (int i = 0; i <rval.getNTensorVar(); ++i)
+    EPS->setTensorVar_commit(i+1, rval.getTensorVar_commit(i+1));
 
-//EPS->setStrain_init(getStrain_init());
 
-//EPS->setScalarVar_init(getScalarVar_init());
 
-//EPS->setTensorVar_init(getTensorVar_init());
+  EPS->Eep_commit = (rval.getEep_commit());
 
-//EPS->setEep_init(getEep_init());
+  EPS->Stress_init = rval.getStress_init();
 
-EPS->setConverged(rval.getConverged());
+  EPS->Strain_init = rval.getStrain_init();
 
 
 
-*/
+  for (int i = 0; i <rval.getNScalarVar(); ++i)
+    EPS->setScalarVar_init(i+1, rval.getScalarVar_init(i+1));
 
 
 
-//ZC05/2004     EPS->setElasticflag(rval.getElasticflag());
+  for (int i = 0; i <rval.getNTensorVar(); ++i)
+    EPS->setTensorVar_init(i+1, rval.getTensorVar_init(i+1));
 
-//ZC05/2004 
 
-//ZC05/2004     EPS->setEo(rval.getEo());
 
-//ZC05/2004     EPS->setE(rval.getE());
+  EPS->Eep_init = rval.getEep_init();
 
-//ZC05/2004     EPS->setEv(rval.getEv());
+  EPS->setConverged(rval.getConverged());
 
-//ZC05/2004     EPS->setGhv(rval.getGhv());
 
-//ZC05/2004     EPS->setnu(rval.getnu());
 
-//ZC05/2004     EPS->setnuhv(rval.getnuhv());
+  //ZC05/2004     //Added Joey 02-13-03
+  //ZC05/2004     EPS->seteo(rval.geteo());
+  //ZC05/2004     EPS->setec(rval.getec());
+  //ZC05/2004     EPS->setLam(rval.getLam());
+  //ZC05/2004     EPS->setpo(rval.getpo());
 
+  EPS->sete(rval.gete());
 
-
-    EPS->setStress(rval.getStress());
-
-    EPS->setStrain(rval.getStrain());
-
-    EPS->setElasticStrain(rval.getElasticStrain());
-
-    EPS->setPlasticStrain(rval.getPlasticStrain());
-
-    EPS->setdElasticStrain(rval.getdElasticStrain());
-
-    EPS->setdPlasticStrain(rval.getdPlasticStrain());
-
-    EPS->setNScalarVar( rval.getNScalarVar() );
-
-
-
-    int i;
-
-    for (i = 0; i <rval.getNScalarVar(); ++i)
-
-      EPS->setScalarVar(i+1, rval.getScalarVar(i+1));
-
-
-
-
-
-    EPS->setNTensorVar( rval.getNTensorVar() );
-
-    EPS->setTensorVar(rval.getTensorVar());
-
-    EPS->setEep(rval.getEep());
-
-    EPS->setStress_commit(rval.getStress_commit());
-
-    EPS->setStrain_commit(rval.getStrain_commit());
-
-    EPS->setElasticStrain_commit(rval.getElasticStrain_commit());
-
-
-
-    for (i = 0; i <rval.getNScalarVar(); ++i)
-
-      EPS->setScalarVar_commit(i+1, rval.getScalarVar_commit(i+1));
-
-
-
-    for (i = 0; i <rval.getNTensorVar(); ++i)
-
-       EPS->setTensorVar_commit(i+1, rval.getTensorVar_commit(i+1));
-
-
-
-    EPS->Eep_commit = (rval.getEep_commit());
-
-    EPS->Stress_init = rval.getStress_init();
-
-    EPS->Strain_init = rval.getStrain_init();
-
-
-
-    for (i = 0; i <rval.getNScalarVar(); ++i)
-
-       EPS->setScalarVar_init(i+1, rval.getScalarVar_init(i+1));
-
-
-
-    for (i = 0; i <rval.getNTensorVar(); ++i)
-
-       EPS->setTensorVar_init(i+1, rval.getTensorVar_init(i+1));
-
-
-
-    EPS->Eep_init = rval.getEep_init();
-
-    EPS->setConverged(rval.getConverged());
-
-
-
-//ZC05/2004     //Added Joey 02-13-03
-
-//ZC05/2004     EPS->seteo(rval.geteo());
-
-//ZC05/2004     EPS->setec(rval.getec());
-
-//ZC05/2004     EPS->setLam(rval.getLam());
-
-//ZC05/2004     EPS->setpo(rval.getpo());
-
-    EPS->sete(rval.gete());
-
-    EPS->setpsi(rval.getpsi());
-
-//ZC05/2004     EPS->seta(rval.geta());
+  EPS->setpsi(rval.getpsi());
 
 }
 
@@ -2815,130 +2380,89 @@ EPS->setConverged(rval.getConverged());
 
 //================================================================================
 
-NDMaterial* Template3Dep::getElMat() const
-
+NDMaterial* 
+Template3Dep::getElMat() const
 {
-
-    return theElasticMat;
-
+  return theElasticMat;
 }
 
 
 
-
-
 //================================================================================
-
 // Get the Yield Surface
-
 //================================================================================
 
-YieldSurface * Template3Dep::getYS() const
-
+YieldSurface * 
+Template3Dep::getYS() const
 {
-
-    return YS;
-
+  return YS;
 }
 
 
 
-
-
 //================================================================================
-
 // Get the Potential Surface
-
 //================================================================================
 
-PotentialSurface * Template3Dep::getPS() const
-
+PotentialSurface * 
+Template3Dep::getPS() const
 {
-
-    return PS;
-
+  return PS;
 }
 
 
 
 //================================================================================
-
 // Get the EPState
-
 //================================================================================
 
-EPState * Template3Dep::getEPS() const
-
+EPState * 
+Template3Dep::getEPS() const
 {
-
-    return EPS;
-
+  return EPS;
 }
 
-
-
-
-
 //================================================================================
-
 // Get the 1st Salar evolution law
-
 //================================================================================
-
-
 
 EvolutionLaw_S * Template3Dep::getELS1() const
-
 {
-
-    return ELS1;
-
+  return ELS1;
 }
 
 
 
 //================================================================================
-
 // Get the 2ndst Salar evolution law
-
 //================================================================================
 
-EvolutionLaw_S * Template3Dep::getELS2() const
-
+EvolutionLaw_S * 
+Template3Dep::getELS2() const
 {
-
-    return ELS2;
-
+  return ELS2;
 }
 
 
 
 //================================================================================
-
 // Get the 2ndst Salar evolution law
-
 //================================================================================
 
-EvolutionLaw_S * Template3Dep::getELS3() const
-
+EvolutionLaw_S * 
+Template3Dep::getELS3() const
 {
-
-    return ELS3;
-
+  return ELS3;
 }
 
 //================================================================================
-
 // Get the 2ndst Salar evolution law
-
 //================================================================================
 
-EvolutionLaw_S * Template3Dep::getELS4() const
-
+EvolutionLaw_S * 
+Template3Dep::getELS4() const
 {
-
-    return ELS4;
-
+  return ELS4;
 }
 
 
@@ -2946,53 +2470,37 @@ EvolutionLaw_S * Template3Dep::getELS4() const
 
 
 //================================================================================
-
 // Get the 1st tensorial evolution law
-
 //================================================================================
 
-
-
-EvolutionLaw_T * Template3Dep::getELT1() const
-
+EvolutionLaw_T * 
+Template3Dep::getELT1() const
 {
-
-    return ELT1;
-
+  return ELT1;
 }
 
 
 
 //================================================================================
-
 // Get the 2nd tensorial evolution law
-
 //================================================================================
 
-
-
-EvolutionLaw_T * Template3Dep::getELT2() const
-
+EvolutionLaw_T *
+Template3Dep::getELT2() const
 {
-
-    return ELT2;
-
+  return ELT2;
 }
 
 //================================================================================
-
 // Get the 3rd tensorial evolution law
-
 //================================================================================
 
 
 
-EvolutionLaw_T * Template3Dep::getELT3() const
-
+EvolutionLaw_T * 
+Template3Dep::getELT3() const
 {
-
-    return ELT3;
-
+  return ELT3;
 }
 
 //================================================================================
@@ -3003,12 +2511,10 @@ EvolutionLaw_T * Template3Dep::getELT3() const
 
 
 
-EvolutionLaw_T * Template3Dep::getELT4() const
-
+EvolutionLaw_T * 
+Template3Dep::getELT4() const
 {
-
-    return ELT4;
-
+  return ELT4;
 }
 
 
@@ -3016,39 +2522,29 @@ EvolutionLaw_T * Template3Dep::getELT4() const
 
 
 //================================================================================
-
 // Predictor EPState by Forward, Backward, MidPoint Methods...
-
 //================================================================================
 
-
-
-EPState Template3Dep::PredictorEPState(straintensor & strain_increment)
-
+EPState 
+Template3Dep::PredictorEPState(straintensor & strain_increment)
 {
+  EPState Predictor = ForwardEulerEPState( strain_increment);
 
+  //EPState Predictor = SemiBackwardEulerEPState( strain_increment, material_point);
 
-
-    EPState Predictor = ForwardEulerEPState( strain_increment);
-
-    //EPState Predictor = SemiBackwardEulerEPState( strain_increment, material_point);
-
-    return Predictor;
-
-
-
+  return Predictor;
 }
 
 
 
 //================================================================================
-
+//
 // New EPState using Forward Euler Algorithm
-
+//
 //================================================================================
 
-EPState Template3Dep::ForwardEulerEPState( const straintensor &strain_increment)
-
+EPState 
+Template3Dep::ForwardEulerEPState( const straintensor &strain_increment)
 {
 
     // Volumetric strain
@@ -3057,19 +2553,10 @@ EPState Template3Dep::ForwardEulerEPState( const straintensor &strain_increment)
 
     double st_vol = strain_increment.Iinvariant1(); //- = compressive
 
-    //opserr << st_vol << " st_vol1 " << st_vol1 << "\n";
 
-
-
-    //EPState forwardEPS( *(material_point->getEPS()) );
+    // EPState forwardEPS( *(material_point->getEPS()) );
 
     EPState forwardEPS( *(this->getEPS()) );
-
-    //opserr <<"start eps: " <<   forwardEPS;
-
-    //opserr << "\nForwardEulerEPState  strain_increment " << strain_increment << endlnn;
-
-
 
     // Building elasticity tensor
 
@@ -3103,9 +2590,6 @@ EPState Template3Dep::ForwardEulerEPState( const straintensor &strain_increment)
 
     stress_increment.null_indices();
 
-    //opserr << " stress_increment: " << stress_increment << endlnn;
-
-
 
     EPState startEPS( *(getEPS()) );
 
@@ -3113,7 +2597,7 @@ EPState Template3Dep::ForwardEulerEPState( const straintensor &strain_increment)
 
     start_stress.null_indices();
 
-    //opserr << "===== start_EPS =====: " << startEPS;
+    // ===== start_EPS =====: " << startEPS;
 
 
 
@@ -3133,24 +2617,11 @@ EPState Template3Dep::ForwardEulerEPState( const straintensor &strain_increment)
 
     ElasticPredictorEPS.setStress( elastic_predictor_stress );
 
-    //opserr << " Elastic_predictor_stress: " << elastic_predictor_stress << endlnn;
-
-
 
     f_start = this->getYS()->f( &startEPS );
 
-    //::printf("\n##############  f_start = %.10e  ",f_start);
-
-    //opserr << "\nFE f_start = " << f_start;
-
-
 
     f_pred =  this->getYS()->f( &ElasticPredictorEPS );
-
-    //::printf("##############  f_pred = %.10e\n\n",f_pred);
-
-    //opserr << "  FE f_pred = " << f_pred << endln;
-
 
 
     stresstensor intersection_stress = start_stress; // added 20april2000 for forward euler
@@ -3162,118 +2633,92 @@ EPState Template3Dep::ForwardEulerEPState( const straintensor &strain_increment)
     straintensor El_strain_increment;
 
 
+    if ( f_start <= 0 && f_pred <= 0 || f_start > f_pred ) {
 
-    if ( f_start <= 0 && f_pred <= 0 || f_start > f_pred )
+      // Updating elastic strain increment
 
-      {
+      straintensor estrain = ElasticPredictorEPS.getElasticStrain();
 
-        //Updating elastic strain increment
+      straintensor tstrain = ElasticPredictorEPS.getStrain();
 
-        straintensor estrain = ElasticPredictorEPS.getElasticStrain();
+      estrain = estrain + strain_incr;
 
-        straintensor tstrain = ElasticPredictorEPS.getStrain();
+      tstrain = tstrain + strain_incr;
 
-        estrain = estrain + strain_incr;
+      ElasticPredictorEPS.setElasticStrain( estrain );
 
-        tstrain = tstrain + strain_incr;
+      ElasticPredictorEPS.setStrain( tstrain );
 
-        ElasticPredictorEPS.setElasticStrain( estrain );
-
-        ElasticPredictorEPS.setStrain( tstrain );
-
-        ElasticPredictorEPS.setdElasticStrain( strain_incr );
+      ElasticPredictorEPS.setdElasticStrain( strain_incr );
 
 
 
-        //Evolve parameters like void ratio (e) according to elastic strain and elastic stress--for MD model specifically
+      //Evolve parameters like void ratio (e) according to elastic strain and elastic stress--for MD model specifically
 
-        //double Delta_lambda = 0.0;
+      //double Delta_lambda = 0.0;
 
-        //material_point.EL->UpdateVar( &ElasticPredictorEPS, 1);
+      //material_point.EL->UpdateVar( &ElasticPredictorEPS, 1);
 
-        // Update E_Young and e according to current stress state before evaluate ElasticStiffnessTensor
+      // Update E_Young and e according to current stress state before evaluate ElasticStiffnessTensor
 
-        if ( getELT1() ) {
+      if ( getELT1() ) {
 
-      		//getELT1()->updateEeDm(&ElasticPredictorEPS, st_vol, 0.0);
+        //getELT1()->updateEeDm(&ElasticPredictorEPS, st_vol, 0.0);
 
-      		getELT1()->updateEeDm(&ElasticPredictorEPS, -st_vol, 0.0);
-
-      	}
-
-
-
-        //opserr <<" strain_increment.Iinvariant1() " << strain_increment.Iinvariant1() << endlnn;
-
-        ElasticPredictorEPS.setEep(E);
-
-        return ElasticPredictorEPS;
+        getELT1()->updateEeDm(&ElasticPredictorEPS, -st_vol, 0.0);
 
       }
 
+      ElasticPredictorEPS.setEep(E);
 
+      return ElasticPredictorEPS;
 
-    if ( f_start <= 0 && f_pred > 0 )
-
-      {
-
-        intersection_stress =
-
-           yield_surface_cross( start_stress, elastic_predictor_stress);
-
-        //opserr  << "    start_stress: " <<  start_stress << endlnn;
-
-        //opserr  << "    Intersection_stress: " <<  intersection_stress << endlnn;
+    }
 
 
 
-        IntersectionEPS.setStress( intersection_stress );
+    if ( f_start <= 0 && f_pred > 0 ) {
 
-        //intersection_stress.reportshort("Intersection stress \n");
-
-
-
-        elpl_start_stress = intersection_stress;
-
-        //elpl_start_stress.reportshortpqtheta("elpl start stress AFTER \n");
+      intersection_stress =
+          yield_surface_cross( start_stress, elastic_predictor_stress);
 
 
+      IntersectionEPS.setStress( intersection_stress );
 
-        true_stress_increment = elastic_predictor_stress - elpl_start_stress;
-
-        //true_stress_increment.null_indices();
+      //intersection_stress.reportshort("Intersection stress \n");
 
 
 
-  stresstensor EstressIncr = intersection_stress- start_stress;
+      elpl_start_stress = intersection_stress;
+
+      //elpl_start_stress.reportshortpqtheta("elpl start stress AFTER \n");
 
 
 
-        //forwardEPS.setStress( elpl_start_stress );
+      true_stress_increment = elastic_predictor_stress - elpl_start_stress;
 
-  //Should only count on that elastic portion, not st_vol...
-
-        if ( getELT1() ) {
-
-            El_strain_increment = D("ijpq") * EstressIncr("pq");
-
-       double st_vol_El_incr = El_strain_increment.Iinvariant1();
+      //true_stress_increment.null_indices();
 
 
-
-      //opserr << " FE crossing update... ";
-
-      getELT1()->updateEeDm(&IntersectionEPS, -st_vol_El_incr, 0.0);
-
-      //opserr << " FE crossing update... ";
-
-      getELT1()->updateEeDm(&forwardEPS, -st_vol_El_incr, 0.0);
-
-  }
+      stresstensor EstressIncr = intersection_stress- start_stress;
 
 
+      //forwardEPS.setStress( elpl_start_stress );
 
+      // Should only count on that elastic portion, not st_vol...
+
+      if ( getELT1() ) {
+
+          El_strain_increment = D("ijpq") * EstressIncr("pq");
+
+          double st_vol_El_incr = El_strain_increment.Iinvariant1();
+
+          getELT1()->updateEeDm(&IntersectionEPS, -st_vol_El_incr, 0.0);
+
+          getELT1()->updateEeDm(&forwardEPS, -st_vol_El_incr, 0.0);
       }
+
+    }
 
 
 
@@ -3281,14 +2726,7 @@ EPState Template3Dep::ForwardEulerEPState( const straintensor &strain_increment)
 
     //forwardEPS.setStress( elpl_start_stress );
 
-
-
-    //opserr <<"elpl start eps: " <<   forwardEPS;
-
     //double f_cross =  this->getYS()->f( &forwardEPS );
-
-    //opserr << " #######  f_cross = " << f_cross << "\n";
-
 
 
     //set the initial value of D once the current stress hits the y.s. for Manzari-Dafalias Model
@@ -3296,11 +2734,6 @@ EPState Template3Dep::ForwardEulerEPState( const straintensor &strain_increment)
     //if ( f_start <= 0 && f_pred > 0 )
 
     //    material_point.EL->setInitD(&forwardEPS);
-
-    //opserr << " inside ConstitutiveDriver after setInitD " << forwardEPS;
-
-
-
 
 
     //  pulling out some tensor and double definitions
@@ -3330,11 +2763,9 @@ EPState Template3Dep::ForwardEulerEPState( const straintensor &strain_increment)
     double Delta_lambda = 0.0;
 
     double h_s[4]       = {0.0, 0.0, 0.0, 0.0};
-
     double xi_s[4]      = {0.0, 0.0, 0.0, 0.0};
 
     stresstensor h_t[4];
-
     stresstensor xi_t[4];
 
     double hardMod_     = 0.0;
@@ -3355,337 +2786,273 @@ EPState Template3Dep::ForwardEulerEPState( const straintensor &strain_increment)
 
     stresstensor elastic_plastic_stress;
 
-    // ::printf("\n...... felpred = %lf\n",felpred);
-
 
 
     if ( f_pred >= 0 ) {
 
+      //dFods = getYS()->dFods( &forwardEPS );
+
+      //dQods = getPS()->dQods( &forwardEPS );
+
+      dFods = getYS()->dFods( &IntersectionEPS );
+
+      dQods = getPS()->dQods( &IntersectionEPS );
+
+
+      // Tensor H_kl  ( eq. 5.209 ) W.F. Chen
+
+      H = E("ijkl")*dQods("kl");       //E_ijkl * R_kl
+
+      H.null_indices();
+
+      temp1 = dFods("ij") * E("ijkl"); // L_ij * E_ijkl
+
+      temp1.null_indices();
+
+      temp2 = temp1("ij")*dQods("ij"); // L_ij * E_ijkl * R_kl
+
+      temp2.null_indices();
+
+      lower = temp2.trace();
 
 
 
-
-        //dFods = getYS()->dFods( &forwardEPS );
-
-        //dQods = getPS()->dQods( &forwardEPS );
-
-        dFods = getYS()->dFods( &IntersectionEPS );
-
-        dQods = getPS()->dQods( &IntersectionEPS );
+      // Evaluating the hardening modulus: sum of  (df/dq*) * qbar
 
 
 
-        //opserr << "dF/ds" << dFods << endlnn;
+      hardMod_ = 0.0;
 
-        //opserr << "dQ/ds" << dQods << endlnn;
+      // Of 1st scalar internal vars
 
+      if ( getELS1() ) {
 
+        h_s[0]  = getELS1()->h_s(&IntersectionEPS, getPS());
 
-        // Tensor H_kl  ( eq. 5.209 ) W.F. Chen
-
-        H = E("ijkl")*dQods("kl");       //E_ijkl * R_kl
-
-        H.null_indices();
-
-        temp1 = dFods("ij") * E("ijkl"); // L_ij * E_ijkl
-
-        temp1.null_indices();
-
-        temp2 = temp1("ij")*dQods("ij"); // L_ij * E_ijkl * R_kl
-
-        temp2.null_indices();
-
-        lower = temp2.trace();
-
-
-
-        // Evaluating the hardening modulus: sum of  (df/dq*) * qbar
-
-
-
-  hardMod_ = 0.0;
-
-  //Of 1st scalar internal vars
-
-  if ( getELS1() ) {
-
-     h_s[0]  = getELS1()->h_s(&IntersectionEPS, getPS());
-
-           xi_s[0] = getYS()->xi_s1( &IntersectionEPS );
+        xi_s[0] = getYS()->xi_s1( &IntersectionEPS );
 
         hardMod_ = hardMod_ + h_s[0] * xi_s[0];
-
-  }
-
+      }
 
 
-  //Of 2nd scalar internal vars
 
-  if ( getELS2() ) {
+      // Of 2nd scalar internal vars
 
-     h_s[1]  = getELS2()->h_s( &IntersectionEPS, getPS());
+      if ( getELS2() ) {
 
-           xi_s[1] = getYS()->xi_s2( &IntersectionEPS );
+        h_s[1]  = getELS2()->h_s( &IntersectionEPS, getPS());
+
+        xi_s[1] = getYS()->xi_s2( &IntersectionEPS );
 
         hardMod_ = hardMod_ + h_s[1] * xi_s[1];
 
-  }
+      }
 
 
 
-  //Of 3rd scalar internal vars
+      // Of 3rd scalar internal vars
 
-  if ( getELS3() ) {
+      if ( getELS3() ) {
 
-     h_s[2]  = getELS3()->h_s( &IntersectionEPS, getPS());
+        h_s[2]  = getELS3()->h_s( &IntersectionEPS, getPS());
 
-           xi_s[2] = getYS()->xi_s3( &IntersectionEPS );
+        xi_s[2] = getYS()->xi_s3( &IntersectionEPS );
 
         hardMod_ = hardMod_ + h_s[2] * xi_s[2];
-
-  }
-
+      }
 
 
-  //Of 4th scalar internal vars
 
-  if ( getELS4() ) {
+      //Of 4th scalar internal vars
 
-     h_s[3]  = getELS4()->h_s( &IntersectionEPS, getPS());
+      if ( getELS4() ) {
 
-           xi_s[3] = getYS()->xi_s4( &IntersectionEPS );
+        h_s[3]  = getELS4()->h_s( &IntersectionEPS, getPS());
+
+        xi_s[3] = getYS()->xi_s4( &IntersectionEPS );
 
         hardMod_ = hardMod_ + h_s[3] * xi_s[3];
+      }
 
-  }
 
 
+      //Of tensorial internal var
 
-  //Of tensorial internal var
+      // 1st tensorial var
 
-  // 1st tensorial var
+      if ( getELT1() ) {
 
-  if ( getELT1() ) {
+        h_t[0]  = getELT1()->h_t(&IntersectionEPS, getPS());
 
-     h_t[0]  = getELT1()->h_t(&IntersectionEPS, getPS());
+        xi_t[0] = getYS()->xi_t1( &IntersectionEPS );
 
-     xi_t[0] = getYS()->xi_t1( &IntersectionEPS );
+        tensor hm = (h_t[0])("ij") * (xi_t[0])("ij");
 
-           tensor hm = (h_t[0])("ij") * (xi_t[0])("ij");
+        hardMod_ = hardMod_ + hm.trace();
+      }
 
-       hardMod_ = hardMod_ + hm.trace();
+      // 2nd tensorial var
 
-  }
+      if ( getELT2() ) {
+        h_t[1]  = getELT2()->h_t( &IntersectionEPS, getPS());
 
+        xi_t[1] = getYS()->xi_t2( &IntersectionEPS );
 
+        tensor hm = (h_t[1])("ij") * (xi_t[1])("ij");
 
-  // 2nd tensorial var
+        hardMod_ = hardMod_ + hm.trace();
+      }
 
-  if ( getELT2() ) {
 
-     h_t[1]  = getELT2()->h_t( &IntersectionEPS, getPS());
 
-       xi_t[1] = getYS()->xi_t2( &IntersectionEPS );
+      // 3rd tensorial var
 
-           tensor hm = (h_t[1])("ij") * (xi_t[1])("ij");
+      if ( getELT3() ) {
 
-       hardMod_ = hardMod_ + hm.trace();
+        h_t[2]  = getELT3()->h_t( &IntersectionEPS, getPS());
 
-  }
+        xi_t[2] = getYS()->xi_t3( &IntersectionEPS );
 
+        tensor hm = (h_t[2])("ij") * (xi_t[2])("ij");
 
+        hardMod_ = hardMod_ + hm.trace();
+      }
 
-  // 3rd tensorial var
 
-  if ( getELT3() ) {
 
-     h_t[2]  = getELT3()->h_t( &IntersectionEPS, getPS());
+      // 4th tensorial var
 
-     xi_t[2] = getYS()->xi_t3( &IntersectionEPS );
+      if ( getELT4() ) {
 
-           tensor hm = (h_t[2])("ij") * (xi_t[2])("ij");
+        h_t[3]  = getELT4()->h_t(&IntersectionEPS, getPS());
 
-       hardMod_ = hardMod_ + hm.trace();
+        xi_t[3] = getYS()->xi_t4( &IntersectionEPS );
 
-  }
+        tensor hm = (h_t[3])("ij") * (xi_t[3])("ij");
 
+        hardMod_ = hardMod_ + hm.trace();
 
+      }
 
-  // 4th tensorial var
 
-  if ( getELT4() ) {
+      //
+      // Subtract accumulated hardMod_ from lower
+      //
 
-     h_t[3]  = getELT4()->h_t(&IntersectionEPS, getPS());
+      lower = lower - hardMod_;
 
-     xi_t[3] = getYS()->xi_t4( &IntersectionEPS );
+      //Calculating Kp according to Kp = - (df/dq*) * qbar
 
-           tensor hm = (h_t[3])("ij") * (xi_t[3])("ij");
+      //double Kp = material_point.EL->getKp(&forwardEPS, norm_dQods);
 
-       hardMod_ = hardMod_ + hm.trace();
+      //Kp = 0.0;
 
-  }
+      //lower = lower + Kp;
 
 
+      temp3 = dFods("ij") * true_stress_increment("ij"); // L_ij * E_ijkl * d e_kl (true ep strain increment)
 
-  // Subtract accumulated hardMod_ from lower
+      temp3.null_indices();
 
-        lower = lower - hardMod_;
+      //GZ  temp3 = temp1("ij")*strain_incr("ij");
 
-	//opserr << "FE : lower " << lower << " hardMod_ " << hardMod_ << endln;
+      //GZ  temp3.null_indices();
 
-        //Calculating Kp according to Kp = - (df/dq*) * qbar
+      Delta_lambda = (temp3.trace())/lower;
 
-        //double Kp = material_point.EL->getKp(&forwardEPS, norm_dQods);
+      if (Delta_lambda<0.0) Delta_lambda=0.0;
 
-        //Kp = 0.0;
+      plastic_stress = H("kl") * Delta_lambda;
 
-        //opserr << endlnn << ">>>>>>>>>   Lower = " << lower << endlnn;
+      plastic_strain = dQods("kl") * Delta_lambda; // plastic strain increment
 
-        //lower = lower + Kp;
+      plastic_stress.null_indices();
 
-        //opserr << endlnn << ">>>>>>>>>    Kp = " << Kp << endlnn;
+      plastic_strain.null_indices();
 
 
 
-        //opserr << " stress_increment "<< stress_increment << endlnn;
+      elastic_plastic_stress = elastic_predictor_stress - plastic_stress;
 
-        //opserr << " true_stress_increment "<< true_stress_increment << endlnn;
+      //elastic_plastic_stress.reportshortpqtheta("FE elastic plastic stress \n");
 
 
 
-        temp3 = dFods("ij") * true_stress_increment("ij"); // L_ij * E_ijkl * d e_kl (true ep strain increment)
+      //calculating elatic strain increment
 
-        temp3.null_indices();
+      //stresstensor dstress_el = elastic_plastic_stress - start_stress;
 
-        //opserr << " temp3.trace() -- true_stress_incr " << temp3.trace() << endln;
+      //straintensor elastic_strain = D("ijpq") * dstress_el("pq");
 
-  //GZ  temp3 = temp1("ij")*strain_incr("ij");
+      straintensor elastic_strain = strain_incr - plastic_strain;  // elastic strain increment
 
-  //GZ  temp3.null_indices();
 
-        //opserr << " temp3.trace() " << temp3.trace() << endlnn;
+      straintensor estrain = forwardEPS.getElasticStrain(); //get old elastic strain
 
-        Delta_lambda = (temp3.trace())/lower;
+      straintensor pstrain = forwardEPS.getPlasticStrain(); //get old plastic strain
 
-        //opserr << "FE: Delta_lambda " <<  Delta_lambda << endln;
+      //straintensor pstrain = forwardEPS.getStrain_commit() - estrain; //get old plastic strain
 
-        if (Delta_lambda<0.0) Delta_lambda=0.0;
 
 
+      straintensor tstrain = forwardEPS.getStrain();        //get old total strain
 
-        plastic_stress = H("kl") * Delta_lambda;
+      pstrain = pstrain + plastic_strain;
 
-        plastic_strain = dQods("kl") * Delta_lambda; // plastic strain increment
+      estrain = estrain + elastic_strain;
 
-        plastic_stress.null_indices();
+      tstrain = tstrain + elastic_strain + plastic_strain;
 
-        plastic_strain.null_indices();
 
-        //opserr << " Delta_lambda " << Delta_lambda << "plastic_stress =   " << plastic_stress << endln;
 
-        //opserr << "plastic_stress =   " << plastic_stress << endlnn;
+      //Setting de_p, de_e, total plastic, elastic strain, and  total strain
 
-        //opserr << "plastic_strain =   " << plastic_strain << endlnn;
+      forwardEPS.setdPlasticStrain( plastic_strain );
 
-        //opserr << "plastic_strain I1= " << plastic_strain.Iinvariant1() << endlnn;
+      forwardEPS.setdElasticStrain( elastic_strain );
 
-        //opserr << "plastic_strain vol " << Delta_lambda * ( forwardEPS.getScalarVar( 2 ) )<< endlnn ;
+      forwardEPS.setPlasticStrain( pstrain );
 
-        //opserr << "  q=" << Delta_lambda * dQods.q_deviatoric()<< endlnn;
+      forwardEPS.setElasticStrain( estrain );
 
-        //plastic_stress.reportshort("plastic stress (with delta_lambda)\n");
+      forwardEPS.setStrain( tstrain );
 
 
 
-        elastic_plastic_stress = elastic_predictor_stress - plastic_stress;
+    //================================================================
 
-        //elastic_plastic_stress.reportshortpqtheta("FE elastic plastic stress \n");
+    // Generating Eep using  dQods at the intersection point
 
+    dFods = getYS()->dFods( &IntersectionEPS );
 
+    dQods = getPS()->dQods( &IntersectionEPS );
 
-        //calculating elatic strain increment
 
-        //stresstensor dstress_el = elastic_plastic_stress - start_stress;
 
-        //straintensor elastic_strain = D("ijpq") * dstress_el("pq");
+    tensor upperE1 = E("pqkl")*dQods("kl");
 
-        straintensor elastic_strain = strain_incr - plastic_strain;  // elastic strain increment
+    upperE1.null_indices();
 
-        //opserr << "elastic_strain I1=" << elastic_strain.Iinvariant1() << endlnn;
+    tensor upperE2 = dFods("ij")*E("ijmn");
 
-        //opserr << "elastic_strain " << elastic_strain << endlnn;
-
-        //opserr << "strain increment I1=" << strain_increment.Iinvariant1() << endlnn;
-
-        //opserr << "strain increment    " << strain_increment << endlnn;
-
-
-
-        straintensor estrain = forwardEPS.getElasticStrain(); //get old elastic strain
-
-        straintensor pstrain = forwardEPS.getPlasticStrain(); //get old plastic strain
-
-	//straintensor pstrain = forwardEPS.getStrain_commit() - estrain; //get old plastic strain
-
-
-
-        straintensor tstrain = forwardEPS.getStrain();        //get old total strain
-
-        pstrain = pstrain + plastic_strain;
-
-        estrain = estrain + elastic_strain;
-
-        tstrain = tstrain + elastic_strain + plastic_strain;
-
-
-
-        //Setting de_p, de_e, total plastic, elastic strain, and  total strain
-
-        forwardEPS.setdPlasticStrain( plastic_strain );
-
-        forwardEPS.setdElasticStrain( elastic_strain );
-
-        forwardEPS.setPlasticStrain( pstrain );
-
-        forwardEPS.setElasticStrain( estrain );
-
-        forwardEPS.setStrain( tstrain );
-
-
-
-        //================================================================
-
-       //Generating Eep using  dQods at the intersection point
-
-        dFods = getYS()->dFods( &IntersectionEPS );
-
-        dQods = getPS()->dQods( &IntersectionEPS );
-
-
-
-  tensor upperE1 = E("pqkl")*dQods("kl");
-
-        upperE1.null_indices();
-
-  tensor upperE2 = dFods("ij")*E("ijmn");
-
-        upperE2.null_indices();
+    upperE2.null_indices();
 
 
 
   //tensor upperE = upperE1("pq") * upperE1("mn");  // Bug found, Zhao Cheng Jan13, 2004
 
-  tensor upperE = upperE1("pq") * upperE2("mn");
+    tensor upperE = upperE1("pq") * upperE2("mn");
 
-        upperE.null_indices();
+    upperE.null_indices();
 
 
 
-        /*//temp2 = upperE2("ij")*dQods("ij"); // L_ij * E_ijkl * R_kl
+    /*
+    //temp2 = upperE2("ij")*dQods("ij"); // L_ij * E_ijkl * R_kl
 
-        temp2.null_indices();
+    temp2.null_indices();
 
-        lower = temp2.trace();
+    lower = temp2.trace();
 
 
 
@@ -3714,13 +3081,11 @@ EPState Template3Dep::ForwardEulerEPState( const straintensor &strain_increment)
   //Of 2nd scalar internal vars
 
   if ( getELS2() ) {
+    h_s[1]  = getELS2()->h_s( &IntersectionEPS, getPS());
 
-     h_s[1]  = getELS2()->h_s( &IntersectionEPS, getPS());
+    xi_s[1] = getYS()->xi_s2( &IntersectionEPS );
 
-           xi_s[1] = getYS()->xi_s2( &IntersectionEPS );
-
-        hardMod_ = hardMod_ + h_s[1] * xi_s[1];
-
+    hardMod_ = hardMod_ + h_s[1] * xi_s[1];
   }
 
 
@@ -3729,11 +3094,11 @@ EPState Template3Dep::ForwardEulerEPState( const straintensor &strain_increment)
 
   if ( getELS3() ) {
 
-     h_s[2]  = getELS3()->h_s( &IntersectionEPS, getPS());
+    h_s[2]  = getELS3()->h_s( &IntersectionEPS, getPS());
 
-           xi_s[2] = getYS()->xi_s3( &IntersectionEPS );
+    xi_s[2] = getYS()->xi_s3( &IntersectionEPS );
 
-        hardMod_ = hardMod_ + h_s[2] * xi_s[2];
+    hardMod_ = hardMod_ + h_s[2] * xi_s[2];
 
   }
 
@@ -3743,12 +3108,11 @@ EPState Template3Dep::ForwardEulerEPState( const straintensor &strain_increment)
 
   if ( getELS4() ) {
 
-     h_s[3]  = getELS4()->h_s( &IntersectionEPS, getPS());
+    h_s[3]  = getELS4()->h_s( &IntersectionEPS, getPS());
 
-           xi_s[3] = getYS()->xi_s4( &IntersectionEPS );
+    xi_s[3] = getYS()->xi_s4( &IntersectionEPS );
 
-        hardMod_ = hardMod_ + h_s[3] * xi_s[3];
-
+    hardMod_ = hardMod_ + h_s[3] * xi_s[3];
   }
 
 
@@ -3758,15 +3122,13 @@ EPState Template3Dep::ForwardEulerEPState( const straintensor &strain_increment)
   // 1st tensorial var
 
   if ( getELT1() ) {
+    h_t[0]  = getELT1()->h_t(&IntersectionEPS, getPS());
 
-     h_t[0]  = getELT1()->h_t(&IntersectionEPS, getPS());
+    xi_t[0] = getYS()->xi_t1( &IntersectionEPS );
 
-     xi_t[0] = getYS()->xi_t1( &IntersectionEPS );
+    tensor hm = (h_t[0])("ij") * (xi_t[0])("ij");
 
-           tensor hm = (h_t[0])("ij") * (xi_t[0])("ij");
-
-       hardMod_ = hardMod_ + hm.trace();
-
+    hardMod_ = hardMod_ + hm.trace();
   }
 
 
@@ -3774,15 +3136,13 @@ EPState Template3Dep::ForwardEulerEPState( const straintensor &strain_increment)
   // 2nd tensorial var
 
   if ( getELT2() ) {
+    h_t[1]  = getELT2()->h_t( &IntersectionEPS, getPS());
 
-     h_t[1]  = getELT2()->h_t( &IntersectionEPS, getPS());
+    xi_t[1] = getYS()->xi_t2( &IntersectionEPS );
 
-     xi_t[1] = getYS()->xi_t2( &IntersectionEPS );
+    tensor hm = (h_t[1])("ij") * (xi_t[1])("ij");
 
-           tensor hm = (h_t[1])("ij") * (xi_t[1])("ij");
-
-       hardMod_ = hardMod_ + hm.trace();
-
+    hardMod_ = hardMod_ + hm.trace();
   }
 
 
@@ -3790,15 +3150,13 @@ EPState Template3Dep::ForwardEulerEPState( const straintensor &strain_increment)
   // 3rd tensorial var
 
   if ( getELT3() ) {
+    h_t[2]  = getELT3()->h_t(&IntersectionEPS, getPS());
 
-     h_t[2]  = getELT3()->h_t(&IntersectionEPS, getPS());
+    xi_t[2] = getYS()->xi_t3( &IntersectionEPS );
 
-     xi_t[2] = getYS()->xi_t3( &IntersectionEPS );
+    tensor hm = (h_t[2])("ij") * (xi_t[2])("ij");
 
-           tensor hm = (h_t[2])("ij") * (xi_t[2])("ij");
-
-       hardMod_ = hardMod_ + hm.trace();
-
+    hardMod_ = hardMod_ + hm.trace();
   }
 
 
@@ -3807,21 +3165,17 @@ EPState Template3Dep::ForwardEulerEPState( const straintensor &strain_increment)
 
   if ( getELT4() ) {
 
-     h_t[3]  = getELT4()->h_t( &IntersectionEPS, getPS());
+    h_t[3]  = getELT4()->h_t( &IntersectionEPS, getPS());
 
-     xi_t[3] = getYS()->xi_t4( &IntersectionEPS );
+    xi_t[3] = getYS()->xi_t4( &IntersectionEPS );
 
-           tensor hm = (h_t[3])("ij") * (xi_t[3])("ij");
+    tensor hm = (h_t[3])("ij") * (xi_t[3])("ij");
 
-       hardMod_ = hardMod_ + hm.trace();
+    hardMod_ = hardMod_ + hm.trace();
 
   }
 
-
-
   // Subtract accumulated hardMod_ from lower
-
-
 
   lower = lower - hardMod_;
 
@@ -3829,177 +3183,131 @@ EPState Template3Dep::ForwardEulerEPState( const straintensor &strain_increment)
 
 
 
-        tensor Ep = upperE*(1./lower);
+    tensor Ep = upperE*(1./lower);
 
 
 
-  // elastoplastic constitutive tensor
+    // elastoplastic constitutive tensor
 
-  double h_L = 0.0; // Bug fixed Joey 07-21-02 added h(L) function
+    double h_L = 0.0; // Bug fixed Joey 07-21-02 added h(L) function
 
-  if ( Delta_lambda > 0 ) h_L = 1.0;
+    if ( Delta_lambda > 0 ) h_L = 1.0;
 
-  //opserr << " h_L = " << h_L << "\n";
+    //Eep =  Eep - Ep*h_L;  // Bug found, Zhao Cheng Jan13, 2004
 
-        //Eep =  Eep - Ep*h_L;  // Bug found, Zhao Cheng Jan13, 2004
+    Eep =  E - Ep*h_L;
 
-  Eep =  E - Ep*h_L;
 
+      //--// before the surface is been updated !
 
+      //--//        f_Final = Criterion.f(elastic_plastic_stress);
 
-       //opserr <<" after calculation---Eep.rank()= " << Eep.rank() <<endlnn;
+      //--
 
-  //Eep.printshort(" IN template ");
+      //--        q_ast_entry = Criterion.kappa_get(elastic_plastic_stress);
 
+      //--
 
+      //--//        h_  = h(elastic_plastic_stress);
 
-        //--// before the surface is been updated !
+      //--        Dq_ast = Delta_lambda * h_ * just_this_PP;
 
-        //--//        f_Final = Criterion.f(elastic_plastic_stress);
+      //--//        if (Dq_ast < 0.0 ) Dq_ast = 0.0;
 
-        //--
+      //--//        Dq_ast = fabs(Delta_lambda * h_ * just_this_PP); // because of softening response...
+      //--
+      //--        current_lambda_set(Delta_lambda);
+      //--
+      //--        q_ast = q_ast_entry + Dq_ast;
+      //--        Criterion.kappa_set( elastic_plastic_stress, q_ast);
+      //--
 
-        //--        q_ast_entry = Criterion.kappa_get(elastic_plastic_stress);
 
-        //--
 
-        //--//        h_  = h(elastic_plastic_stress);
+      //new EPState in terms of stress
 
-        //--        Dq_ast = Delta_lambda * h_ * just_this_PP;
+      forwardEPS.setStress(elastic_plastic_stress);
 
-        //--//        if (Dq_ast < 0.0 ) Dq_ast = 0.0;
 
-        //--//        Dq_ast = fabs(Delta_lambda * h_ * just_this_PP); // because of softening response...
+      forwardEPS.setEep(Eep);
 
-        //--//::printf(" h_=%.6e  q_ast_entry=%.6e  Dq_ast=%.6e   Delta_lambda=%.6e\n", h_, q_ast_entry, Dq_ast, Delta_lambda);
+      //forwardEPS.getEep().printshort(" after set");
 
-        //--
 
-        //--        current_lambda_set(Delta_lambda);
 
-        //--
+      //Before update all the internal vars
 
-        //--        q_ast = q_ast_entry + Dq_ast;
+      double f_forward =  getYS()->f( &forwardEPS );
 
-        //--        Criterion.kappa_set( elastic_plastic_stress, q_ast);
 
-        //--//::fprintf(stdout," Criterion.kappa_get(elastic_plastic_stress)=%.8e\n",Criterion.kappa_get(elastic_plastic_stress));
+      // Evolve the surfaces and hardening vars
 
-        //--//::fprintf(stderr," Criterion.kappa_get(elastic_plastic_stress)=%.8e\n",Criterion.kappa_get(elastic_plastic_stress));
+      int NS = forwardEPS.getNScalarVar();
 
-        //--
+      int NT = forwardEPS.getNTensorVar();
 
-        //--
 
-        //--//::fprintf(stdout," ######## predictor --> q_ast_entry=%.8e Dq_ast=%.8e q_ast=%.8e\n",q_ast_entry, Dq_ast, q_ast);
 
-        //--//::fprintf(stderr," ######## predictor --> q_ast_entry=%.8e Dq_ast=%.8e q_ast=%.8e\n",q_ast_entry, Dq_ast, q_ast);
+      double dS= 0.0;
 
-        //--
+      double S = 0.0;
 
-        //--//::fprintf(stdout,"ForwardEulerStress IN Criterion.kappa_get(start_stress)=%.8e\n",Criterion.kappa_get(start_stress));
 
-        //--//::fprintf(stderr,"ForwardEulerStress IN Criterion.kappa_get(start_stress)=%.8e\n",Criterion.kappa_get(start_stress));
 
-        //--
+      int ii;
+      for (ii = 1; ii <= NS; ii++) {
 
+        dS = Delta_lambda * h_s[ii-1] ;       // Increment to the scalar internal var
 
+        S  = forwardEPS.getScalarVar(ii); //Guanzhou Mar2005    // Get the old value of the scalar internal var
 
-        //new EPState in terms of stress
+        forwardEPS.setScalarVar(ii, S + dS ); // Update internal scalar var
 
-        forwardEPS.setStress(elastic_plastic_stress);
+      }
 
-        //opserr <<"inside constitutive driver: forwardEPS "<< forwardEPS;
 
 
+      stresstensor dT;
 
-        forwardEPS.setEep(Eep);
+      stresstensor T;
 
-        //forwardEPS.getEep().printshort(" after set");
+      stresstensor new_T;
 
 
 
-        //Before update all the internal vars
+      for (ii = 1; ii <= NT; ii++) {
 
-        double f_forward =  getYS()->f( &forwardEPS );
+          dT = h_t[ii-1]*Delta_lambda  ;       // Increment to the tensor internal var
 
-        //opserr << "\n************  Before f_forward = " <<  f_forward << "\n";
+          T  = forwardEPS.getTensorVar(ii); //Guanzhou Mar2005    // Get the old value of the tensor internal var
 
+          new_T = T + dT;
 
+          forwardEPS.setTensorVar(ii, new_T );
 
-        //Evolve the surfaces and hardening vars
+      }
 
-  int NS = forwardEPS.getNScalarVar();
 
-  int NT = forwardEPS.getNTensorVar();
 
+      // Update E_Young and e according to current stress state
 
+      //straintensor pl_strain_increment;
 
-  double dS= 0.0;
+      int err = 0;
 
-  double S = 0.0;
+      if ( getELT1() ) {
 
+        //pl_strain_increment = strain_increment - El_strain_increment;
 
+        double st_vol_pl = plastic_strain.Iinvariant1();
 
-  int ii;
+        //err = getELT1()->updateEeDm(&forwardEPS, st_vol_pl, Delta_lambda);
 
-  for (ii = 1; ii <= NS; ii++) {
+        // D > 0 compressive -> Iinv > 0  -> de < 0 correct!
 
-              dS = Delta_lambda * h_s[ii-1] ;       // Increment to the scalar internal var
+        err = getELT1()->updateEeDm(&forwardEPS, st_vol_pl, Delta_lambda);
 
-              S  = forwardEPS.getScalarVar(ii); //Guanzhou Mar2005    // Get the old value of the scalar internal var
-
-              forwardEPS.setScalarVar(ii, S + dS ); // Update internal scalar var
-
-  }
-
-
-
-  stresstensor dT;
-
-  stresstensor T;
-
-  stresstensor new_T;
-
-
-
-  for (ii = 1; ii <= NT; ii++) {
-
-        dT = h_t[ii-1]*Delta_lambda  ;       // Increment to the tensor internal var
-
-              T  = forwardEPS.getTensorVar(ii); //Guanzhou Mar2005    // Get the old value of the tensor internal var
-
-              new_T = T + dT;
-
-              forwardEPS.setTensorVar(ii, new_T );
-
-        }
-
-
-
-        // Update E_Young and e according to current stress state
-
-  //straintensor pl_strain_increment;
-
-        int err = 0;
-
-  if ( getELT1() ) {
-
-      //pl_strain_increment = strain_increment - El_strain_increment;
-
-      double st_vol_pl = plastic_strain.Iinvariant1();
-
-      //err = getELT1()->updateEeDm(&forwardEPS, st_vol_pl, Delta_lambda);
-
-      //opserr << "pl_vol= " << st_vol_pl << "|update before FE \n";
-
-      //opserr << " FE Pl update...";
-
-      // D > 0 compressive -> Iinv > 0  -> de < 0 correct!
-
-      err = getELT1()->updateEeDm(&forwardEPS, st_vol_pl, Delta_lambda);
-
-        }
+      }
 
 
 
@@ -4009,39 +3317,16 @@ EPState Template3Dep::ForwardEulerEPState( const straintensor &strain_increment)
 
         //double e_eq  = pow( 2.0 * tempxd / 3.0, 0.5 );
 
-        ////opserr << "e_eq = " << e_eq << endlnn;
-
-        //
-
         //double dalfa1 =  e_eq * 10;
 
         //double alfa1  = forwardEPS.getScalarVar(1);
-
-
-
-
-
-
-
-      //opserr << "UpdateAllVars " << forwardEPS<< endlnn;
-
 
 
         //After update all the internal vars
 
         f_forward =  getYS()->f( &forwardEPS );
 
-        //opserr << "\n************  After f_forward = " <<  f_forward << "\n";
-
-
-
-
-
     }
-
-
-
-    //::fprintf(stderr,"ForwardEulerStress EXIT Criterion.kappa_get(start_stress)=%.8e\n",Criterion.kappa_get(start_stress));
 
     //forwardEPS.setConverged(TRUE);
 
@@ -4057,11 +3342,7 @@ EPState Template3Dep::ForwardEulerEPState( const straintensor &strain_increment)
 
     //double dpl_s = (forwardEPS.getdPlasticStrain()).Iinvariant1();
 
-    //opserr << "P FE p=" << p << " ec " << ec << " e " << forwardEPS.gete() << " psi " << (forwardEPS.gete() - ec) << " strain " << st << " t_pl " << pl_s << " d_pl " << dpl_s << "\n";
-
     forwardEPS.Delta_lambda = Delta_lambda;
-
-
 
     return forwardEPS;
 
@@ -4070,13 +3351,13 @@ EPState Template3Dep::ForwardEulerEPState( const straintensor &strain_increment)
 
 
 //================================================================================
-
+//
 // Starting EPState using Semi Backward Euler Starting Point
-
+//
 //================================================================================
 
-EPState Template3Dep::SemiBackwardEulerEPState( const straintensor &strain_increment)
-
+EPState 
+Template3Dep::SemiBackwardEulerEPState( const straintensor &strain_increment)
 {
 
     stresstensor start_stress;
@@ -4102,9 +3383,7 @@ EPState Template3Dep::SemiBackwardEulerEPState( const straintensor &strain_incre
     //  pulling out some tensor and double definitions
 
     tensor dFods(2, def_dim_2, 0.0);
-
     tensor dQods(2, def_dim_2, 0.0);
-
     tensor temp2(2, def_dim_2, 0.0);
 
     double lower = 0.0;
@@ -4177,175 +3456,155 @@ EPState Template3Dep::SemiBackwardEulerEPState( const straintensor &strain_incre
 
     //  double f_start = Criterion.f(start_stress);
 
-    //  ::printf("SEMI BE##############  f_start = %.10e\n",f_start);
-
     double f_pred =  getYS()->f( &E_Pred_EPS );
 
-    //::printf("SEMI BE##############  f_pred = %.10e\n",f_pred);
 
+  // second of alternative predictors as seen in MAC page 170-171
 
+  if ( f_pred >= 0.0 ) {
 
-    // second of alternative predictors as seen in MAC page 170-171
+    //el_or_pl_range(1); // set to 1 ( plastic range )
 
-    if ( f_pred >= 0.0 )
+    // PREDICTOR FASE
 
-    {
 
-        //el_or_pl_range(1); // set to 1 ( plastic range )
+    dFods = getYS()->dFods( &E_Pred_EPS );
 
-        // PREDICTOR FASE
+    dQods = getPS()->dQods( &E_Pred_EPS );
 
-        //..     ::printf("\n\npredictor part  step_counter = %d\n\n", step_counter);
+    //.... dFods.print("a","dF/ds  ");
 
+    //.... dQods.print("a","dQ/ds  ");
 
 
-        dFods = getYS()->dFods( &E_Pred_EPS );
 
-        dQods = getPS()->dQods( &E_Pred_EPS );
+    temp2 = (dFods("ij")*E("ijkl"))*dQods("kl");
 
-        //.... dFods.print("a","dF/ds  ");
+    temp2.null_indices();
 
-        //.... dQods.print("a","dQ/ds  ");
+    lower = temp2.trace();
 
 
 
-        temp2 = (dFods("ij")*E("ijkl"))*dQods("kl");
+    // Evaluating the hardening modulus: sum of  (df/dq*) * qbar
 
-        temp2.null_indices();
 
-        lower = temp2.trace();
 
+    // Of scalar internal var
 
+    hardMod_ = 0.0;
 
-        // Evaluating the hardening modulus: sum of  (df/dq*) * qbar
 
+    // Of 1st scalar internal vars
 
+    if ( getELS1() ) {
 
-   //Of scalar internal var
+      h_s[0]  = getELS1()->h_s( &E_Pred_EPS, getPS());
 
-  hardMod_ = 0.0;
+      xi_s[0] = getYS()->xi_s1( &E_Pred_EPS );
 
+      hardMod_ = hardMod_ + h_s[0] * xi_s[0];
+    }
 
 
-  //Of 1st scalar internal vars
 
-  if ( getELS1() ) {
+    //Of 2nd scalar internal vars
 
-     h_s[0]  = getELS1()->h_s( &E_Pred_EPS, getPS());
+    if ( getELS2() ) {
 
-           xi_s[0] = getYS()->xi_s1( &E_Pred_EPS );
+      h_s[1]  = getELS2()->h_s( &E_Pred_EPS, getPS());
 
-        hardMod_ = hardMod_ + h_s[0] * xi_s[0];
+            xi_s[1] = getYS()->xi_s2( &E_Pred_EPS );
 
-  }
+          hardMod_ = hardMod_ + h_s[1] * xi_s[1];
 
+    }
 
 
-  //Of 2nd scalar internal vars
 
-  if ( getELS2() ) {
+    // Of 3rd scalar internal vars
 
-     h_s[1]  = getELS2()->h_s( &E_Pred_EPS, getPS());
+    if ( getELS3() ) {
 
-           xi_s[1] = getYS()->xi_s2( &E_Pred_EPS );
+      h_s[2]  = getELS3()->h_s(&E_Pred_EPS, getPS());
 
-        hardMod_ = hardMod_ + h_s[1] * xi_s[1];
+            xi_s[2] = getYS()->xi_s3( &E_Pred_EPS );
 
-  }
+          hardMod_ = hardMod_ + h_s[2] * xi_s[2];
 
+    }
 
 
-  //Of 3rd scalar internal vars
 
-  if ( getELS3() ) {
+    //Of 4th scalar internal vars
 
-     h_s[2]  = getELS3()->h_s(&E_Pred_EPS, getPS());
+    if ( getELS4() ) {
 
-           xi_s[2] = getYS()->xi_s3( &E_Pred_EPS );
+      h_s[3]  = getELS4()->h_s( &E_Pred_EPS, getPS());
 
-        hardMod_ = hardMod_ + h_s[2] * xi_s[2];
+      xi_s[3] = getYS()->xi_s4( &E_Pred_EPS );
 
-  }
+      hardMod_ = hardMod_ + h_s[3] * xi_s[3];
+    }
 
 
+    //Of tensorial internal var
 
-  //Of 4th scalar internal vars
+    // 1st tensorial var
 
-  if ( getELS4() ) {
+    if ( getELT1() ) {
 
-     h_s[3]  = getELS4()->h_s( &E_Pred_EPS, getPS());
+      h_t[0]  = getELT1()->h_t(&E_Pred_EPS, getPS());
 
-           xi_s[3] = getYS()->xi_s4( &E_Pred_EPS );
+      xi_t[0] = getYS()->xi_t1( &E_Pred_EPS );
 
-        hardMod_ = hardMod_ + h_s[3] * xi_s[3];
+      tensor hm = (h_t[0])("ij") * (xi_t[0])("ij");
 
-  }
+      hardMod_ = hardMod_ + hm.trace();
+    }
 
+    // 2nd tensorial var
 
+    if ( getELT2() ) {
 
-  //Of tensorial internal var
+      h_t[1]  = getELT2()->h_t(&E_Pred_EPS, getPS());
 
-  // 1st tensorial var
+      xi_t[1] = getYS()->xi_t2( &E_Pred_EPS );
 
-  if ( getELT1() ) {
+      tensor hm = (h_t[1])("ij") * (xi_t[1])("ij");
 
-     h_t[0]  = getELT1()->h_t(&E_Pred_EPS, getPS());
+      hardMod_ = hardMod_ + hm.trace();
 
-     xi_t[0] = getYS()->xi_t1( &E_Pred_EPS );
+    }
 
-           tensor hm = (h_t[0])("ij") * (xi_t[0])("ij");
 
-       hardMod_ = hardMod_ + hm.trace();
 
-  }
+    // 3rd tensorial var
 
+    if ( getELT3() ) {
 
+      h_t[2]  = getELT3()->h_t(&E_Pred_EPS, getPS());
 
-  // 2nd tensorial var
+      xi_t[2] = getYS()->xi_t3( &E_Pred_EPS );
 
-  if ( getELT2() ) {
+            tensor hm = (h_t[2])("ij") * (xi_t[2])("ij");
 
-     h_t[1]  = getELT2()->h_t(&E_Pred_EPS, getPS());
+        hardMod_ = hardMod_ + hm.trace();
 
-     xi_t[1] = getYS()->xi_t2( &E_Pred_EPS );
+    }
 
-           tensor hm = (h_t[1])("ij") * (xi_t[1])("ij");
+    // 4th tensorial var
 
-       hardMod_ = hardMod_ + hm.trace();
+    if ( getELT4() ) {
 
-  }
+      h_t[3]  = getELT4()->h_t(&E_Pred_EPS, getPS());
 
+      xi_t[3] = getYS()->xi_t4( &E_Pred_EPS );
 
+      tensor hm = (h_t[3])("ij") * (xi_t[3])("ij");
 
-  // 3rd tensorial var
-
-  if ( getELT3() ) {
-
-     h_t[2]  = getELT3()->h_t(&E_Pred_EPS, getPS());
-
-     xi_t[2] = getYS()->xi_t3( &E_Pred_EPS );
-
-           tensor hm = (h_t[2])("ij") * (xi_t[2])("ij");
-
-       hardMod_ = hardMod_ + hm.trace();
-
-  }
-
-
-
-  // 4th tensorial var
-
-  if ( getELT4() ) {
-
-     h_t[3]  = getELT4()->h_t(&E_Pred_EPS, getPS());
-
-     xi_t[3] = getYS()->xi_t4( &E_Pred_EPS );
-
-           tensor hm = (h_t[3])("ij") * (xi_t[3])("ij");
-
-       hardMod_ = hardMod_ + hm.trace();
-
-  }
+      hardMod_ = hardMod_ + hm.trace();
+    }
 
 
 
@@ -4405,7 +3664,7 @@ EPState Template3Dep::SemiBackwardEulerEPState( const straintensor &strain_incre
 
 
 
-  SemibackwardEPS.setStress( elastic_plastic_stress );
+        SemibackwardEPS.setStress( elastic_plastic_stress );
 
 
 
@@ -4425,23 +3684,23 @@ EPState Template3Dep::SemiBackwardEulerEPState( const straintensor &strain_incre
 
         //Evolve the surfaces and hardening vars
 
-  int NS = SemibackwardEPS.getNScalarVar();
+    int NS = SemibackwardEPS.getNScalarVar();
 
-  int NT = SemibackwardEPS.getNTensorVar();
+    int NT = SemibackwardEPS.getNTensorVar();
 
 
 
-  int ii;
+    int ii;
 
-  for (ii = 1; ii <= NS; ii++) {
+    for (ii = 1; ii <= NS; ii++) {
 
-              dS = Delta_lambda * h_s[ii-1] ;       // Increment to the scalar internal var
+      dS = Delta_lambda * h_s[ii-1] ;       // Increment to the scalar internal var
 
-              S  = SemibackwardEPS.getScalarVar(ii);     // Get the old value of the scalar internal var
+      S  = SemibackwardEPS.getScalarVar(ii);     // Get the old value of the scalar internal var
 
-              SemibackwardEPS.setScalarVar(ii, S + dS ); // Update internal scalar var
+      SemibackwardEPS.setScalarVar(ii, S + dS ); // Update internal scalar var
 
-  }
+    }
 
 
 
@@ -4463,40 +3722,30 @@ EPState Template3Dep::SemiBackwardEulerEPState( const straintensor &strain_incre
 
 
 
-  stresstensor new_T;
+    stresstensor new_T;
 
 
 
-  for (ii = 1; ii <= NT; ii++) {
+    for (ii = 1; ii <= NT; ii++) {
+      dT = h_t[ii-1] * Delta_lambda;            // Increment to the tensor internal var
 
-        dT = h_t[ii-1] * Delta_lambda;            // Increment to the tensor internal var
+      T  = SemibackwardEPS.getTensorVar(ii);     // Get the old value of the tensor internal var
 
-              T  = SemibackwardEPS.getTensorVar(ii);     // Get the old value of the tensor internal var
+      new_T = T + dT;
 
-              new_T = T + dT;
-
-              SemibackwardEPS.setTensorVar(ii, new_T );
-
-        }
-
-
-
-
-
-        //return elastic_plastic_stress;
-
-        return SemibackwardEPS;
-
+      SemibackwardEPS.setTensorVar(ii, new_T );
     }
 
-    return E_Pred_EPS;
+
+    //return elastic_plastic_stress;
+
+    return SemibackwardEPS;
+
+  }
+
+  return E_Pred_EPS;
 
 }
-
-
-
-
-
 
 
 
@@ -4509,10 +3758,8 @@ EPState Template3Dep::SemiBackwardEulerEPState( const straintensor &strain_incre
 
 //================================================================================
 
-EPState Template3Dep::BackwardEulerEPState( const straintensor &strain_increment)
-
-
-
+EPState 
+Template3Dep::BackwardEulerEPState( const straintensor &strain_increment)
 {
 
   //!!!!!!!! Guanzhou rewrote the code according to Prof. Boris Jeremic, May2004

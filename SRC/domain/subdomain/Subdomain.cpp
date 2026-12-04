@@ -533,8 +533,7 @@ Subdomain::getTangentStiff()
 const Matrix &
 Subdomain::getInitialStiff()
 {
-  opserr << "Subdomain::getSecantStiff(void)";
-  opserr << "DOES NOT DO ANYTHING";
+  opserr << "Subdomain::getInitialStiff DOES NOT DO ANYTHING";
   return badResult;
 }
 

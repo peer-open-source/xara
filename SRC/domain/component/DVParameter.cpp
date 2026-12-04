@@ -133,14 +133,3 @@ DVParameter::setDomain(Domain *theDomain)
   return;
 }
 
-int 
-DVParameter::sendSelf(int commitTag, Channel &theChannel)
-{
-  return 0;
-}
-
-int 
-DVParameter::recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker)
-{
-  return 0;
-}

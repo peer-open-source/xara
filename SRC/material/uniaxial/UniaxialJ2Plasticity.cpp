@@ -31,7 +31,6 @@
 //
 #include <UniaxialJ2Plasticity.h>
 #include <Vector.h>
-#include <Channel.h>
 #include <Matrix.h>
 #include <Information.h>
 #include <Parameter.h>
@@ -62,81 +61,80 @@ UniaxialJ2Plasticity::~UniaxialJ2Plasticity()
 int 
 UniaxialJ2Plasticity::setTrialStrain(double strain, double strainRate)
 {
-    t_strain = strain;
+  t_strain = strain;
 
-    // ------ Elastic trial -------
+  // ------ Elastic trial -------
 
-    TPlasticStrain = CPlasticStrain;
-    TBackStress = CBackStress;
-    TAccumulatedPlasticStrain = CAccumulatedPlasticStrain;
-    t_stress = E * (t_strain - CPlasticStrain);
-    double CSigmaY = sigmaY+Hiso*CAccumulatedPlasticStrain;
+  TPlasticStrain = CPlasticStrain;
+  TBackStress = CBackStress;
+  TAccumulatedPlasticStrain = CAccumulatedPlasticStrain;
+  t_stress = E * (t_strain - CPlasticStrain);
+  double CSigmaY = sigmaY+Hiso*CAccumulatedPlasticStrain;
 
-    // Compute trial stress relative to committed back stress
-    double xsi = t_stress - TBackStress;
+  // Compute trial stress relative to committed back stress
+  double xsi = t_stress - TBackStress;
 
-    // Compute yield criterion
-    double f = fabs(xsi) - (sigmaY + Hiso*TAccumulatedPlasticStrain);
+  // Compute yield criterion
+  double f = fabs(xsi) - (sigmaY + Hiso*TAccumulatedPlasticStrain);
 
-    // Elastic step ... no updates required
-    if (f <= -DBL_EPSILON * E) {
-        // Set trial tangent
-        TTangent = E;
-    }
+  // Elastic step ... no updates required
+  if (f <= -DBL_EPSILON * E) {
+    // Set trial tangent
+    TTangent = E;
+  }
 
-    // ------- Plastic step ... perform return mapping algorithm ---
-    else {
-      double deltaLambda = (fabs(xsi) - CSigmaY)/(E+Hkin+Hiso);
+  // ------- Plastic step ... perform return mapping algorithm ---
+  else {
+    double deltaLambda = (fabs(xsi) - CSigmaY)/(E+Hkin+Hiso);
 
-      // Find sign of xsi
-      int sign = (xsi < 0) ? -1 : 1;
+    // Find sign of xsi
+    int sign = (xsi < 0) ? -1 : 1;
 
-      TPlasticStrain = CPlasticStrain +deltaLambda*sign;
+    TPlasticStrain = CPlasticStrain +deltaLambda*sign;
 
-      TBackStress = CBackStress + Hkin*deltaLambda*sign;
+    TBackStress = CBackStress + Hkin*deltaLambda*sign;
 
-      TAccumulatedPlasticStrain = CAccumulatedPlasticStrain + deltaLambda;
+    TAccumulatedPlasticStrain = CAccumulatedPlasticStrain + deltaLambda;
 
-      t_stress = E * (t_strain - TPlasticStrain);
-    
-      TTangent = E*(Hkin+Hiso) / (E+Hkin+Hiso);
-    }
+    t_stress = E * (t_strain - TPlasticStrain);
+  
+    TTangent = E*(Hkin+Hiso) / (E+Hkin+Hiso);
+  }
 
-
-    return 0;
+  return 0;
 }
 
 double 
 UniaxialJ2Plasticity::getStress()
 {
-    return t_stress;
+  return t_stress;
 }
 
 double 
 UniaxialJ2Plasticity::getTangent()
 {
-    return TTangent;
+  return TTangent;
 }
 
 double 
 UniaxialJ2Plasticity::getStrain()
 {
-    return t_strain;
+  return t_strain;
 }
 
 int 
 UniaxialJ2Plasticity::commitState()
 {
-    // Commit trial history variables
-    CPlasticStrain = TPlasticStrain;
-    CBackStress = TBackStress;
-    CAccumulatedPlasticStrain = TAccumulatedPlasticStrain;
+  // Commit trial history variables
+  CPlasticStrain = TPlasticStrain;
+  CBackStress = TBackStress;
+  CAccumulatedPlasticStrain = TAccumulatedPlasticStrain;
 
-    c_strain = t_strain;
-    c_stress = t_stress;
-    CTangent = TTangent;
-    
-    return 0;
+  c_strain = t_strain;
+  c_stress = t_stress;
+  CTangent = TTangent;
+  
+  return 0;
 }
 
 int 
@@ -148,30 +146,30 @@ UniaxialJ2Plasticity::revertToLastCommit()
 int 
 UniaxialJ2Plasticity::revertToStart()
 {
-    // Reset committed history variables
-    CPlasticStrain = 0.0;
-    CBackStress = 0.0;
-    CAccumulatedPlasticStrain = 0.0;
+  // Reset committed history variables
+  CPlasticStrain = 0.0;
+  CBackStress = 0.0;
+  CAccumulatedPlasticStrain = 0.0;
 
-    // Reset committed history variables
-    TPlasticStrain = 0.0;
-    TBackStress = 0.0;
-    TAccumulatedPlasticStrain = 0.0;
+  // Reset committed history variables
+  TPlasticStrain = 0.0;
+  TBackStress = 0.0;
+  TAccumulatedPlasticStrain = 0.0;
 
-    // Initialize state variables
-    t_strain = 0.0;
-    t_stress = 0.0;
-    TTangent = E;
+  // Initialize state variables
+  t_strain = 0.0;
+  t_stress = 0.0;
+  TTangent = E;
 
-    // Initialize committed variables
-    c_strain = 0.0;
-    c_stress = 0.0;
-    CTangent = E;
+  // Initialize committed variables
+  c_strain = 0.0;
+  c_stress = 0.0;
+  CTangent = E;
 
-    if (SHVs != 0) 
-        SHVs->Zero();
+  if (SHVs != 0) 
+      SHVs->Zero();
 
-    return 0;
+  return 0;
 }
 
 UniaxialMaterial *
@@ -200,91 +198,6 @@ UniaxialJ2Plasticity::getCopy()
     return theCopy;
 }
 
-int 
-UniaxialJ2Plasticity::sendSelf(int cTag, Channel &theChannel)
-{
-  int res = 0;
-  
-  static Vector data(12);
-  
-  data(0) = this->getTag();
-  data(1) = E;
-  data(2) = sigmaY;
-  data(3) = Hiso;
-  data(4) = Hkin;
-  data(5) = CPlasticStrain;
-  data(6) = CBackStress;
-  data(7) = CAccumulatedPlasticStrain;
-  data(8) = t_strain;
-  data(9) = t_stress;
-  data(10) = TTangent;
-  data(11) = c_strain;
-  data(12) = c_stress;
-  data(13) = CTangent;  
-  res = theChannel.sendVector(this->getDbTag(), cTag, data);
-  if (res < 0) 
-    opserr << "UniaxialJ2Plasticity::sendSelf() - failed to send data\n";
-
-  return res;
-}
-
-int 
-UniaxialJ2Plasticity::recvSelf(int cTag, Channel &theChannel, 
-                   FEM_ObjectBroker &theBroker)
-{
-  int res = 0;
-  
-  static Vector data(12);
-  res = theChannel.recvVector(this->getDbTag(), cTag, data);
-  
-  if (res < 0) {
-      opserr << "UniaxialJ2Plasticity::recvSelf() - failed to receive data\n";
-      E = 0; 
-      this->setTag(0);      
-  }
-  else {
-    this->setTag((int)data(0));
-    E = data(1);
-    sigmaY = data(2);
-    Hiso = data(3);
-    Hkin = data(4);
-    CPlasticStrain = data(5);
-    CBackStress = data(6);
-    CAccumulatedPlasticStrain = data(7);
-    t_strain = data(8);
-    t_stress = data(9);
-    TTangent = data(10);
-    c_strain = data(11);
-    c_stress = data(12);
-    CTangent = data(13);  
-  }
-    
-  return res;
-}
-
-void 
-UniaxialJ2Plasticity::Print(OPS_Stream &s, int flag)
-{
-    if (flag == OPS_PRINT_PRINTMODEL_JSON) {
-      s << OPS_PRINT_JSON_MATE_INDENT << "{";
-      s << "\"name\": \"" << this->getTag() << "\", ";
-      s << "\"type\": \"" << this->getClassType() <<"\", ";
-      s << "\"E\": " << E << ", ";
-      s << "\"Y\": " << sigmaY << ", ";
-      s << "\"Hiso\": " << Hiso << ", ";
-      s << "\"Hkin\": " << Hkin;
-      s << "}";
-      return;
-    }
-    else {
-      s << "UniaxialJ2Plasticity, tag: " << this->getTag() << endln;
-      s << "  E: " << E << endln;
-      s << "  sigmaY: " << sigmaY << endln;
-      s << "  Hiso: " << Hiso << endln;
-      s << "  Hkin: " << Hkin << endln;
-    }
-   
-}
 
 
 int
@@ -585,3 +498,26 @@ UniaxialJ2Plasticity::commitSensitivity(double t_strainSensitivity, int gradInde
     return 0;
 }
 
+
+void 
+UniaxialJ2Plasticity::Print(OPS_Stream &s, int flag)
+{
+  if (flag == OPS_PRINT_PRINTMODEL_JSON) {
+    s << OPS_PRINT_JSON_MATE_INDENT << "{";
+    s << "\"name\": \"" << this->getTag() << "\", ";
+    s << "\"type\": \"" << this->getClassType() <<"\", ";
+    s << "\"E\": " << E << ", ";
+    s << "\"Y\": " << sigmaY << ", ";
+    s << "\"Hiso\": " << Hiso << ", ";
+    s << "\"Hkin\": " << Hkin;
+    s << "}";
+    return;
+  }
+  else {
+    s << "UniaxialJ2Plasticity, tag: " << this->getTag() << endln;
+    s << "  E: " << E << endln;
+    s << "  sigmaY: " << sigmaY << endln;
+    s << "  Hiso: " << Hiso << endln;
+    s << "  Hkin: " << Hkin << endln;
+  }   
+}

@@ -26,13 +26,14 @@
 //
 // Written: Claudio M. Perez
 //
+#include <material/ND_TAG.h>
 #include "NonlinearJ2.h"
 #include <VectorND.h>
 #include <Voigt.hpp>
 #include <MatrixND.h>
 #include <Logging.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
+#include <Information.h>
+#include <Parameter.h>
 #include <cmath>
 #include <limits>
 #include <cstring>
@@ -43,7 +44,7 @@ using namespace OpenSees;
 static const double EPS_DBL = std::numeric_limits<double>::epsilon();
 
 NonlinearJ2::NonlinearJ2(int tag,
-                     double E_, double nu_,
+                     double E, double nu,
                      double Fy_,
                      double density,
                      double Hiso,
@@ -53,20 +54,24 @@ NonlinearJ2::NonlinearJ2(int tag,
                      const std::vector<double> &gammak,
                      double YFtol,
                      int MaxIter)
-: NDMaterial(tag, 0),
-  E(E_), nu(nu_), Fy(Fy_),
+: NDMaterial(tag, ND_TAG_NonlinearJ2),
+  m_data{
+    .E = E,
+    .nu = nu,
+    .density = density
+  },
+  Fy(Fy_),
   Hiso_(Hiso), Q_{DInf, QInf}, b_{a, b},
   newton_tolerance(YFtol), MaxIter_(MaxIter),
-  density_(density),
   retInitialTangent(Ce), retTangent(C),
   retStress(pres.sig), retStrain(eps)
 {
-  G = E/2./(1. +    nu);
   int nc = Ck.size();
   for (int i=0;i<nc;i++) {
     Ck_.push_back((2.0/3.0)*Ck[i]);
     gammak_.push_back(gammak[i]);
   }
+
   this->revertToStart();
   this->commitState();
 }
@@ -79,8 +84,9 @@ NonlinearJ2::~NonlinearJ2() = default;
 int
 NonlinearJ2::updateState(const VectorND<6> &eps)
 {
-
-  // const double G  = E/2./(1. +    nu);  // Shear modulus
+  const double& E  = m_data.E;
+  const double& nu = m_data.nu;
+  const double G  = E/2./(1. +    nu);  // Shear modulus
   const double K  = E/3./(1. - 2.*nu);  // Bulk  modulus
 
   // Deviatoric strain
@@ -122,8 +128,10 @@ NonlinearJ2::updateState(const VectorND<6> &eps)
 
     // Elastic tangent
     C.zero();
-    C.addMatrix(Voigt::IoI,          K);
-    C.addMatrix(Voigt::IIdevCon, 2.0*G);
+    Voigt::AddVol(C,     K);
+    Voigt::AddDev(C, 2.0*G);
+    // C.addMatrix(Voigt::IoI,          K);
+    // C.addMatrix(Voigt::IIdevCon, 2.0*G);
 
     // Currently not computing energy
     if (false) {
@@ -207,14 +215,16 @@ NonlinearJ2::updateState(const VectorND<6> &eps)
 
   C.zero();
   // 1. bulk term
-  C.addMatrix(Voigt::IoI,      K);
+  Voigt::AddVol(C, K);
   // 2. scale contravariant deviatoric identity
-  C.addMatrix(Voigt::IIdevCon,  2.0*G*(1.0 - 2.0*G*theta_phi));
+  Voigt::AddDev(C, 2.0*G*(1.0 - 2.0*G*theta_phi));
+  // C.addMatrix(Voigt::IIdevCon,  2.0*G*(1.0 - 2.0*G*theta_phi));
 
+  // 3. term with lamda coupling
   const double theta_lam = -2.0*G/(flow_rate*Dg);
   C.addTensorProduct(n6, n6,  -2.0*G*(theta_lam - 2.0*G*theta_phi*phi_nnmm));
 
-  // term with back-stress coupling
+  // 4. term with back-stress coupling
   Kinematic::addTangent(*this, past, d_mises_strain, m, -2.0*G*theta_phi*theta_lam, C);
 
 
@@ -238,6 +248,11 @@ NonlinearJ2::newton_update(const VectorND<9>& s_tr,
                           double& Dg,
                           double& phi_z) const noexcept 
 {
+  const double& E  = m_data.E;
+  const double& nu = m_data.nu;
+  const double G  = E/2./(1. +    nu);  // Shear modulus
+  const double K  = E/3./(1. - 2.*nu);  // Bulk  modulus
+
   double d_mises_strain = (flow_rate*lambda)*phi_n*mises_scale;
 
   // Partial stress, Z
@@ -272,20 +287,17 @@ NonlinearJ2::scale_tolerance(double sig_nrm, double& gtol, double& ftol) const n
 {
   const double yieldRadius = Isotropic::Y(*this, past, 0.0) * phi_n * mises_scale;
 
-  const double yieldScale =
-      std::max(
-          1.0,
-          std::max(sig_nrm, std::abs(yieldRadius))
-      );
+  const double yieldScale = std::max(
+      1.0,
+      std::max(sig_nrm, std::abs(yieldRadius))
+  );
 
-  double round_tol = 256.0
-          * std::numeric_limits<double>::epsilon()
-          * yieldScale;
+  double round_tol = 256.0 * std::numeric_limits<double>::epsilon() * yieldScale;
 
   gtol = std::max(
-          newton_tolerance,
-          round_tol
-      );
+      newton_tolerance,
+      round_tol
+  );
   ftol = std::max(1e-10*yieldScale, round_tol);
 }
 
@@ -344,11 +356,15 @@ NonlinearJ2::revertToStart()
   past = pres;
 
   // Elastic stiffness
-  const double G  = E/2./(1. +    nu);     // Shear modulus
-  const double K  = E/3./(1. - 2.*nu);     // Bulk  modulus
+  const double& E  = m_data.E;
+  const double& nu = m_data.nu;
+  const double  G  = E/2./(1. +    nu);     // Shear modulus
+  const double  K  = E/3./(1. - 2.*nu);     // Bulk  modulus
   Ce.zero();
-  Ce.addMatrix(Voigt::IoI,          K);
-  Ce.addMatrix(Voigt::IIdevCon, 2.0*G);
+  Voigt::AddVol(Ce, K);
+  // Ce.addMatrix(Voigt::IoI,          K);
+  Voigt::AddDev(Ce, 2.0*G);
+  // Ce.addMatrix(Voigt::IIdevCon, 2.0*G);
   C = Ce;
 
   return 0;
@@ -385,11 +401,13 @@ NDMaterial *
 NonlinearJ2::getCopy()
 {
   auto *m = new NonlinearJ2(this->getTag(),
-                          E, nu, 
-                          Fy, density_, 
-                          Hiso_, b_[0], Q_[0], b_[1], Q_[1],
-                          Ck_, gammak_, 
-                          newton_tolerance, MaxIter_);
+                            m_data.E, 
+                            m_data.nu, 
+                            Fy, 
+                            m_data.density, 
+                            Hiso_, b_[0], Q_[0], b_[1], Q_[1],
+                            Ck_, gammak_, 
+                            newton_tolerance, MaxIter_);
   // constructor assumed Ck without 2/3 and rescales. 
   // We have to undo that here to avoid double rescaling
   for (size_t i=0;i<Ck_.size();i++)
@@ -413,6 +431,76 @@ NonlinearJ2::getCopy(const char *type)
 }
 
 
+int
+NonlinearJ2::setParameter(const char **argv, int argc, Parameter &param)
+{
+  if (argc < 1)
+    return -1;
+
+  if ((std::strcmp(argv[0],"E") == 0) || std::strcmp(argv[0], "YoungModulus") == 0) {
+    return param.addObject((int)MaterialParameters::YoungModulus, this);
+  }
+  else if (std::strcmp(argv[0], "nu") == 0 || 
+           std::strcmp(argv[0], "PoissonRatio") == 0 ||
+           std::strcmp(argv[0], "v") == 0) {
+    return param.addObject((int)MaterialParameters::PoissonRatio, this);
+  }
+  else if (std::strcmp(argv[0],"rho") == 0) {
+    return param.addObject((int)MaterialParameters::Density, this);
+  }
+
+  return -1;
+}
+
+
+int
+NonlinearJ2::getParameter(MaterialParameters parameter, double& value) const
+{
+  switch (parameter) {
+    case MaterialParameters::Density:
+      value = this->m_data.density; break;
+    case MaterialParameters::YoungModulus:
+      value = this->m_data.E; break;
+    case MaterialParameters::PoissonRatio:
+      value = this->m_data.nu; break;
+    case MaterialParameters::YieldStress:
+      value = this->Fy; break;
+    default:
+      return -1;
+  }
+
+  return 0;
+}
+
+int 
+NonlinearJ2::updateParameter(int parameterID, Information &info)
+{ 
+  switch (parameterID) {
+  case (int)MaterialParameters::YoungModulus:
+    m_data.E = info.theDouble;
+    return 0;
+  case (int)MaterialParameters::PoissonRatio:
+    m_data.nu = info.theDouble;
+    return 0;
+  case (int)MaterialParameters::Density:
+    m_data.density = info.theDouble;
+    return 0;
+  case (int)MaterialParameters::YieldStress:
+    Fy = info.theDouble;
+    return 0;
+  default:
+    return -1;
+  }
+}
+
+
+int
+NonlinearJ2::activateParameter(int paramID)
+{
+  parameterID = paramID;
+  return -1;
+}
+
 
 void
 NonlinearJ2::Print(OPS_Stream &s, int flag)
@@ -421,8 +509,8 @@ NonlinearJ2::Print(OPS_Stream &s, int flag)
     s << OPS_PRINT_JSON_MATE_INDENT << "{";
     s << "\"name\": " << this->getTag() << ", ";
     s << "\"type\": \"" << this->getClassType() << "\", ";
-    s << "\"E\": " << E << ", ";
-    s << "\"nu\": " << nu << ", ";
+    s << "\"E\": "  << m_data.E << ", ";
+    s << "\"nu\": " << m_data.nu << ", ";
     s << "\"Fy\": " << Fy << ", ";
     s << "\"Q\": [" << Q_[0] << ", " << Q_[1] << "], ";
     s << "\"b\": [" << b_[0] << ", " << b_[1] << "], ";
@@ -441,15 +529,16 @@ NonlinearJ2::Print(OPS_Stream &s, int flag)
     s << "\"Hiso\": " << Hiso_ << ", ";
     s << "\"gtol\": " << newton_tolerance << ", ";
     s << "\"MaxIter\": " << MaxIter_ << ", ";
-    s << "\"density\": " << density_;
+    s << "\"density\": " << this->getRho();
     s << "}";
   }
   else {
     s << "NonlinearJ2 tag: " << this->getTag()
-      << " E: " << E << " nu: " << nu
-      << " fy: " << Fy
+      << " E: " << m_data.E 
+      << " nu: " << m_data.nu
+      << " Fy: " << Fy
       << " m(backstresses): " << int(Ck_.size())
       << " tol: " << newton_tolerance << " iters: " << MaxIter_
-      << " rho: " << density_ << "\n";
+      << " rho: " << m_data.density << "\n";
   }
 }

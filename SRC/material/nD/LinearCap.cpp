@@ -8,19 +8,13 @@
 // stress and strain all defined as: elongation is negative; compression is positive (+)
 
 
-//#include <math.h>  
 #include <LinearCap.h>  
 #include <Information.h>
 #include <Parameter.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>  
 
 #include <T2Vector.h>
 #include <MaterialResponse.h>
 
-#include <fstream>            // Quan Gu   2013 March   HK
-using std::ofstream;          // Quan Gu   2013 March   HK
-using std::ios;               // Quan Gu   2013 March   HK
 
 
 Vector LinearCap::tempVector(6);
@@ -121,9 +115,7 @@ LinearCap::LinearCap( int    pTag,
 
 // -- theMode 
     theMode =-10;
-
-
-};
+}
 
 
  
@@ -152,8 +144,7 @@ LinearCap::LinearCap( const LinearCap & a)
 
     SHVs =0;
     parameterID =0;
-
-};
+}
 
 LinearCap::~LinearCap() 
 {
@@ -297,11 +288,6 @@ LinearCap::getOrder() const
     return (ndm == 2) ? 3 : 6;
 }
 
-int LinearCap::sendSelf(int commitTag, Channel &theChannel)  {return 0;};
-
-int LinearCap::recvSelf(int commitTag, Channel &theChannel,   
-           FEM_ObjectBroker &theBroker )  {return 0;};
-
 
 Response * 
 LinearCap::setResponse(const char **argv, int argc, OPS_Stream &output)
@@ -352,7 +338,8 @@ LinearCap::getResponse (int responseID, Information &matInfo)
 
 
 void
-LinearCap::Print(OPS_Stream &s, int flag)  {
+LinearCap::Print(OPS_Stream &s, int flag)
+{
     if (flag == OPS_PRINT_PRINTMODEL_JSON) {
         s << TaggedObject::JsonPropertyIndent ;
         s << "{\"name\": " << this->getTag() << ", ";
@@ -363,11 +350,7 @@ LinearCap::Print(OPS_Stream &s, int flag)  {
         return;
     }
     return;
-};
-
-
-// ------------------------------------------
-  
+}
 
 // --------------
 double 

@@ -45,31 +45,31 @@
 
 class SuperLU : public SparseGenColLinSolver
 {
-  public:
-    SuperLU(int permSpec,    // = 1, 
-            double drop_tol, // = 0.0, 
-            int panelSize,   // = 6, 
-            int relax,       // = 6,
-            char symmetric,  // ='N',
-            LinearSolveSpec spec);
-    ~SuperLU();
+public:
+  SuperLU(int permSpec,    // = 1, 
+          double drop_tol, // = 0.0, 
+          int panelSize,   // = 6, 
+          int relax,       // = 6,
+          char symmetric,  // ='N',
+          LinearSolveSpec spec);
+  ~SuperLU();
 
-    int solve() override;
-    int solve(const Vector& B, Vector& X) override;
-    int setSize() override;
-    bool requireDeterminant() override { return false; }
-    
-  private:
-    SuperMatrix A,L,U,B,AC;
-    int *perm_r;
-    int *perm_c;
-    int *etree;
-    int sizePerm;
-    int relax, permSpec, panelSize;
-    double drop_tol;
-    char symmetric;
-    superlu_options_t options;
-    SuperLUStat_t stat;
+  int solve() override;
+  int solve(const Vector& B, Vector& X) override;
+  int setSize() override;
+  bool requireDeterminant() override { return false; }
+  
+private:
+  SuperMatrix A,L,U,B,AC;
+  int *perm_r;
+  int *perm_c;
+  int *etree;
+  int sizePerm;
+  int relax, permSpec, panelSize;
+  double drop_tol;
+  char symmetric;
+  superlu_options_t options;
+  SuperLUStat_t stat;
 };
 
 #endif

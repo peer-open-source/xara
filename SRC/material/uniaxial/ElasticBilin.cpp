@@ -30,7 +30,6 @@
 
 #include <ElasticBilin.h>
 #include <Vector.h>
-#include <Channel.h>
 #include <math.h>
 #include <float.h>
 
@@ -69,11 +68,6 @@ void * OPS_ADD_RUNTIME_VPV(OPS_ElasticBilin)
     theMaterial = new ElasticBilin(iData[0], dData[0], dData[1], dData[2]);
   else
     theMaterial = new ElasticBilin(iData[0], dData[0], dData[1], dData[2], dData[3], dData[4], dData[5]);
-
-  if (theMaterial == 0) {
-    opserr << "WARNING could not create uniaxialMaterial of type ElasticBilin\n";
-    return 0;
-  }
 
   return theMaterial;
 }
@@ -143,20 +137,20 @@ ElasticBilin::setTrialStrain(double strain, double strainRate)
 }
 
 double 
-ElasticBilin::getStrain(void)
+ElasticBilin::getStrain()
 {
   return trialStrain;
 }
 
 double 
-ElasticBilin::getStress(void)
+ElasticBilin::getStress()
 {
   return trialStress;
 }
 
 
 double 
-ElasticBilin::getTangent(void)
+ElasticBilin::getTangent()
 {
   return trialTangent;
 }
@@ -169,7 +163,7 @@ ElasticBilin::commitState(void)
 
 
 int 
-ElasticBilin::revertToLastCommit(void)
+ElasticBilin::revertToLastCommit()
 {
   this->setTrialStrain(commitStrain);
   return 0;
@@ -177,7 +171,7 @@ ElasticBilin::revertToLastCommit(void)
 
 
 int 
-ElasticBilin::revertToStart(void)
+ElasticBilin::revertToStart()
 {
   trialStrain = 0;
   trialStress = 0;
@@ -197,47 +191,6 @@ ElasticBilin::getCopy(void)
   return theCopy;
 }
 
-
-int 
-ElasticBilin::sendSelf(int cTag, Channel &theChannel)
-{
-  int res = 0;
-  static Vector data(7);
-  data(0) = this->getTag();
-  data(1) = E1P;
-  data(2) = E1N;
-  data(3) = E2P;
-  data(4) = E2N;
-  data(5) = eps2P;
-  data(6) = eps2N;
-
-  res = theChannel.sendVector(this->getDbTag(), cTag, data);
-  if (res < 0) 
-    opserr << "ElasticBilin::sendSelf() - failed to send data\n";
-
-  return res;
-}
-
-int 
-ElasticBilin::recvSelf(int cTag, Channel &theChannel, 
-				 FEM_ObjectBroker &theBroker)
-{
-  int res = 0;
-  static Vector data(7);
-  res = theChannel.recvVector(this->getDbTag(), cTag, data);
-  if (res < 0) 
-    opserr << "ElasticBilin::recvSelf() - failed to recv data\n";
-  else {
-    this->setTag(data(0));
-    E1P     = data(1);
-    E1N     = data(2);
-    E2P     = data(3);
-    E2N     = data(4);
-    eps2P   = data(5);
-    eps2N   = data(6);  
-  }
-  return res;
-}
 
 void 
 ElasticBilin::Print(OPS_Stream &s, int flag)

@@ -89,7 +89,7 @@ public:
         UniaxialMaterial* theAxialMaterial,
         UniaxialMaterial* theShearYMaterial,
         UniaxialMaterial* theShearZMaterial, 
-        UniaxialMaterial* theMomentYMaterial, 
+        UniaxialMaterial* theMomentYMaterial,
         UniaxialMaterial* theMomentZMaterial,
         const ASDCoupledHinge3DDomainData &theStrengthDomain,
         const std::string &theRawInitialStiffnessExpressionY, 
@@ -101,7 +101,7 @@ public:
         double a_s_i);
     ~ASDCoupledHinge3D();
 
-    const char *getClassType(void) const {return "ASDCoupledHinge3D";};
+    const char *getClassType(void) const {return "ASDCoupledHinge3D";}
 
     int   setTrialSectionDeformation(const Vector &deforms); 
     const Vector &getSectionDeformation(void);

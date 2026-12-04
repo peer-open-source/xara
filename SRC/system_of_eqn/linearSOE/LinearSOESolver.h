@@ -62,6 +62,7 @@ class LinearSOESolver : public MovableObject
   public:
     LinearSOESolver(int classTag);    
     virtual ~LinearSOESolver();
+    const char *getClassType() const override {return "LinearSOESolver";}
 
     virtual int solve() = 0;
     virtual int solve(const Vector& B, Vector& X) {return -1;}

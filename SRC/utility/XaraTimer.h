@@ -95,16 +95,14 @@ public:
   void print(std::ostream& output) const override
   {
 
-    constexpr int step_width =
-        static_cast<int>(name_width());
+    constexpr int step_width =  static_cast<int>(name_width());
 
     constexpr int time_width    = 14;
     constexpr int percent_width = 5;
     constexpr int total_width   =
         time_width + 2 + percent_width + 2;  // "<time> (<percent>%)"
 
-    constexpr std::size_t line_width =
-        step_width + 2 + time_width + 2 + total_width;
+    constexpr std::size_t line_width = step_width + 2 + time_width + 2 + total_width;
 
     const auto flags     = output.flags();
     const auto precision = output.precision();
@@ -113,8 +111,7 @@ public:
     double grand_total = 0.0;
 
     for (const Duration duration : totals_) {
-      grand_total +=
-          std::chrono::duration<double, std::milli>(duration).count();
+      grand_total += std::chrono::duration<double, std::milli>(duration).count();
     }
 
     output << std::left

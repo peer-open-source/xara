@@ -32,7 +32,6 @@
 #include <AnalysisModel.h>
 #include <LinearSOE.h>
 #include <Vector.h>
-#include <Channel.h>
 #include <math.h>
 #include <Domain.h>
 #include <Node.h>
@@ -51,12 +50,12 @@ DisplacementPath::DisplacementPath(int node, int dof,
  phat(0), deltaLambdaStep(0.0), currentLambda(0.0),
  currentStep(0), theCurrentIncrement(0.0)
 {
-      // get theIncrementVector
-      theIncrementVector = new Vector(incrementVector);
-      if ( theIncrementVector==0 || theIncrementVector->Size()==0 ) {
-        opserr << "DisplacementPath::DisplacementPath() - ran out of memory\n";
-        exit(-1);
-      }
+    // get theIncrementVector
+    theIncrementVector = new Vector(incrementVector);
+    if ( theIncrementVector==0 || theIncrementVector->Size()==0 ) {
+    opserr << "DisplacementPath::DisplacementPath() - ran out of memory\n";
+    exit(-1);
+    }
 }
 
 

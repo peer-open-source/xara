@@ -11,17 +11,19 @@
 #include <element/community/UWelements/SSPbrickUP.h>
 #include <NDMaterial.h>
 
-#ifdef _MSC_VER 
+#if defined(_MSC_VER) && !defined(strcasecmp)
 #  include <string.h>
 #  define strcasecmp _stricmp
 #else
 #  include <strings.h>
 #endif
 
-static Element *TclDispatch_SSPbrickUP(ClientData clientData, Tcl_Interp* interp, int argc, TCL_Char** const argv);
+using namespace Xara;
+
+static Element *TclDispatch_SSPbrickUP(ClientData clientData, Tcl_Interp* interp, ArgSize argc, TCL_Char** const argv);
 
 int
-TclCommand_SSP_Element(ClientData clientData, Tcl_Interp* interp, int argc, TCL_Char** const argv)
+TclCommand_SSP_Element(ClientData clientData, Tcl_Interp* interp, ArgSize argc, TCL_Char** const argv)
 {
   Element* theEle = nullptr;
   assert(clientData != nullptr);
@@ -42,7 +44,7 @@ TclCommand_SSP_Element(ClientData clientData, Tcl_Interp* interp, int argc, TCL_
 
 
 static Element*
-TclDispatch_SSPbrickUP(ClientData clientData, Tcl_Interp* interp, int argc, TCL_Char** const argv)
+TclDispatch_SSPbrickUP(ClientData clientData, Tcl_Interp* interp, ArgSize argc, TCL_Char** const argv)
 {
   assert(clientData != nullptr);
   ModelRegistry* builder = (ModelRegistry*)clientData;
@@ -53,9 +55,6 @@ TclDispatch_SSPbrickUP(ClientData clientData, Tcl_Interp* interp, int argc, TCL_
     opslog << "SSPbrickUP element - Written: C.McGann, P.Arduino, "
               "P.Mackenzie-Helnwein, U.Washington\n";
   }
-
-  // Pointer to an element that will be returned
-  Element *theElement = 0;
 
   if (argc < 17) {
     opserr << "Invalid #args, want: element SSPbrickUP eleTag? iNode? jNode? "
@@ -100,6 +99,7 @@ TclDispatch_SSPbrickUP(ClientData clientData, Tcl_Interp* interp, int argc, TCL_
   }
 
   // parsing was successful, allocate the element
+  Element *theElement = 0;
   theElement = new SSPbrickUP(
       iData[0], iData[1], iData[2], iData[3], iData[4], iData[5], iData[6],
       iData[7], iData[8], *theMaterial, dData[0], dData[1], dData[2], dData[3],
@@ -112,7 +112,7 @@ TclDispatch_SSPbrickUP(ClientData clientData, Tcl_Interp* interp, int argc, TCL_
 
 int
 TclCommand_SSPquadUP(ClientData clientData, Tcl_Interp* interp,
-                      Tcl_Size argc, TCL_Char** const argv)
+                     ArgSize argc, TCL_Char** const argv)
 {
   assert(clientData != nullptr);
   ModelRegistry* builder = (ModelRegistry*)clientData;
@@ -311,7 +311,7 @@ TclCommand_SSPquadUP(ClientData clientData, Tcl_Interp* interp,
 // element BeamContact2D  tag? iNode? jNode? secondaryNode? lambdaNode? matTag? width? gapTol? forceTol? <cSwitch>?
 
 static Element*
-TclDispatch_BeamContact2D(ClientData clientData, Tcl_Interp* interp, int argc, TCL_Char** const argv)
+TclDispatch_BeamContact2D(ClientData clientData, Tcl_Interp* interp, ArgSize argc, TCL_Char** const argv)
 {
   assert(clientData != nullptr);
   ModelRegistry* builder = (ModelRegistry*)clientData;
@@ -378,7 +378,7 @@ TclDispatch_BeamContact2D(ClientData clientData, Tcl_Interp* interp, int argc, T
 
 #include <element/community/UWelements/BeamContact2Dp.h>
 static int
-TclDispatch_BeamContact2Dp(ClientData clientData, Tcl_Interp* interp, int argc, TCL_Char** const argv)
+TclDispatch_BeamContact2Dp(ClientData clientData, Tcl_Interp* interp, ArgSize argc, TCL_Char** const argv)
 {
   assert(clientData != nullptr);
   ModelRegistry* builder = (ModelRegistry*)clientData;
@@ -656,7 +656,7 @@ TclDispatch_BeamContact3Dp(ClientData clientData, Tcl_Interp* interp, int argc, 
 
 #include <element/community/UWelements/BeamEndContact3D.h>
 static Element*
-TclDispatch_BeamEndContact3D(ClientData clientData, Tcl_Interp* interp, int argc, TCL_Char** const argv)
+TclDispatch_BeamEndContact3D(ClientData clientData, Tcl_Interp* interp, ArgSize argc, TCL_Char** const argv)
 {
   assert(clientData != nullptr);
   ModelRegistry* builder = (ModelRegistry*)clientData;
@@ -728,7 +728,7 @@ TclDispatch_BeamEndContact3D(ClientData clientData, Tcl_Interp* interp, int argc
 
 #include <element/community/UWelements/BeamEndContact3Dp.h>
 static Element*
-TclDispatch_BeamEndContact3Dp(ClientData clientData, Tcl_Interp* interp, int argc, TCL_Char** const argv)
+TclDispatch_BeamEndContact3Dp(ClientData clientData, Tcl_Interp* interp, ArgSize argc, TCL_Char** const argv)
 {
   assert(clientData != nullptr);
   ModelRegistry* builder = (ModelRegistry*)clientData;
@@ -984,7 +984,7 @@ static Element *OPS_EmbeddedEPBeamInterface(void)
 
 #include <element/community/UWelements/PileToe3D.h>
 static Element*
-TclDispatch_PileToe3D(ClientData clientData, Tcl_Interp* interp, int argc, TCL_Char** const argv)
+TclDispatch_PileToe3D(ClientData clientData, Tcl_Interp* interp, ArgSize argc, TCL_Char** const argv)
 {
   assert(clientData != nullptr);
   ModelRegistry* builder = (ModelRegistry*)clientData;
@@ -1197,7 +1197,7 @@ static Element *OPS_QuadBeamEmbedContact(void)
 
 #include <element/community/UWelements/SimpleContact2D.h>
 static Element*
-TclDispatch_SimpleContact2D(ClientData clientData, Tcl_Interp* interp, int argc, TCL_Char** const argv)
+TclDispatch_SimpleContact2D(ClientData clientData, Tcl_Interp* interp, ArgSize argc, TCL_Char** const argv)
 {
   assert(clientData != nullptr);
   ModelRegistry* builder = (ModelRegistry*)clientData;
@@ -1257,7 +1257,7 @@ TclDispatch_SimpleContact2D(ClientData clientData, Tcl_Interp* interp, int argc,
 
 #include <element/community/UWelements/SimpleContact3D.h>
 static Element*
-TclDispatch_SimpleContact3D(ClientData clientData, Tcl_Interp* interp, int argc, TCL_Char** const argv)
+TclDispatch_SimpleContact3D(ClientData clientData, Tcl_Interp* interp, ArgSize argc, TCL_Char** const argv)
 {
   assert(clientData != nullptr);
   ModelRegistry* builder = (ModelRegistry*)clientData;
@@ -1303,8 +1303,7 @@ TclDispatch_SimpleContact3D(ClientData clientData, Tcl_Interp* interp, int argc,
   }
 
   // Parsing was successful, allocate the element
-  Element *theElement = 0;
-  theElement =
+  Element *theElement =
       new SimpleContact3D(iData[0], iData[1], iData[2], iData[3], iData[4],
                           iData[5], iData[6], *theMaterial, dData[0], dData[1]);
 

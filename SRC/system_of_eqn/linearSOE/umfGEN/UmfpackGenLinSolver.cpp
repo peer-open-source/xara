@@ -30,8 +30,6 @@
 #include <math.h>
 #include <assert.h>
 #include <Constants.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 
 
 UmfpackGenLinSolver::UmfpackGenLinSolver(bool doDet_)
@@ -52,7 +50,7 @@ UmfpackGenLinSolver::~UmfpackGenLinSolver()
 double
 UmfpackGenLinSolver::getDeterminant()
 {
-  return doDet? det : OpenSees::Constants::nan;
+  return doDet? det : Xara::Constants::nan;
 }
 
 int 

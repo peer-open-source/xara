@@ -21,6 +21,7 @@
 #define FrameSolidSection3d_h
 #include <array>
 #include <memory>
+#include <cstddef>
 #include <FrameSection.h>
 #include <Vector.h>
 #include <vector>
@@ -37,7 +38,7 @@ class FrameSolidSection3d : public FrameSection
 {
   public:
     FrameSolidSection3d(); 
-    FrameSolidSection3d(int tag, int numFibers);
+    FrameSolidSection3d(int tag, std::size_t numFibers);
   private:
     FrameSolidSection3d(const FrameSolidSection3d &);
   public:

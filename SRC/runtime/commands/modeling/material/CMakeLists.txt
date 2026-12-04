@@ -24,6 +24,12 @@ target_sources(XaraCmds_Modeling PRIVATE
   elastic.cpp
   concrete.cpp
   concrete_asd.cpp
+  concrete_fenves.cpp
   isotropy.cpp
   boucwen.cpp
+  multiyield.cpp
+  mises_bounding.cpp
+  cam_clay.cpp
+  drucker.cpp
+  montans.cpp
 )

@@ -31,9 +31,9 @@
 #include <string.h>
 #include <Information.h>
 #include <MaterialResponse.h>
-#include <float.h>
 #include <Vector.h>
 #include <stdlib.h>
+#include <OPS_Stream.h>
 
 
 UniaxialMaterial::UniaxialMaterial(int tag, int clasTag)
@@ -71,7 +71,8 @@ UniaxialMaterial::setTrial(double strain, double &stress, double &tangent, doubl
   if (res == 0) {
     stress = this->getStress();
     tangent = this->getTangent();
-  } else {
+  }
+  else {
     opserr << "UniaxialMaterial::setTrial() - material failed in setTrialStrain()\n"; 
   }
 
@@ -88,14 +89,13 @@ UniaxialMaterial::setTrial(double strain, double temperature, double &stress, do
     static const char thermal[] = "ThermalElongation";
     const char *thermalPointer = thermal;
 
-
     Information info;
     stress = this->getStress();
     tangent = this->getTangent();
     this->getVariable(thermalPointer, info);
     thermalElongation = info.theDouble;
-
-  } else {
+  }
+  else {
     opserr << "UniaxialMaterial::setTrial() - material failed in setTrialStrain()\n"; 
   }
 
@@ -117,22 +117,6 @@ UniaxialMaterial::getDampTangent()
 {
   return 0.0;
 }
-
-// default operation for secant stiffness
-/*
-double
-UniaxialMaterial::getSecant ()
-{
-double strain = this->getStrain();
-double stress = this->getStress();
-
-if (strain != 0.0)
-return stress/strain;
-else
-return this->getTangent();
-}
-*/
-
 
 
 Response* 
@@ -159,7 +143,6 @@ UniaxialMaterial::setResponse(const char **argv, int argc,
        //by SAJalali
        (strstr(argv[0], "energy") == 0) ||
        (strstr(argv[0], "Energy") == 0)
-	  
 	  ) {
     
     theOutput.tag("UniaxialMaterialOutput");
@@ -190,15 +173,15 @@ UniaxialMaterial::setResponse(const char **argv, int argc,
     
     // strain
     else if ((strcmp(argv[0],"stressStrain") == 0) || 
-	     (strcmp(argv[0],"stressANDstrain") == 0) ||
-	     (strcmp(argv[0],"stressAndStrain") == 0)) {
+             (strcmp(argv[0],"stressANDstrain") == 0) ||
+             (strcmp(argv[0],"stressAndStrain") == 0)) {
       theOutput.tag("ResponseType", "sig11");
       theOutput.tag("ResponseType", "eps11");
       theResponse =  new MaterialResponse(this, 4, Vector(2));
     }
     
     else if ((strcmp(argv[0],"stressStrainTangent") == 0) || 
-	     (strcmp(argv[0],"stressANDstrainANDtangent") == 0)) {
+             (strcmp(argv[0],"stressANDstrainANDtangent") == 0)) {
       theOutput.tag("ResponseType", "sig11");
       theOutput.tag("ResponseType", "eps11");
       theOutput.tag("ResponseType", "C11");
@@ -225,24 +208,24 @@ UniaxialMaterial::setResponse(const char **argv, int argc,
 
     //Added by Liming, UoE, for temperature and elongation output,[SIF]2017
     else if ((strcmp(argv[0], "TempElong") == 0) ||
-         (strcmp(argv[0], "tempANDelong") == 0)) {
-         theOutput.tag("ResponseType", "temp11");
-         theOutput.tag("ResponseType", "Elong11");
-         theResponse = new MaterialResponse(this, 7, Vector(2));
+             (strcmp(argv[0], "tempANDelong") == 0)) {
+      theOutput.tag("ResponseType", "temp11");
+      theOutput.tag("ResponseType", "Elong11");
+      theResponse = new MaterialResponse(this, 7, Vector(2));
     }
     // by SAJalali:
     else if ((strcmp(argv[0], "energy") == 0) ||
-         (strcmp(argv[0], "Energy") == 0)) {
-         theOutput.tag("ResponseType", "energy");
-         theResponse = new MaterialResponse(this, 9, 0.0);
+             (strcmp(argv[0], "Energy") == 0)) {
+      theOutput.tag("ResponseType", "energy");
+      theResponse = new MaterialResponse(this, 9, 0.0);
     }
 
     theOutput.endTag();
   }
   
   return theResponse;
-
 }
+
  
 int 
 UniaxialMaterial::getResponse(int responseID, Information &matInfo)
@@ -257,12 +240,12 @@ UniaxialMaterial::getResponse(int responseID, Information &matInfo)
 
   // added for sensitivity recorder. Quan 2009
   if ((responseID>10000)&&(responseID<20000)){
-      matInfo.setDouble(this->getStressSensitivity(responseID-10000,false));
-      return 0;
+    matInfo.setDouble(this->getStressSensitivity(responseID-10000,false));
+    return 0;
   }
   else if (responseID>20000){
-      matInfo.setDouble(this->getStrainSensitivity(responseID-20000));
-      return 0;
+    matInfo.setDouble(this->getStrainSensitivity(responseID-20000));
+    return 0;
   }
 
   double kInit;
@@ -303,7 +286,7 @@ UniaxialMaterial::getResponse(int responseID, Information &matInfo)
       matInfo.setVector(stressStrainTangent);
       return 0;
 	 
-    //Added by Liming, UoE, for temperature and elongation output,[SIF]2017
+    // Added by Liming, UoE, for temperature and elongation output,[SIF]2017
     case 7:
       if ((this->getVariable("TempAndElong", infoData)) != 0) {
         opserr << "Warning: invalid tag in uniaxialMaterial:getVariable" << "\n";
@@ -323,47 +306,47 @@ UniaxialMaterial::getResponse(int responseID, Information &matInfo)
 }
 
 
-// AddingSensitivity:BEGIN ////////////////////////////////////////
+// AddingSensitivity
 double
 UniaxialMaterial::getStressSensitivity(int gradIndex, bool conditional)
 {
-    return 0.0;
+  return 0.0;
 }
 
 double
 UniaxialMaterial::getStrainSensitivity(int gradIndex)
 {
-    return 0.0;
+  return 0.0;
 }
 
 double
 UniaxialMaterial::getTangentSensitivity(int gradIndex)
 {
-    return 0.0;
+  return 0.0;
 }
 
 double
 UniaxialMaterial::getInitialTangentSensitivity(int gradIndex)
 {
-    return 0.0;
+  return 0.0;
 }
 
 double
 UniaxialMaterial::getRhoSensitivity(int gradIndex)
 {
-    return 0.0;
+  return 0.0;
 }
 
 double
 UniaxialMaterial::getDampTangentSensitivity(int gradIndex)
 {
-    return 0.0;
+  return 0.0;
 }
 
 int
 UniaxialMaterial::commitSensitivity(double strainSensitivity, int gradIndex, int numGrads)
 {
-    return -1;
+  return -1;
 }
 
 double
@@ -374,7 +357,6 @@ UniaxialMaterial::getInitialTangent ()
 	return 0.0;
 }
 
-// AddingSensitivity:END //////////////////////////////////////////
 
 #if 0
 Response*
@@ -395,4 +377,17 @@ UniaxialMaterial::getResponseSensitivity(int responseID, int gradIndex,
 				 Information &info)
 {
   return -1;
+}
+
+
+void
+UniaxialMaterial::Print(OPS_Stream& s, int flag)
+{
+  if (flag == OPS_PRINT_PRINTMODEL_JSON) {
+    s << OPS_PRINT_JSON_MATE_INDENT;
+    s << "{";
+    s << "\"name\": " << this->getTag();
+    s << ", \"type\": \"" << this->getClassType() << "\"";
+    s << "}";
+  }
 }

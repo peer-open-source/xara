@@ -42,7 +42,6 @@
 
 #include <UniaxialMaterial.h>
 #include <Vector.h>
-#include <stdio.h>
 
 class DamageModel;
 
@@ -53,27 +52,23 @@ class PinchingDamage : public UniaxialMaterial
   PinchingDamage(int tag, Vector inputParam , DamageModel *strength, DamageModel *stiffness, DamageModel *accelerated, DamageModel *capping );
   virtual ~PinchingDamage();
 
-  const char *getClassType(void) const {return "PinchingDamage";};  
+  const char *getClassType() const override {return "PinchingDamage";}
   int setTrialStrain(double d, double strainRate = 0.0);
-  double getStrain(void);
+  double getStrain();
   
-  double getStress(void);
-  double getTangent(void);
-  double getInitialTangent(void);
-  int commitState(void);
-  int revertToLastCommit(void);    
-  int revertToStart(void);  
+  double getStress();
+  double getTangent();
+  double getInitialTangent();
+  int commitState();
+  int revertToLastCommit();    
+  int revertToStart();  
+
+  UniaxialMaterial *getCopy();
+
   
-  //virtual
-  UniaxialMaterial *getCopy(void);
-  
-  int sendSelf(int commitTag, Channel &theChannel);  
-  int recvSelf(int commitTag, Channel &theChannel,
-	       FEM_ObjectBroker &theBroker);    
-  
-  void Print(OPS_Stream &s, int flag =0);
-  
- protected:
+  void Print(OPS_Stream &s, int flag);
+
+protected:
   void envelPosCap(double fy, double alfaPos, double alfaCap,
 		   double cpDsp, double d, double *f, double *ek );
   
@@ -82,8 +77,8 @@ class PinchingDamage : public UniaxialMaterial
   
   void recordInfo(int cond =0);
   
-  
- private:
+
+private:
   
   // Input parameters
   double elstk,fyieldPos,fyieldNeg,alpha,Resfac; // Properties

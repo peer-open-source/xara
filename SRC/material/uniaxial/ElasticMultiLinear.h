@@ -45,7 +45,7 @@ public:
     // destructor
     ~ElasticMultiLinear();
 
-    const char *getClassType() const {return "ElasticMultiLinear";};
+    const char *getClassType() const {return "ElasticMultiLinear";}
 
     int setTrialStrain(double strain, double strainRate = 0.0); 
     double getStrain() {return trialStrain;};
@@ -61,11 +61,8 @@ public:
 
     UniaxialMaterial *getCopy();
 
-    int sendSelf(int commitTag, Channel &theChannel);
-    int recvSelf(int commitTag, Channel &theChannel,
-        FEM_ObjectBroker &theBroker);
 
-    void Print(OPS_Stream &s, int flag = 0);
+    void Print(OPS_Stream &s, int flag);
 
 private:
     Vector strainPoints;     // strain points on multi-linear curve

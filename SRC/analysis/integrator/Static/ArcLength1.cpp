@@ -35,9 +35,7 @@
 #include <AnalysisModel.h>
 #include <LinearSOE.h>
 #include <Vector.h>
-#include <Channel.h>
 #include <cmath>
-#include <stdlib.h>
 #include <OPS_Stream.h>
 #include <Logging.h>
 
@@ -226,7 +224,8 @@ ArcLength1::Print(OPS_Stream &s, int flag)
     s << "\t ArcLength1 - currentLambda: " << cLambda;
     s << "  ArcLength1: " << std::sqrt(arcLength2) <<  "  alpha: ";
     s << std::sqrt(alpha2) << "\n";
-  } else 
+  }
+  else 
     s << "\t ArcLength1 - no associated AnalysisModel\n";
 }
 

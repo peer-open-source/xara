@@ -42,17 +42,15 @@
 #include <TriangleSeries.h>
 
 
-extern "C" int OPS_ResetInputNoBuilder(ClientData clientData, 
-                                       Tcl_Interp *interp,
-                                       int cArg,
-                                       int mArg, TCL_Char ** const argv,
-                                       Domain *domain);
+int OPS_ResetInputNoBuilder(Tcl_Interp *interp,
+                            int cArg,
+                            int mArg, 
+                            TCL_Char ** const argv);
 
 
 static void *
-TclDispatch_newLinearSeries(ClientData clientData, 
-                            Tcl_Interp* interp,
-                            Tcl_Size argc, 
+TclDispatch_newLinearSeries(Tcl_Interp* interp,
+                            ArgSize argc, 
                             TCL_Char ** const argv)
 {
   int numRemainingArgs = argc;
@@ -93,11 +91,11 @@ TclDispatch_newLinearSeries(ClientData clientData,
 
 
 static TimeSeries *
-TclDispatch_newTimeSeries(ClientData clientData, Tcl_Interp *interp, int argc, TCL_Char ** const argv)
+Parse_TimeSeries(Tcl_Interp *interp, ArgSize argc, TCL_Char ** const argv)
 {
 
   // note the 1 instead of usual 2
-  OPS_ResetInputNoBuilder(clientData, interp, 1, argc, argv, nullptr);
+  OPS_ResetInputNoBuilder(interp, 1, argc, argv);
 
   TimeSeries *theSeries = nullptr;
 
@@ -162,7 +160,8 @@ TclDispatch_newTimeSeries(ClientData clientData, Tcl_Interp *interp, int argc, T
           return nullptr;
         }
         tracker.consume(Args::Shift);
-        i++; // Skip the next argument since it's the value for -shift
+        // Skip the next argument since it's the value for -shift
+        i++;
       } 
       else if (strcmp(argv[i], "-factor") == 0) {
         if (i + 1 == argc) {
@@ -178,7 +177,8 @@ TclDispatch_newTimeSeries(ClientData clientData, Tcl_Interp *interp, int argc, T
           return nullptr;
         }
         tracker.consume(Args::Factor);
-        i++; // Skip the next argument since it's the value for -factor
+        // Skip the next argument since it's the value for -factor
+        i++;
       }
       else if (strcmp(argv[i], "-tag") == 0) {
         if (i + 1 == argc) {
@@ -226,7 +226,8 @@ TclDispatch_newTimeSeries(ClientData clientData, Tcl_Interp *interp, int argc, T
           return nullptr;
         }
         tracker.consume(Args::TFinish);
-        i++; // Skip the next argument since it's the value for -tFinish
+        // Skip the next argument since it's the value for -tFinish
+        i++;
       }
       else if (strcmp(argv[i], "-period") == 0) {
         if (i + 1 == argc) {
@@ -366,7 +367,7 @@ TclDispatch_newTimeSeries(ClientData clientData, Tcl_Interp *interp, int argc, T
   else if ((strcmp(argv[0], "Linear") == 0) ||
            (strcmp(argv[0], "LinearSeries") == 0)) {
 
-    void *theResult = TclDispatch_newLinearSeries(clientData, interp, argc - 1, &argv[1]);
+    void *theResult = TclDispatch_newLinearSeries(interp, argc - 1, &argv[1]);
 
     if (theResult != nullptr)
       theSeries = (TimeSeries *)theResult;
@@ -533,7 +534,8 @@ TclDispatch_newTimeSeries(ClientData clientData, Tcl_Interp *interp, int argc, T
       return 0; 
     }   
     if (Tcl_GetDouble(interp, argv[1], &tStart) != TCL_OK) {
-      opserr << "WARNING invalid tStart " << argv[1] << OpenSees::SignalMessageEnd;
+      opserr << "WARNING invalid tStart " << argv[1] 
+             << OpenSees::SignalMessageEnd;
       Tcl_Free((char*)argv);
       return 0;
     }
@@ -780,7 +782,7 @@ TclDispatch_newTimeSeries(ClientData clientData, Tcl_Interp *interp, int argc, T
         else
         {
           // case b), time in a Tcl list
-          Tcl_Size pathSize;
+          ArgSize pathSize;
           TCL_Char **pathStrings;
 
           if (Tcl_SplitList(interp, argv[endMarker], &pathSize, &pathStrings) !=
@@ -955,7 +957,7 @@ TclSeriesCommand(ClientData clientData, Tcl_Interp *interp, TCL_Char * const arg
     return nullptr;
   }
 
-  TimeSeries *theSeries = TclDispatch_newTimeSeries(clientData, interp, argc, argv);
+  TimeSeries *theSeries = Parse_TimeSeries(interp, argc, argv);
 
   // clean up after ourselves and return the series
   Tcl_Free((char *)argv);
@@ -964,12 +966,12 @@ TclSeriesCommand(ClientData clientData, Tcl_Interp *interp, TCL_Char * const arg
 
 
 int
-TclCommand_addTimeSeries(ClientData clientData,
-                         Tcl_Interp *interp, 
-                         Tcl_Size argc,
-                         TCL_Char ** const argv)
+XaraCmd_timeSeries(ClientData clientData,
+                   Tcl_Interp *interp, 
+                   ArgSize argc,
+                   TCL_Char ** const argv)
 {
-  TimeSeries *theSeries = TclDispatch_newTimeSeries(clientData, interp, argc - 1, &argv[1]);
+  TimeSeries *theSeries = Parse_TimeSeries(interp, argc - 1, &argv[1]);
 
   ModelRegistry *builder = static_cast<ModelRegistry*>(clientData);
 
@@ -979,7 +981,7 @@ TclCommand_addTimeSeries(ClientData clientData,
       opserr << "failed to read tag \"" << argv[2] << "\"\n";
       return TCL_ERROR;
     }
-    if (builder->addTypedObject<TimeSeries>(tag, theSeries) < 0)
+    if (builder->addTypedObject<TimeSeries>(tag, theSeries) != TCL_OK)
       return TCL_ERROR;
     else
       return TCL_OK;

@@ -17,11 +17,7 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-
-// $Revision$
-// $Date$
-// $URL$
-
+//
 #ifndef AlphaOSGeneralized_TP_h
 #define AlphaOSGeneralized_TP_h
 

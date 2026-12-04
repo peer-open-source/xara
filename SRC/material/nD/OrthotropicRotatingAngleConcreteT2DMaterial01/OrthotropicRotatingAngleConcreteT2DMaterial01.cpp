@@ -94,20 +94,18 @@ OPS_Export void* OPS_ADD_RUNTIME_VPV(OPS_OrthotropicRotatingAngleConcreteT2DMate
 
 	// Get pointer to Uniaxial material
 	// Concrete 1
-	UniaxialMaterial* theUniaxialMaterial1 = OPS_getUniaxialMaterial(UniaxialMatTag);
+	UniaxialMaterial* theUniaxialMaterial1 = OPS_GetUniaxialMaterial(UniaxialMatTag);
 	if (theUniaxialMaterial1 == 0) {
 		opserr << "WARNING material not found\n";
 		opserr << "Material: " << UniaxialMatTag;
-		opserr << "\nOrthotropicRotatingAngleConcreteT2DMaterial01: " << tag << endln;
 		return 0;
 	}
 
 	// Concrete 2
-	UniaxialMaterial* theUniaxialMaterial2 = OPS_getUniaxialMaterial(UniaxialMatTag);
+	UniaxialMaterial* theUniaxialMaterial2 = OPS_GetUniaxialMaterial(UniaxialMatTag);
 	if (theUniaxialMaterial2 == 0) {
 		opserr << "WARNING material not found\n";
 		opserr << "Material: " << UniaxialMatTag;
-		opserr << "\nOrthotropicRotatingAngleConcreteT2DMaterial01: " << tag << endln;
 		return 0;
 	}
 

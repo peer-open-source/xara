@@ -47,8 +47,10 @@ public:
 
   EuclidFrameTransf(int tag, 
                     const Vector3D &vecxz,
-                    const std::array<Vector3D, nn> *offset=nullptr,
-                    int offset_flags=0);
+                    const std::array<Vector3D, nn> *offset, //=nullptr,
+                    int offset_flags=0,
+                    Rotations::Parameters element_rotation_type = Rotations::Parameters::Init
+  );
 
   ~EuclidFrameTransf();
 
@@ -114,7 +116,7 @@ private:
 
   void 
   pull(VectorND<nn*ndf>& du, const Matrix3D& R, int op);
-
+#if 1
   inline MatrixND<nn*ndf,nn*ndf> 
   getProjection() {
 
@@ -134,13 +136,38 @@ private:
 
     return A;
   }
-
-
-  template<const Vector& (Node::*Getter)()>
-  const Vector3D
-  pullPosition(int node)
+#else
+  inline MatrixND<nn*ndf,nn*ndf>
+  getProjection()
   {
-    const Vector &u = (nodes[node]->*Getter)();
+    MatrixND<nn*ndf,nn*ndf> A{};
+    A.addDiagonal(1.0);
+
+    for (int a = 0; a < nn; ++a) {
+      const Matrix3D Xa = Hat(this->getNodeLocation(a));
+
+      for (int b = 0; b < nn; ++b) {
+        MatrixND<3,ndf> Gv{};
+        MatrixND<3,ndf> Gw{};
+
+        Gv.template insert<0,0>(basis.getTranslationGradient(b), 1.0);
+        Gw.template insert<0,0>(basis.getRotationGradient(b),    1.0);
+
+        A.assemble(Gv,    a*ndf,   b*ndf, -1.0);
+        A.assemble(Xa*Gw, a*ndf,   b*ndf,  1.0);
+        A.assemble(Gw,    a*ndf+3, b*ndf, -1.0);
+      }
+    }
+
+    return A;
+  }
+#endif
+
+
+  const Vector3D
+  pullPosition(int node) noexcept
+  {
+    const Vector &u = nodes[node]->getTrialDisp();
 
     Vector3D v;
     for (int i=0; i<3; i++)
@@ -155,8 +182,7 @@ private:
     }
 
     // 2) Constant Rotation
-    Matrix3D R = basis.getRotation();
-    return R^v;
+    return basis.getRotation()^v;
   }
 
   std::array<Vector3D, nn> getCurrentOffsets() const {

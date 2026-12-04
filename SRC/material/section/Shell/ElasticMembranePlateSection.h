@@ -29,10 +29,7 @@
 //
 // Out-of-Plane stiffness modifier added by Pearl Ranchal
 // Supported by Degenkolb Engineers
-
-#ifndef ElasticMembranePlateSection_h
-#define ElasticMembranePlateSection_h
-
+#pragma once
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
@@ -110,7 +107,4 @@ private:
 
   static ID array;
 
-}; //end of ElasticMembranePlateSection declarations
-
-
-#endif
+};
