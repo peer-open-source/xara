@@ -13,6 +13,7 @@
 #include <MaterialResponse.h>
 #include <Parameter.h>
 #include <string.h>
+#include <Constants.h>
 #include <MultiYieldSurface.h>
 
 #define ND_TAG_PrevostMultiYield02 -1
@@ -24,7 +25,6 @@ T2Vector PrevostMultiYield02::trialStrain;
 T2Vector PrevostMultiYield02::subStrainRate;
 Vector PrevostMultiYield02::workV6(6);
 T2Vector PrevostMultiYield02::workT2V;
-const    double pi = 3.14159265358979;
 
 
 PrevostMultiYield02::PrevostMultiYield02(int tag,
@@ -899,6 +899,8 @@ PrevostMultiYield02::getCommittedStrain () const
 void
 PrevostMultiYield02::setUpSurfaces(double * gredu)
 {
+  using Xara::Constants::pi;
+
   double residualPress = m_data.residualPress;
   double refPressure = m_data.refPressure;
   double pressDependCoeff =m_data.pressDependCoeff;
@@ -1572,18 +1574,20 @@ void PrevostMultiYield02::PPZTranslation(const T2Vector & contactStress)
 }
 
 
-double PrevostMultiYield02::getPPZLimits(int which, const T2Vector & contactStress) const
+double 
+PrevostMultiYield02::getPPZLimits(int which, const T2Vector & contactStress) const
 {
+  using Xara::Constants::pi;
   double liquefyParam1 = m_data.liquefyParam1;
   double liquefyParam2 = m_data.liquefyParam2;
-  double dilateParam3 = m_data.dilateParam3;
+  double dilateParam3  = m_data.dilateParam3;
 
   double PPZLimit, temp;
   double volume = -contactStress.volume();
 
   if (volume >= liquefyParam1) PPZLimit = 0.;
   else {
-    temp = volume*pi/liquefyParam1/2.;
+    temp = volume*pi/liquefyParam1/2.0;
         // liquefyParam3 = 3.0 default
     PPZLimit = liquefyParam2 * std::pow(std::cos(temp), 3.);
     //\\//

@@ -20,6 +20,7 @@
 #include <VectorND.h>
 #include <cmath>
 #include <string>
+#include <Constants.h>
 
 #include "CircFiberLayer.h"
 #include <FiberCell.h>
@@ -67,7 +68,7 @@ CircFiberLayer::getReinfBars() const
 {
   std::vector<FiberCell> bars(nReinfBars);
 
-  double pi = std::acos(-1.0);
+  using Xara::Constants::pi;
 
   if (nReinfBars > 0) {
     double initAngRad  = pi * initAng / 180.0;

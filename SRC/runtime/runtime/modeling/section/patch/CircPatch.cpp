@@ -22,6 +22,7 @@
 #include <CircPatch.h>
 #include <CircSectionCell.h>
 #include <Matrix.h>
+#include <Constants.h>
 #include <FiberPatch.h>
 #include <cmath>
 #include <string>
@@ -62,7 +63,8 @@ CircPatch::getNumCells() const
 FiberCell**
 CircPatch::getCells() const
 {
-  double pi = acos(-1.0);
+  using Xara::Constants::pi;
+
   double deltaRad, deltaTheta;
   double initAngRadians, finalAngRadians;
   double theta_i, theta_i1;
@@ -97,7 +99,8 @@ CircPatch::getCells() const
         k++;
       }
     }
-  } else
+  }
+  else
     return nullptr;
 
   return cells;

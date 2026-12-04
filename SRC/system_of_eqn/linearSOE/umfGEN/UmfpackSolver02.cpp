@@ -140,7 +140,7 @@ UmfpackSolver02::setLinearSOE(SparseGenCSC &soe)
 double
 UmfpackSolver02::getDeterminant()
 {
-  return doDeterminant ? determinant : OpenSees::Constants::nan;
+  return doDeterminant ? determinant : Xara::Constants::nan;
 }
 
 void

@@ -22,7 +22,6 @@
 #include <TwentySevenNodeBrick.h>
 #include <TclModelBuilder.h>
 
-extern void printCommand(int argc, TCL_Char **argv);
 
 int
 TclModelBuilder_addTwentySevenNodeBrick(ClientData clientData, Tcl_Interp *interp,  int argc,

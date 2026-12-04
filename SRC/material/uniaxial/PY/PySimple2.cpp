@@ -47,49 +47,15 @@
 
 #include <stdlib.h>
 #include <math.h>
-
+#include <Logging.h>
 #include "PySimple2.h"
 #include <Vector.h>
 
-#include <elementAPI.h>
 
 // Controls on internal iteration between spring components
-const int PYmaxIterations = 20;
-const double PYtolerance = 1.0e-12;
+constexpr static int PYmaxIterations = 20;
+constexpr static double PYtolerance = 1.0e-12;
 
-void * OPS_ADD_RUNTIME_VPV(OPS_PySimple2)
-{
-    int numdata = OPS_GetNumRemainingInputArgs();
-    if (numdata < 5) {
-	opserr << "WARNING insufficient arguments\n";
-	opserr << "Want: uniaxialMaterial PySimple2 tag? soilType? pult? y50? drag? dashpot?\n";
-	return 0;
-    }
-    
-    int idata[2];
-    numdata = 2;
-    if (OPS_GetIntInput(&numdata, idata) < 0) {
-	opserr << "WARNING invalid int inputs\n";
-	return 0;
-    }
-    
-    double ddata[4] = {0,0,0,0};
-    numdata = OPS_GetNumRemainingInputArgs();
-    if (numdata > 4) numdata = 4;
-    if (OPS_GetDoubleInput(&numdata, ddata) < 0) {
-	opserr << "WARNING invalid double inputs\n";
-	return 0;
-    }
-    
-    UniaxialMaterial *theMaterial = 0;
-    theMaterial = new PySimple2(idata[0], MAT_TAG_PySimple1, idata[1], ddata[0], ddata[1],
-    				ddata[2], ddata[3]);
-    
-    return theMaterial;
-}
-
-
-/////////////////////////////////////////////////////////////////////
 //	Constructor with data
 
 PySimple2::PySimple2(int tag, int classtag, int soil, double p_ult, double y_50,
@@ -103,7 +69,7 @@ PySimple2::PySimple2(int tag, int classtag, int soil, double p_ult, double y_50,
   initialTangent = Ttangent;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 //	Default constructor
 
 PySimple2::PySimple2()
@@ -112,14 +78,14 @@ PySimple2::PySimple2()
 {
 }
 
-/////////////////////////////////////////////////////////////////////
+
 //	Default destructor
 PySimple2::~PySimple2()
 {
     // Does nothing
 }
 
-/////////////////////////////////////////////////////////////////////
+
 void PySimple2::getGap(double ylast, double dy, double dy_old)
 {
 	// For stability in Closure spring, may limit "dy" step size to avoid
@@ -149,7 +115,7 @@ void PySimple2::getGap(double ylast, double dy, double dy_old)
 	return;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 void
 PySimple2::getFarField(double y)
 {
@@ -160,7 +126,7 @@ PySimple2::getFarField(double y)
 	return;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 void PySimple2::getClosure(double ylast, double dy)
 {
 	// Reset the history terms to the last Committed values, and let them
@@ -192,7 +158,7 @@ void PySimple2::getClosure(double ylast, double dy)
 	return;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 void PySimple2::getDrag(double ylast, double dy)
 {
 	TDrag_y = ylast + dy;
@@ -258,7 +224,7 @@ void PySimple2::getDrag(double ylast, double dy)
 	return;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 void
 PySimple2::getNearField(double ylast, double dy, double dy_old)
 {
@@ -370,7 +336,7 @@ PySimple2::getNearField(double ylast, double dy, double dy_old)
     return;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 int 
 PySimple2::setTrialStrain (double newy, double yRate)
 {
@@ -459,7 +425,7 @@ PySimple2::setTrialStrain (double newy, double yRate)
 
 	return 0;
 }
-/////////////////////////////////////////////////////////////////////
+
 double 
 PySimple2::getStress(void)
 {
@@ -481,7 +447,7 @@ PySimple2::getStress(void)
 		return (1.0-PYtolerance)*pult*(Tp+dashForce)/fabs(Tp+dashForce);
 	else return Tp + dashForce;
 }
-/////////////////////////////////////////////////////////////////////
+
 
 double 
 PySimple2::getTangent()
@@ -489,14 +455,14 @@ PySimple2::getTangent()
     return this->Ttangent;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 double 
 PySimple2::getInitialTangent()
 {
     return this->initialTangent;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 double 
 PySimple2::getDampTangent()
 {
@@ -524,19 +490,19 @@ PySimple2::getDampTangent()
 
 	return DampTangent;
 }
-/////////////////////////////////////////////////////////////////////
+
 double 
 PySimple2::getStrain(void)
 {
     return this->Ty;
 }
-/////////////////////////////////////////////////////////////////////
+
 double 
 PySimple2::getStrainRate(void)
 {
     return this->TyRate;
 }
-/////////////////////////////////////////////////////////////////////
+
 int 
 PySimple2::commitState(void)
 {
@@ -581,7 +547,7 @@ PySimple2::commitState(void)
     return 0;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 int 
 PySimple2::revertToLastCommit(void)
 {
@@ -623,7 +589,7 @@ PySimple2::revertToLastCommit(void)
   return 0;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 int 
 PySimple2::revertToStart(void)
 {
@@ -739,7 +705,7 @@ PySimple2::revertToStart(void)
     return 0;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 UniaxialMaterial *
 PySimple2::getCopy()
 {
@@ -750,7 +716,7 @@ PySimple2::getCopy()
 }
 
 
-/////////////////////////////////////////////////////////////////////
+
 void 
 PySimple2::Print(OPS_Stream &s, int flag)
 {
@@ -762,5 +728,5 @@ PySimple2::Print(OPS_Stream &s, int flag)
 	s << "  dashpot: " << dashpot << endln;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 

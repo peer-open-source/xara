@@ -54,46 +54,15 @@
 
 #include "TzSimple2.h"
 #include <Vector.h>
-#include <Channel.h>
+#include <Logging.h>
 #include <math.h>
-#include <elementAPI.h>
 
 // Controls on internal iteration between spring components
-const int TZmaxIterations = 20;
-const double TZtolerance = 1.0e-12;
+constexpr static int TZmaxIterations = 20;
+constexpr static double TZtolerance = 1.0e-12;
 
-void * OPS_ADD_RUNTIME_VPV(OPS_TzSimple2)
-{
-    int numdata = OPS_GetNumRemainingInputArgs();
-    if (numdata < 4) {
-	opserr << "WARNING insufficient arguments\n";
-	opserr << "Want: uniaxialMaterial TzSimple2 tag? tzType? tult? z50? dashpot?\n";
-	return 0;
-    }
-    
-    int idata[2];
-    numdata = 2;
-    if (OPS_GetIntInput(&numdata, idata) < 0) {
-	opserr << "WARNING invalid int inputs\n";
-	return 0;
-    }
-    
-    double ddata[3] = {0,0,0};
-    numdata = OPS_GetNumRemainingInputArgs();
-    if (numdata > 3) numdata = 3;
-    if (OPS_GetDoubleInput(&numdata, ddata) < 0) {
-	opserr << "WARNING invalid double inputs\n";
-	return 0;
-    }
-    
-    UniaxialMaterial *theMaterial = 0;
-    theMaterial = new TzSimple2(idata[0], MAT_TAG_PySimple1, idata[1], ddata[0], ddata[1],
-    				ddata[2]);
-    
-    return theMaterial;
-}
 
-/////////////////////////////////////////////////////////////////////
+
 //	Constructor with data
 
 TzSimple2::TzSimple2(int tag,int classtag, int tz_type,double t_ult,double z_50,double dash_pot)
@@ -106,7 +75,7 @@ TzSimple2::TzSimple2(int tag,int classtag, int tz_type,double t_ult,double z_50,
   initialTangent = Ttangent;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 //	Default constructor
 
 TzSimple2::TzSimple2()
@@ -124,14 +93,14 @@ TzSimple2::TzSimple2()
 
 }
 
-/////////////////////////////////////////////////////////////////////
+
 //	Default destructor
 TzSimple2::~TzSimple2()
 {
     // Does nothing
 }
 
-/////////////////////////////////////////////////////////////////////
+
 void TzSimple2::getFarField(double z)
 {
 	TFar_z   = z;
@@ -141,7 +110,7 @@ void TzSimple2::getFarField(double z)
 	return;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 void TzSimple2::getNearField(double zlast, double dz, double dz_old)
 {
 	// Limit "dz" step size if it is osillating and not shrinking.
@@ -216,7 +185,7 @@ void TzSimple2::getNearField(double zlast, double dz, double dz_old)
 	return;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 int 
 TzSimple2::setTrialStrain (double newz, double zRate)
 {
@@ -294,7 +263,7 @@ TzSimple2::setTrialStrain (double newz, double zRate)
 
 	return 0;
 }
-/////////////////////////////////////////////////////////////////////
+
 double 
 TzSimple2::getStress(void)
 {
@@ -316,19 +285,19 @@ TzSimple2::getStress(void)
 		return (1.0-TZtolerance)*tult*(Tt+dashForce)/fabs(Tt+dashForce);
 	else return Tt + dashForce;
 }
-/////////////////////////////////////////////////////////////////////
+
 double 
 TzSimple2::getTangent(void)
 {
     return this->Ttangent;
 }
-/////////////////////////////////////////////////////////////////////
+
 double 
 TzSimple2::getInitialTangent(void)
 {
     return this->initialTangent;
 }
-/////////////////////////////////////////////////////////////////////
+
 double 
 TzSimple2::getDampTangent(void)
 {
@@ -351,19 +320,19 @@ TzSimple2::getDampTangent(void)
 
 	return DampTangent;
 }
-/////////////////////////////////////////////////////////////////////
+
 double 
 TzSimple2::getStrain(void)
 {
     return this->Tz;
 }
-/////////////////////////////////////////////////////////////////////
+
 double 
 TzSimple2::getStrainRate(void)
 {
     return this->TzRate;
 }
-/////////////////////////////////////////////////////////////////////
+
 int
 TzSimple2::commitState(void)
 {
@@ -387,7 +356,7 @@ TzSimple2::commitState(void)
   return 0;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 int 
 TzSimple2::revertToLastCommit(void)
 {
@@ -413,7 +382,7 @@ TzSimple2::revertToLastCommit(void)
   return 0;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 int 
 TzSimple2::revertToStart(void)
 {
@@ -490,9 +459,9 @@ TzSimple2::revertToStart(void)
     return 0;
 }
 
-/////////////////////////////////////////////////////////////////////
+
 UniaxialMaterial *
-TzSimple2::getCopy(void)
+TzSimple2::getCopy()
 {
     TzSimple2 *theCopy;			// pointer to a TzSimple2 class
 	theCopy = new TzSimple2();	// new instance of this class
@@ -500,93 +469,8 @@ TzSimple2::getCopy(void)
 	return theCopy;
 }
 
-/////////////////////////////////////////////////////////////////////
-int 
-TzSimple2::sendSelf(int cTag, Channel &theChannel)
-{
-	int res = 0;
-  
-	static Vector data(20);
-  
-	data(0) = this->getTag();
-	data(1) = tzType;
-	data(2) = tult;
-	data(3) = z50;
-	data(4) = dashpot;
-	data(5) = zref;
-	data(6) = np;
 
-	data(7)  = CNF_tin;
-	data(8)  = CNF_zin;
-	data(9)  = CNF_t;
-	data(10) = CNF_z;
-	data(11) = CNF_tang;
 
-	data(12) = CFar_z;
-	data(13) = CFar_t;
-	data(14) = CFar_tang;
-
-	data(15) = Cz;
-	data(16) = Ct;
-	data(17) = Ctangent;
-	data(18) = TzRate;
-
-	data(19) = initialTangent;
-
-	res = theChannel.sendVector(this->getDbTag(), cTag, data);
-	if (res < 0) 
-		opserr << "TzSimple2::sendSelf() - failed to send data\n";
-
-	return res;
-}
-
-/////////////////////////////////////////////////////////////////////
-int 
-TzSimple2::recvSelf(int cTag, Channel &theChannel, 
-			       FEM_ObjectBroker &theBroker)
-{
-  int res = 0;
-  
-  static Vector data(20);
-  res = theChannel.recvVector(this->getDbTag(), cTag, data);
-  
-  if (res < 0) {
-      opserr << "TzSimple2::recvSelf() - failed to receive data\n";
-      this->setTag(0);      
-  }
-  else {
-    this->setTag((int)data(0));
-	tzType = (int)data(1);
-	tult     = data(2);
-	z50      = data(3);
-	dashpot  = data(4);
-	zref     = data(5);
-	np       = data(6);
-	
-	CNF_tin  = data(7);
-    CNF_zin	 = data(8);
-	CNF_t	 = data(9);
-	CNF_z	 = data(10);
-	CNF_tang = data(11);
-
-	CFar_z    = data(12);
-	CFar_t    = data(13);
-	CFar_tang = data(14);
-
-	Cz        = data(15);
-	Ct        = data(16);
-	Ctangent  = data(17);
-	TzRate    = data(18);
-	
-	initialTangent = data(19);
-	
-	this->revertToLastCommit();
-  }
-    
-  return res;
-}
-
-/////////////////////////////////////////////////////////////////////
 void 
 TzSimple2::Print(OPS_Stream &s, int flag)
 {
@@ -604,5 +488,5 @@ TzSimple2::Print(OPS_Stream &s, int flag)
     s << "  dashpot: " << dashpot << "\n";
 }
 
-/////////////////////////////////////////////////////////////////////
+
 

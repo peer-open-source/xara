@@ -70,13 +70,11 @@ public:
     const Matrix& getInitialTangent();
 
     void Print(OPS_Stream& s, int flag);
-    int sendSelf(int commitTag, Channel& theChannel);
-    int recvSelf(int commitTag, Channel& theChannel, FEM_ObjectBroker& theBroker);
-	
 
-    void PrintState();
 
 private:
+
+    void PrintState();
 
 	// INTERNAL "HELPER" FUNCTIONS
     // --------------------------------------------

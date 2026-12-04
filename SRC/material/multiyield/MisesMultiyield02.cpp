@@ -27,6 +27,7 @@
 //
 #include <cmath>
 #include <stdlib.h>
+#include <Constants.h>
 #include "MisesMultiyield02.h"
 #include <MultiYieldSurface.h>
 
@@ -735,10 +736,10 @@ MisesMultiyield02::setUpSurfaces(double * gredu)
   double cohesion = m_data.cohesion;
   double peakShearStrain = m_data.peakShearStrain;
 
-	double pi = 3.14159265358979;
-	double refStrain=0;
-	double peakShear=0;
-	double coneHeight=0;
+  using Xara::Constants::pi;
+  double refStrain=0;
+  double peakShear=0;
+  double coneHeight=0;
 
 	double  stress1, stress2, strain1, strain2, size, elasto_plast_modul, plast_modul;
 	if (gredu == 0) {
