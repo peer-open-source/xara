@@ -132,8 +132,7 @@ void *OPS_CurvedPipeElement() {
         return 0;
     }
 
-    auto *theMat = dynamic_cast<PipeMaterial *>(
-        OPS_getUniaxialMaterial(iData[3]));
+    auto *theMat = dynamic_cast<PipeMaterial *>(OPS_GetUniaxialMaterial(iData[3]));
     if (theMat == 0) {
         opserr << "WARNING: uniaxialMaterial " << iData[3]
                << " is not found or not a curved pipe material\n";

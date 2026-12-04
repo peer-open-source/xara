@@ -48,8 +48,6 @@ SectionForceDeformation *G3_getSectionForceDeformation(G3_Runtime *, int);
 NDMaterial *G3_GetNDMaterial(G3_Runtime *, int);
 #  undef  OPS_getNDMaterial
 #  define OPS_getNDMaterial(tag) G3_GetNDMaterial(rt, (tag))
-#  undef  OPS_GetNDMaterial
-#  define OPS_GetNDMaterial(tag) G3_GetNDMaterial(rt, (tag))
 
 typedef int G3_Tag;
 #  define G3_Char TCL_Char

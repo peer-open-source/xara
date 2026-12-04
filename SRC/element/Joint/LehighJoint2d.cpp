@@ -69,7 +69,7 @@ void * OPS_ADD_RUNTIME_VPV(OPS_LehighJoint2d)
 
   UniaxialMaterial *theMats[9];
   for (int i = 0; i < 9; i++) {
-    theMats[i] = OPS_getUniaxialMaterial(idata[i+5]);
+    theMats[i] = OPS_GetUniaxialMaterial(idata[i+5]);
     if (theMats[i] == 0) {
       opserr << "WARNING: material not found\n";
       opserr << "Material: " << idata[i+5];
