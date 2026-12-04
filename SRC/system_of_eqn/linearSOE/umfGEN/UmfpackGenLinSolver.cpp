@@ -50,7 +50,7 @@ UmfpackGenLinSolver::~UmfpackGenLinSolver()
 double
 UmfpackGenLinSolver::getDeterminant()
 {
-  return doDet? det : OpenSees::Constants::nan;
+  return doDet? det : Xara::Constants::nan;
 }
 
 int 

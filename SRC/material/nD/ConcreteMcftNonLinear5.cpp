@@ -34,6 +34,7 @@
 #include <ConcreteMcftNonLinear5.h>
 #include <Matrix.h>
 #include <Vector.h>
+#include <Constants.h>
 #include <math.h> 
 #include <Parameter.h>
 #include <Information.h>
@@ -223,8 +224,8 @@ ConcreteMcftNonLinear5::getStress (void)
 
 		InitCrackAngle = 0.000001;
 	int counter1 = 0;
-    double pi = 3.141592654;
-	double degreetorad = 3.141592654*2/360.0;
+	using Xara::Constants::pi;
+	constexpr double degreetorad = pi*2/360.0;
 	double nE  = Ec/(Ec-fcu/ecu);
 
 

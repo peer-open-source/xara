@@ -69,7 +69,6 @@ RayleighRV::getType()
 double 
 RayleighRV::getMean()
 {
-	//double pi = acos(-1.0);
 	return 0.5*sqrt(pi) * u;
 }
 
@@ -77,8 +76,7 @@ RayleighRV::getMean()
 double 
 RayleighRV::getStdv()
 {
-	//double pi = acos(-1.0);
-	return 0.5 * sqrt(4.0-pi) * u;
+	return 0.5 * sqrt(4.0 - pi) * u;
 }
 
 

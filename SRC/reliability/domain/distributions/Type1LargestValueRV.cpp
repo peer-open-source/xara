@@ -90,7 +90,6 @@ Type1LargestValueRV::getMean()
 double 
 Type1LargestValueRV::getStdv()
 {
-	//double pi = 3.14159265358979;
 	return pi/(sqrt(6.0)*alpha);
 }
 
@@ -107,7 +106,6 @@ Type1LargestValueRV::getParameters(void) {
 int
 Type1LargestValueRV::setParameters(double mean, double stdv)
 {
-	//static const double pi = std::acos(-1.0);
 	//double eulergamma = 0.57721566490153286061;
 	
 	u = mean - (euler*sqrt(6.0)*stdv)/pi;

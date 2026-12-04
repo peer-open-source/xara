@@ -1,18 +1,26 @@
-/* ****************************************************************** **
-**    OpenSees - Open System for Earthquake Engineering Simulation    **
-**          Pacific Earthquake Engineering Research Center            **
-** ****************************************************************** */
+//===----------------------------------------------------------------------===//
+//
+//                                   xara
+//                              https://xara.so
+//
+//===----------------------------------------------------------------------===//
+//
+// Copyright (c) 2025, Claudio M. Perez
+// All rights reserved.  No warranty, explicit or implicit, is provided.
+//
+// This source code is licensed under the BSD 2-Clause License.
+// See LICENSE file or https://opensource.org/licenses/BSD-2-Clause
+//
+//===----------------------------------------------------------------------===//
+//
 //
 // Author: cmp
 //
-#ifndef Constants_h
-#define Constants_h
-
+#pragma once
 #include <cmath>
 #include <limits>
-#include <string>
 
-namespace OpenSees
+namespace Xara
 {
 namespace Constants
 {
@@ -33,5 +41,3 @@ namespace Constants
   inline constexpr double      sqrt2 = 1.414213562373095048801688724209698079L;
 }
 }
-
-#endif // Constants_h

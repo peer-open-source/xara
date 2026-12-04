@@ -133,7 +133,6 @@ LognormalRV::setParameters(double mean, double stdv)
 double
 LognormalRV::getPDFvalue(double rvValue)
 {
-	//static const double pi = std::acos(-1.0);
 	
 	if (!isPositive) {
 		// The formal answer is: f(x) = f_pos(x+2|x|), but let's do it simple here

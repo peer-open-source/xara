@@ -166,7 +166,7 @@ protected:
   // material input
   MatrixSD<n> strain; //strain tensor
 
-  static constexpr double root23 = OpenSees::Constants::sqrt2 / OpenSees::Constants::sqrt3;
+  static constexpr double root23 = Xara::Constants::sqrt2 / Xara::Constants::sqrt3;
 
 
   double rho;

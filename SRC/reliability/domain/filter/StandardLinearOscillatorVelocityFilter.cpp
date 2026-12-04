@@ -34,10 +34,11 @@
 #include <StandardLinearOscillatorVelocityFilter.h>
 #include <Filter.h>
 #include <classTags.h>
+#include <Logging.h>
 #include <math.h>
 
 StandardLinearOscillatorVelocityFilter::StandardLinearOscillatorVelocityFilter(int tag, double period, double dampingRatio)
-:Filter(tag,FILTER_standardLinearOscillator)
+: Filter(tag,FILTER_standardLinearOscillator)
 {
 	double pi = 3.14159265358979;
 	wn = 2*pi/period;
