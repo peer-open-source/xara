@@ -249,48 +249,50 @@ OPS_SetDoubleListsOutput(std::vector<std::vector<double>>& data)
     return 0;
 }
 
-extern "C" int OPS_SetDoubleDictOutput(
-    std::map<const char*, double>& data) {
-    // dict object
-    auto* dict = Tcl_NewDictObj();
+extern "C" int 
+OPS_SetDoubleDictOutput(std::map<const char*, double>& data) 
+{
+  // dict object
+  auto* dict = Tcl_NewDictObj();
 
-    // for each item
-    for (auto& item : data) {
-        Tcl_DictObjPut(
-            theInterp, dict,
-            Tcl_NewStringObj(item.first, strlen(item.first)),
-            Tcl_NewDoubleObj(item.second));
-    }
+  // for each item
+  for (auto& item : data) {
+      Tcl_DictObjPut(
+          theInterp, dict,
+          Tcl_NewStringObj(item.first, strlen(item.first)),
+          Tcl_NewDoubleObj(item.second));
+  }
 
-    // set result
-    Tcl_SetObjResult(theInterp, dict);
+  // set result
+  Tcl_SetObjResult(theInterp, dict);
 
-    return 0;
+  return 0;
 }
 
-extern "C" int OPS_SetDoubleDictListOutput(
-    std::map<const char*, std::vector<double>>& data) {
-    // dict object
-    auto* dict = Tcl_NewDictObj();
+extern "C" int 
+OPS_SetDoubleDictListOutput(std::map<const char*, std::vector<double>>& data) 
+{
+  // dict object
+  auto* dict = Tcl_NewDictObj();
 
-    // for each item
-    for (auto& item : data) {
-        // sublist
-        std::vector<Tcl_Obj*> sublist(item.second.size());
-        for (int j = 0; j < (int)item.second.size(); ++j) {
-            sublist[j] = Tcl_NewDoubleObj(item.second[j]);
-        }
-        auto* obj = Tcl_NewListObj((int)sublist.size(), &sublist[0]);
+  // for each item
+  for (auto& item : data) {
+      // sublist
+      std::vector<Tcl_Obj*> sublist(item.second.size());
+      for (int j = 0; j < (int)item.second.size(); ++j) {
+          sublist[j] = Tcl_NewDoubleObj(item.second[j]);
+      }
+      auto* obj = Tcl_NewListObj((int)sublist.size(), &sublist[0]);
 
-        Tcl_DictObjPut(
-            theInterp, dict,
-            Tcl_NewStringObj(item.first, strlen(item.first)), obj);
-    }
+      Tcl_DictObjPut(
+          theInterp, dict,
+          Tcl_NewStringObj(item.first, strlen(item.first)), obj);
+  }
 
-    // set result
-    Tcl_SetObjResult(theInterp, dict);
+  // set result
+  Tcl_SetObjResult(theInterp, dict);
 
-    return 0;
+  return 0;
 }
 
 // 
@@ -362,6 +364,7 @@ G3_getCrdTransf(G3_Runtime *rt, G3_Tag tag)
   }
   return builder->getTypedObject<CrdTransf>(tag);
 }
+
 
 SectionForceDeformation*
 G3_getSectionForceDeformation(G3_Runtime* rt, int tag)

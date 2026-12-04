@@ -398,7 +398,8 @@ int RJWatsonEQS2d::update()
 }
 
 
-const Matrix& RJWatsonEQS2d::getTangentStiff()
+const Matrix& 
+RJWatsonEQS2d::getTangentStiff()
 {
     // zero the matrix
     theMatrix.Zero();
