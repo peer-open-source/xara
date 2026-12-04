@@ -135,7 +135,10 @@ public:
   int revertToLastCommit() override;
   int revertToStart() override;
 
-  // int getConstant(const char *var, Information &info) const;
+  int setParameter(const char **argv, int argc, Parameter &) final;
+  int getParameter(MaterialParameters, double&) const final;
+  int updateParameter(int parameterID, Information &) final;
+  int activateParameter(int paramID) final;
 
   // TaggedObject interface
   void Print(OPS_Stream &s, int flag) override;
@@ -145,7 +148,6 @@ private:
   struct {
     double E;
     double nu;
-    // double G;
     double density;
     // double Fy;
   } m_data;
@@ -177,6 +179,8 @@ private:
     double Ehst;                   // hysteretic energy
   } past, pres;
   std::vector<double> wk_;
+  
+  int parameterID = 0;
 
 private:
   // Core update

@@ -120,11 +120,6 @@ EPState::EPState(
       }
 
       NTensorVar = NTensorp;
-      //TensorVar = new stresstensor[ NTensorVar ];
-      //if ( !TensorVar ) {
-      //   g3ErrorHandler->fatal("EPState::EPState insufficient memory for Tensor hardening vars");
-      //   ::exit(1);
-      //}
 
       if ( (!Tensorp ) && ( NTensorVar)) {
          //ScalarVar = new double[ NScalarVar ];
@@ -367,11 +362,6 @@ EPState::EPState(
       }
 
       NTensorVar = NTensorp;
-      //TensorVar = new stresstensor[ NTensorVar ];
-      //if ( !TensorVar ) {
-      //   g3ErrorHandler->fatal("EPState::EPState insufficient memory for Tensor hardening vars");
-      //   ::exit(1);
-      //}
       if ( (!Scalarp) && ( NTensorVar != 0 )) {
          opserr << "EPState::EPState   No initial values for tensorial hardening vars, set to zero\n";
          //::exit(1);

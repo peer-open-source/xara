@@ -24,10 +24,7 @@
 // Description: Elastic isotropic model where stress components 22, 33, and 23
 // are condensed out.
 //
-#ifndef J2BeamFiber2d_h
-#define J2BeamFiber2d_h
-
-#define ND_TAG_J2BeamFiber2d 91625
+#pragma once
 
 #include <NDMaterial.h>
 
@@ -95,6 +92,3 @@ private:
 
   double dg_n1;
 };
-
-
-#endif

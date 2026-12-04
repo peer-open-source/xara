@@ -49,8 +49,6 @@
 #include <Parameter.h>
 
 #include <string.h>
-#include <Channel.h>
-#include <FEM_ObjectBroker.h>
 #include <matrix/identity.h> // IbunI, IIdev
 #include "hardening/FlowStress.h"
 
@@ -543,36 +541,37 @@ int
 J2Plasticity::setParameter(const char** argv, int argc, Parameter& param)
 {
   if (strcmp(argv[0], "K") == 0)
-    return param.addObject(1, this);
+    return param.addObject((int)MaterialParameters::BulkModulus, this);
 
   else if (strcmp(argv[0], "G") == 0 || strcmp(argv[0], "mu") == 0)
-    return param.addObject(2, this);
+    return param.addObject((int)MaterialParameters::ShearModulus, this);
 
   else if (strcmp(argv[0], "E") == 0)
-    return param.addObject(5, this);
+    return param.addObject((int)MaterialParameters::YoungModulus, this);
 
   else if (strcmp(argv[0], "rho") == 0)
-    return param.addObject(3, this);
+    return param.addObject((int)MaterialParameters::Density, this);
 
   else if (strcmp(argv[0], "Fy") == 0)
-    return param.addObject(4, this);
+    return param.addObject((int)MaterialParameters::YieldStress, this);
 
   return -1;
 }
+
 
 int
 J2Plasticity::updateParameter(int parameterID, Information& info)
 {
   switch (parameterID) {
-  case 1: bulk = info.theDouble; return 0;
-  case 2: shear = info.theDouble; return 0;
-  case 3: rho = info.theDouble; return 0;
-  case 4: sigma_0 = info.theDouble; return 0;
+  case (int)MaterialParameters::BulkModulus:  bulk  = info.theDouble; return 0;
+  case (int)MaterialParameters::ShearModulus: shear = info.theDouble; return 0;
+  case (int)MaterialParameters::Density:      rho   = info.theDouble; return 0;
+  case (int)MaterialParameters::YieldStress:  sigma_0 = info.theDouble; return 0;
 
-  case 5: {
+  case (int)MaterialParameters::YoungModulus: {
     // Got E, update at constant nu
-
-    double K = bulk, G = shear;
+    double K = bulk, 
+           G = shear;
     double nu = (3 * K - 2 * G) / (2 * (3 * K + G));
     shear     = info.theDouble / (2 * (1.0 + nu));
     bulk      = info.theDouble / (3.0 * (1 - 2.0 * nu));
@@ -586,73 +585,5 @@ int
 J2Plasticity::activateParameter(int paramID)
 {
   parameterID = paramID;
-
-  return 0;
-}
-
-int
-J2Plasticity::sendSelf(int commitTag, Channel& theChannel)
-{
-  // we place all the data needed to define material and it's state
-  // int a vector object
-  static Vector data(10 + 9);
-  int cnt     = 0;
-  data(cnt++) = this->getTag();
-  data(cnt++) = bulk;
-  data(cnt++) = shear;
-  data(cnt++) = sigma_0;
-  data(cnt++) = sigma_infty;
-  data(cnt++) = delta;
-  data(cnt++) = Hard;
-  data(cnt++) = eta;
-  data(cnt++) = rho;
-
-  data(cnt++) = xi_n;
-
-  for (int i = 0; i < 3; i++)
-    for (int j = 0; j < 3; j++)
-      data(cnt++) = epsilon_p_n(i, j);
-
-
-  // send the vector object to the channel
-  if (theChannel.sendVector(this->getDbTag(), commitTag, data) < 0) {
-    opserr << "J2Plasticity::sendSelf - failed to send vector to channel\n";
-    return -1;
-  }
-
-  return 0;
-}
-
-int
-J2Plasticity::recvSelf(int commitTag, Channel& theChannel, FEM_ObjectBroker& theBroker)
-{
-  // recv the vector object from the channel which defines material param and state
-  static Vector data(10 + 9);
-  if (theChannel.recvVector(this->getDbTag(), commitTag, data) < 0) {
-    opserr << "J2Plasticity::recvSelf - failed to recv vector from channel\n";
-    return -1;
-  }
-
-  // set the material parameters and state variables
-  int cnt = 0;
-  this->setTag(data(cnt++));
-  bulk        = data(cnt++);
-  shear       = data(cnt++);
-  sigma_0     = data(cnt++);
-  sigma_infty = data(cnt++);
-  delta       = data(cnt++);
-  Hard        = data(cnt++);
-  eta         = data(cnt++);
-  rho         = data(cnt++);
-
-  xi_n = data(cnt++);
-
-  for (int i = 0; i < 3; i++)
-    for (int j = 0; j < 3; j++)
-      epsilon_p_n(i, j) = data(cnt++);
-
-  epsilon_p_nplus1 = epsilon_p_n;
-  xi_nplus1        = xi_n;
-
   return 0;
 }

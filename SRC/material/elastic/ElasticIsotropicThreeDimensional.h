@@ -17,21 +17,18 @@
 **   Filip C. Filippou (filippou@ce.berkeley.edu)                     **
 **                                                                    **
 ** ****************************************************************** */
-#ifndef ElasticIsotropicThreeDimensional_h
-#define ElasticIsotropicThreeDimensional_h
-
+//
 // Written: fmk
 // Created: 10/11
 //
 // Description: 
 //
 // What: "@(#) ElasticIsotropicThreeDimesnional.h, revA"
-
+#pragma once
 #include <ElasticIsotropicMaterial.h>
 
 #include <Matrix.h>
 #include <Vector.h>
-#include <ID.h>
 
 namespace OpenSees {
 
@@ -71,4 +68,3 @@ class ElasticIsotropicThreeDimensional : public ElasticIsotropicMaterial
     Vector Cepsilon;	        // Committed strain
 };
 } // namespace
-#endif

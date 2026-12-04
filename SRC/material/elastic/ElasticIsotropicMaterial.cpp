@@ -158,35 +158,56 @@ ElasticIsotropicMaterial::Print(OPS_Stream &s, int flag)
 int
 ElasticIsotropicMaterial::setParameter(const char **argv, int argc, Parameter &param)
 {
+  if (argc < 1)
+    return -1;
+
   if ((std::strcmp(argv[0],"E") == 0) || std::strcmp(argv[0], "YoungModulus") == 0) {
     param.setValue(E);
-    return param.addObject(1, this);
+    return param.addObject((int)MaterialParameters::YoungModulus, this);
   }
   else if (std::strcmp(argv[0], "nu") == 0 || 
            std::strcmp(argv[0], "PoissonRatio") == 0 ||
            std::strcmp(argv[0], "v") == 0) {
     param.setValue(v);
-    return param.addObject(2, this);
+    return param.addObject((int)MaterialParameters::PoissonRatio, this);
   }
   else if (std::strcmp(argv[0],"rho") == 0) {
     param.setValue(rho);
-    return param.addObject(3, this);
+    return param.addObject((int)MaterialParameters::Density, this);
   }
 
   return -1;
 }
 
+
+int
+ElasticIsotropicMaterial::getParameter(MaterialParameters parameter, double& value) const
+{
+  switch (parameter) {
+    case MaterialParameters::Density:
+      value = this->rho; break;
+    case MaterialParameters::YoungModulus:
+      value = this->E; break;
+    case MaterialParameters::PoissonRatio:
+      value = this->v; break;
+    default:
+      return -1;
+  }
+
+  return 0;
+}
+
 int 
 ElasticIsotropicMaterial::updateParameter(int parameterID, Information &info)
 { 
-  switch(parameterID) {
-  case 1:
+  switch (parameterID) {
+  case (int)MaterialParameters::YoungModulus:
     E = info.theDouble;
     return 0;
-  case 2:
+  case (int)MaterialParameters::PoissonRatio:
     v = info.theDouble;
     return 0;
-  case 3:
+  case (int)MaterialParameters::Density:
     rho = info.theDouble;
     return 0;
   default:

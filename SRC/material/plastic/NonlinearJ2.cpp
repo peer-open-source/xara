@@ -32,6 +32,8 @@
 #include <Voigt.hpp>
 #include <MatrixND.h>
 #include <Logging.h>
+#include <Information.h>
+#include <Parameter.h>
 #include <cmath>
 #include <limits>
 #include <cstring>
@@ -428,6 +430,76 @@ NonlinearJ2::getCopy(const char *type)
   return NDMaterial::getCopy(type);
 }
 
+
+int
+NonlinearJ2::setParameter(const char **argv, int argc, Parameter &param)
+{
+  if (argc < 1)
+    return -1;
+
+  if ((std::strcmp(argv[0],"E") == 0) || std::strcmp(argv[0], "YoungModulus") == 0) {
+    return param.addObject((int)MaterialParameters::YoungModulus, this);
+  }
+  else if (std::strcmp(argv[0], "nu") == 0 || 
+           std::strcmp(argv[0], "PoissonRatio") == 0 ||
+           std::strcmp(argv[0], "v") == 0) {
+    return param.addObject((int)MaterialParameters::PoissonRatio, this);
+  }
+  else if (std::strcmp(argv[0],"rho") == 0) {
+    return param.addObject((int)MaterialParameters::Density, this);
+  }
+
+  return -1;
+}
+
+
+int
+NonlinearJ2::getParameter(MaterialParameters parameter, double& value) const
+{
+  switch (parameter) {
+    case MaterialParameters::Density:
+      value = this->m_data.density; break;
+    case MaterialParameters::YoungModulus:
+      value = this->m_data.E; break;
+    case MaterialParameters::PoissonRatio:
+      value = this->m_data.nu; break;
+    case MaterialParameters::YieldStress:
+      value = this->Fy; break;
+    default:
+      return -1;
+  }
+
+  return 0;
+}
+
+int 
+NonlinearJ2::updateParameter(int parameterID, Information &info)
+{ 
+  switch (parameterID) {
+  case (int)MaterialParameters::YoungModulus:
+    m_data.E = info.theDouble;
+    return 0;
+  case (int)MaterialParameters::PoissonRatio:
+    m_data.nu = info.theDouble;
+    return 0;
+  case (int)MaterialParameters::Density:
+    m_data.density = info.theDouble;
+    return 0;
+  case (int)MaterialParameters::YieldStress:
+    Fy = info.theDouble;
+    return 0;
+  default:
+    return -1;
+  }
+}
+
+
+int
+NonlinearJ2::activateParameter(int paramID)
+{
+  parameterID = paramID;
+  return -1;
+}
 
 
 void

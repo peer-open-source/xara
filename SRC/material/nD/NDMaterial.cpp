@@ -28,10 +28,10 @@
 //
 #include <NDMaterial.h>
 #include <Information.h>
+#include <Parameter.h>
 #include <Matrix.h>
 #include <Vector.h>
 #include <MaterialResponse.h>
-
 #include <PlaneStressMaterial.h>
 #include <BeamFiberMaterial.h>
 #include <BeamFiberMaterial2d.h>
@@ -164,7 +164,7 @@ NDMaterial::getTempAndElong()
   opserr << "NDMaterial::getTempAndElong -- subclass responsibility\n";
   return errVector;
 }
-//end of adding thermo-mechanical functions, L.Jiang [SIF]
+
 
 Response*
 NDMaterial::setResponse(const char **argv, int argc, OPS_Stream &output)
@@ -333,7 +333,7 @@ NDMaterial::getInitialTangentSensitivity(int gradIndex)
 }
 
 int
-NDMaterial::commitSensitivity(const Vector & strainSensitivity, int gradIndex, int numGrads)
+NDMaterial::commitSensitivity(const Vector & de, int gradIndex, int numGrads)
 {
 	return 0;
 }

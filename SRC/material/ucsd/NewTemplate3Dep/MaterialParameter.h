@@ -30,15 +30,14 @@
 //
 ///////////////////////////////////////////////////////////////////////////////
 //
-
-#ifndef MaterialParameter_H
-#define MaterialParameter_H
+#pragma once
 
 #define MATERIAL_PARAMATER_TAGS_MaterialParameter 1
 
 #include <MovableObject.h>
 #include <stresst.h>
-		
+
+// namespace UCSD {
 class MaterialParameter : public MovableObject
 {  
   public:
@@ -81,6 +80,4 @@ class MaterialParameter : public MovableObject
     int Num_Internal_Tensor;
 };
 
-
-#endif
-
+// }

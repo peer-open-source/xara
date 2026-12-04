@@ -59,7 +59,7 @@ MatParameter::~MatParameter()
 void
 MatParameter::Print(OPS_Stream &s, int flag)  
 {
-  s << "MaterialParameter, tag = " << this->getTag() << endln;
+  s << "MatParameter, tag = " << this->getTag() << endln;
 }
 
 void

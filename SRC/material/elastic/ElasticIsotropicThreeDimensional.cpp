@@ -193,13 +193,13 @@ ElasticIsotropicThreeDimensional::getStressSensitivity(int gradIndex, bool condi
 
   //double lam = v*mu2/(1.0-2.0*v);
 
-  if (parameterID == 1) { // E
+  if (parameterID == (int)MaterialParameters::YoungModulus) {
     //double mu2 = E/(1.0+v);
     dmu2dh = 1.0/(1.0+v);
     dlamdh = dmu2dh*v/(1-2*v);
   }
 
-  if (parameterID == 2) { // nu
+  if (parameterID == (int)MaterialParameters::PoissonRatio) {
     double mu2 = E/(1.0+v);
     dmu2dh = -E/(1.0 + 2*v + v*v);
     dlamdh = mu2/(1.0 - 4*v + 4*v*v) + dmu2dh*v/(1-2*v);

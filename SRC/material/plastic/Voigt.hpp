@@ -27,6 +27,9 @@ enum class Basis {
 
 using namespace OpenSees;
 
+typedef VectorND<6> CauchyVector; // stress
+typedef VectorND<6> StrainVector; //
+
 static inline double 
 Trace(const VectorND<6> &v)
 {
@@ -85,6 +88,9 @@ ReduceVector(const VectorND<9> &v)
 static inline VectorND<6>
 Dev(const VectorND<6> &v)
 {
+  // Return a Voigt 6-vector representing
+  // the deviatoric part of the tensor v
+  // represented as a Voigt 6-vector
   VectorND<6> dev = v;
   double mean = (v(0) + v(1) + v(2)) / 3.0;
   dev(0) -= mean;

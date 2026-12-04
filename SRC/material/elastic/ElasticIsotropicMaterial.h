@@ -38,7 +38,6 @@ namespace OpenSees {
 class ElasticIsotropicMaterial : public NDMaterial
 {
   public:
-    // Only called by subclasses to pass their tags to NDMaterialModel
     ElasticIsotropicMaterial(int tag, int classTag, double E, double nu, double rho);
 
 
@@ -63,9 +62,10 @@ class ElasticIsotropicMaterial : public NDMaterial
 
     void Print(OPS_Stream &s, int flag) override;
 
-    virtual int setParameter(const char **argv, int argc, Parameter &);
-    virtual int updateParameter(int parameterID, Information &);
-    virtual int activateParameter(int paramID);
+    int setParameter(const char **argv, int argc, Parameter &) final;
+    int getParameter(MaterialParameters, double&) const final;
+    int updateParameter(int parameterID, Information &) final;
+    int activateParameter(int paramID) final;
 
     friend class ElasticIsotropicBeamThread;
 

@@ -35,11 +35,13 @@
 // Revision: A
 //
 #pragma once
-#include <cassert>
 #include <Domain.h>
 #include <TaggedObject.h>
 #include <MovableObject.h>
 #include <MaterialBuilder.h>
+#include "MaterialParameters.h"
+#include <material/ND_TAG.h>
+
 class Matrix;
 class ID;
 class Vector;
@@ -68,21 +70,16 @@ class NDMaterial : public MaterialBuilder, public MovableObject
     virtual const Matrix &getTangent();
     virtual const Matrix &getInitialTangent() {return this->getTangent();}
 
-    //Added by L.Jiang, [SIF]
-    virtual double getThermalTangentAndElongation(double &TempT, double &, double &);
-    virtual double setThermalTangentAndElongation(double &TempT, double &, double &);
-    virtual const Vector& getTempAndElong();
-    //Added by L.Jiang, [SIF]
-
     virtual const Vector &getStress();
     virtual const Vector &getStrain();
     virtual bool threadSafe() const {return false;}
 
     // State management
-    // Return 0 on success.
     virtual int commitState() = 0;
     virtual int revertToLastCommit() = 0;
     virtual int revertToStart() = 0;
+
+    virtual int getParameter(MaterialParameters, double&) const {return -1;}
 
 
     virtual const char *getType() const = 0;
@@ -101,6 +98,11 @@ class NDMaterial : public MaterialBuilder, public MovableObject
     virtual const Matrix & getDampTangentSensitivity    (int gradIndex);
     virtual double         getRhoSensitivity            (int gradIndex);
     virtual int            commitSensitivity            (const Vector & strainGradient, int gradIndex, int numGrads);
+
+    // Thermal
+    virtual double getThermalTangentAndElongation(double &TempT, double &, double &);
+    virtual double setThermalTangentAndElongation(double &TempT, double &, double &);
+    virtual const Vector& getTempAndElong();
 
   public:
     int setDomain(Domain *domain) {m_domain = domain; return 0;}
