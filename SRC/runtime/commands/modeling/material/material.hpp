@@ -211,12 +211,7 @@ static std::unordered_map<std::string, Tcl_CmdProc*> MaterialLibrary = {
   {"J2",                               dispatch<TclCommand_newPlasticMaterial>},
   {"J2Plasticity",                     dispatch<TclCommand_newPlasticMaterial>},
   {"GeneralizedJ2",                    dispatch<TclCommand_newPlasticMaterial>},
-#ifdef NEWMATS
-  {"CamClayPlastic",                   dispatch<XaraMatCmd_CamClayPlastic>},
-  {"CapPlasticity",                    dispatch<XaraMatCmd_DruckerPrager02>},
-  {"DruckerPlasticity02",              dispatch<XaraMatCmd_DruckerPrager02>},
-  {"MisesBoundingSurface",             dispatch<XaraMatCmd_MisesBoundingSurface>},
-#endif
+
   {"PlasticJ2",                        dispatch<TclCommand_newPlasticMaterial>},
   {"NonlinearJ2",                      dispatch<TclCommand_newPlasticMaterial>},
   {"NonlinearJ2-UVC",                  dispatch<TclCommand_newPlasticMaterial>},
@@ -236,6 +231,13 @@ static std::unordered_map<std::string, Tcl_CmdProc*> MaterialLibrary = {
 
   {"DruckerPrager",                    dispatch<TclCommand_newPlasticMaterial>},
   {"DruckerPrager01",                  dispatch<TclCommand_newPlasticMaterial>},
+
+#ifdef NEWMATS
+  {"CamClayPlastic",                   dispatch<XaraMatCmd_CamClayPlastic>},
+  {"CapPlasticity",                    dispatch<XaraMatCmd_DruckerPrager02>},
+  {"DruckerPlasticity02",              dispatch<XaraMatCmd_DruckerPrager02>},
+  {"MisesBoundingSurface",             dispatch<XaraMatCmd_MisesBoundingSurface>},
+#endif
 
   {"UVCplanestress",                   dispatch<OPS_UVCplanestress       > },
   {"UVCmultiaxial",                    dispatch<OPS_UVCmultiaxial        > },
@@ -302,8 +304,8 @@ static std::unordered_map<std::string, Tcl_CmdProc*> MaterialLibrary = {
   {"ASDConcrete3D",                    dispatch<TclCommand_addASDConcrete3D>},
   {"PlasticDamageConcrete",            dispatch<XaraMatCmd_FariaPlasticDamage>},
   {"FariaPlasticDamage",               dispatch<XaraMatCmd_FariaPlasticDamage>},
+  {"LeeFenves",                        XaraMatCmd_LeeFenves                   },
   {"PlasticDamageConcretePlaneStress", dispatch<OPS_NewPlasticDamageConcretePlaneStress>},
-  {"LeeFenves",                        dispatch<XaraMatCmd_LeeFenves>},
 };
 
 } // namespace Library
