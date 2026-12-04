@@ -7,7 +7,7 @@
 
 
 int
-TclCommand_newUniaxialConcrete06(ClientData cd, Tcl_Interp* interp, int argc, TCL_Char ** const argv)
+TclCommand_newUniaxialConcrete06(ClientData cd, Tcl_Interp* interp, ArgSize argc, TCL_Char ** const argv)
 {
   UniaxialMaterial *theMaterial = nullptr;
   if (argc < 12) {
@@ -75,15 +75,14 @@ TclCommand_newUniaxialConcrete06(ClientData cd, Tcl_Interp* interp, int argc, TC
   }
 
   // Parsing was successful, allocate the material
-  theMaterial =
-      new Concrete06(tag, fc, eo, r, k, alphaC, fcr, ecr, b, alphaT);
+  theMaterial = new Concrete06(tag, fc, eo, r, k, alphaC, fcr, ecr, b, alphaT);
 
   return ((ModelRegistry*)cd)->addTaggedObject<UniaxialMaterial>(*theMaterial);
 }
 
 
 int
-TclCommand_newUniaxialConcrete07(ClientData cd, Tcl_Interp* interp, int argc, TCL_Char ** const argv)
+TclCommand_newUniaxialConcrete07(ClientData cd, Tcl_Interp* interp, ArgSize argc, TCL_Char ** const argv)
 {
   UniaxialMaterial *theMaterial = 0;
   // Check to see if there are enough arquements
@@ -147,8 +146,7 @@ TclCommand_newUniaxialConcrete07(ClientData cd, Tcl_Interp* interp, int argc, TC
   }
 
   // Parsing was successful, allocate the material
-  theMaterial =
-      new Concrete07(tag, fpc, epsc0, Ec, fpt, epst0, xcrp, xcrn, r);
+  theMaterial = new Concrete07(tag, fpc, epsc0, Ec, fpt, epst0, xcrp, xcrn, r);
 
   return ((ModelRegistry*)cd)->addTaggedObject<UniaxialMaterial>(*theMaterial);
 }   
