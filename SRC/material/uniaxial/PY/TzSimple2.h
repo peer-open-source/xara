@@ -64,7 +64,7 @@ class TzSimple2 : public UniaxialMaterial
     TzSimple2();
     ~TzSimple2();
 
-    const char *getClassType(void) const {return "TzSimple2";};
+    const char *getClassType() const {return "TzSimple2";}
 
     int setTrialStrain(double y, double yRate); 
     double getStrain(void);          
@@ -80,11 +80,7 @@ class TzSimple2 : public UniaxialMaterial
 
     UniaxialMaterial *getCopy(void);
     
-    int sendSelf(int commitTag, Channel &theChannel);  
-    int recvSelf(int commitTag, Channel &theChannel, 
-		 FEM_ObjectBroker &theBroker);    
-    
-    void Print(OPS_Stream &s, int flag =0);
+    void Print(OPS_Stream &s, int flag);
 
    
   protected:
