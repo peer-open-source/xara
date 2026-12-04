@@ -42,7 +42,7 @@ class ElasticOrthotropicMaterial : public NDMaterial
 
     virtual ~ElasticOrthotropicMaterial();
 
-    virtual const char *getClassType() const {return "ElasticOrthotropicMaterial";}
+    const char *getClassType() const {return "ElasticOrthotropicMaterial";}
 
     virtual double getRho();
     // Create a copy of just the material parameters
@@ -50,10 +50,10 @@ class ElasticOrthotropicMaterial : public NDMaterial
     virtual NDMaterial *getCopy(const char *type);
 
 
-    virtual const Matrix &getTangent()=0;
-    virtual const Matrix &getInitialTangent()=0;
-    virtual const Vector &getStress()=0;
-    virtual const Vector &getStrain()=0;
+    virtual const Matrix &getTangent() =0;
+    virtual const Matrix &getInitialTangent() =0;
+    virtual const Vector &getStress() =0;
+    virtual const Vector &getStrain() =0;
 
     virtual int commitState()=0;
     virtual int revertToLastCommit()=0;
