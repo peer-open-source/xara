@@ -1,13 +1,9 @@
-// $Revision: 1.46 $
-// $Date: 2009-10-07 20:14:00 $
-// $Source: /usr/local/cvs/OpenSees/SRC/material/nD/soil/PrevostMultiYield01.cpp,v $
-
+//
 // Written: ZHY
 // Created: August 2000
-// Last Modified: September 2009
 //
 // PrevostMultiYield01.cpp
-// -------------------
+// -----------------------
 //
 
 #include <cmath>
@@ -20,8 +16,8 @@
 #include <MaterialResponse.h>
 #include <Parameter.h>
 #include <string.h>
+#include <material/ND_TAG.h>
 
-#define ND_TAG_PrevostMultiYield01 -1
 
 using namespace OpenSees;
 using namespace Prevost;

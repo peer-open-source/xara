@@ -25,6 +25,7 @@
 //
 #pragma once
 
+#include "material/ND_TAG.h"
 
 #define ACTOR_TAGS_SUBDOMAIN 1
 
@@ -108,8 +109,8 @@
 #define MAT_TAG_Steel01				 5
 #define MAT_TAG_Hardening			 6
 #define MAT_TAG_Hysteretic			 7
-#define MAT_TAG_HystereticSM		1969
-#define MAT_TAG_OOHysteretic  	1976
+#define MAT_TAG_HystereticSM		1'969
+#define MAT_TAG_OOHysteretic  	    1'976
 #define MAT_TAG_EPPGap				 8
 #define MAT_TAG_Viscous				 9
 #define MAT_TAG_Backbone			10
@@ -293,7 +294,6 @@
 #define MAT_TAG_HystereticSmooth 6116			// Salvatore Sessa 19-Apr-2022 Mail: salvatore.sessa2@unina.it
 #define MAT_TAG_HystereticAsym 6117			// Salvatore Sessa 19-Apr-2022 Mail: salvatore.sessa2@unina.it
 
-#define ND_TAG_ExternalNDMaterial 999901
 #define MAT_TAG_ExternalUniaxialMaterial 999901
 
 #define MAT_TAG_BoucWenInfill  6666    // Stefano Sirotti 09-Feb-2022 stefano.sirotti@unimore.it
@@ -368,182 +368,6 @@
 #define SECTION_INTEGRATION_TAG_Tube 7
 #define SECTION_INTEGRATION_TAG_HSS 8
 
-#define ND_TAG_WrapperNDMaterial		9
-#define ND_TAG_ElasticIsotropic			10
-#define ND_TAG_ElasticIsotropicPlaneStrain2d	11
-#define ND_TAG_ElasticIsotropicPlaneStress2d	12
-#define ND_TAG_ElasticIsotropicAxiSymm          13
-#define ND_TAG_ElasticIsotropicPlateFiber	14
-#define ND_TAG_ElasticIsotropicBeamFiber	15
-#define ND_TAG_ElasticIsotropicThreeDimensional 16
-#define ND_TAG_ElasticCrossAnisotropic3D        17
-#define ND_TAG_ElasticIsotropicBeamFiber2d	18
-#define ND_TAG_CycLiqCP3D                       19
-#define ND_TAG_CycLiqCPPlaneStrain              20
-#define ND_TAG_PressureDependentElastic3D       22
-#define ND_TAG_Damage2p 			23
-#define ND_TAG_Damage2p3D 			24
-#define ND_TAG_Damage2ppstress 			25
-#define ND_TAG_SimplifiedJ2                     26
-#define ND_TAG_PlaneStressSimplifiedJ2 2626
-#define ND_TAG_CapPlasticity                    27
-#define ND_TAG_PlaneStressUserMaterial          28
-#define ND_TAG_PlateFromPlaneStressMaterial     29
-#define ND_TAG_PlateRebarMaterial               30
-#define ND_TAG_ElasticOrthotropic		  31
-#define ND_TAG_ElasticOrthotropicPlaneStrain2d	  32
-#define ND_TAG_ElasticOrthotropicPlaneStress2d	  33
-#define ND_TAG_ElasticOrthotropicAxiSymm          34
-#define ND_TAG_ElasticOrthotropicPlateFiber	  35
-#define ND_TAG_ElasticOrthotropicBeamFiber	  36
-#define ND_TAG_ElasticOrthotropicThreeDimensional 37
-#define ND_TAG_ElasticOrthotropicBeamFiber2d	  38
-#define ND_TAG_CycLiqCPSP3D                       39
-#define ND_TAG_CycLiqCPSPPlaneStrain              40
-#define ND_TAG_ConcreteS                          41
-#define ND_TAG_MaterialCMM                        42
-#define ND_TAG_FSAM                               43
-#define ND_TAG_PlasticDamageConcrete3d            44
-#define ND_TAG_PlasticDamageConcretePlaneStress 4444
-#define ND_TAG_PlaneStressLayeredMaterial         45
-#define ND_TAG_PlaneStressRebarMaterial           46
-#define ND_TAG_Faria1998PlaneStrain               48
-#define ND_TAG_Faria1998PlaneStress               49
-#define ND_TAG_Faria1998PlaneStress2d               50
-#define ND_TAG_Faria1998               51
-#define ND_TAG_Faria1998ThreeDimensional               52
-#define ND_TAG_CPlaneStress   53
-#define ND_TAG_CPlaneStrain   54
-#define ND_TAG_CPlaneStress2d   55
-#define ND_TAG_CThreeDimensional   55
-#define ND_TAG_StressDensityModel2D 56
-#define ND_TAG_StressDensityModel3D 57
-#define ND_TAG_UVCmultiaxial  58
-#define ND_TAG_UVCplanestress 59
-#define ND_TAG_LinearCap 60
-
-#define ND_TAG_LowTension 65
-#define ND_TAG_LowTensionPlaneStress 66
-#define ND_TAG_ExponentialTS 67
-#define ND_TAG_ExponentialTS2D 68
-#define ND_TAG_ElasticTS 69
-#define ND_TAG_ElasticTS2D 70
-#define ND_TAG_BilinearTS 71
-#define ND_TAG_BilinearTS2D 72
-
-#define ND_TAG_FluidSolidPorousMaterial        100
-#define ND_TAG_PressureDependMultiYield		101
-#define ND_TAG_PressureIndependMultiYield		102
-#define ND_TAG_PressureDependMultiYield02		103
-#define ND_TAG_ReinforcedConcretePlaneStress  104
-#define ND_TAG_FAReinforcedConcretePlaneStress  105
-#define ND_TAG_FAFourSteelRCPlaneStress  106
-#define ND_TAG_RAFourSteelRCPlaneStress  107
-#define ND_TAG_PrestressedConcretePlaneStress  108
-#define ND_TAG_FAPrestressedConcretePlaneStress  109
-#define ND_TAG_FAFourSteelPCPlaneStress  110
-#define ND_TAG_RAFourSteelPCPlaneStress  111
-#define ND_TAG_PressureDependMultiYield03		112
-
-#define ND_TAG_J2PlaneStrain                  3005
-#define ND_TAG_J2PlaneStress                  3006
-#define ND_TAG_J2AxiSymm                      3007
-#define ND_TAG_J2ThreeDimensional             3009
-#define ND_TAG_J2PlateFiber		      3010
-#define ND_TAG_J2PlateFibre		      30101
-#define ND_TAG_J2BeamFiber		      3011
-#define ND_TAG_J2BeamFiber2d 91625
-#define ND_TAG_J2BeamFiber3d 92516
-
-#define ND_TAG_FeapMaterial                 1000
-#define ND_TAG_FeapMaterial01                 1001
-#define ND_TAG_FeapMaterial02                 1002
-#define ND_TAG_FeapMaterial03                 1003
-#define ND_TAG_PlaneStressMaterial          2000
-#define ND_TAG_PlateFiberMaterial          2001
-#define ND_TAG_PlaneStrainMaterial          2003
-#define ND_TAG_BeamFiberMaterial		2002
-#define ND_TAG_BeamFiberMaterial2d		2004
-#define ND_TAG_BeamFiberMaterial2dPS		2005
-#define ND_TAG_OrthotropicMaterial		2006
-#define ND_TAG_Series3DMaterial		2007
-#define ND_TAG_Parallel3DMaterial       2008
-#define ND_TAG_CompressibleFluid		3001
-#define ND_TAG_GeneralizedPlasticity 3002
-#define ND_TAG_J2Plasticity02  3003
-#define ND_TAG_FiniteDeformationElastic3D	8002
-#define ND_TAG_NeoHookeanCompressible3D	        8003
-#define ND_TAG_FDdecoupledElastic3D	        8004
-#define ND_TAG_FiniteDeformationEP3D	        8005
-// Contact Material - P.Arduino
-#define ND_TAG_ContactMaterial2D				14001
-#define ND_TAG_ContactMaterial3D				14002
-// Drucker-Prager - P.Arduino
-#define ND_TAG_DruckerPrager					14003
-#define ND_TAG_DruckerPragerThreeDimensional	14004
-#define ND_TAG_DruckerPragerTensionCutoff		14005
-#define ND_TAG_DruckerPrager3D	                14006
-#define ND_TAG_DruckerPragerPlaneStrain         14007
-// CamClay with Bounding Surface - C.McGann
-#define ND_TAG_BoundingCamClay                  14008
-#define ND_TAG_BoundingCamClay3D                14009
-#define ND_TAG_BoundingCamClayPlaneStrain       14010
-// Initial state analysis material wrapper - C.McGann
-#define ND_TAG_InitialStateAnalysisWrapper      14011
-// Manzari Dafalias material - P. Arduino
-#define ND_TAG_ManzariDafalias                  14012
-#define ND_TAG_ManzariDafalias3D                14013
-#define ND_TAG_ManzariDafaliasPlaneStrain       14014
-// Manzari Dafalias material - A. Ghofrani
-#define ND_TAG_ManzariDafaliasRO                14015
-#define ND_TAG_ManzariDafalias3DRO              14016
-#define ND_TAG_ManzariDafaliasPlaneStrainRO     14017
-// Stress Density material - C.McGann
-#define ND_TAG_stressDensity                  14018
-#define ND_TAG_PM4Sand                        14021
-#define ND_TAG_PM4Silt                        14022
-#define ND_TAG_J2CyclicBoundingSurface            14023
-#define ND_TAG_J2CyclicBoundingSurface3D          14024
-#define ND_TAG_J2CyclicBoundingSurfacePlaneStrain 14025
-#define ND_TAG_MultiaxialCyclicPlasticity             10031
-#define ND_TAG_MultiaxialCyclicPlasticity3D           10032
-#define ND_TAG_MultiaxialCyclicPlasticityAxiSymm      10033
-#define ND_TAG_MultiaxialCyclicPlasticityPlaneStrain  10034
-
-#define ND_TAG_ConcreteMcftNonLinear5 7601
-#define ND_TAG_ConcreteMcftNonLinear7 7602
-
-#define ND_TAG_ElasticIsotropicThermal	      7000   //L.Jiang[SIF]
-#define ND_TAG_ElasticIsotropic3DThermal      7001   //L.Jiang[SIF]
-#define ND_TAG_J2ThreeDimensionalThermal      7002   //L.Jiang[SIF]
-#define ND_TAG_DruckerPragerThermal	      7003   //L.Jiang[SIF]
-#define ND_TAG_DruckerPrager3DThermal         7004   //L.Jiang[SIF]
-#define ND_TAG_PlasticDamageConcrete3dThermal 7005   //L.Jiang[SIF]
-#define ND_TAG_PlateFiberMaterialThermal      7006   //L.Jiang[SIF]
-#define ND_TAG_PlateRebarMaterialThermal      7007   //L.Jiang[SIF]
-#define ND_TAG_PlateFromPlaneStressMaterialThermal 7008   //L.Jiang[SIF]
-
-#define ND_TAG_InitStressNDMaterial 7009
-#define ND_TAG_MinMaxNDMaterial 70091
-
-#define ND_TAG_IncrementalElasticIsotropicThreeDimensional 7010 //Chile
-
-#define ND_TAG_SAniSandMS 7011 //UANDES - Chile
-#define ND_TAG_SAniSandMSPlaneStrain 7012 //UANDES - Chile
-#define ND_TAG_SAniSandMS3D 7013 //UANDES - Chile
-
-#define ND_TAG_ElasticPlaneStress 7014
-#define ND_TAG_ElasticOrthotropicPlaneStress 7015
-#define ND_TAG_VonPapaDamage 7016
-
-#define ND_TAG_ASDConcrete3DMaterial 7017 // Massimo Petracca ASDEA Software
-
-#define ND_TAG_OrthotropicRotatingAngleConcreteT2DMaterial01 7018 // M. J. Nunez - UChile
-#define ND_TAG_SmearedSteelDoubleLayerT2DMaterial01 7019		  // M. J. Nunez - UChile
-
-#define ND_TAG_InitStrainNDMaterial 7020 // Massimo Petracca ASDEA Software
-#define ND_TAG_ASDPlasticMaterial   10000 // For ASDPlasticity-class material
-#define ND_TAG_ASDPlasticMaterial3D 10000 // For ASDPlasticity-class material
 
 #define FIBER_TAG_Uniaxial2d	1
 #define FIBER_TAG_Uniaxial3d	2

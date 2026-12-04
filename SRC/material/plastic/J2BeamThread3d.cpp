@@ -43,7 +43,6 @@
 // Created: Feb 2026
 //
 #include <J2BeamThread3d.h>
-#include <Channel.h>
 #include <string.h>
 #include <cmath>
 #include <float.h>
@@ -51,6 +50,7 @@
 #include <VectorND.h>
 #include <MaterialResponse.h>
 #include <NonlinearJ2.h>
+#include <material/ND_TAG.h>
 #include <domain/DomainStatus.h>
 
 using namespace OpenSees;
@@ -592,50 +592,6 @@ J2BeamThread3d::commitSensitivity(const Vector& depsdh, int gradIndex, int numGr
 }
 
 //
-//  Serialization
-//
-
-int
-J2BeamThread3d::sendSelf(int commitTag, Channel& theChannel)
-{
-  static Vector data(6);
-
-  data(0) = this->getTag();
-  data(1) = E;
-  data(2) = nu;
-  data(3) = sigmaY;
-  data(4) = Hiso;
-  data(5) = Hkin;
-
-  int res = theChannel.sendVector(this->getDbTag(), commitTag, data);
-  if (res < 0)
-    opserr << "J2BeamThread3d::sendSelf -- could not send Vector\n";
-
-  return res;
-}
-
-int
-J2BeamThread3d::recvSelf(int commitTag, Channel& theChannel, FEM_ObjectBroker& theBroker)
-{
-  static Vector data(6);
-
-  int res = theChannel.recvVector(this->getDbTag(), commitTag, data);
-  if (res < 0) {
-    opserr << "J2BeamThread3d::recvSelf -- could not recv Vector\n";
-    return res;
-  }
-
-  this->setTag((int)data(0));
-  E      = data(1);
-  nu     = data(2);
-  sigmaY = data(3);
-  Hiso   = data(4);
-  Hkin   = data(5);
-
-  return res;
-}
-
-//
 //  Print
 //
 
@@ -659,7 +615,7 @@ J2BeamThread3d::Print(OPS_Stream& s, int flag)
     s << "\"Fy\": "   << sigmaY << ", ";
     s << "\"Hiso\": " << Hiso << ", ";
     s << "\"Hkin\": " << Hkin << ", ";
-    s << "\"density\": " << density;
+    s << "\"density\": " << this->getRho();
     s << "}";
   }
 }
@@ -674,11 +630,13 @@ J2BeamThread3d::setParameter(const char** argv, int argc, Parameter& param)
   if (strcmp(argv[0], "E") == 0) {
     param.setValue(E);
     return param.addObject(1, this);
-  } else if (strcmp(argv[0], "nu") == 0) {
+  }
+  else if (strcmp(argv[0], "nu") == 0) {
     param.setValue(nu);
     return param.addObject(2, this);
-  } else if (strcmp(argv[0], "sigmaY") == 0 || strcmp(argv[0], "fy") == 0 ||
-             strcmp(argv[0], "Fy") == 0) {
+  }
+  else if (strcmp(argv[0], "sigmaY") == 0 || strcmp(argv[0], "fy") == 0 ||
+           strcmp(argv[0], "Fy") == 0) {
     param.setValue(sigmaY);
     return param.addObject(5, this);
   } else if (strcmp(argv[0], "Hkin") == 0) {

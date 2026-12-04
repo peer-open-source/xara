@@ -16,8 +16,6 @@
 //
 #pragma once
 
-#define ND_TAG_J2BeamThread3d 92516
-
 #include <NDMaterial.h>
 
 #include <Matrix.h>
@@ -67,8 +65,6 @@ public:
   // Response *setResponse (const char **argv, int argc, OPS_Stream &);
   // int getResponse (int responseID, Information &);
 
-  int sendSelf(int commitTag, Channel& ) override;
-  int recvSelf(int commitTag, Channel& , FEM_ObjectBroker&) override;
 
   void Print(OPS_Stream& s, int flag) override;
 

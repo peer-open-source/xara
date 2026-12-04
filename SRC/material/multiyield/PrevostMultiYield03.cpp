@@ -35,8 +35,8 @@
 #include <MaterialResponse.h>
 #include <Parameter.h>
 #include <string.h>
+#include <material/ND_TAG.h>
 
-#define ND_TAG_PrevostMultiYield03 -1
 
 Matrix PrevostMultiYield03::theTangent(6,6);
 T2Vector PrevostMultiYield03::trialStrain;

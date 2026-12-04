@@ -24,8 +24,8 @@
 #include "BorjaAmies3D.h"
 #include <math.h>
 #include <MaterialResponse.h>
+#include <material/ND_TAG.h>
 
-#define ND_TAG_BorjaAmies3D 1000000
 
 
 BorjaAmies3D::BorjaAmies3D(

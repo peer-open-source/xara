@@ -16,7 +16,7 @@
 #include <Constants.h>
 #include <MultiYieldSurface.h>
 
-#define ND_TAG_PrevostMultiYield02 -1
+#include <material/ND_TAG.h>
 
 using namespace OpenSees;
 
@@ -49,7 +49,7 @@ PrevostMultiYield02::PrevostMultiYield02(int tag,
                             double volLim1, double volLim2, double volLim3,
                             double atm, double cohesi,
                             double hv, double pv)
- : NDMaterial(tag,ND_TAG_PrevostMultiYield02),
+ : NDMaterial(tag, ND_TAG_PrevostMultiYield02),
    m_data{},
    currentStress(),
    trialStress(), updatedTrialStress(), currentStrain(), strainRate(),

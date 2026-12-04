@@ -8,8 +8,9 @@
 // Consistent tangent and Sensitivity Written: Quan Gu UCSD
 // Created: Jul 2009
 //
-// refer to "Finite element response sensitivity analysis of multi-yield-surface J2 
-// plasticity model by direct differentiation method", Quan Gu, Joel P. Conte, Ahmed Elgamal
+// refer to 
+// [1] "Finite element response sensitivity analysis of multi-yield-surface J2 
+//      plasticity model by direct differentiation method", Quan Gu, Joel P. Conte, Ahmed Elgamal
 // and Zhaohui Yangc, Computer Methods in Applied Mechanics and Engineering
 // Volume 198, Issues 30-32, 1 June 2009, Pages 2272-2285 
 //
@@ -18,7 +19,6 @@
 #include <Matrix.h>
 #include "soil/T2Vector.h"
 
-#define ND_TAG_MultiYieldSurfaceClay   10284765
 
 namespace OpenSees {
 

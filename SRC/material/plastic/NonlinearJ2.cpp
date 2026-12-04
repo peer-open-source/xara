@@ -26,6 +26,7 @@
 //
 // Written: Claudio M. Perez
 //
+#include <material/ND_TAG.h>
 #include "NonlinearJ2.h"
 #include <VectorND.h>
 #include <Voigt.hpp>
@@ -51,7 +52,7 @@ NonlinearJ2::NonlinearJ2(int tag,
                      const std::vector<double> &gammak,
                      double YFtol,
                      int MaxIter)
-: NDMaterial(tag, 0),
+: NDMaterial(tag, ND_TAG_NonlinearJ2),
   m_data{
     .E = E,
     .nu = nu,
@@ -456,7 +457,7 @@ NonlinearJ2::Print(OPS_Stream &s, int flag)
     s << "\"Hiso\": " << Hiso_ << ", ";
     s << "\"gtol\": " << newton_tolerance << ", ";
     s << "\"MaxIter\": " << MaxIter_ << ", ";
-    s << "\"density\": " << m_data.density;
+    s << "\"density\": " << this->getRho();
     s << "}";
   }
   else {

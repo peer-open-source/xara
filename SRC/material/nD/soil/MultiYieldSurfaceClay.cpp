@@ -35,6 +35,7 @@
 #include <ID.h>
 #include <MaterialResponse.h>
 #include <string.h>
+#include <material/ND_TAG.h>
 using namespace OpenSees;
 
 Matrix MultiYieldSurfaceClay::theTangent(6,6);

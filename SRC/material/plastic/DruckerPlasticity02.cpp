@@ -46,8 +46,7 @@
 
 #include "Voigt.hpp"
 #include <MaterialResponse.h>
-
-#define ND_TAG_DruckerPlasticity02 -1
+#include <material/ND_TAG.h>
 
 using namespace OpenSees;
 
@@ -154,6 +153,7 @@ DruckerPlasticity02::setTrialStrain(const Vector &pStrain)
 
   return 0;
 }
+
 
 int
 DruckerPlasticity02::setTrialStrain(const Vector &pStrain, const Vector &r)

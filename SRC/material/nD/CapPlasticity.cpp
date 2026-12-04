@@ -19,7 +19,6 @@
 
 // stress and strain all defined as: elongation is negative; compression is positive (+)
 
-
 #include <stdlib.h>
 #include <math.h>
 #include <algorithm>
@@ -54,7 +53,7 @@ CapPlasticity::CapPlasticity( int    pTag,
 			      int pNdm, 
 			      double pTol_k
 			      )
-: NDMaterial(pTag,ND_TAG_CapPlasticity),
+: NDMaterial(pTag, ND_TAG_CapPlasticity),
   CStrain(6),
   CPlastStrain(6),
   CStress(6),
@@ -126,7 +125,7 @@ CapPlasticity::CapPlasticity( const CapPlasticity & a)
   SHVs =0;
   parameterID =0;
 	
-};
+}
 
 CapPlasticity::~CapPlasticity() 
 {
@@ -548,8 +547,7 @@ CapPlasticity::Newton_I1(double tol, int mode, double normS, double I1_trial)
     int i =1;
     double deltGammar = (normS-failureEnvelop(I1))/(2.0 * shearModulus);
     double f = 9.0 * bulkModulus * failureEnvelopDeriv(I1) * deltGammar + I1_trial-I1;
-    
-    
+
     while (( i<= maxIter) && (fabs(f) >= tol)){
       double dfdI1 = 9.0*bulkModulus*(-deltGammar*lambda*beta*beta*exp(-beta*I1)-1.0/(2.0*shearModulus)*failureEnvelopDeriv(I1)*failureEnvelopDeriv(I1))-1.0;
       I1=I1-f/dfdI1;
@@ -557,8 +555,7 @@ CapPlasticity::Newton_I1(double tol, int mode, double normS, double I1_trial)
       deltGammar = (normS-failureEnvelop(I1))/(2.0 * shearModulus);
       f = 9.0 * bulkModulus * failureEnvelopDeriv(I1) * deltGammar + I1_trial-I1;
     }
-    
-    
+
     if (fabs(f) > relative_tol) {
       opserr<< "mode =5. Newton algorithm does not converge, in CapPlasticity, Newton_I1 mode =5! ";
       //exit(-1);
@@ -659,6 +656,62 @@ double
 CapPlasticity::Bisection(double tol, double normS, double I1_trial )
 {
 #if 0
+  double x_low = CHardening_k;
+  double x_up = I1_trial;
+  const double residualTolerance = std::max(tol,
+      16.0*std::numeric_limits<double>::epsilon()
+      *std::max(fabs(I1_trial), std::max(normS, failureEnvelop(x_low))));
+
+  // Equations (35)--(39), eliminating the multiplier before evaluation.
+  // This avoids dividing by I1-k at the upper end of the bracket.
+  const auto residual = [&](double k) {
+    const double H = hardeningParameter_H(k, CHardening_k);
+    const double distance = I1_trial - 3.0*bulkModulus*H - k;
+    const double Fe = failureEnvelop(k);
+    // Beyond I1=k the physical root has already been bracketed: on
+    // approaching that endpoint from below the residual tends to -Fe.
+    if (distance <= 0.0)
+      return -Fe;
+    const double q = normS*distance/(distance + (2.0*shearModulus*R*R/3.0)*H);
+    return hypot(q, distance/R) - Fe;
+  };
+
+  flag = 0;
+  const double f_low = residual(x_low);
+  const double f_up = residual(x_up);
+  if (std::isfinite(f_low) && fabs(f_low) <= residualTolerance) {
+    flag = 1;
+    return x_low;
+  }
+  if (!(x_up > x_low && std::isfinite(f_low) && f_low > 0.0
+        && std::isfinite(f_up) && f_up < 0.0)) {
+    opserr << "CapPlasticity::Bisection: could not bracket cap return\n";
+    return CHardening_k;
+  }
+
+  double k = x_low;
+  for (int i = 0; i < 500; ++i) {
+    k = x_low + 0.5*(x_up - x_low);
+    const double f = residual(k);
+    if (std::isfinite(f) && fabs(f) <= residualTolerance) {
+      flag = 1;
+      return k;
+    }
+    if (!std::isfinite(f))
+      break;
+    if (k == x_low || k == x_up) {
+      // The root is bracketed by adjacent representable values. A steep
+      // residual can exceed the stress tolerance even at the best k.
+      flag = 1;
+      return fabs(residual(x_low)) <= fabs(residual(x_up)) ? x_low : x_up;
+    }
+    if (f > 0.0)
+      x_low = k;
+    else
+      x_up = k;
+  }
+  opserr << "CapPlasticity::Bisection: cap return did not converge\n";
+  return k;
 #else
 
   double x_low = CHardening_k;
@@ -667,7 +720,6 @@ CapPlasticity::Bisection(double tol, double normS, double I1_trial )
 
   // -- to get the lower bound using I1_n+1 = k_n+1 , using newton algorithm
 
-  int i=1;
   double dHdk =0;
   double dfdk =0;
 
@@ -675,17 +727,17 @@ CapPlasticity::Bisection(double tol, double normS, double I1_trial )
   double f = I1_trial -3.0*bulkModulus*hardeningParameter_H(k, CHardening_k)-k;
   double relative_tol = tol*k;
 
+  int i=1;
   while ( i <= maxIter && fabs(f) > tol) {
     dHdk = W*D*(1+R*failureEnvelopDeriv(k))*exp(-D*CapBoundX(k));
     dfdk = -3.0*bulkModulus*dHdk-1.0;
     k = k-f/dfdk;
     i++;
-    f = I1_trial -3.0*bulkModulus*hardeningParameter_H(k, CHardening_k)-k;
-
-  } //while
+    f = I1_trial -3.0*bulkModulus*hardeningParameter_H(k, CHardening_k) - k;
+  }
 
   if (fabs(f) > relative_tol) {
-    opserr<< "Warning: Newton can not converge in CapPlasticity::Bisection"<<endln;
+    opserr<< "Warning: Newton can not converge in CapPlasticity::Bisection\n";
   }
   double x_up = k;
 
@@ -722,8 +774,8 @@ CapPlasticity::Bisection(double tol, double normS, double I1_trial )
   tmp2 = (I1_trial - x_low)/(R+9.0*bulkModulus*deltGammar/(R*failureEnvelop(x_low)));
   double f_up = pow(tmp1*tmp1+tmp2*tmp2,0.5)-failureEnvelop(x_up);
 
-  double incr = (x_up-x_low)*0.05;
-  while ( (f_low*f_up>0) && (x_low < x_up)) {
+  double incr = (x_up - x_low)*0.05;
+  while ((f_low*f_up>0) && (x_low < x_up)) {
 
     x_up = x_up -incr;
 
@@ -738,16 +790,13 @@ CapPlasticity::Bisection(double tol, double normS, double I1_trial )
     tmp1 = normS/(1+2.0*shearModulus*deltGammar/failureEnvelop(x_low));
     tmp2 = (I1_trial - x_low)/(R+9.0*bulkModulus*deltGammar/(R*failureEnvelop(x_low)));
     f_low = pow(tmp1*tmp1+tmp2*tmp2,0.5)-failureEnvelop(x_low);
-
-  }// while
-
-  if (f_low*f_up>0 ) {
-    opserr <<"Warning2: Bisection can not converge in  CapPlasticity::Bisection! "<<endln;
-    //exit(-1);
-
   }
 
-  // ----- bisection method --
+  if (f_low*f_up>0 ) {
+    opserr << "Warning2: Bisection can not converge in  CapPlasticity::Bisection! " << "\n";
+  }
+
+  // bisection method
 
   k = (x_low+x_up)/2.0;
 

@@ -23,14 +23,14 @@
 #include <Parameter.h>
 #include <string.h>
 #include <MultiYieldSurface.h>
-
-#define ND_TAG_MisesMultiyield01 -1
+#include <material/ND_TAG.h>
 
 Matrix MisesMultiyield01::theTangent(6,6);
 T2Vector MisesMultiyield01::subStrainRate;
 
 
-MisesMultiyield01::MisesMultiyield01(int tag, int /*nd*/,
+MisesMultiyield01::MisesMultiyield01(int tag, 
+                int /*nd*/,
                 double r,
                 double Gref,
                 double Kref,
@@ -40,7 +40,7 @@ MisesMultiyield01::MisesMultiyield01(int tag, int /*nd*/,
                 int numberOfYieldSurf, 
                 double * gredu
 )
- : NDMaterial(tag,ND_TAG_MisesMultiyield01)
+ : NDMaterial(tag, ND_TAG_MisesMultiyield01)
  , m_data{}
  , currentStress(), trialStress(), currentStrain(), strainRate()
 {

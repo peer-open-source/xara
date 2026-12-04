@@ -146,7 +146,6 @@ private:
     double E;
     double nu;
     // double G;
-  // Mass density
     double density;
     // double Fy;
   } m_data;
