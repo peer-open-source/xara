@@ -45,7 +45,6 @@
 #include <string.h>
 
 #include <ElementResponse.h>
-#include <elementAPI.h>
 
 // Tolerance for zero length of element
 #define	LENTOL 1.0e-6
@@ -60,52 +59,7 @@ Vector  ZeroLengthContact2D::resid4(2*numberNodes) ;
 Matrix  ZeroLengthContact2D::stiff6(3*numberNodes,3*numberNodes) ;
 Vector  ZeroLengthContact2D::resid6(3*numberNodes) ;
 
-void * OPS_ADD_RUNTIME_VPV(OPS_ZeroLengthContact2D)
-{
-    if (OPS_GetNumRemainingInputArgs() < 9) {
-	opserr << "ZeroLengthContact2D::WARNING too few arguments " <<
-	    "want - element ZeroLengthContact2D eleTag? iNode? jNode? Kn? Kt? fs? -normal Nx? Ny?" ;
-	return 0;
-    }
-
-    // eleTag, iNode, jNode;
-    int idata[3];
-    int numdata = 3;
-    if (OPS_GetIntInput(&numdata,idata) < 0) {
-	opserr<<"WARNING: invalid integer inputs\n";
-	return 0;
-    }
-
-    // Kn, Kt, fs
-    double data[3];
-    numdata = 3;
-    if (OPS_GetDoubleInput(&numdata,data) < 0) {
-	opserr<<"WARNING: invalid double inputs\n";
-	return 0;
-    }
-
-    const char* type = OPS_GetString();
-    if (strcmp(type,"-normal") != 0) {
-	opserr << "ZeroLengthContact2D:: expecting "<<
-	    "- element ZeroLengthContact2D eleTag? iNode? jNode? Kn? Kt? fs? -normal Nx? Ny? \n" ;
-	return 0;
-    }
-
-    Vector normaldir(2);
-    numdata = 2;
-    if (OPS_GetDoubleInput(&numdata, &normaldir(0)) < 0) {
-	opserr<<"WARNING: invalid double inputs\n";
-	return 0;
-    }
-
-    return new ZeroLengthContact2D(idata[0],idata[1],idata[2],data[0],data[1],data[2],normaldir);
-
-}
-
-
-//*********************************************************************
 //  Full Constructor:
-
 ZeroLengthContact2D::ZeroLengthContact2D(int tag,
 					 int Nd1, int Nd2,
 					 double Knormal, double Ktangent,
@@ -656,103 +610,21 @@ ZeroLengthContact2D::getResistingForceIncInertia()
 }
 
 
-int
-ZeroLengthContact2D::sendSelf(int commitTag, Channel &theChannel)
-{
-  int res = 0;
-
-  int dbTag = this->getDbTag();
-
-  static ID idData(5);
-  idData(0) = this->getTag();
-  idData(1) = connectedExternalNodes(0);
-  idData(2) = connectedExternalNodes(1);  
-  idData(3) = numDOF;
-  idData(4) = ContactFlag;
-
-  res += theChannel.sendID(dbTag, commitTag, idData);
-  if (res < 0) {
-    opserr << "ZeroLengthContact2D::sendSelf -- failed to send ID data" << endln;
-    return res;
-  }
-
-  static Vector data(10);
-  data(0) = pressure;
-  data(1) = lambda;
-  data(2) = t1;
-  data(3) = t2;
-  data(4) = gap_n;
-  data(5) = Kn;
-  data(6) = Kt;
-  data(7) = fs;
-  data(8) = stickPt;
-  data(9) = xi;
-  
-  res += theChannel.sendVector(dbTag, commitTag, data);
-  if (res < 0) {
-    opserr << "ZeroLengthContact2D::sendSelf -- failed to send Vector data" << endln;
-    return res;
-  }
-  
-  return res;
-}
-
-int
-ZeroLengthContact2D::recvSelf(int commitTag, Channel &theChannel, FEM_ObjectBroker &theBroker)
-{
-  int res = 0;
-
-  int dbTag = this->getDbTag();
-
-  static ID idData(5);
-  res += theChannel.recvID(dbTag, commitTag, idData);
-  if (res < 0) {
-    opserr << "ZeroLengthContact2D::recvSelf -- failed to receive ID data" << endln;
-    return res;
-  }
-  
-  this->setTag(idData(0));
-  connectedExternalNodes(0) = idData(1);
-  connectedExternalNodes(1) = idData(2);
-  numDOF = idData(3);
-  ContactFlag = idData(4);
-
-  static Vector data(10);
-  res += theChannel.recvVector(dbTag, commitTag, data);
-  if (res < 0) {
-    opserr << "ZeroLengthContact2D::recvSelf -- failed to receive Vector data" << endln;
-    return res;
-  }
-
-  pressure = data(0);
-  lambda = data(1);
-  t1 = data(2);
-  t2 = data(3);
-  gap_n = data(4);
-  gap = gap_n;
-  Kn = data(5);
-  Kt = data(6);
-  fs = data(7);
-  stickPt = data(8);
-  xi = data(9);
-  
-  return res;
- 
-}
-
-
 
 void
 ZeroLengthContact2D::Print(OPS_Stream &s, int flag)
 {
     if (flag == 0) { // print everything
-	s << "Element: " << this->getTag();
-	s << " type: ZeroLengthContact2D  iNode: " << connectedExternalNodes(0);
-	s << " jNode: " << connectedExternalNodes(1) << endln;
-    } else if (flag == 1) {
-	s << this->getTag() << "  ";
+      s << "Element: " << this->getTag();
+      s << " type: ZeroLengthContact2D  iNode: " << connectedExternalNodes(0);
+      s << " jNode: " << connectedExternalNodes(1) << endln;
     }
-
+    else if (flag == 1) {
+      s << this->getTag() << "  ";
+    }
+    else if (flag == OPS_PRINT_PRINTMODEL_JSON) {
+      this->Element::Print(s, flag);
+    }
 }
 
 Response*
