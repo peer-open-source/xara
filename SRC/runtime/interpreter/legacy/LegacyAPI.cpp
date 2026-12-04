@@ -212,19 +212,22 @@ int OPS_GetDoubleListInput(int* size, Vector* data)
 }
 
 extern "C"
-int OPS_EvalDoubleStringExpression(const char* theExpression, double& current_val) {
-    if (Tcl_ExprDouble(theInterp, theExpression, &current_val) != TCL_OK) {
-        opserr << "expression \"" << theExpression;
-        opserr << "\" caused error: " << Tcl_GetStringResult(theInterp) 
-               << OpenSees::SignalMessageEnd;
-        return -1;
-    }
-    return 0;
+int 
+OPS_EvalDoubleStringExpression(const char* theExpression, double& current_val) 
+{
+  if (Tcl_ExprDouble(theInterp, theExpression, &current_val) != TCL_OK) {
+    opserr << "expression \"" << theExpression;
+    opserr << "\" caused error: " << Tcl_GetStringResult(theInterp) 
+            << OpenSees::SignalMessageEnd;
+    return -1;
+  }
+  return 0;
 }
 
 
-extern "C" int OPS_SetDoubleListsOutput(
-    std::vector<std::vector<double>>& data) {
+extern "C" int 
+OPS_SetDoubleListsOutput(std::vector<std::vector<double>>& data) 
+{
     // a vector holds tcl objects of lists
     std::vector<Tcl_Obj*> tclData(data.size());
 

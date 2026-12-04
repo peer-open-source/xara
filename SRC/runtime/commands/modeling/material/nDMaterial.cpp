@@ -23,7 +23,7 @@
 #include "material.hpp"
 #include <ModelRegistry.h>
 #include <elementAPI.h>
-#include <tcl.h>
+#include <Parsing.h>
 #include <packages.h>
 #include <string.h>
 
@@ -49,6 +49,11 @@ NDMaterial *TclBasicBuilder_addFeapMaterial(ClientData clientData,
                                             TCL_Char ** const argv);
 #endif // _OPS_Material_FEAP
 
+
+int OPS_ResetInputNoBuilder(Tcl_Interp *interp,
+                            ArgSize cArg, 
+                            ArgSize mArg,
+                            TCL_Char ** const argv);
 
 typedef struct ndMaterialPackageCommand {
   char *funcName;
@@ -84,7 +89,7 @@ XaraCmd_nDMaterial(ClientData clientData, Tcl_Interp *interp,
   }
 
   G3_Runtime *rt = G3_getRuntime(interp);
-  OPS_ResetInputNoBuilder(clientData, interp, 2, argc, argv, 0);
+  OPS_ResetInputNoBuilder(interp, 2, argc, argv);
 
   // Pointer to an ND material that will be added to the model builder
   NDMaterial *theMaterial = nullptr;
