@@ -147,17 +147,17 @@ extern OPS_Routine OPS_PlasticDamageConcretePlaneStressThermal;   // L.Jiang [SI
 
 extern OPS_Routine OPS_AllASDPlasticMaterials;
 
-
 extern OPS_Routine OPS_FSAMMaterial; // K Kolozvari
 
 #ifdef _HAVE_Damage2p
-extern OPS_Routine OPS_Damage2p;
+  extern OPS_Routine OPS_Damage2p;
 #endif
 
 
-extern "C"
-int OPS_ResetInputNoBuilder(ClientData, Tcl_Interp *, int cArg,
-                            int mArg, TCL_Char ** const argv, Domain *);
+int OPS_ResetInputNoBuilder(Tcl_Interp *interp,
+                            ArgSize cArg, 
+                            ArgSize mArg,
+                            TCL_Char ** const argv);
 
 
 namespace {
@@ -166,7 +166,7 @@ dispatch(ClientData clientData, Tcl_Interp* interp, ArgSize argc, G3_Char** cons
 {
   ModelRegistry *builder = static_cast<ModelRegistry*>(clientData);
 
-  OPS_ResetInputNoBuilder(clientData, interp, 2, argc, argv, 0);
+  OPS_ResetInputNoBuilder(interp, 2, argc, argv);
 
   G3_Runtime *rt = G3_getRuntime(interp);
   NDMaterial* theMaterial = (NDMaterial*)fn( rt, argc, argv );

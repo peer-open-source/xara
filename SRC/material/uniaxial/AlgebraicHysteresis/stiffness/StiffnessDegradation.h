@@ -41,7 +41,7 @@ class StiffnessDegradation : public MaterialState
   StiffnessDegradation(int tag, int classTag);    
   virtual ~StiffnessDegradation();
   
-  virtual const char *getMeasure(void) = 0;
+  virtual const char *getMeasure() = 0;
   virtual int setTrialMeasure(double measure) = 0;
   virtual double getValue(void) = 0;
   

@@ -76,8 +76,9 @@ extern OPS_Routine OPS_LinearElasticSpring;
 extern OPS_Routine OPS_Inerter;
 extern OPS_Routine OPS_Inno3DPnPJoint;
 
-extern OPS_Routine OPS_RJWatsonEQS2d;
+// extern OPS_Routine OPS_RJWatsonEQS2d;
 extern OPS_Routine OPS_RJWatsonEQS3d;
+
 extern OPS_Routine OPS_RockingBC;
 extern OPS_Routine OPS_LehighJoint2d;
 extern OPS_Routine OPS_MasonPan12;

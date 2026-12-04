@@ -42,16 +42,14 @@
 #include <TriangleSeries.h>
 
 
-extern "C" int OPS_ResetInputNoBuilder(ClientData clientData, 
-                                       Tcl_Interp *interp,
-                                       int cArg,
-                                       int mArg, TCL_Char ** const argv,
-                                       Domain *domain);
+int OPS_ResetInputNoBuilder(Tcl_Interp *interp,
+                            int cArg,
+                            int mArg, 
+                            TCL_Char ** const argv);
 
 
 static void *
-TclDispatch_newLinearSeries(ClientData clientData, 
-                            Tcl_Interp* interp,
+TclDispatch_newLinearSeries(Tcl_Interp* interp,
                             ArgSize argc, 
                             TCL_Char ** const argv)
 {
@@ -93,11 +91,11 @@ TclDispatch_newLinearSeries(ClientData clientData,
 
 
 static TimeSeries *
-TclDispatch_newTimeSeries(ClientData clientData, Tcl_Interp *interp, ArgSize argc, TCL_Char ** const argv)
+Parse_TimeSeries(Tcl_Interp *interp, ArgSize argc, TCL_Char ** const argv)
 {
 
   // note the 1 instead of usual 2
-  OPS_ResetInputNoBuilder(clientData, interp, 1, argc, argv, nullptr);
+  OPS_ResetInputNoBuilder(interp, 1, argc, argv);
 
   TimeSeries *theSeries = nullptr;
 
@@ -369,7 +367,7 @@ TclDispatch_newTimeSeries(ClientData clientData, Tcl_Interp *interp, ArgSize arg
   else if ((strcmp(argv[0], "Linear") == 0) ||
            (strcmp(argv[0], "LinearSeries") == 0)) {
 
-    void *theResult = TclDispatch_newLinearSeries(clientData, interp, argc - 1, &argv[1]);
+    void *theResult = TclDispatch_newLinearSeries(interp, argc - 1, &argv[1]);
 
     if (theResult != nullptr)
       theSeries = (TimeSeries *)theResult;
@@ -959,7 +957,7 @@ TclSeriesCommand(ClientData clientData, Tcl_Interp *interp, TCL_Char * const arg
     return nullptr;
   }
 
-  TimeSeries *theSeries = TclDispatch_newTimeSeries(clientData, interp, argc, argv);
+  TimeSeries *theSeries = Parse_TimeSeries(interp, argc, argv);
 
   // clean up after ourselves and return the series
   Tcl_Free((char *)argv);
@@ -968,12 +966,12 @@ TclSeriesCommand(ClientData clientData, Tcl_Interp *interp, TCL_Char * const arg
 
 
 int
-TclCommand_addTimeSeries(ClientData clientData,
-                         Tcl_Interp *interp, 
-                         ArgSize argc,
-                         TCL_Char ** const argv)
+XaraCmd_timeSeries(ClientData clientData,
+                   Tcl_Interp *interp, 
+                   ArgSize argc,
+                   TCL_Char ** const argv)
 {
-  TimeSeries *theSeries = TclDispatch_newTimeSeries(clientData, interp, argc - 1, &argv[1]);
+  TimeSeries *theSeries = Parse_TimeSeries(interp, argc - 1, &argv[1]);
 
   ModelRegistry *builder = static_cast<ModelRegistry*>(clientData);
 

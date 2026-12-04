@@ -41,9 +41,9 @@ class StrengthDegradation : public MaterialState
   StrengthDegradation(int tag, int classTag);    
   virtual ~StrengthDegradation();
   
-  virtual const char *getMeasure(void) = 0;
+  virtual const char *getMeasure() = 0;
   virtual int setTrialMeasure(double measure) = 0;
-  virtual double getValue(void) = 0;
+  virtual double getValue() = 0;
   
   virtual void setNegative(bool flag = false) {return;}
   
@@ -53,8 +53,6 @@ class StrengthDegradation : public MaterialState
   
   virtual StrengthDegradation *getCopy(void) = 0;
   virtual StrengthDegradation *getCopy(UniaxialMaterial *u);
-  
- private:
 
 };
 

@@ -46,7 +46,7 @@ public:
 
   virtual ~PlateFiberMaterial();
 
-  virtual const char*
+  const char*
   getClassType() const override
   {
     return "PlateFiberMaterial";
